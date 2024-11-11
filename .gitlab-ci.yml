@@ -38,6 +38,7 @@ test-within-ci-image:
   environment: ci
   image: $CI_REGISTRY_IMAGE:ci-image-$CI_COMMIT_REF_SLUG
   script:
+    - npm install --ignore-scripts --prefer-offline
     - npm run lint
   rules:
     - if: '$CI_COMMIT_BRANCH != "main" && $CI_COMMIT_BRANCH != "dev" && $CI_PIPELINE_SOURCE == "merge_request_event"'
