@@ -1,0 +1,28 @@
+import React from "react";
+import Image from "next/image";
+
+type WelcomeType = {
+  handleNext: () => void;
+};
+export default function Welcome({ handleNext }: WelcomeType) {
+  return (
+    <div className="flex flex-col items-center">
+      <Image src={"./logo_icon.svg"} width={190} height={165} alt="picture" />
+      <h2 className="text-2xl font-medium">Добро пожаловать в Clean</h2>
+      <p className="text-base text-gray font-medium mb-5 text-center">
+        Проффесиональные клининговые услуги
+      </p>
+      <div className="gap-2 w-full flex flex-1 flex-col">
+        <button
+          onClick={handleNext}
+          className="bg-blue text-white text-lg rounded-[40px] w-full py-3"
+        >
+          Войти
+        </button>
+        <button className="bg-white text-black text-lg rounded-[40px] border border-bg-black w-full py-3">
+          Создать аккаунт
+        </button>
+      </div>
+    </div>
+  );
+}

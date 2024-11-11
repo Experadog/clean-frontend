@@ -1,0 +1,73 @@
+"use client";
+import Image from "next/image";
+import Login from "../Login/Login";
+import { useState } from "react";
+import OTP from "../OTP";
+import Link from "next/link";
+import BottomNav from "./BottomNav";
+
+export default function Header() {
+  const [loginModal, setLoginModal] = useState(false);
+  const [otpModal, setOtpModal] = useState(false);
+  return (
+    <>
+      <header className="border-b border-b-border_gray mobile:hidden">
+        <div className="container mx-auto">
+          <div className="flex justify-between items-center py-4">
+            <Link href={"/"}>
+              <Image
+                height={40}
+                width={90}
+                src={"./logo_main.svg"}
+                alt={"logo"}
+              />
+            </Link>
+
+            <nav className="text-base gap-5">
+              <ul className="flex align-center">
+                <li className="flex items-center px-3">
+                  <Image
+                    width={24}
+                    height={24}
+                    src={"./global-line.svg"}
+                    alt={"lang"}
+                  />
+                  <p className="px-2">Рус</p>
+                </li>
+                <li className="flex align-center px-2">
+                  <select className="rounded bg-white">
+                    <option className="bg-white">Бишкек</option>
+                  </select>
+                </li>
+                <li className="px-2">
+                  <button className="border border-border_gray rounded-full flex justify-center px-2 py-3 gap-2">
+                    <Image
+                      width={24}
+                      height={24}
+                      src={"/menu.svg"}
+                      alt={"meni_icon"}
+                    />
+                    <Image
+                      onClick={() => setLoginModal(true)}
+                      width={32}
+                      height={32}
+                      src={"/avatar.svg"}
+                      alt={"avatar_icon"}
+                    />
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </header>
+      <Login
+        loginModal={loginModal}
+        setLoginModal={setLoginModal}
+        setOtpModal={setOtpModal}
+      />
+      <OTP otpModal={otpModal} setOtpModal={setOtpModal} />
+      <BottomNav></BottomNav>
+    </>
+  );
+}

@@ -1,0 +1,58 @@
+"use client";
+import { api } from "@/app/axios";
+import React, { FormEvent, useState } from "react";
+
+type SignInType = {
+  setOtpModal: (val: boolean) => void;
+  setLoginModal: (val: boolean) => void;
+};
+
+export default function SignIn({ setOtpModal, setLoginModal }: SignInType) {
+  const [userNumber, setUserNumber] = useState("");
+
+  const onSubmut = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await api
+      .post("/users/login/", { phone: userNumber.slice(1) })
+      .then(() => {
+        setLoginModal(false);
+        setOtpModal(true);
+      })
+      .catch((e) => {
+        console.log(e);
+      });
+  };
+
+  const onChangeUserNumber = async (value: string) => {
+    await setUserNumber(value);
+    localStorage.setItem("phoneNumber", value);
+  };
+
+  return (
+    <div className="flex flex-col gap-4 my-5">
+      <div className="py-3">
+        <h2 className="text-2xl text-center">Войти</h2>
+        <p className="text-base text-gray text-center font-medium">
+          Полный доступ ко всем компаниям
+        </p>
+      </div>
+      <form onSubmit={onSubmut} className="flex  flex-col gap-4">
+        <input
+          type="tel"
+          value={userNumber}
+          onChange={(event) => onChangeUserNumber(event.target.value)}
+          className="border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black text-base"
+          placeholder="+996"
+          required
+        />
+        <button
+          type="submit"
+          className="button rounded-[40px] text-lg  py-3 bg-blue text-white disabled:bg-disabled"
+          disabled={false}
+        >
+          Продолжить
+        </button>
+      </form>
+    </div>
+  );
+}
