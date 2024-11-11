@@ -57,7 +57,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
   };
   const isButtonDisabled = otp.some((value) => value === "");
 
-  if (otpModal) return null;
+  if (!otpModal) return null;
 
   return (
     <div className="w-full h-full absolute top-0 backdrop-brightness-75 backdrop-blur-md flex justify-center items-center z-10">
