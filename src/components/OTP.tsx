@@ -1,0 +1,133 @@
+import React, { FormEvent, useState } from "react";
+import Image from "next/image";
+import { api } from "@/app/axios";
+import { useRouter } from "next/navigation";
+
+type OtpType = {
+  otpModal: boolean;
+  setOtpModal: (val: boolean) => void;
+};
+export default function OTP({ otpModal, setOtpModal }: OtpType) {
+  const router = useRouter();
+
+  const [otp, setOtp] = useState(Array(6).fill(""));
+  const [error, setError] = useState(false);
+
+  const onOTPCodeSend = (e: FormEvent<HTMLElement>) => {
+    e.preventDefault();
+    api
+      .post("/users/activate/otp/", { code: otp.join("") })
+      .then((res) => {
+        router.push("/company");
+        sessionStorage.setItem("access", res.data.access);
+        setOtpModal(false);
+        setOtp(Array(6).fill(""));
+        setError(false);
+      })
+      .catch((e) => {
+        setError(e);
+      });
+  };
+
+  const onResendPhoneNumber = (value: string) => {
+    api
+      .post("/users/login/", {
+        phone: value.slice(1),
+      })
+      .then(() => {
+        setOtpModal(true);
+      })
+      .catch((e) => {
+        console.log(e);
+      });
+  };
+
+  const handleChange = (element: string, index: number) => {
+    if (!isNaN(Number(element))) {
+      const newOtp = [...otp];
+      newOtp[index] = element;
+      setOtp(newOtp);
+
+      if (element && index < otp.length - 1) {
+        (
+          document.getElementById(`otp-input-${index + 1}`) as HTMLElement
+        ).focus();
+      }
+    }
+  };
+  const isButtonDisabled = otp.some((value) => value === "");
+
+  if (!otpModal) return null;
+
+  return (
+    <div className="w-full h-full absolute top-0 backdrop-brightness-75 backdrop-blur-md flex justify-center items-center z-10">
+      <div className="relative min-w-[406px] tablet:min-w-full bg-white rounded-[24px] tablet:rounded-none justify-center flex flex-col  tablet:w-full tablet:h-full items-center shadow px-8 py-6 gap-3">
+        <button
+          onClick={() => setOtpModal(false)}
+          className="absolute right-5 top-5 hover:bg-gray rounded-full"
+        >
+          <Image src={"./clear_icon.svg"} width={32} height={32} alt={"ss"} />
+        </button>
+        <Image
+          className="tablet:flex hidden"
+          src={"./logo_icon.svg"}
+          width={190}
+          height={165}
+          alt="picture"
+        />
+
+        <div className="py-3">
+          <h2 className="text-2xl text-center font-medium">Введите код</h2>
+          <p className="text-base text-gray text-center">
+            Мы отправили SMS с кодом активации на ваш телефон +996777885555.
+          </p>
+        </div>
+        <form
+          className="flex flex-col justify-center gap-4"
+          onSubmit={onOTPCodeSend}
+        >
+          <div className="flex items-center justify-center gap-3 tablet:gap-1">
+            {otp.map((data, index) => (
+              <input
+                key={index}
+                type="text"
+                maxLength={1}
+                id={`otp-input-${index}`}
+                value={data}
+                onChange={(e) => handleChange(e.target.value, index)}
+                className={`w-14 h-14 text-center text-[28px] outline-none ${
+                  error ? "border-red" : "border-border_input"
+                } font-medium rounded-[15px] border focus:border-black active:border-b-gray_200`}
+              />
+            ))}
+          </div>
+          {error ? (
+            <p className="text-red text-base font-normal text-center">
+              Неправильный код, попробуйте еще раз
+            </p>
+          ) : null}
+
+          <button
+            disabled={isButtonDisabled}
+            className="bg-blue opacity-75 text-white text-lg rounded-[40px] w-full py-3 disabled:bg-disabled"
+          >
+            Войти
+          </button>
+          <div className="flex justify-center items-center">
+            <span
+              className="text-base"
+              onClick={() =>
+                onResendPhoneNumber(
+                  localStorage.getItem("phoneNumber") as string
+                )
+              }
+            >
+              Отправить код снова
+            </span>
+            <span className="text-blue px-2">00:20</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
