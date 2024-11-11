@@ -1,13 +1,56 @@
-version: '3.5'
+version: '3.10'
+
+
+networks:
+  default: {}
+
+
+x-shared-environment: &shared-environment {}
+
+x-base-image: &base-image
+  restart: unless-stopped
+  environment:
+    <<: *shared-environment
+  networks:
+    default: {}
+  logging:
+    options:
+      max-size: "10m"
+      max-file: "3"
+
 
 services:
-  app:
+  app: &app
+    <<: *base-image
+    hostname: app
+    container_name: app
     build:
       context: .
-      dockerfile: Dockerfile
-    container_name: front
+      dockerfile: docker/Dockerfile
+      target: app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
     ports:
-      - '3000:3000'
+      - 3000:3000
+
+  dev:
+    <<: *base-image
+    hostname: dev
+    container_name: dev
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: dev
+    profiles:
+      - development
+    tty: true
+    stdin_open: true
+    command: /bin/sh
     volumes:
-      - .:/app
-      - /app/node_modules
+      - ./src:/app/src
+      - ./public:/app/public
+    ports:
+      - 3000:3000
