@@ -20,10 +20,10 @@ x-base-image: &base-image
 
 
 services:
-  app: &app
+  web: &web
     <<: *base-image
-    hostname: app
-    container_name: app
+    hostname: web
+    container_name: web
     image: "{{ lookup('ansible.builtin.env', 'CI_REGISTRY_IMAGE') }}:{{ lookup('ansible.builtin.env', 'CI_COMMIT_REF_SLUG') }}-{{ lookup('ansible.builtin.env', 'CI_COMMIT_SHA') }}"
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:3000 || exit 1
