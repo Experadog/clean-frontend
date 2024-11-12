@@ -59,6 +59,25 @@ build-dev:
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
 
+deploy-dev:
+  stage: deploy
+  needs: ["build-dev"]
+  environment: dev
+  image: python:3.13
+  variables:
+    ANSIBLE_HOST_KEY_CHECKING: "False"
+  before_script:
+    - cd deploy
+    - pip install ansible-core
+    - mkdir -p .ssh
+    - echo "${ANSIBLE_SSH_PRIVATE_KEY}" | tr -d '\r' > .ssh/private_key
+    - chmod 400 .ssh/private_key
+  script:
+    - ansible-playbook -i hosts.yml deploy-dev.yml
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+      when: manual
+  manual_confirmation: 'Are you sure you want to deploy?'
 
 build-prod:
   extends: .dind
@@ -73,3 +92,23 @@ build-prod:
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHA
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
+
+deploy-prod:
+  stage: deploy
+  needs: ["build-prod"]
+  environment: prod
+  image: python:3.13
+  variables:
+    ANSIBLE_HOST_KEY_CHECKING: "False"
+  before_script:
+    - cd deploy
+    - pip install ansible-core
+    - mkdir -p .ssh
+    - echo "${ANSIBLE_SSH_PRIVATE_KEY}" | tr -d '\r' > .ssh/private_key
+    - chmod 400 .ssh/private_key
+  script:
+    - ansible-playbook -i hosts.yml deploy-prod.yml
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+  manual_confirmation: 'Are you sure you want to deploy?'
