@@ -6,7 +6,7 @@ export default function SearchCompanyForm() {
   const today = new Date().toISOString().split("T")[0];
 
   const [selectedDate] = useState(today);
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
 
   const onSearchCleaningCompany = (e: { preventDefault: () => void }) => {
     e.preventDefault();
