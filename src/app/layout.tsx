@@ -24,7 +24,6 @@ export default function RootLayout({
       <body className={`${geistSans.variable} antialiased bg-white`}>
         <Header />
         {children}
-        {/* <BottomNav /> */}
       </body>
     </html>
   );

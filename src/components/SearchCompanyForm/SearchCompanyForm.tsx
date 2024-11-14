@@ -1,10 +1,12 @@
 "use client";
 import Image from "next/image";
 import { useState } from "react";
+import SearchCompanyModalForm from "./SearchCompanyModalForm";
 export default function SearchCompanyForm() {
   const today = new Date().toISOString().split("T")[0];
 
   const [selectedDate] = useState(today);
+  const [isVisible, setIsVisible] = useState(false);
 
   const onSearchCleaningCompany = (e: { preventDefault: () => void }) => {
     e.preventDefault();
@@ -16,11 +18,14 @@ export default function SearchCompanyForm() {
         className="flex justify-center shadow-xl tablet:shadow rounded-[1000px] "
       >
         <div className="flex justify-around py-2">
-          <div className="flex flex-col tablet:justify-center border-r border-gray_200 gap-1 px-4">
+          <div className="flex flex-col tablet:justify-center border-r border-gray-200 gap-1 px-4">
             <label className="text-xs font-medim mobile:font-normal  mobile:text-gray mobile:hidden">
               Адрес
             </label>
-            <button className="text-gray w-9 hidden mobile:block text-xs font-normal hover:text-black hover:font-semibold">
+            <button
+              onClick={() => setIsVisible(true)}
+              className="text-gray w-9 hidden mobile:block text-xs font-normal hover:text-black hover:font-semibold"
+            >
               Адрес
             </button>
             <input
@@ -28,7 +33,7 @@ export default function SearchCompanyForm() {
               placeholder="Где вы находитесь?"
             />
           </div>
-          <div className="flex flex-col border-r tablet:justify-center border-gray_200 gap-1 px-4">
+          <div className="flex flex-col border-r tablet:justify-center border-gray-200 gap-1 px-4">
             <label className="text-xs font-medim mobile:font-normal mobile:text-gray mobile:hidden">
               Выберите услугу
             </label>
@@ -41,7 +46,7 @@ export default function SearchCompanyForm() {
               placeholder="Услуга?"
             />
           </div>
-          <div className="flex flex-col border-r tablet:justify-center  border-gray_200 mobile:border-none gap-1 px-4 tablet:px-2">
+          <div className="flex flex-col border-r tablet:justify-center  border-gray-200 mobile:border-none gap-1 px-4 tablet:px-2">
             <label className="text-xs font-medium mobile:font-normal mobile:text-gray mobile:hidden">
               Дата уборки
             </label>
@@ -68,6 +73,10 @@ export default function SearchCompanyForm() {
           </div>
         </div>
       </form>
+      <SearchCompanyModalForm
+        isVisible={isVisible}
+        setIsVisible={setIsVisible}
+      />
     </div>
   );
 }

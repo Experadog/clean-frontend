@@ -79,7 +79,8 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
         <div className="py-3">
           <h2 className="text-2xl text-center font-medium">Введите код</h2>
           <p className="text-base text-gray text-center">
-            Мы отправили SMS с кодом активации на ваш телефон +996777885555.
+            Мы отправили SMS с кодом активации на ваш телефон{" "}
+            {localStorage.getItem("phoneNumber")}
           </p>
         </div>
         <form
@@ -93,11 +94,11 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
                 type="text"
                 maxLength={1}
                 id={`otp-input-${index}`}
-                value={data}
+                defaultValue={data}
                 onChange={(e) => handleChange(e.target.value, index)}
                 className={`w-14 h-14 text-center text-[28px] outline-none ${
                   error ? "border-red" : "border-border_input"
-                } font-medium rounded-[15px] border focus:border-black active:border-b-gray_200`}
+                } font-medium rounded-[15px] border focus:border-black active:border-b-gray-200`}
               />
             ))}
           </div>
