@@ -79,7 +79,8 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
         <div className="py-3">
           <h2 className="text-2xl text-center font-medium">Введите код</h2>
           <p className="text-base text-gray text-center">
-            Мы отправили SMS с кодом активации на ваш телефон +996777885555.
+            Мы отправили SMS с кодом активации на ваш телефон{" "}
+            {localStorage.getItem("phoneNumber")}
           </p>
         </div>
         <form
