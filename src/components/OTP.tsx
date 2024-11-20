@@ -18,7 +18,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
     api
       .post("/users/activate/otp/", { code: otp.join("") })
       .then((res) => {
-        router.push("/company");
+        router.push("/account");
         sessionStorage.setItem("access", res.data.access);
         setOtpModal(false);
         setOtp(Array(6).fill(""));
@@ -110,7 +110,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
 
           <button
             disabled={isButtonDisabled}
-            className="bg-blue opacity-75 text-white text-lg rounded-[40px] w-full py-3 disabled:bg-disabled"
+            className="bg-blue-100 opacity-75 text-white text-lg rounded-[40px] w-full py-3 disabled:bg-disabled"
           >
             Войти
           </button>

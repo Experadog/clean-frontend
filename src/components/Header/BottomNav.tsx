@@ -30,7 +30,7 @@ export default function BottomNav() {
     },
   ];
   return (
-    <div className=" px-4 mobile:flex hidden bg-white drop-shadow-bottom-nav fixed w-full bottom-0 flex-row rounded-t-[26px]  items-center justify-between h-[74px]">
+    <div className=" px-4 mobile:flex hidden z-10 bg-white drop-shadow-bottom-nav fixed w-full bottom-0 flex-row rounded-t-[26px]  items-center justify-between h-[74px]">
       {navArray.map((item, key) => (
         <div
           className={`px-3 rounded-full ${

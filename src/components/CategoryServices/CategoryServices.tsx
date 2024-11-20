@@ -22,17 +22,22 @@ export default function CategoryServices() {
   const nextRef = useRef(null);
 
   useEffect(() => {
-    api.get("/directories/categories/").then((res) => {
-      serServices(res.data.results);
-    });
+    api
+      .get("/directories/categories/")
+      .then((res) => {
+        serServices(res.data.results);
+      })
+      .catch((e) => {
+        console.log(e);
+      });
   }, []);
 
   return (
     <div className="container mx-auto">
       <div className="swiper-container">
         <Swiper
-          slidesPerView={4}
-          spaceBetween={5}
+          slidesPerView={7}
+          spaceBetween={10}
           modules={[Navigation]}
           navigation={{
             prevEl: prevRef.current,
@@ -71,9 +76,9 @@ export default function CategoryServices() {
             768: {
               slidesPerView: 4,
             },
-            924: { slidesPerView: 4 },
+            924: { slidesPerView: 6 },
             1440: {
-              slidesPerView: 4,
+              slidesPerView: 12,
             },
           }}
           onSwiper={(swiper) => {
@@ -86,7 +91,10 @@ export default function CategoryServices() {
             return (
               <SwiperSlide
                 key={item.id}
-                onClick={() => navigation.push("/company")}
+                className="hover:cursor-pointer items-center"
+                onClick={() =>
+                  navigation.push(`/company-list?category=${item.id}`)
+                }
               >
                 <Image
                   src={item.icon}

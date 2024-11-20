@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import Header from "@/components/Header/Header";
+import { Suspense } from "react";
 
 const geistSans = localFont({
   src: "./fonts/Gilroy-Black.ttf",
@@ -21,9 +22,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} antialiased bg-white`}>
-        <Header />
-        {children}
+      <body className={`${geistSans.variable} antialiased  bg-white`}>
+        <Suspense>
+          <Header />
+          {children}
+        </Suspense>
       </body>
     </html>
   );

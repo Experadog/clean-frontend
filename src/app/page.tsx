@@ -3,7 +3,7 @@ import SearchCompanyForm from "@/components/SearchCompanyForm/SearchCompanyForm"
 
 export default function Home() {
   return (
-    <main>
+    <main className="bg-white h-screen">
       <div className="container">
         <SearchCompanyForm />
       </div>

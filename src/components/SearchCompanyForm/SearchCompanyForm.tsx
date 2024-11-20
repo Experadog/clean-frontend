@@ -12,7 +12,7 @@ export default function SearchCompanyForm() {
     e.preventDefault();
   };
   return (
-    <div className="flex justify-center  my-10 ">
+    <div className="flex justify-center py-10 ">
       <form
         onSubmit={onSearchCleaningCompany}
         className="flex justify-center shadow-xl tablet:shadow rounded-[1000px] "
@@ -24,7 +24,7 @@ export default function SearchCompanyForm() {
             </label>
             <button
               onClick={() => setIsVisible(true)}
-              className="text-gray w-9 hidden mobile:block text-xs font-normal hover:text-black hover:font-semibold"
+              className="text-gray w-9 hidden mobile:block text-xs font-normal hover:text-black-100 hover:font-semibold"
             >
               Адрес
             </button>
@@ -37,7 +37,7 @@ export default function SearchCompanyForm() {
             <label className="text-xs font-medim mobile:font-normal mobile:text-gray mobile:hidden">
               Выберите услугу
             </label>
-            <button className="text-gray w-full hidden mobile:block text-xs font-normal hover:text-black hover:font-semibold">
+            <button className="text-gray w-full hidden mobile:block text-xs font-normal hover:text-black-100 hover:font-semibold">
               Выберите услугу
             </button>
             <input
@@ -50,7 +50,7 @@ export default function SearchCompanyForm() {
             <label className="text-xs font-medium mobile:font-normal mobile:text-gray mobile:hidden">
               Дата уборки
             </label>
-            <button className="text-gray w-full hidden mobile:block text-xs font-normal hover:text-black hover:font-semibold">
+            <button className="text-gray w-full hidden mobile:block text-xs font-normal hover:text-black-100 hover:font-semibold">
               Дата уборки
             </button>
             <input
