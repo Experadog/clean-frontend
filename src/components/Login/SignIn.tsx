@@ -40,14 +40,20 @@ export default function SignIn({ setOtpModal, setLoginModal }: SignInType) {
         <input
           type="tel"
           value={userNumber}
-          onChange={(event) => onChangeUserNumber(event.target.value)}
-          className="border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black text-base"
+          onChange={(event) => {
+            let inputValue = event.target.value;
+            if (!inputValue.startsWith("+996")) {
+              inputValue = "+996" + inputValue.replace(/^\+?996?/, "");
+            }
+            onChangeUserNumber(inputValue);
+          }}
+          className="border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black-100 text-base"
           placeholder="+996"
           required
         />
         <button
           type="submit"
-          className="button rounded-[40px] text-lg  py-3 bg-blue text-white disabled:bg-disabled"
+          className="button rounded-[40px] text-lg  py-3 bg-blue-100 text-white disabled:bg-disabled"
           disabled={false}
         >
           Продолжить

@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
+  --background: rgba(252, 252, 252, 1);
   --foreground: #171717;
 }
 
@@ -39,7 +39,7 @@ body {
   height: 84px;
   border-radius: 12px;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: center;
 }
 

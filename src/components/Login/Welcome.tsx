@@ -15,11 +15,11 @@ export default function Welcome({ handleNext }: WelcomeType) {
       <div className="gap-2 w-full flex flex-1 flex-col">
         <button
           onClick={handleNext}
-          className="bg-blue text-white text-lg rounded-[40px] w-full py-3"
+          className="bg-blue-100 text-white text-lg rounded-[40px] w-full py-3"
         >
           Войти
         </button>
-        <button className="bg-white text-black text-lg rounded-[40px] border border-bg-black w-full py-3">
+        <button className="bg-white text-black-100 text-lg rounded-[40px] border border-bg-black w-full py-3">
           Создать аккаунт
         </button>
       </div>

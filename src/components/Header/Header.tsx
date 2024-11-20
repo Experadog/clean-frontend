@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Login from "../Login/Login";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import OTP from "../OTP";
 import Link from "next/link";
 import BottomNav from "./BottomNav";
@@ -9,9 +9,16 @@ import BottomNav from "./BottomNav";
 export default function Header() {
   const [loginModal, setLoginModal] = useState(false);
   const [otpModal, setOtpModal] = useState(false);
+  const [user, setUser] = useState<string | null>();
+
+  useEffect(() => {
+    const user = sessionStorage.getItem("access");
+    setUser(user);
+  }, []);
+
   return (
     <>
-      <header className="border-b border-b-border_gray mobile:hidden">
+      <header className="border-b border-b-border_gray mobile:hidden bg-white">
         <div className="container mx-auto">
           <div className="flex justify-between items-center py-4">
             <Link href={"/"}>
@@ -45,15 +52,24 @@ export default function Header() {
                       width={24}
                       height={24}
                       src={"/menu.svg"}
-                      alt={"meni_icon"}
+                      alt={"menu_icon"}
                     />
-                    <Image
-                      onClick={() => setLoginModal(true)}
-                      width={32}
-                      height={32}
-                      src={"/avatar.svg"}
-                      alt={"avatar_icon"}
-                    />
+                    {user === null ? (
+                      <Image
+                        onClick={() => setLoginModal(true)}
+                        width={32}
+                        height={32}
+                        src={"/avatar.svg"}
+                        alt={"avatar_icon"}
+                      />
+                    ) : (
+                      <Link
+                        href={"/account"}
+                        className="bg-black-100  w-[32px] h-[32px] rounded-full justify-center items-center flex overflow-hidden"
+                      >
+                        <p className="text-white text-center">A</p>
+                      </Link>
+                    )}
                   </button>
                 </li>
               </ul>
@@ -67,7 +83,7 @@ export default function Header() {
         setOtpModal={setOtpModal}
       />
       <OTP otpModal={otpModal} setOtpModal={setOtpModal} />
-      <BottomNav></BottomNav>
+      <BottomNav />
     </>
   );
 }
