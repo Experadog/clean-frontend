@@ -135,7 +135,7 @@ export default function Company() {
                     );
                   })}
                 </div>
-                <button className="w-full rounded-[188px] border py-3 text-base text-gray-800 leading-[18px]">
+                <button className="w-full hidden mobile:flex justify-center rounded-[188px] border py-3 text-base text-gray-800 leading-[18px]">
                   Показать номер
                 </button>
               </div>
