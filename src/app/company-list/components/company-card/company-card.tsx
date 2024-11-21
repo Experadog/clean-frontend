@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { CompanyItemType } from "../../types";
 import { useRouter } from "next/navigation";
+import default_image from "../../../../../public/default_background_photo.png";
 
 export default function CompanyCard({
   name,
@@ -16,24 +17,26 @@ export default function CompanyCard({
   return (
     <div
       onClick={() => navigation.push(`company-detail?companyId=${id}`)}
-      className="w-[30%] mb-2 overflow-hidden  justify-between table:self-center  border flex    tablet:w-[49%]  mobile:w-full   flex-col  rounded-2xl  bg-white hover:cursor-pointer"
+      className="max-h-[451px] tablet:h[451px] mobile:h-[451px] justify-between table:self-center  border flex   mobile:w-full   flex-col  rounded-2xl  bg-white hover:cursor-pointer"
       key={id}
     >
-      <div className="relative w-full flex-1">
-        <Image
-          className="rounded-2xl w-[310px] tablet:w[348px] tablet:w-full mobile:w-full h-auto"
-          src={background_photo}
-          width={310}
-          height={152}
-          alt="backgoround"
-          unoptimized
-        />
+      <div
+        className="flex justify-center relative flex-1  pb-16 bg-cover bg-no-repeat bg-center rounded-xl w-[310px] h-auto"
+        style={{
+          backgroundImage: `url(${
+            background_photo === null ? default_image : background_photo
+          })`,
+          borderRadius: 12,
+          height: 152,
+          width: "auto",
+        }}
+      >
         <div className="absolute top-5 right-5 flex">
           <Icon icon={"/favorite_icon.svg"} width={24} height={24} />
         </div>
 
         <Image
-          className="w-[84px] rounded-full h-auto absolute top-[58%] left-[34%] tablet:left-[40%]  tablet:top-[70%] mobile:top-[83%]  mobile:left-[43%] min-mobile:left-[36%] min-mobile:top-[73%]"
+          className="w-[84px] rounded-full h-auto object-cover absolute top-[50%] left-[34%] tablet:left-[40%]  tablet:top-[70%] mobile:top-[83%]  mobile:left-[43%] min-mobile:left-[36%] min-mobile:top-[73%]"
           src={logo}
           alt={"logo"}
           width={84}
@@ -48,7 +51,6 @@ export default function CompanyCard({
               {name}
             </h2>
           </span>
-
           <p className="text-xs text-gray-500 font-normal">
             Выполнено заказов:
             <span className="text-base text-black-100 px-2">22</span>
@@ -58,7 +60,7 @@ export default function CompanyCard({
               return (
                 <Icon
                   key={star}
-                  icon={"/star_in_icon.svg"}
+                  icon={"/star_feedback_in.svg"}
                   width={16}
                   height={16}
                 />
@@ -80,9 +82,6 @@ export default function CompanyCard({
               </button>
             );
           })}
-          {/* <button className="rounded-[100px] text-ellipsis bg-black-100 text-xs px-3 py-2 text-white">
-            Все
-          </button> */}
         </div>
       </div>
       <button className="rounded-[188px] mx-4 mb-4 border text-base font-medium bg-sky-600 text-blue-200 px-5 py-2">

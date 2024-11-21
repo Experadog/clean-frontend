@@ -61,7 +61,7 @@ export default function SearchCompanyForm() {
             />
           </div>
           <div className="flex  justify-end tablet:justify-center px-4 mobile:px-2">
-            <button className=" w-12 h-12 mobile:w-8 mobile:h-8 bg-blue mobile:bg-sky rounded-full flex items-center justify-center">
+            <button className=" w-12 h-12 mobile:w-8 mobile:h-8 bg-blue-100 mobile:bg-sky rounded-full flex items-center justify-center">
               <Image
                 width={20}
                 height={20}
