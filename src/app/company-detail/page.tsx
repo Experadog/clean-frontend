@@ -105,35 +105,40 @@ export default function Company() {
                 })}
                 <p className="px-2 text-base  font-normal">{"(0 отзывов)"}</p>
               </span>
-              <div className="flex flex-row justify-between items-center mobile:flex-col mobile:justify-start mobile:items-start">
-                <span className="text-base text-gray-700 font-normal flex items-center p-0 mobile: flex-row">
-                  <Icon icon={"/location_icon.svg"} width={24} height={24} />
-                  <p className="px-2">{detailCompany?.address}</p>
-                  <p className="px-2 text-sky-100 hover:cursor-pointer">
-                    На карте
-                  </p>
-                </span>
-                <div className="flex flex-row items-center justify-between gap-2 mobile:py-5">
-                  {activeSocials?.map((item) => {
-                    const isActive = social_network
-                      .map((link: SocialNetwork) => link.social_network)
-                      .includes(item.icon);
-                    return (
-                      <button
-                        disabled={!isActive}
-                        className={`rounded-full w-9 h-9  ${
-                          isActive ? "bg-sky-100" : "bg-black-100 opacity-50"
-                        }  flex  items-center justify-center`}
-                        key={item?.icon}
-                      >
-                        <Icon
-                          icon={`/${item.icon}.svg`}
-                          width={item.w}
-                          height={item.h}
-                        />
-                      </button>
-                    );
-                  })}
+              <div className="flex flex-row justify-between items-center  mobile:flex-col mobile:justify-start mobile:items-start">
+                <div className="flex justify-between flex-row mobile:flex-col  w-full">
+                  <div
+                    className="text-base  
+                 text-gray-700 font-normal flex items-center p-0 mobile: flex-row"
+                  >
+                    <Icon icon={"/location_icon.svg"} width={24} height={24} />
+                    <p className="px-2">{detailCompany?.address}</p>
+                    <p className="px-2 text-sky-100 hover:cursor-pointer">
+                      На карте
+                    </p>
+                  </div>
+                  <div className="flex flex-row items-center justify-between gap-2 mobile:py-5 mobile:justify-start">
+                    {activeSocials?.map((item) => {
+                      const isActive = social_network
+                        .map((link: SocialNetwork) => link.social_network)
+                        .includes(item.icon);
+                      return (
+                        <button
+                          disabled={!isActive}
+                          className={`rounded-full w-9 h-9  ${
+                            isActive ? "bg-sky-100" : "bg-black-100 opacity-50"
+                          }  flex  items-center justify-center`}
+                          key={item?.icon}
+                        >
+                          <Icon
+                            icon={`/${item.icon}.svg`}
+                            width={item.w}
+                            height={item.h}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
                 <button className="w-full hidden mobile:flex justify-center rounded-[188px] border py-3 text-base text-gray-800 leading-[18px]">
                   Показать номер
