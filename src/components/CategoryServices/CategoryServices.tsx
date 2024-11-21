@@ -76,7 +76,7 @@ export default function CategoryServices() {
             768: {
               slidesPerView: 4,
             },
-            924: { slidesPerView: 6 },
+            900: { slidesPerView: 6 },
             1440: {
               slidesPerView: 12,
             },
@@ -101,8 +101,9 @@ export default function CategoryServices() {
                   alt="icon"
                   width={44}
                   height={44}
-                  className="p-1"
+                  className="p-1 h-11 w-11 mobile:w-6 mobile:h-6"
                   unoptimized
+                  loading="lazy"
                 />
                 <p className="text-center text-xs">{item.name_ru}</p>
               </SwiperSlide>

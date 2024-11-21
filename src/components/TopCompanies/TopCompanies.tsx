@@ -1,0 +1,103 @@
+"use client";
+import { api } from "@/app/axios";
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
+import Icon from "../UI/icon/icon";
+import { CompanyItemType } from "@/app/company-list/types";
+import { useRouter } from "next/navigation";
+
+export default function TopCompanies() {
+  const [topCompanies, setTopCompanies] = useState([]);
+  const [error, setError] = useState(null);
+  const [stars] = useState([1, 2, 3, 4, 5]);
+  const navigation = useRouter();
+
+  useEffect(() => {
+    api
+      .get("/pages/main/")
+      .then((res) => {
+        setTopCompanies(res.data.results);
+      })
+      .catch((e) => {
+        setError(e);
+      });
+  }, []);
+
+  if (error) return null;
+
+  return (
+    <div className="container">
+      <div className="item-center flex justify-center mt-40 mobile:mt-12">
+        <h2 className="text-[32px] font-medium text-black-100 text-center mobile:text-2xl">
+          Топ клиниговые компании вокуруг вас
+        </h2>
+      </div>
+      <div className="mt-14 flex-row flex flex-wrap">
+        {topCompanies.map((main: { companies: CompanyItemType[] }) =>
+          main.companies?.map((company: CompanyItemType) => {
+            return (
+              <div
+                onClick={() =>
+                  navigation.push(`/company-detail?companyId=${company.id}`)
+                }
+                className="bg rounded-2xl w-1/4 tablet:w-2/4  mobile:w-full border hover:cursor-pointer"
+                key={company.id}
+              >
+                <div
+                  className=" flex justify-center relative flex-1 pb-16 bg-cover bg-no-repeat bg-center rounded-xl w-full h-[158px]"
+                  style={{
+                    backgroundImage: `url(${company.background_photo})`,
+                    borderRadius: 12,
+                  }}
+                >
+                  <Image
+                    className="rounded-full bg-cover absolute top-[73%]"
+                    src={company.logo}
+                    alt={"logo"}
+                    width={84}
+                    height={84}
+                  />
+                </div>
+                <div className="flex flex-col items-center justify-center mt-12">
+                  <h2 className="text-base px-3 text-center font-medium">
+                    {company.name}
+                  </h2>
+                  <p className="text-xs text-gray-500 font-normal">
+                    Выполнено заказов:
+                    <span className="text-base text-black-100 px-3">0</span>
+                  </p>
+                  <span className="text-base opacity-55 flex flex-row font-normal">
+                    {stars.map((star) => {
+                      return (
+                        <Icon
+                          key={star}
+                          icon={"/star_feedback_in.svg"}
+                          width={16}
+                          height={16}
+                        />
+                      );
+                    })}
+                    0 отзывов
+                  </span>
+                </div>
+                <div className="gap-2 flex flex-wrap scroll-smooth p-3 justify-center">
+                  {company.services.slice(0, 4).map((service) => {
+                    return (
+                      <button
+                        title={service}
+                        key={service}
+                        className="rounded-[100px] whitespace-nowrap overflow-hidden  truncate text-ellipsis bg-gray-600 text-xs px-3 py-2"
+                      >
+                        {service}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}

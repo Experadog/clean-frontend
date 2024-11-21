@@ -8,6 +8,7 @@ const config: Config = {
   ],
   theme: {
     screens: {
+      'desktop': {'max': '1440px'},
       'tablet': {'max': '900px'},
       'mobile': {'max': '769px'},
       'min-mobile': {'max': '375px'},

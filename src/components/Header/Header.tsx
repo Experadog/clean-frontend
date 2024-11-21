@@ -46,31 +46,43 @@ export default function Header() {
                     <option className="bg-white">Бишкек</option>
                   </select>
                 </li>
-                <li className="px-2">
-                  <button className="border border-border_gray rounded-full flex justify-center px-2 py-3 gap-2">
-                    <Image
-                      width={24}
-                      height={24}
-                      src={"/menu.svg"}
-                      alt={"menu_icon"}
-                    />
-                    {user === null ? (
+                <li className="flex items-center justify-center px-2">
+                  {user ? (
+                    <button className="border border-border_gray rounded-full flex justify-center px-2 py-3 gap-2">
                       <Image
-                        onClick={() => setLoginModal(true)}
-                        width={32}
-                        height={32}
-                        src={"/avatar.svg"}
-                        alt={"avatar_icon"}
+                        width={24}
+                        height={24}
+                        src={"/menu.svg"}
+                        alt={"menu_icon"}
                       />
-                    ) : (
+
                       <Link
                         href={"/account"}
                         className="bg-black-100  w-[32px] h-[32px] rounded-full justify-center items-center flex overflow-hidden"
                       >
                         <p className="text-white text-center">A</p>
                       </Link>
-                    )}
-                  </button>
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => setLoginModal(true)}
+                      className="border border-border_gray rounded-full flex justify-center px-2 py-3 gap-2"
+                    >
+                      <Image
+                        width={24}
+                        height={24}
+                        src={"/menu.svg"}
+                        alt={"menu_icon"}
+                      />
+
+                      <Image
+                        width={32}
+                        height={32}
+                        src={"/avatar.svg"}
+                        alt={"avatar_icon"}
+                      />
+                    </button>
+                  )}
                 </li>
               </ul>
             </nav>

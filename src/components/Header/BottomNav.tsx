@@ -4,7 +4,6 @@ import { usePathname, useRouter } from "next/navigation";
 
 export default function BottomNav() {
   const pathname = usePathname();
-  console.log(pathname);
   const router = useRouter();
   console.log(router);
   const navArray = [
@@ -26,7 +25,7 @@ export default function BottomNav() {
     {
       name: "Аккаунт",
       icon: "/user_icon.svg",
-      path: "/account",
+      path: "/account/my-orders",
     },
   ];
   return (
@@ -34,7 +33,7 @@ export default function BottomNav() {
       {navArray.map((item, key) => (
         <div
           className={`px-3 rounded-full ${
-            pathname === item.path ? "bg-blue" : "bg-white"
+            pathname === item.path ? "bg-blue-100" : "bg-white"
           } w-[44px] h-[44px] items-center justify-center flex flex-col`}
           key={key}
         >
