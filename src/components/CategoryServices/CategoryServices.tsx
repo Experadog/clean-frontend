@@ -104,7 +104,6 @@ export default function CategoryServices() {
                   className="p-1 h-11 w-11 mobile:w-6 mobile:h-6"
                   unoptimized
                   loading="lazy"
-                  style={{ height: 11 }}
                 />
                 <p className="text-center text-xs">{item.name_ru}</p>
               </SwiperSlide>
