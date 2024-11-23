@@ -7,10 +7,36 @@ export type DetailCompany = {
     address: string;
     social_network: [];
     background_photo: string | StaticImageData;
+    equipment: []
 }
 
 export type SocialNetwork = {
     link: string;
     social_network: string;
     id: number
+}
+
+export type ServiceItemType = {
+    service: string
+    id: number
+    price: number
+}
+
+export type GalleryItemType = {
+    id: number;
+    after_photo: string;
+    before_photo: string;
+}
+
+export type WorkTimesItemType = {
+    id: number,
+    day: string,
+    is_closed: boolean,
+    start_time: string,
+    end_time: string
+}
+
+export type EmployersType= {
+    id: number,
+    first_name: string,
 }

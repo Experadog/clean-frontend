@@ -1,0 +1,91 @@
+import { useQuery } from "@tanstack/react-query";
+import React from "react";
+import { getEmployersCompany } from "../api/api";
+import Image from "next/image";
+import Icon from "@/components/UI/icon/icon";
+import { EmployersType } from "../types";
+
+export default function Employers({ companyId }: { companyId: number }) {
+  const { data } = useQuery({
+    queryKey: ["employers"],
+    queryFn: () => getEmployersCompany(companyId),
+    select: (data) => data.data,
+  });
+  return (
+    <div className="wrapper mx-auto">
+      <div className="border rounded-2xl p-6 mb-7" id="gallery">
+        <div className="flex justify-between items-center">
+          <h2 className="text-2xl font-semibold leading-[32px]">
+            Топ сотрудники месяца
+          </h2>
+          <button className="border flex mobile:hidden border-black-600 rounded-[100px] px-3 py-2">
+            Посмотреть все
+          </button>
+        </div>
+
+        <div
+          className="flex mr-6 mt-5 mb-5  snap-x"
+          style={{
+            overflow: "auto",
+            width: "100%",
+            scrollbarWidth: "none",
+            msOverflowStyle: "none",
+          }}
+        >
+          {new Array(4)
+            .fill(null)
+            .map(() => ({ ...data?.results[0] }))
+            .map((employers: EmployersType) => {
+              return (
+                <div
+                  className="w-[239px] py-3 h-[231px] mr-4 last:m-0  flex-col gap-4 items-center  rounded-2xl bg-sky-700"
+                  key={employers.id}
+                >
+                  <div className="w-[239px] h-auto gap-4 justify-around flex flex-col items-center">
+                    <Image
+                      className="bg-white rounded-[100px]"
+                      width={84}
+                      height={84}
+                      alt="logo"
+                      src={"/employer_default.png"}
+                      loading="lazy"
+                      unoptimized
+                    />
+                    <p className="text-base font-semibold leading-5 text-black-100">
+                      {employers.first_name}
+                    </p>
+                    <div className="flex flex-row items-center justify-between">
+                      <span className="flex flex-row font-normal text-[#222222]">
+                        <Icon
+                          icon={"/star_user_icon.svg"}
+                          width={20}
+                          height={20}
+                        />
+                        <p className="px-1">4.90</p>
+                      </span>
+                      <span className="px-1">|</span>
+                      <span className="flex flex-row">
+                        <p>366</p>
+                        <p className="px-2">Уборок</p>
+                      </span>
+                    </div>
+                    <button className="flex text-black-800 flex-row items-center justify-center bg-transparent">
+                      <span>Подробнее</span>
+                      <Icon
+                        icon={"/arrow_right.svg"}
+                        width={24}
+                        height={24}
+                      ></Icon>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+        </div>
+        <button className="hidden justify-center mobile:flex w-full border border-black-600 rounded-[100px] px-3 py-2">
+          Посмотреть все
+        </button>
+      </div>
+    </div>
+  );
+}

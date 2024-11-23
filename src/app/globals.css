@@ -14,9 +14,23 @@
   }
 }
 
+@layer components {
+  .wrapper {
+    max-width: 1090px;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
 body {
   color: var(--foreground);
   background: var(--background);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body::-webkit-scrollbar {
+  display: none;
 }
 
 .swiper-container {
@@ -24,7 +38,7 @@ body {
   position: relative;
 }
 .swiper-container .swiper {
-  margin: 0 40px;
+  margin: 0 0;
 }
 
 @media screen and (max-width: 769px) {

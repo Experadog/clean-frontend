@@ -13,11 +13,12 @@ type CategoryItemType = {
   id: number;
   icon: string;
   name_ru: string | null;
+  children?: [];
 };
 
 export default function CategoryServices() {
   const navigation = useRouter();
-  const [services, serServices] = useState([]);
+  const [services, serServices] = useState<CategoryItemType[]>([]);
   const prevRef = useRef(null);
   const nextRef = useRef(null);
 
@@ -31,6 +32,31 @@ export default function CategoryServices() {
         console.log(e);
       });
   }, []);
+
+  const result = services.reduce<CategoryItemType[]>(
+    (acc, item: CategoryItemType) => {
+      const category: CategoryItemType = {
+        name_ru: item.name_ru,
+        icon: item.icon,
+        id: item.id,
+        children: item.children,
+      };
+      acc.push(category);
+      if (item.children && item.children.length > 0) {
+        item.children.forEach((child: CategoryItemType) => {
+          acc.push({
+            name_ru: child.name_ru,
+            icon: child.icon,
+            id: child.id,
+            children: child.children,
+          });
+        });
+      }
+
+      return acc;
+    },
+    []
+  );
 
   return (
     <div className="container mx-auto">
@@ -87,11 +113,12 @@ export default function CategoryServices() {
             });
           }}
         >
-          {services?.map((item: CategoryItemType) => {
+          {result?.map((item: CategoryItemType) => {
             return (
               <SwiperSlide
+                style={{ width: 95 }}
                 key={item.id}
-                className="hover:cursor-pointer items-center"
+                className="hover:cursor-pointer items-center hover:border"
                 onClick={() =>
                   navigation.push(`/company-list?category=${item.id}`)
                 }
@@ -114,7 +141,7 @@ export default function CategoryServices() {
           ref={prevRef}
           id="nav-button"
           style={{
-            left: "10px",
+            left: "-3px",
             display: "none",
           }}
           className="border rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center tablet::hidden flex"
@@ -125,7 +152,7 @@ export default function CategoryServices() {
           id="nav-button"
           ref={nextRef}
           style={{
-            right: "10px",
+            right: "-3px",
           }}
           className="border rounded-full  border-gray-300 w-[27px] h-[27px] justify-center  flex tablet:hidden"
         >
