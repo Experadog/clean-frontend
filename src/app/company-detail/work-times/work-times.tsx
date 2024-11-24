@@ -30,7 +30,7 @@ export default function WorkTimes({ companyId }: { companyId: number }) {
 
   return (
     <div className="wrapper mx-auto">
-      <div className="border rounded-2xl p-6 mb-7" id="service">
+      <div className="border rounded-2xl p-6 mb-7" id="work-times">
         <div className="flex justify-between items-center">
           <h2 className="text-2xl font-semibold leading-[32px]">Часы работы</h2>
         </div>
