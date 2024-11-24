@@ -1,11 +1,9 @@
 import React from "react";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 export default function BottomNav() {
   const pathname = usePathname();
-  const router = useRouter();
-  console.log(router);
   const navArray = [
     {
       name: "Главная",

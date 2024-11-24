@@ -3,14 +3,20 @@ import React, { useEffect, useState } from "react";
 import { api } from "../axios";
 import Image from "next/image";
 import Icon from "@/components/UI/icon/icon";
-import { activeSocials, links } from "./utils";
-import { useSearchParams } from "next/navigation";
+import { NAVIGATION_COMPANY, activeSocials } from "./utils";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { DetailCompany, SocialNetwork } from "./types";
+import Services from "./services/services";
+import Tools from "./tools/tools";
+import DEFAULT_BACKGROUND from "../../../public/DEFAULT_BACKGROUND.png";
+import WorkTimes from "./work-times/work-times";
+import Employers from "./employers/employers";
 
 export default function Company() {
   const searchParams = useSearchParams();
-  const companyId = searchParams.get("companyId");
+  const companyId = Number(searchParams.get("companyId"));
+  const router = useRouter();
 
   const [detailCompany, setCompany] = useState<DetailCompany>();
   const [social_network, setNetWork] = useState<SocialNetwork[]>([]);
@@ -54,24 +60,29 @@ export default function Company() {
           </button>
         </nav>
       </div>
-      <div className="container mx-auto mobile:px-0">
+      <div className="wrapper mx-auto mobile:px-0">
         <div className="rounded-t-[16px] bg-white ">
           <div
             className="relative bg-contain flex items-center justify-start mobile:h-[299px] rounded-t-[16px] mobile:rounded-none"
             style={{
-              backgroundImage: `url(${detailCompany?.background_photo})`,
+              backgroundImage: `url(${
+                detailCompany?.background_photo || DEFAULT_BACKGROUND
+              })`,
               height: 255,
               width: "auto",
             }}
           >
-            <Image
-              width={156}
-              height={156}
-              src={detailCompany?.logo as never}
-              alt="logo"
-              unoptimized
-              className="rounded-full border absolute mx-5 top-[67%]"
-            />
+            <div className="rounded-full w-[156px] h-[156px] border-[4px] border-white bg-white absolute mx-5 top-[67%] flex justify-center items-center">
+              <Image
+                width={156}
+                height={156}
+                src={detailCompany?.logo as never}
+                alt="logo"
+                unoptimized
+                className="rounded-full"
+                loading="lazy"
+              />
+            </div>
           </div>
           <div className="p-8 mobile:mt-14">
             <div className="gap-2 flex-row flex justify-end mobile:hidden">
@@ -120,10 +131,14 @@ export default function Company() {
                   <div className="flex flex-row items-center justify-between gap-2 mobile:py-5 mobile:justify-start">
                     {activeSocials?.map((item) => {
                       const isActive = social_network
-                        .map((link: SocialNetwork) => link.social_network)
+                        .map(
+                          (social_network_item: SocialNetwork) =>
+                            social_network_item.social_network
+                        )
                         .includes(item.icon);
                       return (
                         <button
+                          onClick={() => router.push(`/${item.link}`)}
                           disabled={!isActive}
                           className={`rounded-full w-9 h-9  ${
                             isActive ? "bg-sky-100" : "bg-black-100 opacity-50"
@@ -146,20 +161,24 @@ export default function Company() {
               </div>
             </div>
           </div>
-          <nav className="border-t py-3 px-4 overflow-y-auto">
+          <nav className="border-t py-5 px-4 overflow-y-auto">
             <ul className="flex flex-row justify-between snap-proximity snap-x ">
-              {links.map((link) => (
+              {NAVIGATION_COMPANY.map((nav) => (
                 <li
-                  key={link}
+                  key={nav.id}
                   className="text-base m-0 p-0 text-black-100 font-normal leading-5 px-3 py-1 flex-shrink-0 flex-grow-0   border-sky-300 rounded-b-lg hover:font-semibold"
                 >
-                  {link}
+                  <a href={"#" + nav.link}>{nav.name}</a>
                 </li>
               ))}
             </ul>
           </nav>
         </div>
       </div>
+      <Services companyId={companyId} />
+      <Tools tools={detailCompany?.equipment} />
+      <WorkTimes companyId={companyId} />
+      <Employers companyId={companyId} />
     </>
   );
 }

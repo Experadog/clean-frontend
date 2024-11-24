@@ -12,13 +12,14 @@ const config: Config = {
       'tablet': {'max': '900px'},
       'mobile': {'max': '769px'},
       'min-mobile': {'max': '375px'},
-      'container':'1312px' 
+      'container':'1312px',
     },
     extend: {
       colors: {
         background: "rgba(245, 245, 245, 1)",
         foreground: "var(--foreground)",
         white: "rgba(255, 255, 255, 1)",
+        footer: "#F9FAFB",
         border_gray: "rgba(229, 231, 235, 1)",
         blue: {
           100: "rgba(0, 86, 205, 1)",
@@ -34,14 +35,18 @@ const config: Config = {
           600: "rgba(246, 246, 246, 1)",
           700: "rgba(86, 100, 112, 1)",
           800: "rgba(79, 96, 113, 1)",
-          900: "rgba(211, 216, 221, 1)"
+          900: "rgba(211, 216, 221, 1)",
         },
         gray_200: "rgba(229, 231, 235, 1)",
         black: {
           100: "rgba(0, 0, 0, 1)",
           200: "rgba(28, 28, 28, 1)",
           300: "rgba(107, 114, 128, 1)",
-          400: "rgba(96, 95, 95, 1)"
+          400: "rgba(96, 95, 95, 1)",
+          500: "rgba(240, 240, 240, 1)",
+          600: "rgba(118, 126, 140, 1)",
+          700: "rgba(75, 85, 99, 1)",
+          800: "rgba(79, 79, 79, 1)"
         },
         border_input: "rgba(102, 102, 102, 0.35)",
         disabled: "rgba(17, 17, 17, 1)",
@@ -52,11 +57,17 @@ const config: Config = {
           300: "rgba(29, 161, 242, 1)",
           400: "rgba(47, 128, 237, 0.1)",
           500: "rgba(47, 128, 237, 1)",
-          600: "rgba(218, 234, 255, 1)"
-          
+          600: "rgba(218, 234, 255, 1)",
+          700: "rgba(243, 246, 251, 1)"
         },
         silver: {
           100: "rgba(117, 117, 117, 1)"
+        },
+        yellow: {
+          100: "rgba(225, 175, 76, 1)"
+        },
+        rose: {
+          100: "rgba(255, 88, 118, 1)"
         }
         
       
@@ -64,15 +75,15 @@ const config: Config = {
       dropShadow: {
         "1xl": "0 18px 18px rgba(72, 101, 128, 0.18)",
         "bottom-nav": "0px -4px 20px 0px rgba(0, 0, 0, 0.1)"
-
       },
       container: {
         center:true,
         padding: '1rem'
       },
-      backgroundImage:{
-        "bg-company": "url('/images/background_image.png)",
-      }
+      maxWidth: {
+        'wrapper': '1090px',
+      },
+      wrapper: {}
     },
   },
   plugins: [
