@@ -10,10 +10,10 @@ export default function Modal({
   setIsVisible,
   children,
 }: ModalType) {
-  if (!isVisible) return;
+  if (!isVisible) return null;
   return (
     <div className="w-full h-full absolute top-0 backdrop-brightness-75 backdrop-blur-md flex justify-center items-center z-10">
-      <div className="relative min-w-[406px] mobile:min-w-0 bg-white rounded-[24px] flex flex-col justify-center   tablet:w-full tablet:h-full tablet:rounded-none items-center shadow px-8 py-6">
+      <div className="relative max-w-[406px] tablet:max-w-full bg-white rounded-[24px] flex flex-col justify-center   tablet:w-full tablet:h-full tablet:rounded-none items-center shadow px-8 py-6">
         <button
           className="absolute right-5 top-5"
           onClick={() => setIsVisible(false)}
