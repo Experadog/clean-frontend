@@ -3,8 +3,12 @@ import Image from "next/image";
 
 type WelcomeType = {
   handleNext: () => void;
+  setRegistrationModal: (val: boolean) => void;
 };
-export default function Welcome({ handleNext }: WelcomeType) {
+export default function Welcome({
+  handleNext,
+  setRegistrationModal,
+}: WelcomeType) {
   return (
     <div className="flex flex-col items-center">
       <Image src={"./logo_icon.svg"} width={190} height={165} alt="picture" />
@@ -19,7 +23,10 @@ export default function Welcome({ handleNext }: WelcomeType) {
         >
           Войти
         </button>
-        <button className="bg-white text-black-100 text-lg rounded-[40px] border border-bg-black w-full py-3">
+        <button
+          onClick={() => setRegistrationModal(true)}
+          className="bg-white text-black-100 text-lg rounded-[40px] border border-bg-black w-full py-3"
+        >
           Создать аккаунт
         </button>
       </div>

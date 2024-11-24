@@ -8,11 +8,13 @@ type LoginType = {
   loginModal: boolean;
   setLoginModal: (val: boolean) => void;
   setOtpModal: (val: boolean) => void;
+  setRegistrationModal: (val: boolean) => void;
 };
 export default function Login({
   loginModal,
   setLoginModal,
   setOtpModal,
+  setRegistrationModal,
 }: LoginType) {
   const [loginStep, setLoginStep] = useState(1);
 
@@ -25,13 +27,23 @@ export default function Login({
   const loginContent = () => {
     switch (loginStep) {
       case 1:
-        return <Welcome handleNext={handleNext} />;
+        return (
+          <Welcome
+            handleNext={handleNext}
+            setRegistrationModal={setRegistrationModal}
+          />
+        );
       case 2:
         return (
           <SignIn setOtpModal={setOtpModal} setLoginModal={setLoginModal} />
         );
       default:
-        return <Welcome handleNext={handleNext} />;
+        return (
+          <Welcome
+            handleNext={handleNext}
+            setRegistrationModal={setRegistrationModal}
+          />
+        );
     }
   };
 

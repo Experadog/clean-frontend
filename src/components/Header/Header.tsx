@@ -5,9 +5,12 @@ import { useEffect, useState } from "react";
 import OTP from "../OTP";
 import Link from "next/link";
 import BottomNav from "./BottomNav";
+import Registration from "../Registration/Registration";
+import Icon from "../UI/icon/icon";
 
 export default function Header() {
   const [loginModal, setLoginModal] = useState(false);
+  const [registrationModal, setRegistrationModal] = useState(false);
   const [otpModal, setOtpModal] = useState(false);
   const [user, setUser] = useState<string | null>();
 
@@ -15,6 +18,11 @@ export default function Header() {
     const user = sessionStorage.getItem("access");
     setUser(user);
   }, []);
+
+  const onRegistrationUser = () => {
+    setLoginModal(false);
+    setRegistrationModal(true);
+  };
 
   return (
     <>
@@ -42,11 +50,12 @@ export default function Header() {
                   <p className="px-2">Рус</p>
                 </li>
                 <li className="flex align-center px-2">
-                  <select className="rounded bg-white">
-                    <option className="bg-white">Бишкек</option>
-                  </select>
+                  <button className="flex flex-row items-center gap-4">
+                    <span>Бишкек</span>
+                    <Icon icon={"/bottom_icon.svg"} width={24} height={24} />
+                  </button>
                 </li>
-                <li className="flex items-center justify-center px-2">
+                <li className="flex items-center justify-center ml-6 px-2">
                   {user ? (
                     <button className="border border-border_gray rounded-full flex justify-center px-2 py-3 gap-2">
                       <Image
@@ -93,9 +102,15 @@ export default function Header() {
         loginModal={loginModal}
         setLoginModal={setLoginModal}
         setOtpModal={setOtpModal}
+        setRegistrationModal={onRegistrationUser}
       />
       <OTP otpModal={otpModal} setOtpModal={setOtpModal} />
       <BottomNav />
+      <Registration
+        isVisible={registrationModal}
+        setIsVisible={setRegistrationModal}
+        setOtp={setOtpModal}
+      />
     </>
   );
 }

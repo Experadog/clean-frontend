@@ -36,6 +36,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
       })
       .then(() => {
         setOtpModal(true);
+        localStorage.removeItem("phoneNumber");
       })
       .catch((e) => {
         console.log(e);
@@ -115,7 +116,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
             Войти
           </button>
           <div className="flex justify-center items-center">
-            <span
+            <button
               className="text-base"
               onClick={() =>
                 onResendPhoneNumber(
@@ -124,7 +125,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
               }
             >
               Отправить код снова
-            </span>
+            </button>
             <span className="text-blue px-2">00:20</span>
           </div>
         </form>
