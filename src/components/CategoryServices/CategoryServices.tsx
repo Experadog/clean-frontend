@@ -8,13 +8,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { useRouter } from "next/navigation";
-
-type CategoryItemType = {
-  id: number;
-  icon: string;
-  name_ru: string | null;
-  children?: [];
-};
+import { CategoryItemType } from "@/app/types";
 
 export default function CategoryServices() {
   const navigation = useRouter();
