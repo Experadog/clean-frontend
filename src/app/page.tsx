@@ -1,3 +1,4 @@
+import AllServices from "@/components/AllServices/AllServices";
 import CategoryServices from "@/components/CategoryServices/CategoryServices";
 import HowItIsWork from "@/components/HowItsWork/HowItIsWork";
 import SearchCompanyForm from "@/components/SearchCompanyForm/SearchCompanyForm";
@@ -12,6 +13,7 @@ export default function Home() {
       <CategoryServices />
       <TopCompanies />
       <HowItIsWork />
+      <AllServices />
     </>
   );
 }

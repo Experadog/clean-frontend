@@ -1,0 +1,73 @@
+"use client";
+import { Raleway } from "next/font/google";
+import { api } from "@/app/axios";
+import { useQuery } from "@tanstack/react-query";
+import React from "react";
+import Image from "next/image";
+import Icon from "../UI/icon/icon";
+import { AllServiceType } from "@/app/types";
+
+const raleway = Raleway({
+  variable: "--font-raleway",
+  subsets: ["cyrillic"],
+});
+
+export default function AllServices() {
+  const { data } = useQuery({
+    queryKey: [],
+    queryFn: () => api.get("/directories/services-all/"),
+    select: (data) => data.data,
+  });
+
+  return (
+    <div className="container">
+      <div className="pt-[100px]">
+        <div className="flex flex-row items-center justify-between">
+          <div className="flex flex-col gap-[15px]">
+            <h2 className="text-[40px] font-semibold leading-[52px]">
+              Другие клининговые услуги
+            </h2>
+            <p className="text-base text-black-900">
+              Наша компания предоставляет полный спектр услуг в сфере клининга{" "}
+            </p>
+          </div>
+          <button className="border flex justify-center items-center gap-2   border-black-600 rounded-[200px] px-6 py-4">
+            <p className="text-lg  leading-6"> Посмотреть все</p>
+            <Icon icon={"/arrow_right.svg"} width={24} height={24}></Icon>
+          </button>
+        </div>
+        <div className="grid grid-cols-6  gap-6 pt-10 tablet:grid-cols-3 mobile:grid-cols-2">
+          {data?.results.map((service: AllServiceType, key: number) => {
+            return (
+              <div
+                key={key}
+                className="flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-center rounded-xl"
+              >
+                <Image
+                  src={service.icon}
+                  alt="icon"
+                  width={56}
+                  height={56}
+                  className="p-1 h-[56px] w-[56px] mobile:w-6 mobile:h-6"
+                  unoptimized
+                  loading="lazy"
+                />
+                <h4 className="text-base text-center font-semibold leading-[20.8px]">
+                  {service.name_ru}
+                </h4>
+                <span
+                  className={`flex justify-between text-[#7B7B7B] ${raleway.variable}`}
+                >
+                  <p>от</p>
+                  <p className="px-1">{service.min_price}</p>
+                  <p>до</p>
+                  <p className="px-1 text-[#7B7B7B]">{service.max_price}</p>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
