@@ -15,3 +15,7 @@ export async function getWorkTimesCompany(id:number) {
 export async function getEmployersCompany(id:number) {
     return await api.get(`/companies/${id}/employees/`)
 }
+
+export async function getFaqsCompany(id:number) {
+    return await  api.get(`/companies/${id}/faqs/`)
+}

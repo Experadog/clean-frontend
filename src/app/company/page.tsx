@@ -12,6 +12,7 @@ import Tools from "./tools/tools";
 import DEFAULT_BACKGROUND from "../../../public/DEFAULT_BACKGROUND.png";
 import WorkTimes from "./work-times/work-times";
 import Employers from "./employers/employers";
+import Faqs from "./faqs/page";
 
 export default function Company() {
   const searchParams = useSearchParams();
@@ -179,6 +180,7 @@ export default function Company() {
       <Tools tools={detailCompany?.equipment} />
       <WorkTimes companyId={companyId} />
       <Employers companyId={companyId} />
+      <Faqs companyId={companyId} />
     </>
   );
 }

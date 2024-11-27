@@ -33,6 +33,7 @@ export default function TopCompanies() {
         </h2>
       </div>
       <div className="mt-14 flex-row justify-center flex flex-wrap gap-5 mobile:hidden">
+      <div className="mt-14 flex-row justify-center flex flex-wrap gap-5 mobile:hidden">
         {topCompanies.map((main: { companies: CompanyItemType[] }) =>
           new Array(10)
             .fill(null)
@@ -41,7 +42,7 @@ export default function TopCompanies() {
               return (
                 <div
                   onClick={() =>
-                    navigation.push(`/company-detail?companyId=${company.id}`)
+                    navigation.push(`/company?companyId=${company.id}`)
                   }
                   className="bg rounded-2xl w-[23%] first:ml-[5px]  tablet:w-[47%] mobile:w-full border hover:cursor-pointer"
                   key={company.id}
