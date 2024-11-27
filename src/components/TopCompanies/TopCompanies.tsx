@@ -33,7 +33,6 @@ export default function TopCompanies() {
         </h2>
       </div>
       <div className="mt-14 flex-row justify-center flex flex-wrap gap-5 mobile:hidden">
-      <div className="mt-14 flex-row justify-center flex flex-wrap gap-5 mobile:hidden">
         {topCompanies.map((main: { companies: CompanyItemType[] }) =>
           new Array(10)
             .fill(null)
