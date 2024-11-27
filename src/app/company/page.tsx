@@ -12,7 +12,7 @@ import Tools from "./tools/tools";
 import DEFAULT_BACKGROUND from "../../../public/DEFAULT_BACKGROUND.png";
 import WorkTimes from "./work-times/work-times";
 import Employers from "./employers/employers";
-import Faqs from "./faqs/page";
+import Faqs from "./faqs/Faqs";
 
 export default function Company() {
   const searchParams = useSearchParams();
