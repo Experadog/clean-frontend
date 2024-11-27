@@ -5,21 +5,31 @@ export default function Footer() {
   return (
     <footer className="flex flex-col mt-10 bg-footer">
       <div className="container">
-        <div className="flex flex-row justify-between pt-10 pb-10 mobile:flex-col gap-5">
+        <div className="flex flex-row justify-between pt-[64px] pb-10 mobile:flex-col gap-6">
           <ul className="flex flex-col gap-3">
-            <h2 className="text-base text-black-100 font-medium">Компания</h2>
-            <li className="text-sm text-gray-700">Logo</li>
+            <h2 className="text-base text-black-100 font-medium">Поддепжка</h2>
+            <li className="text-sm text-gray-700">Help Center</li>
+            <li className="text-sm text-gray-700">Safety information</li>
+            <li className="text-sm text-gray-700">Cancellation options</li>
+            <li className="text-sm text-gray-700">Our COVID-19 Response</li>
           </ul>
           <ul className="flex flex-col gap-3">
-            <h2 className="text-base text-black-100 font-medium">Компания</h2>
-            <li className="text-sm text-gray-700">Услуги</li>
-            <li className="text-sm text-gray-700">Вопросы</li>
+            <h2 className="text-base text-black-100 font-medium">Community</h2>
+            <li className="text-sm text-gray-700">
+              Airbnb.org: disaster relief housing
+            </li>
+            <li className="text-sm text-gray-700">Support: Afghan refugees</li>
+            <li className="text-sm text-gray-700">
+              Celebrating diversity & belonging
+            </li>
+            <li className="text-sm text-gray-700">Combating discriminatino</li>
           </ul>
           <ul className="flex flex-col gap-3">
-            <h2 className="text-base text-black-100 font-medium">Контакты</h2>
-            <li className="text-sm text-gray-700">+996 777-090-098</li>
-            <li className="text-sm text-gray-700">clenaingcompany@gmail.com</li>
-            <li className="text-sm text-gray-700">на карте</li>
+            <h2 className="text-base text-black-100 font-medium">About</h2>
+            <li className="text-sm text-gray-700">Newsroom</li>
+            <li className="text-sm text-gray-700">Learn about new features</li>
+            <li className="text-sm text-gray-700">Letter from our founders</li>
+            <li className="text-sm text-gray-700">Careers</li>
           </ul>
         </div>
 
