@@ -32,7 +32,7 @@ export default function TopCompanies() {
           Топ клиниговые компании вокуруг вас
         </h2>
       </div>
-      <div className="mt-14 flex-row justify-center flex flex-wrap gap-5">
+      <div className="mt-14 flex-row justify-center flex flex-wrap gap-5 mobile:hidden">
         {topCompanies.map((main: { companies: CompanyItemType[] }) =>
           new Array(10)
             .fill(null)
@@ -100,6 +100,81 @@ export default function TopCompanies() {
               );
             })
         )}
+      </div>
+      <div className="mt-14 flex-row justify-center flex-wrap gap-5 mobile:flex hidden">
+        {topCompanies.map((main: { companies: CompanyItemType[] }) =>
+          new Array(4)
+            .fill(null)
+            .map(() => ({ ...main.companies[0] }))
+            .map((company: CompanyItemType) => {
+              return (
+                <div
+                  onClick={() =>
+                    navigation.push(`/company-detail?companyId=${company.id}`)
+                  }
+                  className="bg rounded-2xl w-[23%] first:ml-[5px]  tablet:w-[47%] mobile:w-full border hover:cursor-pointer"
+                  key={company.id}
+                >
+                  <div
+                    className=" flex justify-center relative flex-1 pb-16 bg-cover bg-no-repeat bg-center rounded-xl w-full h-[158px]"
+                    style={{
+                      backgroundImage: `url(${company.background_photo})`,
+                      borderRadius: 12,
+                    }}
+                  >
+                    <Image
+                      className="rounded-full bg-cover absolute top-[73%]"
+                      src={company.logo}
+                      alt={"logo"}
+                      width={84}
+                      height={84}
+                    />
+                  </div>
+                  <div className="flex flex-col items-center justify-center mt-12">
+                    <h2 className="text-base px-3 text-center font-medium">
+                      {company.name}
+                    </h2>
+                    <p className="text-xs text-gray-500 font-normal">
+                      Выполнено заказов:
+                      <span className="text-base text-black-100 px-3">0</span>
+                    </p>
+                    <span className="text-base opacity-55 flex flex-row font-normal">
+                      {stars.map((star) => {
+                        return (
+                          <Icon
+                            key={star}
+                            icon={"/star_feedback_in.svg"}
+                            width={16}
+                            height={16}
+                          />
+                        );
+                      })}
+                      0 отзывов
+                    </span>
+                  </div>
+                  <div className="gap-2 flex flex-wrap scroll-smooth p-3 justify-center">
+                    {company.services.slice(0, 4).map((service) => {
+                      return (
+                        <button
+                          title={service}
+                          key={service}
+                          className="rounded-[100px] whitespace-nowrap overflow-hidden  truncate text-ellipsis bg-gray-600 text-xs px-3 py-2"
+                        >
+                          {service}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })
+        )}
+      </div>
+      <div className="flex justify-center">
+        <button className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2   border-black-600 rounded-[200px] px-6 py-4">
+          <p className="text-lg  leading-6"> Посмотреть все</p>
+          <Icon icon={"/arrow_right.svg"} width={24} height={24}></Icon>
+        </button>
       </div>
     </div>
   );

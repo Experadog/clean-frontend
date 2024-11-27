@@ -21,17 +21,17 @@ export default function AllServices() {
 
   return (
     <div className="container">
-      <div className="pt-[100px]">
+      <div className="pt-[100px] tablet:pt-[66px] mobile:pt-[32px]">
         <div className="flex flex-row items-center justify-between">
           <div className="flex flex-col gap-[15px]">
-            <h2 className="text-[40px] font-semibold leading-[52px]">
+            <h2 className="text-[40px] tablet:text-[32px] mobile:text-[24px] font-semibold leading-[52px] tablet:leading-[41px] mobile:leading-[32px]">
               Другие клининговые услуги
             </h2>
-            <p className="text-base text-black-900">
-              Наша компания предоставляет полный спектр услуг в сфере клининга{" "}
+            <p className="text-base text-black-900 leading-6">
+              Наша компания предоставляет полный спектр услуг в сфере клининга
             </p>
           </div>
-          <button className="border flex justify-center items-center gap-2   border-black-600 rounded-[200px] px-6 py-4">
+          <button className="border  flex mobile:hidden justify-center items-center gap-2   border-black-600 rounded-[200px] px-6 py-4">
             <p className="text-lg  leading-6"> Посмотреть все</p>
             <Icon icon={"/arrow_right.svg"} width={24} height={24}></Icon>
           </button>
@@ -48,7 +48,7 @@ export default function AllServices() {
                   alt="icon"
                   width={56}
                   height={56}
-                  className="p-1 h-[56px] w-[56px] mobile:w-6 mobile:h-6"
+                  className="p-1 h-[56px] w-[56px]"
                   unoptimized
                   loading="lazy"
                 />
@@ -66,6 +66,12 @@ export default function AllServices() {
               </div>
             );
           })}
+        </div>
+        <div className="flex justify-center">
+          <button className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2   border-black-600 rounded-[200px] px-6 py-4">
+            <p className="text-lg  leading-6"> Посмотреть все</p>
+            <Icon icon={"/arrow_right.svg"} width={24} height={24}></Icon>
+          </button>
         </div>
       </div>
     </div>
