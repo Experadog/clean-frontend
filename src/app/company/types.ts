@@ -40,3 +40,8 @@ export type EmployersType= {
     id: number,
     first_name: string,
 }
+
+export type FaqsType = {
+    answer: string,
+    question: string,
+}

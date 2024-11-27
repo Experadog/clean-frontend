@@ -16,7 +16,7 @@ export default function CompanyCard({
   const [stars] = useState([1, 2, 3, 4, 5]);
   return (
     <div
-      onClick={() => navigation.push(`company-detail?companyId=${id}`)}
+      onClick={() => navigation.push(`company?companyId=${id}`)}
       className="max-h-[451px] tablet:h[451px] mobile:h-[451px] justify-between table:self-center  border flex   mobile:w-full   flex-col  rounded-2xl  bg-white hover:cursor-pointer"
       key={id}
     >

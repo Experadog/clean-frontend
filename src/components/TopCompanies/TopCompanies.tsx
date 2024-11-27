@@ -41,7 +41,7 @@ export default function TopCompanies() {
               return (
                 <div
                   onClick={() =>
-                    navigation.push(`/company-detail?companyId=${company.id}`)
+                    navigation.push(`/company?companyId=${company.id}`)
                   }
                   className="bg rounded-2xl w-[23%] first:ml-[5px]  tablet:w-[47%] mobile:w-full border hover:cursor-pointer"
                   key={company.id}
@@ -110,7 +110,7 @@ export default function TopCompanies() {
               return (
                 <div
                   onClick={() =>
-                    navigation.push(`/company-detail?companyId=${company.id}`)
+                    navigation.push(`/company?companyId=${company.id}`)
                   }
                   className="bg rounded-2xl w-[23%] first:ml-[5px]  tablet:w-[47%] mobile:w-full border hover:cursor-pointer"
                   key={company.id}

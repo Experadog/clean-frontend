@@ -16,7 +16,7 @@ export default function Tools({ tools }: { tools: [] | undefined }) {
           {tools?.map((item) => {
             return (
               <button
-                className="bg-gray-600 mr-4 rounded-[100px] px-3 py-2 text-base text-black-100"
+                className="bg-gray-600 mr-4 rounded-[100px] px-4 py-3 text-base text-black-100"
                 key={item}
               >
                 {item}
