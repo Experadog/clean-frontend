@@ -21,7 +21,7 @@ export default function AllServices() {
 
   return (
     <div className="container">
-      <div className="pt-[100px] tablet:pt-[66px] mobile:pt-[32px]">
+      <div className="py-[100px] tablet:py-[66px] mobile:py-[32px]">
         <div className="flex flex-row items-center justify-between">
           <div className="flex flex-col gap-[15px]">
             <h2 className="text-[40px] tablet:text-[32px] mobile:text-[24px] font-semibold leading-[52px] tablet:leading-[41px] mobile:leading-[32px]">
