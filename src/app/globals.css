@@ -74,3 +74,20 @@ body::-webkit-scrollbar {
     display: none;
   }
 }
+
+.button-swipper {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  position: unset;
+}
+
+.swipper-button-prev,
+.swipper-button-next {
+  top: unset !important;
+  left: unset !important;
+  bottom: unset !important;
+  right: unset !important;
+  background-color: white;
+}

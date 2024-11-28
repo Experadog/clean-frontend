@@ -1,0 +1,7 @@
+.swiper-pagination-bullet {
+  width: 12px;
+  height: 12px;
+  border-radius: 100%;
+  background: #d9d9d9;
+  border-spacing: 1px;
+}

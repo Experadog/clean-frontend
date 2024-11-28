@@ -1,6 +1,7 @@
 import Action from "@/components/Action/Action";
 import AllServices from "@/components/AllServices/AllServices";
 import CategoryServices from "@/components/CategoryServices/CategoryServices";
+import FeedbackAll from "@/components/FeedbackAll/FeedbackALl";
 import HowItIsWork from "@/components/HowItsWork/HowItIsWork";
 import Progress from "@/components/Progress/Progress";
 import SearchCompanyForm from "@/components/SearchCompanyForm/SearchCompanyForm";
@@ -17,6 +18,7 @@ export default function Home() {
       <HowItIsWork />
       <Progress />
       <AllServices />
+      <FeedbackAll />
       <Action />
     </>
   );
