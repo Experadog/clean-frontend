@@ -44,4 +44,5 @@ export type EmployersType= {
 export type FaqsType = {
     answer: string,
     question: string,
+    shadow?: boolean
 }
