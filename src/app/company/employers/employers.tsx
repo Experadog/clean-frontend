@@ -15,10 +15,10 @@ export default function Employers({ companyId }: { companyId: number }) {
     <div className="wrapper mx-auto">
       <div className="border rounded-2xl p-6 mb-7" id="employes">
         <div className="flex justify-between items-center">
-          <h2 className="text-2xl font-semibold leading-[32px]">
+          <h2 className="text-2xl mobile:text-xl font-semibold leading-[32px] text-[#1C1C1C]">
             Топ сотрудники месяца
           </h2>
-          <button className="border flex mobile:hidden border-black-600 rounded-[100px] px-3 py-2">
+          <button className="border text-sm text-[#767E8C] flex rounded-[100px] px-3 py-2 border-black-600 mobile:hidden">
             Посмотреть все
           </button>
         </div>
@@ -54,7 +54,7 @@ export default function Employers({ companyId }: { companyId: number }) {
                     <p className="text-base font-semibold leading-5 text-black-100">
                       {employers.first_name}
                     </p>
-                    <div className="flex flex-row items-center justify-between">
+                    <div className="flex flex-row items-center justify-between text-[#222222]">
                       <span className="flex flex-row font-normal text-[#222222]">
                         <Icon
                           icon={"/star_user_icon.svg"}
@@ -82,7 +82,7 @@ export default function Employers({ companyId }: { companyId: number }) {
               );
             })}
         </div>
-        <button className="hidden justify-center mobile:flex w-full border border-black-600 rounded-[100px] px-3 py-2">
+        <button className="hidden text-base  border w-full text-[#222222] justify-center rounded-[100px] px-3 py-2 border-black-600 mobile:flex">
           Посмотреть все
         </button>
       </div>

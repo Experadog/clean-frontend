@@ -78,8 +78,10 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
         />
 
         <div className="py-3">
-          <h2 className="text-2xl text-center font-medium">Введите код</h2>
-          <p className="text-base text-gray text-center">
+          <h2 className="text-2xl text-center font-medium text-[#333333]">
+            Введите код
+          </h2>
+          <p className="text-base text-gray text-center text-[#666666CC]">
             Мы отправили SMS с кодом активации на ваш телефон{" "}
             {localStorage.getItem("phoneNumber")}
           </p>
@@ -97,7 +99,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
                 id={`otp-input-${index}`}
                 defaultValue={data}
                 onChange={(e) => handleChange(e.target.value, index)}
-                className={`w-14 h-14 text-center text-[28px] outline-none ${
+                className={`w-14 h-14 text-center text-[28px] text-[#000000] outline-none ${
                   error ? "border-red" : "border-border_input"
                 } font-medium rounded-[15px] border focus:border-black active:border-b-gray-200`}
               />

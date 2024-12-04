@@ -53,8 +53,8 @@ export default function Registration({
     <Modal isVisible={isVisible} setIsVisible={setIsVisible}>
       <div className="flex  flex-col gap-4 my-5">
         <div className="py-3">
-          <h2 className="text-2xl text-center">Регистрация</h2>
-          <p className="text-base text-gray text-center font-medium">
+          <h2 className="text-2xl text-center text-[#333333]">Регистрация</h2>
+          <p className="text-base text-gray text-center font-medium text-[#666666CC]">
             Полный доступ ко всем компаниям
           </p>
         </div>
@@ -102,9 +102,11 @@ export default function Registration({
           </button>
           <div>
             {/* {error ? <p>{error}</p> : null} */}
-            <p className="text-base text-center">
-              Используя Clean, вы соглашаетесь с Условиями обслуживания и
-              Политикой конфиденциальности.
+            <p className="text-base text-center text-[#292929E5]">
+              Используя Clean, вы соглашаетесь{" "}
+              <span className="text-[#0162DD] hover:cursor-pointer">
+                с Условиями обслуживания и Политикой конфиденциальности.
+              </span>
             </p>
           </div>
         </form>

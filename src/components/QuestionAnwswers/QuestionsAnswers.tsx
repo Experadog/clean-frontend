@@ -30,7 +30,7 @@ export default function QuestionsAnswers() {
     <div className="container">
       <div className="flex flex-row py-[100px] tablet:py-16 items-start tablet:flex-col">
         <div className="w-1/2 tablet:w-full mr-[162px]">
-          <h2 className="text-[56px] tablet:text-[32px] font-semibold pb-[88px] tablet:pb-5 leading-[68px]">
+          <h2 className="text-[56px] tablet:text-[32px] text-[#1D1F1E] font-semibold pb-[88px] tablet:pb-5 leading-[68px]">
             Ответы на часто задаваемые вопросы.
           </h2>
           <Icon
@@ -39,7 +39,7 @@ export default function QuestionsAnswers() {
             width={65}
             height={65}
           />
-          <h4 className="text-lg font-semibold leading-6 pt-8 tablet:text-2xl">
+          <h4 className="text-lg text-[#1D1F1E] font-semibold leading-6 pt-8 tablet:text-2xl">
             Остались вопросы?
           </h4>
           <p className="font-base font-normal pt-4 leading-6 tracking-[-0.4%] text-[#646A69]">

@@ -12,8 +12,10 @@ export default function Welcome({
   return (
     <div className="flex flex-col items-center">
       <Image src={"./logo_icon.svg"} width={190} height={165} alt="picture" />
-      <h2 className="text-2xl font-medium">Добро пожаловать в Clean</h2>
-      <p className="text-base text-gray font-medium mb-5 text-center">
+      <h2 className="text-2xl font-medium text-[#333333]">
+        Добро пожаловать в Clean
+      </h2>
+      <p className="text-base text-gray font-medium mb-5 text-center text-[#666666CC]">
         Проффесиональные клининговые услуги
       </p>
       <div className="gap-2 w-full flex flex-1 flex-col">

@@ -122,17 +122,19 @@ export default function FeedbackAll() {
                         />
                       </div>
                       <div>
-                        <p className="text-xl  font-semibold leading-[30px]">
+                        <p className="text-xl text-[#222222]  font-semibold leading-[30px]">
                           {item.raitung}
                         </p>
                       </div>
                     </span>
 
-                    <p className="text-2xl py-5">&quot;{item.comment}&quot;</p>
+                    <p className="text-2xl py-5 text-[#1D1F1E]">
+                      &quot;{item.comment}&quot;
+                    </p>
                     <div className="flex flex-row gap-6 items-center">
                       <div className="w-[56px] h-[56px] bg-gray-200 rounded-full" />
                       <div className="flex flex-col gap-1">
-                        <h4 className="text-xl font-medium leading-6">
+                        <h4 className="text-xl font-medium leading-6 text-[#1D1F1E]">
                           {item.company.name}
                         </h4>
                         <p className="text-lg text-[#646A69] font-normal leading-4">
@@ -147,7 +149,7 @@ export default function FeedbackAll() {
             <div className="button-swipper flex flex-row justify-between mt-8 mobile:hidden">
               <button
                 ref={prevRef}
-                className="swipper-button-next disabled:bg-[#E0E0E0]  w-[60px] h-[60px] bg-white rounded-full"
+                className="swipper-button-next text-[#000000] disabled:bg-[#E0E0E0]  w-[60px] h-[60px] bg-white rounded-full"
               >
                 &larr;
               </button>
@@ -157,7 +159,7 @@ export default function FeedbackAll() {
               />
               <button
                 ref={nextRef}
-                className="swipper-button-prev  disabled:bg-[#E0E0E0]  w-[60px] h-[60px] bg-white rounded-full"
+                className="swipper-button-prev text-[#000000]  disabled:bg-[#E0E0E0]  w-[60px] h-[60px] bg-white rounded-full"
               >
                 &rarr;
               </button>

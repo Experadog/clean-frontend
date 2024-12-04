@@ -6,6 +6,7 @@ import { CategoryType, CompanyItemType } from "./types";
 import { useSearchParams } from "next/navigation";
 import Icon from "@/components/UI/icon/icon";
 import CategoryModal from "./components/CategoryModal/CategoryModal";
+import CategoryItem from "./components/CategoryItem/CategoryItem";
 
 export default function CompanyList() {
   const searchParams = useSearchParams();
@@ -48,70 +49,51 @@ export default function CompanyList() {
       });
   }, []);
 
+  const onResetFilter = () => {
+    setService(null);
+  };
+
   return (
     <>
       <div className="container mx-auto desktop:p-2 tablet:pl-4 tablet:pr-5">
         <h3 className="text-base text-black-300 py-5 font-normal">
           Результпты поиска по вашим запросам {companies.length}+ Компаний
         </h3>
-        <div className="flex flex-row tablet:flex-col gap-4">
-          <div className="w-[32%] border rounded-2xl p-5 tablet:hidden">
+        <div className="flex flex-row tablet:flex-col gap-6">
+          <div className="w-1/4 border border-[#0000001A] rounded-2xl p-6 tablet:hidden h-screen">
             <input
               placeholder="Поиск"
               type="text"
-              className="border rounded-[10px] px-5 py-2 w-full"
+              className="border text-base rounded-[10px] px-[18px] py-[15px] w-full"
             />
-            <span
-              onClick={() => setCategoryVisible(true)}
-              className="flex flex-row justify-between py-5"
-            >
+            <span className="flex flex-row justify-between py-5">
               <h3 className="text-black-100 text-xl font-normal text-[20px]">
                 Категории
               </h3>
-              <Icon icon={"/setting_icon.svg"} width={20} height={20} />
+              <button className="border rounded-[100px] px-1 py-1">
+                <Icon icon={"/setting_icon.svg"} width={20} height={20} />
+              </button>
             </span>
-            <ul className="border-t border-b py-5">
+            <ul className=" flex flex-col border-t border-b gap-6 py-6">
               {categories?.map((category: CategoryType, key) => {
                 return (
-                  <li
-                    className="text-[18px] text-black-100 font-medium py-2"
+                  <CategoryItem
                     key={key}
-                  >
-                    <span className="flex flex-row justify-between items-center">
-                      <span>{category?.name_ru}</span>
-                      <Icon
-                        icon={"/chevron-right.svg"}
-                        width={16}
-                        height={16}
-                      />
-                    </span>
-
-                    <ul className="px-3">
-                      {category?.children?.map((service) => {
-                        return (
-                          <li
-                            className="flex flex-row items-center text-lg text-black-100 font-medium py-1 hover:cursor-pointer"
-                            key={service.id}
-                          >
-                            <label className="flex">
-                              <input
-                                type="radio"
-                                value={service.id}
-                                checked={serviceId === service.id}
-                                onChange={(e) =>
-                                  onChangeService(e.target.value)
-                                }
-                              />
-                              <span className="px-1"> {service.name_ru}</span>
-                            </label>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </li>
+                    name={category.name_ru}
+                    // eslint-disable-next-line react/no-children-prop
+                    children={category.children}
+                    serviceId={serviceId}
+                    onChangeService={onChangeService}
+                  />
                 );
               })}
             </ul>
+            <button
+              onClick={onResetFilter}
+              className="bg-blue-200 my-6 rounded-[62px] py-4 px-5 text-sm text-normal text-white w-full"
+            >
+              Сбросить фильтр
+            </button>
           </div>
           <div className="hidden flex-row justify-between tablet:flex gap-3">
             <button
@@ -137,6 +119,7 @@ export default function CompanyList() {
                   logo={company.logo}
                   services={company.services}
                   background_photo={company.background_photo}
+                  certified_company={company.certified_company}
                 />
               );
             })}

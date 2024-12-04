@@ -123,36 +123,38 @@ export default function CategoryServices() {
                     alt="icon"
                     width={44}
                     height={44}
-                    className="p-1 h-11 w-11 mobile:w-6 mobile:h-6"
+                    className="p-1 flex flex-1 h-11 w-11 pt-3 mobile:w-6 mobile:h-6"
                     unoptimized
                     loading="lazy"
                   />
-                  <p className="text-center text-xs">{item.name_ru}</p>
+                  <p className="text-center flex flex-1 pt-2 pb-3 text-xs text-[#000000]">
+                    {item.name_ru}
+                  </p>
                 </SwiperSlide>
               );
             })}
           </Swiper>
-          <button
+          <div
             ref={prevRef}
             id="nav-button"
             style={{
               left: "-3px",
               display: "none",
             }}
-            className="border rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center tablet::hidden flex"
+            className="border hover:cursor-pointer rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center tablet::hidden flex"
           >
             <Image width={12} height={12} src={"/prev_icon.svg"} alt="icon" />
-          </button>
-          <button
+          </div>
+          <div
             id="nav-button"
             ref={nextRef}
             style={{
               right: "-3px",
             }}
-            className="border rounded-full  border-gray-300 w-[27px] h-[27px] justify-center  flex tablet:hidden"
+            className="border hover:cursor-pointer rounded-full  border-gray-300 w-[27px] h-[27px] justify-center  flex tablet:hidden"
           >
             <Image width={12} height={12} src={"/next_icon.svg"} alt="icon" />
-          </button>
+          </div>
         </div>
       </div>
     </div>

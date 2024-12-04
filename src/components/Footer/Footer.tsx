@@ -6,14 +6,14 @@ export default function Footer() {
     <footer className="flex flex-col mt-10 bg-footer">
       <div className="container">
         <div className="flex flex-row justify-between pt-[64px] pb-10 mobile:flex-col gap-6">
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col justify-start gap-3 w-1/3">
             <h2 className="text-base text-black-100 font-medium">Поддепжка</h2>
             <li className="text-sm text-gray-700">Help Center</li>
             <li className="text-sm text-gray-700">Safety information</li>
             <li className="text-sm text-gray-700">Cancellation options</li>
             <li className="text-sm text-gray-700">Our COVID-19 Response</li>
           </ul>
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-3 w-1/3">
             <h2 className="text-base text-black-100 font-medium">Community</h2>
             <li className="text-sm text-gray-700">
               Airbnb.org: disaster relief housing
@@ -24,7 +24,7 @@ export default function Footer() {
             </li>
             <li className="text-sm text-gray-700">Combating discriminatino</li>
           </ul>
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col justify-start gap-3 w-1/3">
             <h2 className="text-base text-black-100 font-medium">About</h2>
             <li className="text-sm text-gray-700">Newsroom</li>
             <li className="text-sm text-gray-700">Learn about new features</li>
@@ -47,7 +47,7 @@ export default function Footer() {
             <li className="flex flex-row">
               <span className="flex flex-row gap-3">
                 <Icon icon={"/globe.svg"} width={24} height={24} />
-                <p>Русский</p>
+                <p className="text-[#4B5563]">Русский</p>
               </span>
             </li>
             <li>
