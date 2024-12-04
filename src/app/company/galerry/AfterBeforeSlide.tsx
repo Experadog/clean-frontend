@@ -2,9 +2,17 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Icon from "@/components/UI/icon/icon";
+import { StaticImport } from "next/dist/shared/lib/get-img-props";
 
-export default function AfterBeforeSlide({ slideData }: { slideData: any }) {
-  console.log(slideData);
+type AfterBeforeSlideType = {
+  before_photo: string | StaticImport;
+  after_photo: string | StaticImport;
+};
+
+export default function AfterBeforeSlide({
+  after_photo,
+  before_photo,
+}: AfterBeforeSlideType) {
   const [sliderPosition, setSliderPosition] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -32,8 +40,7 @@ export default function AfterBeforeSlide({ slideData }: { slideData: any }) {
         className="relative w-full aspect-[70/45] m-auto overflow-hidden select-none"
       >
         <Image
-          key={slideData?.id}
-          src={slideData?.before_photo}
+          src={before_photo}
           alt={"image"}
           width={500}
           height={439}
@@ -46,7 +53,7 @@ export default function AfterBeforeSlide({ slideData }: { slideData: any }) {
           <Image
             width={500}
             height={439}
-            src={slideData?.after_photo}
+            src={after_photo}
             alt={"image"}
             className="h-full w-500 rounded-2xl"
           />

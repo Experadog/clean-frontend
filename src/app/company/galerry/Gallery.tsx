@@ -1,26 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { getGalleryCompany } from "../api/api";
 import Image from "next/image";
 import { GalleryItemType } from "../types";
 import AfterBeforeSlide from "./AfterBeforeSlide";
 
 export default function Gallery({ companyId }: { companyId: number }) {
-  const [slideData, setSlideData] = useState<GalleryItemType>();
+  const [slideData, setSlideData] = useState<GalleryItemType>({
+    id: 1,
+    after_photo: "",
+    before_photo: "",
+  });
 
   const { data } = useQuery({
     queryKey: ["gallery-company"],
     queryFn: () => getGalleryCompany(companyId),
     select: (data) => data.data,
   });
-
-  useEffect(() => {}, []);
-
-  console.log(slideData);
-
-  const firstElement =
-    Array.isArray(data?.results) && data.length > 0 ? data?.results[0] : null;
-  console.log(firstElement, "element");
 
   return (
     <div className="wrapper mx-auto">
@@ -36,7 +32,10 @@ export default function Gallery({ companyId }: { companyId: number }) {
 
         <div className="grid grid-cols-2 justify-between mt-6 border gap-6">
           <div className="flex-1 flex border">
-            <AfterBeforeSlide slideData={slideData} />
+            <AfterBeforeSlide
+              after_photo={slideData?.after_photo}
+              before_photo={slideData?.before_photo}
+            />
           </div>
           <div className="grid grid-cols-2">
             {data?.results.map((gallery: GalleryItemType, index: number) => {
