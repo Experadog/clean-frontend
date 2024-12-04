@@ -1,3 +1,4 @@
+import { StaticImport } from "next/dist/shared/lib/get-img-props";
 import { StaticImageData } from "next/image";
 
 export type DetailCompany = {
@@ -24,8 +25,8 @@ export type ServiceItemType = {
 
 export type GalleryItemType = {
     id: number;
-    after_photo: string;
-    before_photo: string;
+    after_photo: string | StaticImport;
+    before_photo: string | StaticImport;
 }
 
 export type WorkTimesItemType = {
