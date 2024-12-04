@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { api } from "../axios";
 import Image from "next/image";
 import Icon from "@/components/UI/icon/icon";
-import { NAVIGATION_COMPANY, activeSocials } from "./utils";
+import { NAVIGATION_COMPANY, SOCIAL_NETWORK_ALL } from "./utils";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { DetailCompany, SocialNetwork } from "./types";
@@ -36,11 +36,28 @@ export default function Company() {
 
   const [stars] = useState([1, 2, 3, 4, 5]);
 
+  console.log(social_network, "social_netWork");
+  console.log(SOCIAL_NETWORK_ALL);
+
+  const updatedIcons = SOCIAL_NETWORK_ALL.map((item) => {
+    const apiItem = social_network.find(
+      (api) => api.social_network === item.icon
+    );
+
+    return {
+      ...item,
+      link: apiItem ? apiItem.link : null, // Ссылка активна только если есть в API
+      active: !!apiItem, // true, если иконка активна
+    };
+  });
+
+  console.log(updatedIcons);
+
   return (
     <>
-      <div className="container mx-auto">
+      <div className="wrapper mx-auto relative">
         <nav className="my-5 flex justify-between">
-          <ul className="flex flex-row gap-3 mobile:hidden">
+          <ul className="flex flex-row gap-3 mobile:hidden text-[#121212]">
             <Link
               href={"/"}
               className="text-base text-black-400 font-norm flex items-center justify-center"
@@ -62,7 +79,7 @@ export default function Company() {
         </nav>
       </div>
       <div className="wrapper mx-auto mobile:px-0">
-        <div className="rounded-t-[16px] bg-white ">
+        <div className="rounded-[16px] bg-white border border-[#E0DFDC] mb-8">
           <div
             className="relative bg-contain flex items-center justify-start mobile:h-[299px] rounded-t-[16px] mobile:rounded-none"
             style={{
@@ -73,7 +90,7 @@ export default function Company() {
               width: "auto",
             }}
           >
-            <div className="rounded-full w-[156px] h-[156px] border-[4px] border-white bg-white absolute mx-5 top-[67%] flex justify-center items-center">
+            <div className="rounded-full  mx-8 w-[156px] h-[156px] border-[4px] border-white bg-white absolute top-[67%] flex justify-center items-center">
               <Image
                 width={156}
                 height={156}
@@ -85,12 +102,15 @@ export default function Company() {
               />
             </div>
           </div>
-          <div className="p-8 mobile:mt-14">
-            <div className="gap-2 flex-row flex justify-end mobile:hidden">
-              <button className="border border-gray-900 rounded-[188px] bg-white px-5 py-2 text-gray-800">
+          <div className="py-6 px-8 mobile:mt-14">
+            <div className="gap-6 flex-row flex justify-end mobile:hidden">
+              <button className="border text-base px-5 py-4 tablet:py-[18x] mobile:py-[18px] border-gray-900 rounded-[188px] bg-white  text-gray-800">
                 Показать номер
               </button>
-              <button className="bg-sky-100 text-white border rounded-[188px] px-5 py-2 flex items-center gap-2">
+              <button
+                onClick={() => router.push("/booking")}
+                className="bg-sky-100 text-base px-11 py-4 leading-[18px] text-white border rounded-[188px] flex items-center gap-2"
+              >
                 <p>Заказать уборку</p>
                 <Icon icon={"/order_clear_icon.svg"} width={24} height={24} />
               </button>
@@ -115,7 +135,9 @@ export default function Company() {
                     />
                   );
                 })}
-                <p className="px-2 text-base  font-normal">{"(0 отзывов)"}</p>
+                <p className="px-2 text-base font-normal text-gray-500">
+                  {"(0 отзывов)"}
+                </p>
               </span>
               <div className="flex flex-row justify-between items-center  mobile:flex-col mobile:justify-start mobile:items-start">
                 <div className="flex justify-between flex-row mobile:flex-col  w-full">
@@ -124,32 +146,30 @@ export default function Company() {
                  text-gray-700 font-normal flex items-center p-0 mobile: flex-row"
                   >
                     <Icon icon={"/location_icon.svg"} width={24} height={24} />
-                    <p className="px-2">{detailCompany?.address}</p>
-                    <p className="px-2 text-sky-100 hover:cursor-pointer">
+                    <p className="pl-2 pr-3 text-[#566470]">
+                      {detailCompany?.address}
+                    </p>
+                    <p className=" text-sky-100 hover:cursor-pointer">
                       На карте
                     </p>
                   </div>
                   <div className="flex flex-row items-center justify-between gap-2 mobile:py-5 mobile:justify-start">
-                    {activeSocials?.map((item) => {
-                      const isActive = social_network
-                        .map(
-                          (social_network_item: SocialNetwork) =>
-                            social_network_item.social_network
-                        )
-                        .includes(item.icon);
+                    {updatedIcons.map((social, key) => {
                       return (
                         <button
-                          onClick={() => router.push(`/${item.link}`)}
-                          disabled={!isActive}
+                          onClick={() => router.push(`${social.link}`)}
+                          disabled={!social.active}
                           className={`rounded-full w-9 h-9  ${
-                            isActive ? "bg-sky-100" : "bg-black-100 opacity-50"
+                            social.active
+                              ? "bg-blue-300"
+                              : "bg-black-100 opacity-50"
                           }  flex  items-center justify-center`}
-                          key={item?.icon}
+                          key={key}
                         >
                           <Icon
-                            icon={`/${item.icon}.svg`}
-                            width={item.w}
-                            height={item.h}
+                            icon={`/${social.icon}.svg`}
+                            width={social.w}
+                            height={social.h}
                           />
                         </button>
                       );
@@ -162,21 +182,36 @@ export default function Company() {
               </div>
             </div>
           </div>
-          <nav className="border-t py-5 px-4 overflow-y-auto">
+          <nav className="border-t pt-[21px] pb-[24px] px-4 overflow-y-auto">
             <ul className="flex flex-row justify-between snap-proximity snap-x ">
               {NAVIGATION_COMPANY.map((nav) => (
                 <li
                   key={nav.id}
-                  className="text-base m-0 p-0 text-black-100 font-normal leading-5 px-3 py-1 flex-shrink-0 flex-grow-0   border-sky-300 rounded-b-lg hover:font-semibold"
+                  className="text-base m-0 p-0 text-black-100 font-normal leading-5 px-3 py-1 flex-shrink-0 flex-grow-0 "
                 >
-                  <a href={"#" + nav.link}>{nav.name}</a>
+                  <a
+                    className="active:border active:border-sky-300 rounded-b-lg hover:text-sky-300 leading-[21px]"
+                    href={"#" + nav.link}
+                  >
+                    {nav.name}
+                  </a>
                 </li>
               ))}
             </ul>
           </nav>
         </div>
       </div>
+      <div className="wrapper mx-auto mobile:px-0">
+        <div className="hidden  p-4 mobile:flex bottom-0 z-10 fixed bg-white w-full items-center content-center">
+          <button className="bg-sky-100 w-full text-base leading-[18px] text-white border justify-center rounded-[188px] py-[19px] flex items-center gap-2">
+            <p>Заказать уборку</p>
+            <Icon icon={"/order_clear_icon.svg"} width={24} height={24} />
+          </button>
+        </div>
+      </div>
+
       <Services companyId={companyId} />
+      {/* <Gallery companyId={companyId} /> */}
       <Tools tools={detailCompany?.equipment} />
       <WorkTimes companyId={companyId} />
       <Employers companyId={companyId} />

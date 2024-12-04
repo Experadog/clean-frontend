@@ -3,7 +3,8 @@ export type CompanyItemType = {
   id: number;
   logo: string;
   services: [];
-  background_photo: string
+  background_photo: string;
+  certified_company: boolean
 };
 
 export type CategoryType = {

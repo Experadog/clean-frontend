@@ -11,7 +11,7 @@ export default function WorkTimes({ companyId }: { companyId: number }) {
   });
 
   const daysMap: Record<string, string> = {
-    monday: "Пон",
+    monday: "Пнд",
     tuesday: "Втр",
     wednesday: "Срд",
     thursday: "Чтр",
@@ -32,7 +32,9 @@ export default function WorkTimes({ companyId }: { companyId: number }) {
     <div className="wrapper mx-auto">
       <div className="border rounded-2xl p-6 mb-7" id="work-times">
         <div className="flex justify-between items-center">
-          <h2 className="text-2xl font-semibold leading-[32px]">Часы работы</h2>
+          <h2 className="text-2xl mobile:text-xl font-semibold leading-[32px]">
+            Часы работы
+          </h2>
         </div>
         <div className="flex flex-row flex-wrap mt-5">
           {data?.results.map((item: WorkTimesItemType) => {

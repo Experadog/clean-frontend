@@ -31,8 +31,8 @@ export default function SignIn({ setOtpModal, setLoginModal }: SignInType) {
   return (
     <div className="flex flex-col gap-4 my-5">
       <div className="py-3">
-        <h2 className="text-2xl text-center">Войти</h2>
-        <p className="text-base text-gray text-center font-medium">
+        <h2 className="text-2xl text-center text-[#333333]">Войти</h2>
+        <p className="text-base text-[#666666CC] text-center font-medium">
           Полный доступ ко всем компаниям
         </p>
       </div>

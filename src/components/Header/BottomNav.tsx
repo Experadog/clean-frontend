@@ -48,7 +48,7 @@ export default function BottomNav() {
             src={pathname === item.path ? item.active_icon : item.icon}
           />
           <p
-            className={`text-[10px] font-normal ${
+            className={`text-[10px] font-normal text-[#000000] ${
               pathname === item.path ? "hidden" : "block"
             }`}
           >

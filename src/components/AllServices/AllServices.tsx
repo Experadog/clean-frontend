@@ -24,15 +24,15 @@ export default function AllServices() {
       <div className="py-[100px] tablet:py-[66px] mobile:py-[32px]">
         <div className="flex flex-row items-center justify-between">
           <div className="flex flex-col gap-[15px]">
-            <h2 className="text-[40px] tablet:text-[32px] mobile:text-[24px] font-semibold leading-[52px] tablet:leading-[41px] mobile:leading-[32px]">
+            <h2 className="text-[40px] text-[#2C2738] tablet:text-[32px] mobile:text-[24px] font-medium leading-[52px] tablet:leading-[41px] mobile:leading-[32px]">
               Другие клининговые услуги
             </h2>
-            <p className="text-base text-black-900 leading-6">
+            <p className="text-base text-[#404040] leading-6">
               Наша компания предоставляет полный спектр услуг в сфере клининга
             </p>
           </div>
           <button className="border  flex mobile:hidden justify-center items-center gap-2   border-black-600 rounded-[200px] px-6 py-4">
-            <p className="text-lg  leading-6"> Посмотреть все</p>
+            <p className="text-lg  leading-6 text-[#1D1F1E]"> Посмотреть все</p>
             <Icon icon={"/arrow_right.svg"} width={24} height={24}></Icon>
           </button>
         </div>
@@ -52,7 +52,7 @@ export default function AllServices() {
                   unoptimized
                   loading="lazy"
                 />
-                <h4 className="text-base text-center font-semibold leading-[20.8px]">
+                <h4 className="text-base text-center text-[#404040] font-semibold leading-[20.8px]">
                   {service.name_ru}
                 </h4>
                 <span

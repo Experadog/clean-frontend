@@ -47,17 +47,17 @@ export default function Header() {
                     src={"./global-line.svg"}
                     alt={"lang"}
                   />
-                  <p className="px-2">Рус</p>
+                  <p className="px-2 text-[#000000]">Рус</p>
                 </li>
                 <li className="flex align-center px-2">
-                  <button className="flex flex-row items-center gap-4">
+                  <button className="flex flex-row items-center gap-2 text-[#000000]">
                     <span>Бишкек</span>
-                    <Icon icon={"/bottom_icon.svg"} width={24} height={24} />
+                    <Icon icon={"/bottom_icon.svg"} width={10} height={6} />
                   </button>
                 </li>
                 <li className="flex items-center justify-center ml-6 px-2">
                   {user ? (
-                    <button className="border border-border_gray rounded-full flex justify-center px-2 py-3 gap-2">
+                    <div className="border hover:cursor-pointer border-border-[#E5E7EB] rounded-[100px] flex justify-center pl-4 pr-2 py-2  gap-2">
                       <Image
                         width={24}
                         height={24}
@@ -67,15 +67,15 @@ export default function Header() {
 
                       <Link
                         href={"/account"}
-                        className="bg-black-100  w-[32px] h-[32px] rounded-full justify-center items-center flex overflow-hidden"
+                        className="bg-black-100  w-[32px] h-[32px] rounded-[100px] justify-center items-center flex overflow-hidden"
                       >
                         <p className="text-white text-center">A</p>
                       </Link>
-                    </button>
+                    </div>
                   ) : (
-                    <button
+                    <div
                       onClick={() => setLoginModal(true)}
-                      className="border border-border_gray rounded-full flex justify-center px-2 py-3 gap-2"
+                      className="border border-border-[#E5E7EB] rounded-[100px] flex justify-center pl-4 pr-2 py-2  gap-2"
                     >
                       <Image
                         width={24}
@@ -90,7 +90,7 @@ export default function Header() {
                         src={"/avatar.svg"}
                         alt={"avatar_icon"}
                       />
-                    </button>
+                    </div>
                   )}
                 </li>
               </ul>
