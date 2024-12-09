@@ -19,3 +19,11 @@ export async function getEmployersCompany(id:number) {
 export async function getFaqsCompany(id:number) {
     return await  api.get(`/companies/${id}/faqs/`)
 }
+
+export async function createReservationApi(company:number) {
+    return await api.post('/reservation/', {company: company}, {headers: {"Authorization": `Bearer ${sessionStorage.getItem('access')}`}})
+}
+
+export async function getCompanyIdApi(id:number) {
+    return await api.get(`/companies/${id}/`)
+}

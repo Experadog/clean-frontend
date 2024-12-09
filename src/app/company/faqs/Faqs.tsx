@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import React from "react";
-import FaqsItem from "../components/faqsItem/FaqsItem";
+import FaqsItem from "./faqsItem/FaqsItem";
 import { getFaqsCompany } from "../api/api";
 import { FaqsType } from "../types";
 

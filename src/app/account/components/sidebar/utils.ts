@@ -3,17 +3,17 @@ export const nav = [
     {
     title: "Мои заказы",
     icon: "/mop_icon.svg",
-    link: "my-orders"
+    link: "orders"
 },
 {
     title: "Мои обращения",
     icon: "/inbox_icon.svg",
-    link: "/my-appeal"
+    link: "/appeal"
 },
 {
     title: "Мои Адреса",
     icon: "/location_in_icon.svg",
-    link: "/my-addresses",
+    link: "/addresses",
 
 },
 {

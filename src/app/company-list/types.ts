@@ -11,6 +11,7 @@ export type CategoryType = {
   id: number;
   name_ru: string;
   children: CategoryChildren[]
+  icon: string
 }
 
 export type CategoryChildren = {
