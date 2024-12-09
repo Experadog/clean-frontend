@@ -14,7 +14,6 @@ export default function CompanyCard({
 }: CompanyItemType) {
   const navigation = useRouter();
   const [stars] = useState([1, 2, 3, 4, 5]);
-  console.log(background_photo, "bg");
   return (
     <div
       onClick={() => navigation.push(`company?companyId=${id}`)}

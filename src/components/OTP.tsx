@@ -1,15 +1,12 @@
 import React, { FormEvent, useState } from "react";
 import Image from "next/image";
 import { api } from "@/app/axios";
-import { useRouter } from "next/navigation";
 
 type OtpType = {
   otpModal: boolean;
   setOtpModal: (val: boolean) => void;
 };
 export default function OTP({ otpModal, setOtpModal }: OtpType) {
-  const router = useRouter();
-
   const [otp, setOtp] = useState(Array(6).fill(""));
   const [error, setError] = useState(false);
 
@@ -18,7 +15,6 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
     api
       .post("/users/activate/otp/", { code: otp.join("") })
       .then((res) => {
-        router.push("/account");
         sessionStorage.setItem("access", res.data.access);
         setOtpModal(false);
         setOtp(Array(6).fill(""));

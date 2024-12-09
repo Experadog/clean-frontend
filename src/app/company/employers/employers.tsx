@@ -35,11 +35,11 @@ export default function Employers({ companyId }: { companyId: number }) {
           {new Array(4)
             .fill(null)
             .map(() => ({ ...data?.results[0] }))
-            .map((employers: EmployersType) => {
+            .map((employers: EmployersType, key) => {
               return (
                 <div
                   className="w-[239px] py-3 h-[231px] mr-4 last:m-0  flex-col gap-4 items-center  rounded-2xl bg-sky-700"
-                  key={employers.id}
+                  key={key}
                 >
                   <div className="w-[239px] h-auto gap-4 justify-around flex flex-col items-center">
                     <Image

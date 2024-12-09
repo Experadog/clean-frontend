@@ -9,4 +9,31 @@ export type CategoryItemType = {
   export type AllServiceType = CategoryItemType & {
     max_price: number
     min_price:number
+    id: number
   }
+
+  export enum RegularityEnums {
+    one_time_cleaning = "Одноразовая уборка",
+    weekly_cleaning = " Еженедельная уборка",
+    every_two_weeks = "Каждые 2 недели",
+    every_three_weeks = "Каждые 3 недели",
+    every_four_weeks = "Каждые 4 недели",
+    every_six_weeks =  "Каждые 6 недели",
+    every_eight_weeks = "Каждые 8 недели"
+  }
+
+  export enum PaymentEnum  {
+    in_cash = 'in_cash',
+    bank_card = 'bank_card',
+  }
+
+  export enum StatusEnum {
+    drawt = 'drawt',
+    new_appreal = 'new_appeal',
+    in_processing = 'in_processing',
+    transferred_to_order = 'transferred_to_order',
+    closed_unsuccessfully = 'closed_unsuccessfully'
+  }
+
+
+

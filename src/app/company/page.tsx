@@ -4,7 +4,7 @@ import { api } from "../axios";
 import Image from "next/image";
 import Icon from "@/components/UI/icon/icon";
 import { NAVIGATION_COMPANY, SOCIAL_NETWORK_ALL } from "./utils";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DetailCompany, SocialNetwork } from "./types";
 import Services from "./services/services";
@@ -13,12 +13,18 @@ import DEFAULT_BACKGROUND from "../../../public/DEFAULT_BACKGROUND.png";
 import WorkTimes from "./work-times/work-times";
 import Employers from "./employers/employers";
 import Faqs from "./faqs/Faqs";
+import { useMutation } from "@tanstack/react-query";
+import { createReservationApi } from "./api/api";
+import Registration from "@/components/Registration/Registration";
+import Login from "@/components/Login/Login";
+import OTP from "@/components/OTP";
 
 export default function Company() {
-  const searchParams = useSearchParams();
-  const companyId = Number(searchParams.get("companyId"));
+  const companyId = 1;
   const router = useRouter();
-
+  const [isVisiblelLogin, setIsVisibleLogin] = useState(false);
+  const [isVisibleRegister, setIsVisibleRegisters] = useState(false);
+  const [isVisibleOpt, setIsVisibleOpt] = useState(false);
   const [detailCompany, setCompany] = useState<DetailCompany>();
   const [social_network, setNetWork] = useState<SocialNetwork[]>([]);
 
@@ -36,9 +42,6 @@ export default function Company() {
 
   const [stars] = useState([1, 2, 3, 4, 5]);
 
-  console.log(social_network, "social_netWork");
-  console.log(SOCIAL_NETWORK_ALL);
-
   const updatedIcons = SOCIAL_NETWORK_ALL.map((item) => {
     const apiItem = social_network.find(
       (api) => api.social_network === item.icon
@@ -46,16 +49,27 @@ export default function Company() {
 
     return {
       ...item,
-      link: apiItem ? apiItem.link : null, // Ссылка активна только если есть в API
-      active: !!apiItem, // true, если иконка активна
+      link: apiItem ? apiItem.link : null,
+      active: !!apiItem,
     };
   });
 
-  console.log(updatedIcons);
+  const { mutate, isPending } = useMutation({
+    mutationKey: ["create-reservation"],
+    mutationFn: () => createReservationApi(Number(companyId)),
+    onSuccess: (data) => {
+      router.push("/reservation/services/");
+      localStorage.setItem("reservationId", data?.data.id);
+      localStorage.setItem("status", data?.data?.status);
+    },
+    onError: () => {
+      setIsVisibleLogin(true);
+    },
+  });
 
   return (
     <>
-      <div className="wrapper mx-auto relative">
+      <div className="wrapper mx-auto">
         <nav className="my-5 flex justify-between">
           <ul className="flex flex-row gap-3 mobile:hidden text-[#121212]">
             <Link
@@ -108,7 +122,8 @@ export default function Company() {
                 Показать номер
               </button>
               <button
-                onClick={() => router.push("/booking")}
+                disabled={isPending}
+                onClick={() => mutate()}
                 className="bg-sky-100 text-base px-11 py-4 leading-[18px] text-white border rounded-[188px] flex items-center gap-2"
               >
                 <p>Заказать уборку</p>
@@ -203,19 +218,33 @@ export default function Company() {
       </div>
       <div className="wrapper mx-auto mobile:px-0">
         <div className="hidden  p-4 mobile:flex bottom-0 z-10 fixed bg-white w-full items-center content-center">
-          <button className="bg-sky-100 w-full text-base leading-[18px] text-white border justify-center rounded-[188px] py-[19px] flex items-center gap-2">
+          <button
+            onClick={() => mutate()}
+            className="bg-sky-100 w-full text-base leading-[18px] text-white border justify-center rounded-[188px] py-[19px] flex items-center gap-2"
+          >
             <p>Заказать уборку</p>
             <Icon icon={"/order_clear_icon.svg"} width={24} height={24} />
           </button>
         </div>
       </div>
-
       <Services companyId={companyId} />
       {/* <Gallery companyId={companyId} /> */}
       <Tools tools={detailCompany?.equipment} />
       <WorkTimes companyId={companyId} />
       <Employers companyId={companyId} />
       <Faqs companyId={companyId} />
+      <Registration
+        isVisible={isVisibleRegister}
+        setIsVisible={setIsVisibleRegisters}
+        setOtp={setIsVisibleOpt}
+      />
+      <Login
+        loginModal={isVisiblelLogin}
+        setLoginModal={setIsVisibleLogin}
+        setOtpModal={setIsVisibleOpt}
+        setRegistrationModal={setIsVisibleRegisters}
+      />
+      <OTP setOtpModal={setIsVisibleOpt} otpModal={isVisibleOpt} />
     </>
   );
 }
