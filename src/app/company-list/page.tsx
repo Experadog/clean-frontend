@@ -120,6 +120,7 @@ export default function CompanyList() {
                   services={company.services}
                   background_photo={company.background_photo}
                   certified_company={company.certified_company}
+                  slug={company.slug}
                 />
               );
             })}

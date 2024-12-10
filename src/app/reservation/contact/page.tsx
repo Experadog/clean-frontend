@@ -1,7 +1,7 @@
 "use client";
 import { getUserApi } from "@/app/account/api/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   addContactPersonApi,
   createContactsApi,
@@ -9,12 +9,11 @@ import {
 } from "../api/api";
 import Icon from "@/components/UI/icon/icon";
 import { ContactType, ContactTypeData } from "../types";
+import { useReservation } from "@/hooks/useReservationDetail";
 
 export default function Contacts() {
-  const [reservationId, setReservationId] = useState<number | undefined>();
-  useEffect(() => {
-    setReservationId(Number(localStorage.getItem("reservationId")));
-  }, []);
+  const reservation = useReservation();
+
   const [contactData, setContactData] = useState<ContactTypeData>({
     first_name: "",
     phone: "",
@@ -46,7 +45,7 @@ export default function Contacts() {
   const addContactPerson = useMutation({
     mutationKey: ["add-contact-percon"],
     mutationFn: () =>
-      addContactPersonApi(Number(reservationId), {
+      addContactPersonApi(Number(reservation.data.company.id), {
         contact_person: selectedContact,
       }),
   });

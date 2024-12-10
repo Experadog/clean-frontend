@@ -1,14 +1,12 @@
 "use client";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { addAdditionally, getAdditional } from "../api/api";
 import { AdditionalType } from "../types";
+import { useReservation } from "@/hooks/useReservationDetail";
 
 export default function Other() {
-  const [reservationId, setReservationId] = useState<number | undefined>();
-  useEffect(() => {
-    setReservationId(Number(localStorage.getItem("reservationId")));
-  }, []);
+  const reservation = useReservation();
   const [additionally, setAdditionally] = useState<number[]>([]);
   const [additionalInformation, setAdditionalInformation] = useState("");
 
@@ -21,7 +19,7 @@ export default function Other() {
   const { mutate } = useMutation({
     mutationKey: ["onHanAdditionall"],
     mutationFn: () =>
-      addAdditionally(Number(reservationId), {
+      addAdditionally(Number(reservation.data.id), {
         additionally: additionally,
         additional_information: additionalInformation,
       }),

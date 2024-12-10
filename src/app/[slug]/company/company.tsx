@@ -1,26 +1,27 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { api } from "../axios";
 import Image from "next/image";
 import Icon from "@/components/UI/icon/icon";
-import { NAVIGATION_COMPANY, SOCIAL_NETWORK_ALL } from "./utils";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { DetailCompany, SocialNetwork } from "./types";
-import Services from "./services/services";
-import Tools from "./tools/tools";
-import DEFAULT_BACKGROUND from "../../../public/DEFAULT_BACKGROUND.png";
-import WorkTimes from "./work-times/work-times";
-import Employers from "./employers/employers";
-import Faqs from "./faqs/Faqs";
+
+import DEFAULT_BACKGROUND from "../../../../public/DEFAULT_BACKGROUND.png";
+
 import { useMutation } from "@tanstack/react-query";
-import { createReservationApi } from "./api/api";
 import Registration from "@/components/Registration/Registration";
 import Login from "@/components/Login/Login";
 import OTP from "@/components/OTP";
+import { DetailCompany, SocialNetwork } from "../types";
+import { api } from "@/app/axios";
+import { createReservationApi } from "../api/api";
+import { NAVIGATION_COMPANY, SOCIAL_NETWORK_ALL } from "../utils";
+import Services from "../services/services";
+import Tools from "../tools/tools";
+import WorkTimes from "../work-times/work-times";
+import Employers from "../employers/employers";
+import Faqs from "../faqs/Faqs";
 
-export default function Company() {
-  const companyId = 1;
+export default function Company({ slug }: { slug: string }) {
   const router = useRouter();
   const [isVisiblelLogin, setIsVisibleLogin] = useState(false);
   const [isVisibleRegister, setIsVisibleRegisters] = useState(false);
@@ -29,16 +30,16 @@ export default function Company() {
   const [social_network, setNetWork] = useState<SocialNetwork[]>([]);
 
   useEffect(() => {
-    api.get(`/companies/${companyId}/`).then((res) => {
+    api.get(`/companies/${slug}/`).then((res) => {
       setCompany(res.data);
     });
-  }, [companyId]);
+  }, [slug]);
 
   useEffect(() => {
-    api.get(`/companies/${companyId}/social-networks/`).then((res) => {
+    api.get(`/companies/${detailCompany?.id}/social-networks/`).then((res) => {
       setNetWork(res.data.results);
     });
-  }, [companyId]);
+  }, [detailCompany?.id]);
 
   const [stars] = useState([1, 2, 3, 4, 5]);
 
@@ -56,7 +57,7 @@ export default function Company() {
 
   const { mutate, isPending } = useMutation({
     mutationKey: ["create-reservation"],
-    mutationFn: () => createReservationApi(Number(companyId)),
+    mutationFn: () => createReservationApi(Number(detailCompany?.id)),
     onSuccess: (data) => {
       router.push("/reservation/services/");
       localStorage.setItem("reservationId", data?.data.id);
@@ -227,12 +228,12 @@ export default function Company() {
           </button>
         </div>
       </div>
-      <Services companyId={companyId} />
+      <Services companyId={Number(detailCompany?.id)} />
       {/* <Gallery companyId={companyId} /> */}
       <Tools tools={detailCompany?.equipment} />
-      <WorkTimes companyId={companyId} />
-      <Employers companyId={companyId} />
-      <Faqs companyId={companyId} />
+      <WorkTimes companyId={Number(detailCompany?.id)} />
+      <Employers companyId={Number(detailCompany?.id)} />
+      <Faqs companyId={Number(detailCompany?.id)} />
       <Registration
         isVisible={isVisibleRegister}
         setIsVisible={setIsVisibleRegisters}

@@ -1,4 +1,4 @@
-import FaqsItem from "@/app/company/faqs/faqsItem/FaqsItem";
+import FaqsItem from "@/app/company-list/[slug]/faqs/faqsItem/FaqsItem";
 import React from "react";
 import Icon from "../UI/icon/icon";
 import Link from "next/link";
