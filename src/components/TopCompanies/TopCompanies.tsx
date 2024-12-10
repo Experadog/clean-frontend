@@ -25,9 +25,8 @@ export default function TopCompanies() {
 
   if (error) return null;
 
-  const onNavigateCompany = (id: number) => {
-    navigation.push(`/company/`);
-    localStorage.setItem("companyId", id.toString());
+  const onNavigateCompany = (slug: string) => {
+    navigation.push(`/${slug}`);
   };
 
   return (
@@ -42,7 +41,7 @@ export default function TopCompanies() {
           main.companies.map((company: CompanyItemType) => {
             return (
               <div
-                onClick={() => onNavigateCompany(company.id)}
+                onClick={() => onNavigateCompany(company.slug)}
                 className="relative border-[#ECECEC] rounded-2xl w-[23%] first:ml-[5px]  tablet:w-[47%] mobile:w-full border hover:cursor-pointer"
                 key={company.id}
               >

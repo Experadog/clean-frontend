@@ -230,13 +230,7 @@ export default function Services() {
                           : "bg-white border border-white"
                       }   cursor-pointer rounded-[7px] flex flex-col justify-center gap-3 items-center px-9 py-6`}
                     >
-                      <Image
-                        src={category.icon}
-                        height={44}
-                        width={44}
-                        alt="icon"
-                      />
-                      {/* <img src={category.icon} height={44} alt="icon" /> */}
+                      <img src={category.icon} height={44} alt="icon" />
                       <h4 className="text-[#000000] font-medium text-center">
                         {category.name_ru}
                       </h4>
@@ -265,13 +259,7 @@ export default function Services() {
                             : "bg-[#FFFFFF] border border-white"
                         } cursor-pointer rounded-[7px] flex flex-col justify-center items-center px-8 py-3`}
                       >
-                        {/* <img src={service.icon} height={44} alt="icon" /> */}
-                        <Image
-                          src={service.icon}
-                          height={44}
-                          width={44}
-                          alt="icon"
-                        ></Image>
+                        <img src={service.icon} height={44} alt="icon" />
 
                         <h4 className="text-[#000000] font-medium text-center py-3">
                           {service.service}
