@@ -10,6 +10,8 @@ import Icon from "../UI/icon/icon";
 import { useRouter, usePathname } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { changeRoute } from "@/app/reservation/api/api";
+import Logo from "../../../public/logo_main.svg";
+import { useReservation } from "@/hooks/useReservationDetail";
 
 export default function Header() {
   const [loginModal, setLoginModal] = useState(false);
@@ -88,18 +90,15 @@ export default function Header() {
     mutate();
   };
 
+  const reservation = useReservation();
+
   return (
     <>
       <header className="border-b border-b-border_gray mobile:hidden bg-white">
         <div className="container mx-auto">
           <div className="flex justify-between items-center py-4">
             <Link href={"/"}>
-              <Image
-                height={40}
-                width={90}
-                src={"./logo_main.svg"}
-                alt={"logo"}
-              />
+              <Image height={40} width={90} src={Logo} alt={"logo"} />
             </Link>
 
             {!usePathname().includes("/reservation/") ? (
@@ -172,7 +171,13 @@ export default function Header() {
                         >
                           <div
                             className={`rounded-md border border-[#ABABAB] py-[3px] px-2  ${
-                              nav.status ? "bg-[#0162DD]" : "bg-[#ABABAB]"
+                              nav.status
+                                ? "bg-[#0162DD]"
+                                : `${
+                                    `${reservation.data.state}` === nav.state
+                                      ? "bg-[#0162DD]"
+                                      : "bg-[#ABABAB]"
+                                  }`
                             } text-white`}
                           >
                             {nav.status ? "\u2713" : key + 1}

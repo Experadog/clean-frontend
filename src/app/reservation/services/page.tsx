@@ -12,7 +12,6 @@ import {
   StateService,
 } from "../types";
 import { useReservation } from "@/hooks/useReservationDetail";
-import Image from "next/image";
 
 export default function Services() {
   const [categoryId, setCategory] = useState<number | null>(null);
