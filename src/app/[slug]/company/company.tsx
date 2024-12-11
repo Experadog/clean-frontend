@@ -62,6 +62,7 @@ export default function Company({ slug }: { slug: string }) {
       router.push("/reservation/services/");
       localStorage.setItem("reservationId", data?.data.id);
       localStorage.setItem("status", data?.data?.status);
+      localStorage.setItem("companyId", JSON.stringify(detailCompany?.id));
     },
     onError: () => {
       setIsVisibleLogin(true);

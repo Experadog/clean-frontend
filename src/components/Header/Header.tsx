@@ -1,32 +1,33 @@
 "use client";
 import Image from "next/image";
 import Login from "../Login/Login";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import OTP from "../OTP";
 import Link from "next/link";
 import BottomNav from "./BottomNav";
 import Registration from "../Registration/Registration";
 import Icon from "../UI/icon/icon";
 import { useRouter, usePathname } from "next/navigation";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { changeRoute } from "@/app/reservation/api/api";
 import Logo from "../../../public/logo_main.svg";
 import { useReservation } from "@/hooks/useReservationDetail";
+import { getUserApi } from "@/app/account/api/api";
 
 export default function Header() {
   const [loginModal, setLoginModal] = useState(false);
   const [registrationModal, setRegistrationModal] = useState(false);
   const [otpModal, setOtpModal] = useState(false);
-  const [user, setUser] = useState<string | null>();
   const queryClient = useQueryClient();
   const router = useRouter();
 
   const pathName = usePathname();
 
-  useEffect(() => {
-    const user = sessionStorage.getItem("access");
-    setUser(user);
-  }, []);
+  const user = useQuery({
+    queryKey: ["user-me"],
+    queryFn: () => getUserApi(),
+    select: (data) => data.data,
+  });
 
   const onRegistrationUser = () => {
     setLoginModal(false);
@@ -35,8 +36,7 @@ export default function Header() {
 
   const { mutate } = useMutation({
     mutationKey: ["route-move"],
-    mutationFn: () =>
-      changeRoute(Number(localStorage.getItem("reservationId"))),
+    mutationFn: () => changeRoute(reservation.data?.data.id),
     onSuccess: (data) => {
       console.log(data?.data);
       router.push(`/reservation/${data?.data.state}/`);
@@ -120,7 +120,7 @@ export default function Header() {
                     </button>
                   </li>
                   <li className="flex items-center justify-center ml-6 px-2">
-                    {user ? (
+                    {user?.data ? (
                       <div className="border hover:cursor-pointer border-border-[#E5E7EB] rounded-[100px] flex justify-center pl-4 pr-2 py-2  gap-2">
                         <Image
                           width={24}
@@ -174,7 +174,8 @@ export default function Header() {
                               nav.status
                                 ? "bg-[#0162DD]"
                                 : `${
-                                    `${reservation.data.state}` === nav.state
+                                    `${reservation?.data?.data.state}` ===
+                                    nav.state
                                       ? "bg-[#0162DD]"
                                       : "bg-[#ABABAB]"
                                   }`

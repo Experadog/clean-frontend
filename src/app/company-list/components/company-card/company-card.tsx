@@ -15,9 +15,13 @@ export default function CompanyCard({
 }: CompanyItemType) {
   const navigation = useRouter();
   const [stars] = useState([1, 2, 3, 4, 5]);
+  const onNavigate = (slug: string, id: number) => {
+    navigation.push(`/${slug}`);
+    localStorage.setItemItem("companyId", JSON.stringify(id));
+  };
   return (
     <div
-      onClick={() => navigation.push(`/${slug}`)}
+      onClick={() => onNavigate(slug, id)}
       className="min-h-[451px] bg-[#FFFFFF] relative tablet:h[451px] mobile:h-[451px] justify-between table:self-center  border border-[#ECECEC] flex   mobile:w-full   flex-col  rounded-2xl  bg-white hover:cursor-pointer"
       key={id}
     >

@@ -11,16 +11,26 @@ import {
   ServiceType,
   StateService,
 } from "../types";
-import { useReservation } from "@/hooks/useReservationDetail";
 
 export default function Services() {
+  const [reservationId, setReservationId] = useState<string | null>(null);
+  useEffect(() => {
+    const data = localStorage.getItem("reservationId");
+    setReservationId(data);
+  }, []);
+
+  const [companyId, setCompanyId] = useState<string | null>(null);
+  useEffect(() => {
+    const data = localStorage.getItem("companyId");
+    setCompanyId(data);
+  }, []);
   const [categoryId, setCategory] = useState<number | null>(null);
   const [serviceId, setService] = useState<undefined | number>();
   const [area, setArea] = useState<number>();
   const AREAS = [40, 50, 60, 70, 80, 90, 100, 110, 120];
 
   const [type_of_room, setTypeRoom] = useState<number | null>(null);
-  const [regularity, setRegularity] = useState<number | null>(null);
+  const [regularity, setRegularity] = useState<string | null>(null);
   const [date_time_of_cleaning, setDate_time_of_cleaning] = useState<
     string | null
   >(null);
@@ -28,27 +38,22 @@ export default function Services() {
 
   const queryClient = useQueryClient();
 
-  const reservation = useReservation();
-
-  const { data } = useQuery({
+  const roomTypes = useQuery({
     queryKey: ["rooms-types"],
     queryFn: () => api.get("/directories/typs-of-rooms/"),
     select: (data) => data.data,
   });
 
-  console.log(reservation);
-
   const categories = useQuery({
     queryKey: ["categories"],
-    queryFn: () =>
-      api.get(`/companies/${reservation.data.company.id}/categories/`),
+    queryFn: () => api.get(`/companies/${companyId}/categories/`),
     select: (data) => data.data,
   });
 
   const services = useQuery({
     queryKey: ["services"],
     queryFn: () =>
-      api.get(`/companies/${reservation.data.company.id}/company-services/`, {
+      api.get(`/companies/${companyId}/company-services/`, {
         params: { category_id: categoryId },
       }),
     select: (data) => data.data,
@@ -63,7 +68,7 @@ export default function Services() {
           regularity: regularity,
           date_time_of_cleaning: date_time_of_cleaning,
         } as unknown as StateService,
-        Number(reservation.data.id)
+        Number(reservationId)
       ),
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -87,10 +92,15 @@ export default function Services() {
   const createReservationService = useMutation({
     mutationKey: [],
     mutationFn: () =>
-      createReservationServiceApi(reservation.data.id, {
+      createReservationServiceApi(Number(reservationId), {
         service: serviceId,
         cleaning_area: area,
       } as ReservationServiceData),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["reservation-id"],
+      });
+    },
   });
 
   useEffect(() => {
@@ -107,6 +117,13 @@ export default function Services() {
 
   const onGetCategory = (id: number) => {
     setCategory(id);
+    queryClient.invalidateQueries({
+      queryKey: ["services"],
+    });
+  };
+
+  const onChangeRegularity = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setRegularity(e.target.value);
   };
 
   return (
@@ -150,7 +167,7 @@ export default function Services() {
               </label>
               <div className="flex gap-6">
                 <select
-                  onChange={(e) => setRegularity(Number(e.target.value))}
+                  onChange={onChangeRegularity}
                   className="bg-white border h-[50px] border-[#E0E5ED] rounded-[10px] px-[18px] py-[14px] mr-2"
                 >
                   <option value={"every_eight_weeks"}>
@@ -184,7 +201,7 @@ export default function Services() {
             </h4>
 
             <div className="grid grid-cols-5 pt-3 gap-2">
-              {data?.results.map((room: RoomType) => {
+              {roomTypes.data?.results.map((room: RoomType) => {
                 return (
                   <div
                     onClick={() => setTypeRoom(Number(room.id))}

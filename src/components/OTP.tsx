@@ -1,6 +1,7 @@
 import React, { FormEvent, useState } from "react";
 import Image from "next/image";
 import { api } from "@/app/axios";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 type OtpType = {
   otpModal: boolean;
@@ -9,20 +10,25 @@ type OtpType = {
 export default function OTP({ otpModal, setOtpModal }: OtpType) {
   const [otp, setOtp] = useState(Array(6).fill(""));
   const [error, setError] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { mutate } = useMutation({
+    mutationKey: ["otp"],
+    mutationFn: () => api.post("/users/activate/otp/", { code: otp.join("") }),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({
+        queryKey: ["user-me"],
+      });
+      localStorage.setItem("access", data.data.access);
+      setOtpModal(false);
+      setOtp(Array(6).fill(""));
+      setError(false);
+    },
+  });
 
   const onOTPCodeSend = (e: FormEvent<HTMLElement>) => {
     e.preventDefault();
-    api
-      .post("/users/activate/otp/", { code: otp.join("") })
-      .then((res) => {
-        sessionStorage.setItem("access", res.data.access);
-        setOtpModal(false);
-        setOtp(Array(6).fill(""));
-        setError(false);
-      })
-      .catch((e) => {
-        setError(e);
-      });
+    mutate();
   };
 
   const onResendPhoneNumber = (value: string) => {
