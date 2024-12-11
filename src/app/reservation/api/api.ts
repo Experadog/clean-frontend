@@ -1,8 +1,8 @@
 import { api } from "@/app/axios";
 import { AddressData, ContactTypeData, ReservationServiceData, StateAdditionallyData, StatePaymentType, StateService } from "../types";
 
-export function getReservation(id: number) {
-    return api.get(`/reservation/${id}/`, {headers :{
+export function getReservation() {
+    return api.get(`/reservation/${localStorage.getItem("reservationId")}/`, {headers :{
         "Authorization": `Bearer ${sessionStorage.getItem('access')}`
     }})
 }

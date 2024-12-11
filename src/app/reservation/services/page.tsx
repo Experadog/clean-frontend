@@ -11,16 +11,9 @@ import {
   ServiceType,
   StateService,
 } from "../types";
+import { useReservation } from "@/hooks/useReservationDetail";
 
 export default function Services() {
-  const [reservationId, setReservationId] = useState<number | undefined>();
-  useEffect(() => {
-    setReservationId(Number(localStorage.getItem("reservationId")));
-  }, []);
-  const [companyId, serCompanyId] = useState<number | undefined>();
-  useEffect(() => {
-    serCompanyId(Number(localStorage.getItem("companyId")));
-  }, []);
   const [categoryId, setCategory] = useState<number | null>(null);
   const [serviceId, setService] = useState<undefined | number>();
   const [area, setArea] = useState<number>();
@@ -35,22 +28,27 @@ export default function Services() {
 
   const queryClient = useQueryClient();
 
+  const reservation = useReservation();
+
   const { data } = useQuery({
     queryKey: ["rooms-types"],
     queryFn: () => api.get("/directories/typs-of-rooms/"),
     select: (data) => data.data,
   });
 
+  console.log(reservation);
+
   const categories = useQuery({
     queryKey: ["categories"],
-    queryFn: () => api.get(`/companies/${companyId}/categories/`),
+    queryFn: () =>
+      api.get(`/companies/${reservation.data.company.id}/categories/`),
     select: (data) => data.data,
   });
 
   const services = useQuery({
     queryKey: ["services"],
     queryFn: () =>
-      api.get(`/companies/${companyId}/company-services/`, {
+      api.get(`/companies/${reservation.data.company.id}/company-services/`, {
         params: { category_id: categoryId },
       }),
     select: (data) => data.data,
@@ -65,7 +63,7 @@ export default function Services() {
           regularity: regularity,
           date_time_of_cleaning: date_time_of_cleaning,
         } as unknown as StateService,
-        Number(reservationId)
+        Number(reservation.data.id)
       ),
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -89,7 +87,7 @@ export default function Services() {
   const createReservationService = useMutation({
     mutationKey: [],
     mutationFn: () =>
-      createReservationServiceApi(reservationId, {
+      createReservationServiceApi(reservation.data.id, {
         service: serviceId,
         cleaning_area: area,
       } as ReservationServiceData),
@@ -231,12 +229,7 @@ export default function Services() {
                           : "bg-white border border-white"
                       }   cursor-pointer rounded-[7px] flex flex-col justify-center gap-3 items-center px-9 py-6`}
                     >
-                      <img
-                        src={category.icon}
-                        width={44}
-                        height={44}
-                        alt="icon"
-                      />
+                      <img src={category.icon} height={44} alt="icon" />
                       <h4 className="text-[#000000] font-medium text-center">
                         {category.name_ru}
                       </h4>
@@ -266,6 +259,7 @@ export default function Services() {
                         } cursor-pointer rounded-[7px] flex flex-col justify-center items-center px-8 py-3`}
                       >
                         <img src={service.icon} height={44} alt="icon" />
+
                         <h4 className="text-[#000000] font-medium text-center py-3">
                           {service.service}
                         </h4>

@@ -12,14 +12,16 @@ export default function ReservationLayout({
 }) {
   const [reservationId, setReservationId] = useState<number | undefined>();
   useEffect(() => {
-    setReservationId(Number(localStorage.getItem("reservationId")));
-  }, []);
+    if (reservationId) {
+      setReservationId(Number(localStorage.getItem("reservationId")));
+    }
+  }, [reservationId]);
   const [stars] = useState([1, 2, 3, 4, 5]);
   const [isVisible, setIsVisible] = useState(false);
 
   const { data } = useQuery({
     queryKey: ["reservation-id"],
-    queryFn: () => getReservation(Number(reservationId)),
+    queryFn: () => getReservation(),
     select: (data) => data.data,
   });
 

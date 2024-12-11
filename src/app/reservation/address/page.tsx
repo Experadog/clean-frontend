@@ -4,13 +4,11 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
 import { addAddressApi, createAddress } from "../api/api";
 import { AddresItemType, AddressData, CityItemType } from "../types";
+import { useReservation } from "@/hooks/useReservationDetail";
 
 export default function Address() {
-  const [reservationId, setReservationId] = useState<number | undefined>();
-  useEffect(() => {
-    setReservationId(Number(localStorage.getItem("reservationId")));
-  }, []);
   const [address, setAddres] = useState<number | undefined>();
+  const reservation = useReservation();
 
   const [formAddressData, setAddressData] = useState<AddressData>({
     city: 0,
@@ -61,7 +59,7 @@ export default function Address() {
   const addAddressId = useMutation({
     mutationKey: ["add-address"],
     mutationFn: () =>
-      addAddressApi(Number(reservationId), { address: address }),
+      addAddressApi(Number(reservation.data.company.id), { address: address }),
   });
 
   const onAddressAdd = (value: number) => {
