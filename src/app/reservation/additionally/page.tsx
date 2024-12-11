@@ -1,12 +1,17 @@
 "use client";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import React, { useEffect, useState } from "react";
 import { addAdditionally, getAdditional } from "../api/api";
 import { AdditionalType } from "../types";
-import { useReservation } from "@/hooks/useReservationDetail";
 
 export default function Other() {
-  const reservation = useReservation();
+  const [reservationId, setReservationId] = useState<string | null>(null);
+  useEffect(() => {
+    const data = localStorage.getItem("reservationId");
+    setReservationId(data);
+  }, []);
+  const queryClient = useQueryClient();
+
   const [additionally, setAdditionally] = useState<number[]>([]);
   const [additionalInformation, setAdditionalInformation] = useState("");
 
@@ -19,10 +24,15 @@ export default function Other() {
   const { mutate } = useMutation({
     mutationKey: ["onHanAdditionall"],
     mutationFn: () =>
-      addAdditionally(Number(reservation.data.id), {
+      addAdditionally(Number(reservationId), {
         additionally: additionally,
         additional_information: additionalInformation,
       }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["reservation-id"],
+      });
+    },
   });
 
   const onHanAdditionall = (id: number) => {

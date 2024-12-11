@@ -5,6 +5,5 @@ export const useReservation = () =>{
     return useQuery({
         queryKey: ["reservation"],
         queryFn: () => getReservation(),
-        select: (data) => data.data
     })
 }

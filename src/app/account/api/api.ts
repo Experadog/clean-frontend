@@ -4,7 +4,7 @@ export function getUserApi() {
     return api
     .get(`/users/me/`, {
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("access")}`,
+        Authorization: `Bearer ${localStorage.getItem("access")}`,
       },
     })
 }
@@ -16,7 +16,7 @@ export function getCityes() {
 export function getAddresses() {
   return api.get("/users/addresses/", {
     headers: {
-      Authorization: `Bearer ${sessionStorage.getItem("access")}`,
+      Authorization: `Bearer ${localStorage.getItem("access")}`,
     },
   })
 }
