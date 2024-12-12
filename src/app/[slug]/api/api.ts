@@ -24,6 +24,6 @@ export async function createReservationApi(company:number) {
     return await api.post('/reservation/', {company: company}, {headers: {"Authorization": `Bearer ${localStorage.getItem('access')}`}})
 }
 
-export async function getCompanyIdApi(id:number) {
+export async function getCompanyIdApi(id:string) {
     return await api.get(`/companies/${id}/`)
 }

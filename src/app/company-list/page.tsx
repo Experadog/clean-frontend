@@ -109,21 +109,23 @@ export default function CompanyList() {
               <p className="text-[20px] mobile:text-base">Сортировка</p>
             </button>
           </div>
-          <div className="grid grid-cols-3  gap-4 justify-center w-[75%] flex-wrap tablet:grid-cols-2 mobile:grid-cols-1 tablet:w-full h-auto tablet:pt-5  tablet:flex-wrap">
-            {companies.map((company: CompanyItemType) => {
-              return (
-                <CompanyCard
-                  key={company.id}
-                  name={company.name}
-                  id={company.id}
-                  logo={company.logo}
-                  services={company.services}
-                  background_photo={company.background_photo}
-                  certified_company={company.certified_company}
-                  slug={company.slug}
-                />
-              );
-            })}
+          <div>
+            <div className="grid grid-cols-3  gap-4 justify-center w-[75%] flex-wrap tablet:grid-cols-2 mobile:grid-cols-1 tablet:w-full h-auto tablet:pt-5  tablet:flex-wrap">
+              {companies.map((company: CompanyItemType) => {
+                return (
+                  <CompanyCard
+                    key={company.id}
+                    name={company.name}
+                    id={company.id}
+                    logo={company.logo}
+                    services={company.services}
+                    background_photo={company.background_photo}
+                    certified_company={company.certified_company}
+                    slug={company.slug}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

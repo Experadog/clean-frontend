@@ -7,7 +7,7 @@ import Link from "next/link";
 
 import DEFAULT_BACKGROUND from "../../../../public/DEFAULT_BACKGROUND.png";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import Registration from "@/components/Registration/Registration";
 import Login from "@/components/Login/Login";
 import OTP from "@/components/OTP";
@@ -34,6 +34,11 @@ export default function Company({ slug }: { slug: string }) {
       setCompany(res.data);
     });
   }, [slug]);
+
+  const { data } = useQuery({
+    queryKey: ["company-id"],
+    queryFn: () => api.get(`/companies/${slug}/`),
+  });
 
   useEffect(() => {
     api.get(`/companies/${detailCompany?.id}/social-networks/`).then((res) => {
@@ -100,7 +105,7 @@ export default function Company({ slug }: { slug: string }) {
             className="relative bg-contain flex items-center justify-start mobile:h-[299px] rounded-t-[16px] mobile:rounded-none"
             style={{
               backgroundImage: `url(${
-                detailCompany?.background_photo || DEFAULT_BACKGROUND
+                data?.data.background_photo || DEFAULT_BACKGROUND
               })`,
               height: 255,
               width: "auto",
@@ -110,7 +115,7 @@ export default function Company({ slug }: { slug: string }) {
               <Image
                 width={156}
                 height={156}
-                src={detailCompany?.logo as never}
+                src={data?.data?.logo as never}
                 alt="logo"
                 unoptimized
                 className="rounded-full"
@@ -134,7 +139,7 @@ export default function Company({ slug }: { slug: string }) {
             </div>
             <div className="flex flex-col gap-2">
               <h2 className="text-[32px] text-black-200 leading-[45px] font-medium">
-                {detailCompany?.name}
+                {data?.data?.name}
               </h2>
 
               <p className="text-base text-gray-500 font-normal leading-[25px]">
@@ -229,12 +234,12 @@ export default function Company({ slug }: { slug: string }) {
           </button>
         </div>
       </div>
-      <Services companyId={Number(detailCompany?.id)} />
+      <Services companyId={Number(data?.data.id)} />
       {/* <Gallery companyId={companyId} /> */}
-      <Tools tools={detailCompany?.equipment} />
-      <WorkTimes companyId={Number(detailCompany?.id)} />
-      <Employers companyId={Number(detailCompany?.id)} />
-      <Faqs companyId={Number(detailCompany?.id)} />
+      <Tools tools={data?.data.equipment} />
+      <WorkTimes companyId={Number(data?.data.id)} />
+      <Employers companyId={Number(data?.data.id)} />
+      <Faqs companyId={Number(data?.data.id)} />
       <Registration
         isVisible={isVisibleRegister}
         setIsVisible={setIsVisibleRegisters}

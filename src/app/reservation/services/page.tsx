@@ -11,29 +11,25 @@ import {
   ServiceType,
   StateService,
 } from "../types";
+import { useReservationContext } from "@/Context/ReservationContext";
+import { getCategories, getServices } from "@/api";
 
 export default function Services() {
-  const [reservationId, setReservationId] = useState<string | null>(null);
-  useEffect(() => {
-    const data = localStorage.getItem("reservationId");
-    setReservationId(data);
-  }, []);
+  const {
+    type_of_room,
+    setTypeRoom,
+    regularity,
+    setRegularity,
+    date_time_of_cleaning,
+    setDate_time_of_cleaning,
+    setArea,
+    area,
+    setService,
+    serviceId,
+  } = useReservationContext();
 
-  const [companyId, setCompanyId] = useState<string | null>(null);
-  useEffect(() => {
-    const data = localStorage.getItem("companyId");
-    setCompanyId(data);
-  }, []);
   const [categoryId, setCategory] = useState<number | null>(null);
-  const [serviceId, setService] = useState<undefined | number>();
-  const [area, setArea] = useState<number>();
   const AREAS = [40, 50, 60, 70, 80, 90, 100, 110, 120];
-
-  const [type_of_room, setTypeRoom] = useState<number | null>(null);
-  const [regularity, setRegularity] = useState<string | null>(null);
-  const [date_time_of_cleaning, setDate_time_of_cleaning] = useState<
-    string | null
-  >(null);
   const [time, setTime] = useState<string>();
 
   const queryClient = useQueryClient();
@@ -46,30 +42,28 @@ export default function Services() {
 
   const categories = useQuery({
     queryKey: ["categories"],
-    queryFn: () => api.get(`/companies/${companyId}/categories/`),
+    queryFn: () => getCategories(Number(localStorage.getItem("companyId"))),
     select: (data) => data.data,
   });
 
   const services = useQuery({
     queryKey: ["services"],
     queryFn: () =>
-      api.get(`/companies/${companyId}/company-services/`, {
-        params: { category_id: categoryId },
-      }),
+      getServices(
+        Number(localStorage.getItem("companyId")),
+        Number(categoryId)
+      ),
     select: (data) => data.data,
   });
 
   const { mutate } = useMutation({
     mutationKey: ["state-service"],
     mutationFn: () =>
-      changeStateServiceApi(
-        {
-          type_of_room: type_of_room,
-          regularity: regularity,
-          date_time_of_cleaning: date_time_of_cleaning,
-        } as unknown as StateService,
-        Number(reservationId)
-      ),
+      changeStateServiceApi({
+        type_of_room: type_of_room,
+        regularity: regularity,
+        date_time_of_cleaning: date_time_of_cleaning,
+      } as unknown as StateService),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["reservation-id"],
@@ -92,7 +86,7 @@ export default function Services() {
   const createReservationService = useMutation({
     mutationKey: [],
     mutationFn: () =>
-      createReservationServiceApi(Number(reservationId), {
+      createReservationServiceApi({
         service: serviceId,
         cleaning_area: area,
       } as ReservationServiceData),
@@ -317,7 +311,6 @@ export default function Services() {
                   className="bg-white border  text-base text-[#767E8C] rounded-[10px] px-4 py-[15,5]"
                   placeholder="Другое"
                   required
-                  value={area}
                   onChange={(e) => setArea(Number(e.target.value))}
                 />
               </div>

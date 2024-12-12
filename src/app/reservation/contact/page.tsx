@@ -9,6 +9,7 @@ import {
 } from "../api/api";
 import Icon from "@/components/UI/icon/icon";
 import { ContactType, ContactTypeData } from "../types";
+import { useReservationContext } from "@/Context/ReservationContext";
 
 export default function Contacts() {
   const queryClient = useQueryClient();
@@ -23,7 +24,7 @@ export default function Contacts() {
     contact_person: "",
   });
 
-  const [selectedContact, setSelectedContact] = useState<number>();
+  const { selectedContact, setSelectedContact } = useReservationContext();
 
   const { data } = useQuery({
     queryKey: ["user-me"],
@@ -49,7 +50,7 @@ export default function Contacts() {
     mutationKey: ["add-contact-percon"],
     mutationFn: () =>
       addContactPersonApi(Number(reservationId), {
-        contact_person: selectedContact,
+        contact_person: selectedContact as number,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -77,7 +78,6 @@ export default function Contacts() {
     addContactPerson.mutate();
   };
 
-  console.log(contacts);
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
