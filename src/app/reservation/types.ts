@@ -51,7 +51,7 @@ export type AddressData = {
 }
 
 export type StatePaymentType =  {
-  payment_method: PaymentEnum | undefined,
+  payment_method: PaymentEnum | null,
   acceptance: boolean,
   agreement: boolean
 }
