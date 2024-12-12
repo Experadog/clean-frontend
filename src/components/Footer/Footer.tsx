@@ -1,7 +1,14 @@
+"use client";
 import React from "react";
 import Icon from "../UI/icon/icon";
+import { usePathname } from "next/navigation";
 
 export default function Footer() {
+  const pathName = usePathname();
+  console.log(pathName === "/reservation/");
+
+  if (pathName.includes("reservation")) return null;
+
   return (
     <footer className="flex flex-col mt-10 bg-footer">
       <div className="container">

@@ -121,7 +121,7 @@ export default function Services() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 w-full pb-28">
       <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
         <p className="text-sm font-[#1B1C1F]">
           Шаг 1. Выберите сведения об услуге.
@@ -130,41 +130,41 @@ export default function Services() {
           Детали вашего бронирования
         </h2>
       </div>
-      <div className="bg-sky-700 rounded-[16px] p-[32px]">
+      <div className="bg-sky-700 rounded-[16px] p-[32px] mobile:p-4">
         <form className="flex flex-col gap-5">
-          <div className="flex flex-row gap-6">
-            <div className="flex flex-col">
-              <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
+          <div className="flex flex-row tablet:flex-col gap-6 flex-1">
+            <div className="flex flex-col flex-1 w-[70%] tablet:w-full">
+              <label className="flex mb-2 text-sm font-normal text-[#1B1C1F]">
                 Дата и время уборки
               </label>
-              <div className="flex gap-6">
+              <div className="flex gap-6 ">
                 <input
                   type="date"
                   onChange={onChangeDate}
                   id="first_name"
-                  className="bg-white border  text-base text-[#000000] rounded-[10px] px-[18px] py-[14px]"
-                  placeholder="John"
+                  className="bg-white border flex w-full  text-base text-[#000000] rounded-[10px] px-[18px] py-[14px]"
+                  placeholder="Время"
                   required
                 />
                 <input
                   type="text"
                   value={time}
-                  className="bg-white border  text-base text-[#767E8C] rounded-[10px] px-[18px] py-[14px]"
-                  placeholder="John"
+                  className="bg-white border flex w-full  text-base text-[#767E8C] rounded-[10px] px-[18px] py-[14px]"
+                  placeholder="Время"
                   required
                 />
               </div>
             </div>
-            <div className="flex flex-col">
+            <div className="flex flex-col flex-1 w-full">
               <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
                 Регулярность
               </label>
-              <div className="flex gap-6">
+              <div className="flex gap-6 flex-1">
                 <select
                   onChange={onChangeRegularity}
-                  className="bg-white border h-[50px] border-[#E0E5ED] rounded-[10px] px-[18px] py-[14px] mr-2"
+                  className="bg-white border flex-1 h-[50px] border-[#E0E5ED] rounded-[10px] px-[18px] py-[14px] mr-2"
                 >
-                  <option value={"every_eight_weeks"}>
+                  <option value={"one_time_cleaning"}>
                     {RegularityEnums.every_eight_weeks}
                   </option>
                   <option value={"every_four_weeks"}>
@@ -194,12 +194,12 @@ export default function Services() {
               Тип помещения
             </h4>
 
-            <div className="grid grid-cols-5 pt-3 gap-2">
+            <div className="grid grid-cols-5 tablet:grid-cols-3 mobile:grid-cols-2 pt-3 gap-2">
               {roomTypes.data?.results.map((room: RoomType) => {
                 return (
                   <div
                     onClick={() => setTypeRoom(Number(room.id))}
-                    className={`flex justify-center cursor-pointer ${
+                    className={`flex flex-1 justify-center cursor-pointer ${
                       room.id === type_of_room
                         ? "bg-[#E9F4FE] border border-[#0162DD]"
                         : "bg-white border"
@@ -224,11 +224,19 @@ export default function Services() {
       <div className="bg-sky-700 rounded-[16px] p-[32px]">
         <form className="flex flex-col gap-5">
           <div className="flex flex-row gap-6 border-b">
-            <div className="flex flex-col">
+            <div className="w-full">
               <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
                 Выберите услугу
               </label>
-              <div className="grid grid-cols-6 gap-6 mb-8 mt-3">
+              <div
+                className="flex flex-row gap-6  mb-8 mt-3 snap-x"
+                style={{
+                  overflow: "auto",
+                  width: "100%",
+                  scrollbarWidth: "none",
+                  msOverflowStyle: "none",
+                }}
+              >
                 {categories?.data?.results.map((category: CategoryType) => {
                   return (
                     <div
@@ -238,9 +246,15 @@ export default function Services() {
                         category.id === categoryId
                           ? "bg-[#E9F4FE] border border-[#0162DD]"
                           : "bg-white border border-white"
-                      }   cursor-pointer rounded-[7px] flex flex-col justify-center gap-3 items-center px-9 py-6`}
+                      }   cursor-pointer rounded-[7px]  w-[16.66%] tablet:w-[20%] mobile:w-[180px] flex flex-col justify-center gap-3 items-center px-9 py-6`}
                     >
-                      <img src={category.icon} height={44} alt="icon" />
+                      <img
+                        src={category.icon}
+                        width={44}
+                        height={44}
+                        alt="icon"
+                        className="h-11 w-11"
+                      />
                       <h4 className="text-[#000000] font-medium text-center">
                         {category.name_ru}
                       </h4>
@@ -250,15 +264,23 @@ export default function Services() {
               </div>
             </div>
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col w-full">
             {categoryId ? (
               <>
                 <h4 className="text-[#1B1C1F] text-sm font-normal">
                   Какую уборку вы хотите?
                 </h4>
 
-                <div className="grid grid-cols-5 mt-4 gap-2">
-                  {services?.data?.results.map((service: ServiceType) => {
+                <div
+                  style={{
+                    overflow: "auto",
+                    width: "100%",
+                    scrollbarWidth: "none",
+                    msOverflowStyle: "none",
+                  }}
+                  className="flex flex-row  mt-4 gap-2 snap-x"
+                >
+                  {services?.data.results.map((service: ServiceType) => {
                     return (
                       <div
                         onClick={() => setService(service.id)}
@@ -267,7 +289,7 @@ export default function Services() {
                           serviceId === service.id
                             ? "border border-[#0162DD]"
                             : "bg-[#FFFFFF] border border-white"
-                        } cursor-pointer rounded-[7px] flex flex-col justify-center items-center px-8 py-3`}
+                        } cursor-pointer w-[16.66%] tablet:w-[20%] mobile:w-[121px] rounded-[7px] flex flex-col justify-center items-center px-8 py-3`}
                       >
                         <img src={service.icon} height={44} alt="icon" />
 
@@ -290,12 +312,12 @@ export default function Services() {
                 Вы можете выбрать или указать точный площадь для уборки
               </h4>
 
-              <div className="flex flex-row pt-3 gap-2">
+              <div className="flex flex-row tablet:flex-wrap mobile:flex-wrap  pt-3 gap-2">
                 {AREAS.map((item) => {
                   return (
                     <div
                       onClick={() => setArea(item)}
-                      className={`flex justify-center text-[#767E8C] cursor-pointer py-[15.5px] px-4 ${
+                      className={`flex w-[10%] h-[50px] justify-center text-[#767E8C] cursor-pointer py-[14px] px-4 ${
                         item === area
                           ? "bg-[#E9F4FE] border border-[#0162DD]"
                           : "bg-white border"
@@ -308,9 +330,10 @@ export default function Services() {
                 })}
                 <input
                   type="text"
-                  className="bg-white border  text-base text-[#767E8C] rounded-[10px] px-4 py-[15,5]"
+                  className="bg-white h-[50px] border text-base text-[#767E8C] rounded-[10px] px-4 py-[15,5]"
                   placeholder="Другое"
                   required
+                  value={area?.toString()}
                   onChange={(e) => setArea(Number(e.target.value))}
                 />
               </div>

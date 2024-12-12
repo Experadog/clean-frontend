@@ -13,6 +13,7 @@ import { changeRoute } from "@/app/reservation/api/api";
 import Logo from "../../../public/logo_main.svg";
 import { getUserApi } from "@/app/account/api/api";
 import { useReservationContext } from "@/Context/ReservationContext";
+import Som from "../../../public/som_sign_icon.svg.svg";
 
 export default function Header() {
   const {
@@ -130,7 +131,7 @@ export default function Header() {
 
   return (
     <>
-      <header className="border-b border-b-border_gray mobile:hidden bg-white">
+      <header className="border-b border-b-border_gray  bg-white">
         <div className="container mx-auto">
           <div className="flex justify-between items-center py-4">
             <Link href={"/"}>
@@ -197,7 +198,7 @@ export default function Header() {
               </nav>
             ) : (
               <>
-                <nav className="flex flex-row">
+                <nav className="flex flex-row mobile:hidden">
                   <ul className="flex flex-row gap-7">
                     {routes.map((nav, key) => {
                       return (
@@ -232,10 +233,18 @@ export default function Header() {
                   onClick={() => handleNext()}
                   className={`${
                     isRoute ? " bg-[#0162DD]" : "bg-[#4F4F4F]"
-                  } text-white flex flex-row items-center gap-[6px] text-base font-semibold rounded-[199px] py-[15px] px-6`}
+                  } text-white flex flex-row mobile:hidden items-center gap-[6px] text-base font-semibold rounded-[199px] py-[15px] px-6`}
                 >
                   <span>{isRoute ? "Оформить" : "Следующий"}</span>
-                  <Icon icon="/arrow_right.svg" width={24} height={24} />
+                  <Icon
+                    icon="/arrow_right_white_icon.svg"
+                    width={24}
+                    height={24}
+                  />
+                </button>
+                <button className="hidden mobile:flex text-[#000000] text-xl font-semibold gap-[6px]">
+                  <p>0</p>
+                  <Icon icon={Som} width={13} height={19} />
                 </button>
               </>
             )}

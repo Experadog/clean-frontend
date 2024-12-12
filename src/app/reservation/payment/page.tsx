@@ -59,7 +59,7 @@ export default function Payment() {
           же можете пропустить эти вопросы
         </p>
       </div>
-      <div className="flex flex-row gap-6">
+      <div className="flex flex-row mobile:flex-col gap-6">
         {PAYMENT_LIST.map((item, key) => {
           return (
             <div
