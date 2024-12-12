@@ -1,18 +1,19 @@
 "use client";
 import { PaymentEnum } from "@/app/types";
 import { useMutation } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { addPaymentApi } from "../api/api";
+import { useReservationContext } from "@/Context/ReservationContext";
 
 export default function Payment() {
-  const [reservationId, setReservationId] = useState<string | null>(null);
-  useEffect(() => {
-    const data = localStorage.getItem("reservationId");
-    setReservationId(data);
-  }, []);
-  const [payment, setPayment] = useState<PaymentEnum | undefined>();
-  const [acceptance, setAcceptance] = useState<boolean>(false);
-  const [agreement, setAgreement] = useState<boolean>(false);
+  const {
+    payment,
+    setPayment,
+    acceptance,
+    setAcceptance,
+    agreement,
+    setAgreement,
+  } = useReservationContext();
 
   const PAYMENT_LIST = [
     {
@@ -27,7 +28,7 @@ export default function Payment() {
 
   const { mutate } = useMutation({
     mutationFn: () =>
-      addPaymentApi(Number(reservationId), {
+      addPaymentApi({
         payment_method: payment,
         acceptance: acceptance,
         agreement: agreement,

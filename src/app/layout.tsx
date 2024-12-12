@@ -5,6 +5,7 @@ import Header from "@/components/Header/Header";
 import { Suspense } from "react";
 import ReactQueryProvider from "./ReactQueryProvider";
 import Footer from "@/components/Footer/Footer";
+import ReservationProvide from "@/Context/ReservationContext";
 
 const geistSans = localFont({
   src: "./fonts/Gilroy-Black.ttf",
@@ -25,11 +26,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} antialiased  bg-white`}>
-        <Suspense fallback={<div>s</div>}>
+        <Suspense>
           <ReactQueryProvider>
-            <Header />
-            <main>{children}</main>
-            <Footer />
+            <ReservationProvide>
+              <Header />
+              <main>{children}</main>
+              <Footer />
+            </ReservationProvide>
           </ReactQueryProvider>
         </Suspense>
       </body>

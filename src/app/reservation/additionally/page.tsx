@@ -1,19 +1,19 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { addAdditionally, getAdditional } from "../api/api";
 import { AdditionalType } from "../types";
+import { useReservationContext } from "@/Context/ReservationContext";
 
 export default function Other() {
-  const [reservationId, setReservationId] = useState<string | null>(null);
-  useEffect(() => {
-    const data = localStorage.getItem("reservationId");
-    setReservationId(data);
-  }, []);
   const queryClient = useQueryClient();
 
-  const [additionally, setAdditionally] = useState<number[]>([]);
-  const [additionalInformation, setAdditionalInformation] = useState("");
+  const {
+    additionally,
+    setAdditionally,
+    additionalInformation,
+    setAdditionalInformation,
+  } = useReservationContext();
 
   const { data } = useQuery({
     queryKey: ["additional"],
@@ -24,7 +24,7 @@ export default function Other() {
   const { mutate } = useMutation({
     mutationKey: ["onHanAdditionall"],
     mutationFn: () =>
-      addAdditionally(Number(reservationId), {
+      addAdditionally({
         additionally: additionally,
         additional_information: additionalInformation,
       }),
@@ -36,15 +36,16 @@ export default function Other() {
   });
 
   const onHanAdditionall = (id: number) => {
+    /* @ts-expect-error: Unreachable code error */
     setAdditionally((prevSelectedIds) => {
       if (prevSelectedIds.includes(id)) {
         return prevSelectedIds.filter(
-          (selectedId) => selectedId !== id
-        ) as number[];
+          (selectedId: number) => selectedId !== id
+        );
       } else {
         mutate();
 
-        return [...prevSelectedIds, id] as never;
+        return [...prevSelectedIds, id];
       }
     });
   };

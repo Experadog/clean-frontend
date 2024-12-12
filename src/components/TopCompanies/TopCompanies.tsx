@@ -1,29 +1,16 @@
 "use client";
-import { api } from "@/app/axios";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Icon from "../UI/icon/icon";
 import { CompanyItemType } from "@/app/company-list/types";
 import { useRouter } from "next/navigation";
 
-export default function TopCompanies() {
-  const [topCompanies, setTopCompanies] = useState([]);
-  const [error, setError] = useState(null);
+type topCompanies = {
+  topCompanies: [];
+};
+export default function TopCompanies({ topCompanies }: topCompanies) {
   const [stars] = useState([1, 2, 3, 4, 5]);
   const navigation = useRouter();
-
-  useEffect(() => {
-    api
-      .get("/pages/main/")
-      .then((res) => {
-        setTopCompanies(res.data.results);
-      })
-      .catch((e) => {
-        setError(e);
-      });
-  }, []);
-
-  if (error) return null;
 
   const onNavigateCompany = (slug: string) => {
     navigation.push(`/${slug}`);

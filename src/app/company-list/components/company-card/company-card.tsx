@@ -86,9 +86,6 @@ export default function CompanyCard({
               </button>
             );
           })}
-          <button className="rounded-[100px]  px-3 py-3 w-[42px] text-white  bg-[#000000] text-xs">
-            Все
-          </button>
         </div>
         <button className="rounded-[188px] py-3  border border-[#00000014] text-base font-medium bg-sky-600 text-blue-200">
           Заказать уборку

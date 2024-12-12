@@ -1,6 +1,5 @@
 "use client";
-import { api } from "@/app/axios";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef } from "react";
 import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
@@ -10,24 +9,16 @@ import "swiper/css/pagination";
 import { useRouter } from "next/navigation";
 import { CategoryItemType } from "@/app/types";
 
-export default function CategoryServices() {
+export default function CategoryServices({
+  categories,
+}: {
+  categories: CategoryItemType[];
+}) {
   const navigation = useRouter();
-  const [services, serServices] = useState<CategoryItemType[]>([]);
   const prevRef = useRef(null);
   const nextRef = useRef(null);
 
-  useEffect(() => {
-    api
-      .get("/directories/categories/")
-      .then((res) => {
-        serServices(res.data.results);
-      })
-      .catch((e) => {
-        console.log(e);
-      });
-  }, []);
-
-  const result = services.reduce<CategoryItemType[]>(
+  const result = categories.reduce<CategoryItemType[]>(
     (acc, item: CategoryItemType) => {
       const category: CategoryItemType = {
         name_ru: item.name_ru,

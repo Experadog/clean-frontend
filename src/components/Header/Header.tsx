@@ -11,10 +11,23 @@ import { useRouter, usePathname } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { changeRoute } from "@/app/reservation/api/api";
 import Logo from "../../../public/logo_main.svg";
-import { useReservation } from "@/hooks/useReservationDetail";
 import { getUserApi } from "@/app/account/api/api";
+import { useReservationContext } from "@/Context/ReservationContext";
 
 export default function Header() {
+  const {
+    type_of_room,
+    regularity,
+    date_time_of_cleaning,
+    serviceId,
+    area,
+    selectedContact,
+    address,
+    payment,
+    acceptance,
+    agreement,
+    additionally,
+  } = useReservationContext();
   const [loginModal, setLoginModal] = useState(false);
   const [registrationModal, setRegistrationModal] = useState(false);
   const [otpModal, setOtpModal] = useState(false);
@@ -36,9 +49,8 @@ export default function Header() {
 
   const { mutate } = useMutation({
     mutationKey: ["route-move"],
-    mutationFn: () => changeRoute(reservation.data?.data.id),
+    mutationFn: () => changeRoute(),
     onSuccess: (data) => {
-      console.log(data?.data);
       router.push(`/reservation/${data?.data.state}/`);
       queryClient.invalidateQueries({
         queryKey: ["reservation-id"],
@@ -48,10 +60,34 @@ export default function Header() {
 
   const isRoute = pathName.includes("additionally");
 
+  const isDisaledRoute = () => {
+    const currentRoute = pathName;
+    switch (currentRoute) {
+      case "/reservation/services":
+        return (
+          !type_of_room ||
+          !date_time_of_cleaning ||
+          !area ||
+          !serviceId ||
+          !regularity
+        );
+      case "/reservation/contact":
+        return !selectedContact;
+      case "/reservation/address":
+        return !address;
+      case "/reservation/payment":
+        return !payment || !agreement || !acceptance;
+      case "/reservation/additionally":
+        return !additionally.length;
+      default:
+        return true;
+    }
+  };
+
   const [routes, setRoutes] = useState([
     {
       link: "Услуги",
-      state: "service",
+      state: "services",
       status: false,
     },
     {
@@ -90,7 +126,7 @@ export default function Header() {
     mutate();
   };
 
-  const reservation = useReservation();
+  const idDisabled = isDisaledRoute();
 
   return (
     <>
@@ -174,8 +210,8 @@ export default function Header() {
                               nav.status
                                 ? "bg-[#0162DD]"
                                 : `${
-                                    `${reservation?.data?.data.state}` ===
-                                    nav.state
+                                    `${pathName}` ===
+                                    `/reservation/` + nav.state
                                       ? "bg-[#0162DD]"
                                       : "bg-[#ABABAB]"
                                   }`
@@ -192,6 +228,7 @@ export default function Header() {
                   </ul>
                 </nav>
                 <button
+                  disabled={idDisabled}
                   onClick={() => handleNext()}
                   className={`${
                     isRoute ? " bg-[#0162DD]" : "bg-[#4F4F4F]"

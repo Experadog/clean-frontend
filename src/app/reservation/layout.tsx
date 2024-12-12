@@ -23,6 +23,7 @@ export default function ReservationLayout({
   }, [data?.status]);
 
   if (isLoading) return null;
+
   return (
     <>
       <div className="container">
