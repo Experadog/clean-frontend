@@ -2,6 +2,8 @@ import Icon from "@/components/UI/icon/icon";
 import React, { useState } from "react";
 import Image from "next/image";
 import { PaymentEnum, RegularityEnums } from "@/app/types";
+import { formatPeriod, formatToCustomString } from "@/utls";
+import Som from "../../../../../public/som_sign_icon.svg.svg";
 
 type ServicesType = {
   cleaning_area: number;
@@ -30,32 +32,46 @@ type ReservationType = {
         name: string;
       };
     };
+    contact_person: {
+      contact_person: string;
+      middle_name: string;
+      phone: string;
+    };
   };
 };
 
 export default function DetailReservation({ reservation }: ReservationType) {
   const [stars] = useState([1, 2, 3, 4, 5]);
 
+  const totalCleaningAreaPrice = reservation.reservation_services.reduce(
+    (sum, service) => {
+      const price = service.price; // Преобразуем цену в число
+      const area = service.cleaning_area || 1; // Учитываем площадь, по умолчанию 1
+      return sum + price * area; // Умножаем цену на площадь
+    },
+    0
+  );
+
   return (
-    <div className="bg-[#F3F6FB] rounded-[16px]  p-6">
+    <div className="flex flex-col justify-between bg-[#F3F6FB] tablet:w-full mobile:w-full rounded-[16px] tablet:rounded-t-none tablet:h-[85%] mobile::h-[85%] mobile:rounded-t-none  p-6">
       <div>
         <h2 className="text-xl text-[#000000] font-medium">
           Детали Бронирования
         </h2>
         <div className="py-[27px]">
           <div className="flex flex-row gap-2">
-            <div className="flex border-2 border-[#C9C9C9] h-16 w-16 rounded-[100px]">
+            <div className="flex border-2 border-[#C9C9C9] h-16 w-16 rounded-full">
               <Image
                 src={reservation?.company.logo}
                 width={64}
                 height={64}
                 alt="logo"
-                className="border rounded-[100px] w-16 h-16"
+                className="rounded-full w-16 h-16"
               />
             </div>
 
             <div className="flex flex-col">
-              <h4 className="text-lg text-[#1C1C1C]">
+              <h4 className="text-lg text-[#1C1C1C] font-medium">
                 {reservation.company?.name}
               </h4>
               <span className="flex flex-row  items-center">
@@ -83,7 +99,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
         <div className="flex flex-col gap-5 mt-[18px]">
           {reservation.reservation_services.map((item) => {
             return (
-              <div className="flex flex-col" key={item.id}>
+              <div className="flex flex-col gap-1" key={item.id}>
                 <span className="flex flex-row justify-between">
                   <p
                     key={item.id}
@@ -99,15 +115,19 @@ export default function DetailReservation({ reservation }: ReservationType) {
                   </p>
                 </span>
                 <span className="flex flex-row justify-between">
-                  <p className="text-[#1B1C1F] text-base font-bold">
-                    {item.price}
+                  <p className="text-[#1B1C1F] text-base font-bold left-5">
+                    {item.price}сом/{item.unit}
                   </p>
-                  <p className="text-[#1B1C1F] text-base font-bold">
-                    {item.cleaning_area} {item.unit}
+                  <p className="text-[#1B1C1F] text-base font-medium leading-5">
+                    {item.cleaning_area}
+                    {item.unit}
                   </p>
-                  <p className="text-[#1B1C1F] text-base font-bold">
-                    {item.price}
-                  </p>
+                  <div className="flex flex-row items-center gap-[6px]">
+                    <p className="text-[#1B1C1F] text-base font-semibold leading-6">
+                      {item.price * item.cleaning_area}
+                    </p>
+                    <Image src={Som} alt={"som"} />
+                  </div>
                 </span>
               </div>
             );
@@ -115,69 +135,118 @@ export default function DetailReservation({ reservation }: ReservationType) {
         </div>
       </div>
       <div className="border-b py-6">
-        <div className="flex flex-row justify-between items-center gap-6">
-          <div className="flex flex-row items-center pb-3 gap-1">
+        <div className="flex flex-row justify-between  align-middle gap-6 ">
+          <div className="flex flex-row  align-middle pb-3 gap-1  flex-1">
             <Icon icon={"/calendar_icon.svg"} width={24} height={24} />
             <p className="text-[#767E8C] font-medium text-sm">Дата Услуги</p>
           </div>
-          <p className="text-[#000000] text-base">
-            {reservation?.date_time_of_cleaning}
-          </p>
+          <div className="flex-1 flex justify-end">
+            <p className="text-[#000000] text-base justify-end">
+              {formatToCustomString(reservation.date_time_of_cleaning)}
+            </p>
+          </div>
         </div>
-        <div className="flex flex-row justify-between items-center gap-6">
-          <div className="flex flex-row items-center pb-3 gap-1">
-            <Icon icon={"/calendar_icon.svg"} width={24} height={24} />
+        <div className="flex flex-row justify-between  gap-6">
+          <div className="flex flex-row  pb-3 gap-1">
+            <Icon icon={"/time_icon.svg"} width={24} height={24} />
             <p className="text-[#767E8C] font-medium text-sm">Время уборки</p>
           </div>
           <p className="text-[#000000] text-base">5 часов</p>
         </div>
-        <div className="flex flex-row justify-between items-center gap-6">
-          <div className="flex flex-row items-center pb-3 gap-1">
-            <Icon icon={"/calendar_icon.svg"} width={24} height={24} />
+        <div className="flex flex-row justify-between  gap-6">
+          <div className="flex flex-row  pb-3 gap-1">
+            <Icon icon={"/regularyty_icon.svg"} width={24} height={24} />
             <p className="text-[#767E8C] font-medium text-sm">Регулярность</p>
           </div>
-          <p className="text-[#000000] text-base font-normal leading-[21px]">
-            {reservation?.regularity}
-          </p>
+          <div className="flex flex-1 justify-end">
+            <p className="text-[#000000] text-base font-normal leading-[21px] justify-end">
+              {formatPeriod(reservation?.regularity)}
+            </p>
+          </div>
         </div>
       </div>
-      <div className="flex flex-row justify-between items-center gap-6 py-6">
-        <div className="flex flex-row items-center pb-3 gap-1">
-          <Icon icon={"/calendar_icon.svg"} width={24} height={24} />
+      <div className="flex flex-row justify-between gap-6 py-6">
+        <div className="flex flex-row  pb-3 gap-1 flex-1">
+          <Icon icon={"/payment_icon.svg"} width={24} height={24} />
           <p className="text-[#767E8C] font-medium text-sm">Способ оплаты</p>
         </div>
-        <p className="text-[#000000] text-base font-normal leading-[21px]">
-          {reservation?.payment_method}
-        </p>
-      </div>
-      <div className="flex flex-row justify-between items-center gap-6 py-6">
-        <div className="flex flex-row items-center pb-3 gap-1">
-          <Icon icon={"/calendar_icon.svg"} width={24} height={24} />
-          <p className="text-[#767E8C] font-medium text-sm">Адрес</p>
-        </div>
-        <div className="text-[#000000] text-base font-normal leading-[21px]">
-          <span>
-            <p>
-              {reservation?.address?.city.name}, {reservation?.address?.address}
+        <div>
+          <div>
+            <p className="text-[#000000] text-base font-normal leading-[21px]">
+              {reservation?.payment_method === "in_cash"
+                ? "Наличными"
+                : "Картой/Онлайн"}
             </p>
-            <p>дом:{reservation?.address?.house_number}</p>
-            <p>кв{reservation?.address?.number_of_apartments}</p>
-          </span>
+          </div>
         </div>
       </div>
-      <div className="flex  flex-row border-y py-5">
-        <form className="flex flex-row gap-3">
-          <input className="flex w-[70%] border rounded-[10px] py-[12px] px-[18px] border-[#E0E5ED]"></input>
-          <button className="bg-black-100 flex-1 py-[15px] px-[23px] rounded-[100px] text-white">
+      {reservation?.address ? (
+        <div className="flex flex-row justify-between items-start gap-6 py-6">
+          <div className="flex flex-row  pb-3 gap-1 items-end">
+            <Icon
+              icon={"/location_reservation_icon.svg"}
+              width={24}
+              height={24}
+            />
+            <p className="text-[#767E8C] font-medium text-sm">Адрес</p>
+          </div>
+
+          <div className="text-[#000000] text-base font-normal leading-[21px]">
+            <span className="flex flex-col gap-[6px] text-base text-[#000000]">
+              <p>
+                {reservation?.address?.city.name},{" "}
+                {reservation?.address?.address}
+              </p>
+              <span className="flex flex-row gap-1">
+                <p>Дом:</p>
+                <p>{reservation?.address?.house_number}</p>
+                <p>Кв:</p>
+                <p>{reservation?.address?.number_of_apartments}</p>
+              </span>
+              <span className="flex flex-row gap-1">
+                <p>Контактное лицо - </p>
+                <p>
+                  {reservation?.contact_person.contact_person}{" "}
+                  <b className="text-[#17183B]">
+                    {reservation?.contact_person.middle_name}
+                  </b>
+                </p>
+              </span>
+              <span className="flex flex-row gap-1">
+                <p>Номер телеофна - </p>
+                <p>
+                  {reservation?.contact_person.contact_person}{" "}
+                  <b className="text-[#17183B]">
+                    {reservation?.contact_person.phone}
+                  </b>
+                </p>
+              </span>
+            </span>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="flex  flex-row border-y py-5 w-full">
+        <div className="flex flex-row justify-between gap-3 w-full">
+          <input
+            placeholder="Промокод"
+            className="flex w-[70%] tablet:w-full mobile:w-full flex-1 border text-base text-[#767E8C] rounded-[10px] py-[12px] px-[18px] border-[#E0E5ED]"
+          />
+          <button className="bg-black-100  flex-1 py-[15px] px-[23px] rounded-[100px] text-white">
             Применить
           </button>
-        </form>
+        </div>
       </div>
       <div className="flex flex-row justify-between mt-5 items-center">
         <h3 className="text-[#000000] text-2xl leading-9 font-bold">
           К оплате
         </h3>
-        <p className="text-[#000000] text-xl leading-5 font-semibold">4134</p>
+        <div className="flex flex-row gap-[6px]">
+          <p className="text-[#000000] text-xl leading-5 font-semibold">
+            {totalCleaningAreaPrice}
+          </p>
+          <Image src={Som} alt={"som"} />
+        </div>
       </div>
     </div>
   );

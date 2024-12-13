@@ -56,7 +56,7 @@ export default function Other() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 mb-[100px]">
       <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
         <p className="text-sm font-[#1B1C1F]">
           Шаг 5. Дополнительная информация
@@ -71,10 +71,13 @@ export default function Other() {
           или же можете пропустить эти вопросы
         </p>
         <form className="flex flex-col justify-between mt-8">
-          <div className="flex flex-row justify-between">
+          <div className="flex flex-row flex-wrap mobile:flex-col gap-8 justify-between">
             {data?.results.map((additional: AdditionalType, key: number) => {
               return (
-                <div key={key} className="flex flex-col gap-3">
+                <div
+                  key={key}
+                  className="flex flex-col tablet:w-1/2 w-1/3 mobile:w-full gap-3"
+                >
                   <label className="text-[#1B1C1F] font-medium">
                     {additional.name_ru}
                   </label>

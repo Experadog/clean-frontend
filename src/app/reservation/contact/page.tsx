@@ -79,7 +79,7 @@ export default function Contacts() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 mb-[100px]">
       <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
         <p className="text-sm font-[#1B1C1F]">
           Шаг 2. Добавьте контактную информацию
@@ -134,7 +134,7 @@ export default function Contacts() {
             работу
           </p>
 
-          <div className="grid grid-cols-2 gap-6 mt-6 py-8">
+          <div className="grid grid-cols-2 mobile:grid-cols-1 gap-6 mt-6 py-8">
             {contacts?.results.map((item: ContactType) => {
               return (
                 <div
