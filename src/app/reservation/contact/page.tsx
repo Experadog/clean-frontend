@@ -78,7 +78,6 @@ export default function Contacts() {
     addContactPerson.mutate();
   };
 
-  console.log(contacts);
   return (
     <div className="flex flex-col gap-6 mb-[100px]">
       <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
