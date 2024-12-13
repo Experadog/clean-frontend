@@ -4,10 +4,13 @@ import React, { useEffect, useState } from "react";
 import { changeRoute, getReservation } from "./api/api";
 import ModalOrder from "./components/ModalOrder/ModalOrder";
 import DetailReservation from "./components/DetailReservation/DetailReservation";
-import ReservationRoute from "@/components/Header/ReservationRoute";
+import ReservationRoute, {
+  RouteItemType,
+} from "@/components/Header/ReservationRoute";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { usePathname, useRouter } from "next/navigation";
 import Icon from "@/components/UI/icon/icon";
+import ModalReservation from "./components/ModalReservation/ModalReservation";
 
 export default function ReservationLayout({
   children,
@@ -26,6 +29,7 @@ export default function ReservationLayout({
     area,
     serviceId,
     regularity,
+    reservationModalVisible,
   } = useReservationContext();
   const pathName = usePathname();
   const router = useRouter();
@@ -56,7 +60,7 @@ export default function ReservationLayout({
 
   const isRoute = pathName.includes("additionally");
 
-  const [routes, setRoutes] = useState([
+  const [routes, setRoutes] = useState<RouteItemType[]>([
     {
       link: "Услуги",
       state: "services",
@@ -92,8 +96,6 @@ export default function ReservationLayout({
     queryFn: () => getReservation(),
     select: (data) => data.data,
   });
-
-  console.log(data);
 
   useEffect(() => {
     setIsVisible(data?.status === "new_appeal");
@@ -149,7 +151,7 @@ export default function ReservationLayout({
             </div>
           </div>
         </div>
-        <div className="hidden w-full mobile:flex py-4 bg-[#FFFFFF] fixed left-0 bottom-0 z-10 px-4">
+        <div className="hidden w-full tablet:flex mobile:flex py-4 bg-[#FFFFFF] fixed left-0 bottom-0 z-10 px-4">
           <button
             disabled={idDisabled}
             onClick={() => handleNext()}
@@ -162,7 +164,7 @@ export default function ReservationLayout({
           </button>
         </div>
       </div>
-
+      <ModalReservation isVisible={reservationModalVisible} />
       <ModalOrder isVisible={isVisible} setIsVisible={setIsVisible} />
     </>
   );

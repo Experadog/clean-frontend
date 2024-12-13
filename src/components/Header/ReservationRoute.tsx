@@ -1,7 +1,17 @@
 import { usePathname } from "next/navigation";
-import React, { useState } from "react";
+import React from "react";
 
-export default function ReservationRoute({ routes }) {
+type RoutesType = {
+  routes: RouteItemType[];
+};
+
+export type RouteItemType = {
+  status: boolean;
+  state: string;
+  link: string;
+};
+
+export default function ReservationRoute({ routes }: RoutesType) {
   const pathName = usePathname();
 
   return (

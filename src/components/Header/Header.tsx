@@ -28,6 +28,8 @@ export default function Header() {
     acceptance,
     agreement,
     additionally,
+    reservationModalVisible,
+    setReservationModal,
   } = useReservationContext();
   const [loginModal, setLoginModal] = useState(false);
   const [registrationModal, setRegistrationModal] = useState(false);
@@ -198,7 +200,7 @@ export default function Header() {
               </nav>
             ) : (
               <>
-                <nav className="flex flex-row mobile:hidden">
+                <nav className="flex flex-row tablet:hidden mobile:hidden">
                   <ul className="flex flex-row gap-7">
                     {routes.map((nav, key) => {
                       return (
@@ -233,7 +235,7 @@ export default function Header() {
                   onClick={() => handleNext()}
                   className={`${
                     isRoute ? " bg-[#0162DD]" : "bg-[#4F4F4F]"
-                  } text-white flex flex-row mobile:hidden items-center gap-[6px] text-base font-semibold rounded-[199px] py-[15px] px-6`}
+                  } text-white flex flex-row tablet:hidden mobile:hidden items-center gap-[6px] text-base font-semibold rounded-[199px] py-[15px] px-6`}
                 >
                   <span>{isRoute ? "Оформить" : "Следующий"}</span>
                   <Icon
@@ -242,9 +244,21 @@ export default function Header() {
                     height={24}
                   />
                 </button>
-                <button className="hidden mobile:flex text-[#000000] text-xl font-semibold gap-[6px]">
+                <button
+                  onClick={() => setReservationModal(!reservationModalVisible)}
+                  className="hidden tablet:flex mobile:flex text-[#000000] text-xl font-semibold gap-[6px]"
+                >
                   <p>0</p>
                   <Icon icon={Som} width={13} height={19} />
+                  <Icon
+                    icon={
+                      !reservationModalVisible
+                        ? "/chevron_right_icon.svg"
+                        : "/chevron_bottom_icon.svg"
+                    }
+                    width={13}
+                    height={19}
+                  />
                 </button>
               </>
             )}

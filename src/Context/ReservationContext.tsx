@@ -39,6 +39,9 @@ type ReservationType = {
 
   additionalInformation: string;
   setAdditionalInformation: (val: string) => void;
+
+  reservationModalVisible: boolean;
+  setReservationModal: (val: boolean) => void;
 };
 
 // type GreetFunction = (a: string) => void;
@@ -68,6 +71,8 @@ const defaultValue: ReservationType = {
   setAdditionally: () => {},
   additionalInformation: "",
   setAdditionalInformation: () => {},
+  reservationModalVisible: false,
+  setReservationModal: () => {},
 };
 
 const ReservationContext = createContext<ReservationType>(defaultValue);
@@ -99,6 +104,9 @@ export default function ReservationProvide({
   const [additionally, setAdditionally] = useState<number[]>([]);
   const [additionalInformation, setAdditionalInformation] = useState("");
 
+  const [reservationModalVisible, setReservationModal] =
+    useState<boolean>(false);
+
   return (
     <ReservationContext.Provider
       value={{
@@ -126,6 +134,8 @@ export default function ReservationProvide({
         setAdditionally,
         additionalInformation,
         setAdditionalInformation,
+        reservationModalVisible,
+        setReservationModal,
       }}
     >
       {children}

@@ -221,49 +221,53 @@ export default function Services() {
           </div>
         </form>
       </div>
+
       <div className="bg-sky-700 rounded-[16px] p-[32px]">
         <form className="flex flex-col gap-5">
-          <div className="flex flex-row gap-6 border-b">
-            <div className="w-full">
-              <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
-                Выберите услугу
-              </label>
-              <div
-                className="flex flex-row gap-6  mb-8 mt-3 snap-x"
-                style={{
-                  overflow: "auto",
-                  width: "100%",
-                  scrollbarWidth: "none",
-                  msOverflowStyle: "none",
-                }}
-              >
-                {categories?.data?.results.map((category: CategoryType) => {
-                  return (
-                    <div
-                      onClick={() => onGetCategory(category.id)}
-                      key={category.id}
-                      className={`${
-                        category.id === categoryId
-                          ? "bg-[#E9F4FE] border border-[#0162DD]"
-                          : "bg-white border border-white"
-                      }   cursor-pointer rounded-[7px]  w-[16.66%] tablet:w-[20%] mobile:w-[180px] flex flex-col justify-center gap-3 items-center px-9 py-6`}
-                    >
-                      <img
-                        src={category.icon}
-                        width={44}
-                        height={44}
-                        alt="icon"
-                        className="h-11 w-11"
-                      />
-                      <h4 className="text-[#000000] font-medium text-center">
-                        {category.name_ru}
-                      </h4>
-                    </div>
-                  );
-                })}
+          {type_of_room ? (
+            <div className="flex flex-row gap-6 border-b">
+              <div className="w-full">
+                <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
+                  Выберите услугу
+                </label>
+                <div
+                  className="flex flex-row gap-6  mb-8 mt-3 snap-x"
+                  style={{
+                    overflow: "auto",
+                    width: "100%",
+                    scrollbarWidth: "none",
+                    msOverflowStyle: "none",
+                  }}
+                >
+                  {categories?.data?.results.map((category: CategoryType) => {
+                    return (
+                      <div
+                        onClick={() => onGetCategory(category.id)}
+                        key={category.id}
+                        className={`${
+                          category.id === categoryId
+                            ? "bg-[#E9F4FE] border border-[#0162DD]"
+                            : "bg-white border border-white"
+                        }   cursor-pointer rounded-[7px]  w-[16.66%] tablet:w-[20%] mobile:w-[180px] flex flex-col justify-center gap-3 items-center px-9 py-6`}
+                      >
+                        <img
+                          src={category.icon}
+                          width={44}
+                          height={44}
+                          alt="icon"
+                          className="h-11 w-11"
+                        />
+                        <h4 className="text-[#000000] font-medium text-center">
+                          {category.name_ru}
+                        </h4>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          </div>
+          ) : null}
+
           <div className="flex flex-col w-full">
             {categoryId ? (
               <>
@@ -317,7 +321,7 @@ export default function Services() {
                   return (
                     <div
                       onClick={() => setArea(item)}
-                      className={`flex w-[10%] h-[50px] justify-center text-[#767E8C] cursor-pointer py-[14px] px-4 ${
+                      className={`flex w-[8%] tablet:w-[15%] mobile:w-[30%] h-[50px] justify-center text-[#767E8C] cursor-pointer py-[14px] px-4 ${
                         item === area
                           ? "bg-[#E9F4FE] border border-[#0162DD]"
                           : "bg-white border"
@@ -330,7 +334,7 @@ export default function Services() {
                 })}
                 <input
                   type="text"
-                  className="bg-white h-[50px] border text-base text-[#767E8C] rounded-[10px] px-4 py-[15,5]"
+                  className="bg-white w-0 h-[50px] flex-1 border text-base text-[#767E8C] rounded-[10px] px-4 py-[15,5]"
                   placeholder="Другое"
                   required
                   value={area?.toString()}

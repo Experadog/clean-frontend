@@ -1,4 +1,4 @@
-export function formatToCustomString(isoDate) {
+export function formatToCustomString(isoDate: string) {
     const monthNames = [
       'янв', 'февр', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
     ];
@@ -27,7 +27,7 @@ export function formatToCustomString(isoDate) {
     return `${dayOfWeek}, ${day} ${month}, ${hours}:${minutes}`;
   }
 
-  export function formatPeriod(period) {
+  export function formatPeriod(period: string) {
      enum RegularityEnums {
         one_time_cleaning = "Одноразовая уборка",
         weekly_cleaning = " Еженедельная уборка",
@@ -37,6 +37,6 @@ export function formatToCustomString(isoDate) {
         every_six_weeks =  "Каждые 6 недели",
         every_eight_weeks = "Каждые 8 недели"
       }
-  
-    return RegularityEnums[period] || period; // Если периода нет в словаре, возвращаем его как есть
+      /* @ts-expect-error: Unreachable code error */
+    return RegularityEnums[period]  || period ; // Если периода нет в словаре, возвращаем его как есть
   }

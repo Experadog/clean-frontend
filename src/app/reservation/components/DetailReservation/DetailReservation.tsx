@@ -32,6 +32,11 @@ type ReservationType = {
         name: string;
       };
     };
+    contact_person: {
+      contact_person: string;
+      middle_name: string;
+      phone: string;
+    };
   };
 };
 
@@ -48,7 +53,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
   );
 
   return (
-    <div className="bg-[#F3F6FB] rounded-[16px]  p-6">
+    <div className="flex flex-col justify-between bg-[#F3F6FB] tablet:w-full mobile:w-full rounded-[16px] tablet:rounded-t-none tablet:h-[85%] mobile::h-[85%] mobile:rounded-t-none  p-6">
       <div>
         <h2 className="text-xl text-[#000000] font-medium">
           Детали Бронирования
@@ -221,16 +226,16 @@ export default function DetailReservation({ reservation }: ReservationType) {
         </div>
       ) : null}
 
-      <div className="flex  flex-row border-y py-5">
-        <form className="flex flex-row gap-3">
+      <div className="flex  flex-row border-y py-5 w-full">
+        <div className="flex flex-row justify-between gap-3 w-full">
           <input
             placeholder="Промокод"
-            className="flex w-[70%] border text-base text-[#767E8C] rounded-[10px] py-[12px] px-[18px] border-[#E0E5ED]"
+            className="flex w-[70%] tablet:w-full mobile:w-full flex-1 border text-base text-[#767E8C] rounded-[10px] py-[12px] px-[18px] border-[#E0E5ED]"
           />
-          <button className="bg-black-100 flex-1 py-[15px] px-[23px] rounded-[100px] text-white">
+          <button className="bg-black-100  flex-1 py-[15px] px-[23px] rounded-[100px] text-white">
             Применить
           </button>
-        </form>
+        </div>
       </div>
       <div className="flex flex-row justify-between mt-5 items-center">
         <h3 className="text-[#000000] text-2xl leading-9 font-bold">
