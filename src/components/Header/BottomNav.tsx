@@ -14,7 +14,7 @@ export default function BottomNav() {
     },
     {
       name: "Услуги",
-      icon: "star_icon.svg",
+      icon: "/star_icon.svg",
       active_icon: "/star_active_icon.svg",
       path: "/services",
     },

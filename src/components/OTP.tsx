@@ -63,7 +63,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
   if (!otpModal) return null;
 
   return (
-    <div className="w-full h-full absolute top-0 backdrop-brightness-75 backdrop-blur-md flex justify-center items-center z-10">
+    <div className="w-full h-full fixed top-0 backdrop-brightness-75 backdrop-blur-md flex justify-center items-center z-10">
       <div className="relative min-w-[406px] tablet:min-w-full bg-white rounded-[24px] tablet:rounded-none justify-center flex flex-col  tablet:w-full tablet:h-full items-center shadow px-8 py-6 gap-3">
         <button
           onClick={() => setOtpModal(false)}
@@ -73,7 +73,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
         </button>
         <Image
           className="tablet:flex hidden"
-          src={"./logo_icon.svg"}
+          src={"/logo_icon.svg"}
           width={190}
           height={165}
           alt="picture"
@@ -96,7 +96,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
             {otp.map((data, index) => (
               <input
                 key={index}
-                type="text"
+                type="number"
                 maxLength={1}
                 id={`otp-input-${index}`}
                 defaultValue={data}

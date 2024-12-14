@@ -20,6 +20,7 @@ import Tools from "../tools/tools";
 import WorkTimes from "../work-times/work-times";
 import Employers from "../employers/employers";
 import Faqs from "../faqs/Faqs";
+import Footer from "@/components/Footer/Footer";
 
 export default function Company({ slug }: { slug: string }) {
   const router = useRouter();
@@ -234,12 +235,14 @@ export default function Company({ slug }: { slug: string }) {
           </button>
         </div>
       </div>
+
       <Services companyId={Number(data?.data.id)} />
       {/* <Gallery companyId={companyId} /> */}
       <Tools tools={data?.data.equipment} />
       <WorkTimes companyId={Number(data?.data.id)} />
       <Employers companyId={Number(data?.data.id)} />
       <Faqs companyId={Number(data?.data.id)} />
+      <Footer></Footer>
       <Registration
         isVisible={isVisibleRegister}
         setIsVisible={setIsVisibleRegisters}

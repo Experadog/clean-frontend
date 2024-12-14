@@ -13,6 +13,7 @@ import {
 } from "../types";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { getCategories, getServices } from "@/api";
+import Icon from "@/components/UI/icon/icon";
 
 export default function Services() {
   const {
@@ -48,11 +49,7 @@ export default function Services() {
 
   const services = useQuery({
     queryKey: ["services"],
-    queryFn: () =>
-      getServices(
-        Number(localStorage.getItem("companyId")),
-        Number(categoryId)
-      ),
+    queryFn: () => getServices(Number(categoryId)),
     select: (data) => data.data,
   });
 
@@ -84,7 +81,7 @@ export default function Services() {
   };
 
   const createReservationService = useMutation({
-    mutationKey: [],
+    mutationKey: ["create-service"],
     mutationFn: () =>
       createReservationServiceApi({
         service: serviceId,
@@ -109,9 +106,9 @@ export default function Services() {
     }
   }, [area, serviceId]);
 
-  const onGetCategory = (id: number) => {
-    setCategory(id);
-    queryClient.invalidateQueries({
+  const onGetCategory = async (id: number) => {
+    await setCategory(id);
+    await queryClient.invalidateQueries({
       queryKey: ["services"],
     });
   };
@@ -119,6 +116,8 @@ export default function Services() {
   const onChangeRegularity = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setRegularity(e.target.value);
   };
+
+  console.log(services?.data, "services");
 
   return (
     <div className="flex flex-col gap-6 w-full pb-28">
@@ -295,7 +294,7 @@ export default function Services() {
                             : "bg-[#FFFFFF] border border-white"
                         } cursor-pointer w-[16.66%] tablet:w-[20%] mobile:w-[121px] rounded-[7px] flex flex-col justify-center items-center px-8 py-3`}
                       >
-                        <img src={service.icon} height={44} alt="icon" />
+                        <Icon icon={service.icon} width={44} height={44} />
 
                         <h4 className="text-[#000000] font-medium text-center py-3">
                           {service.service}

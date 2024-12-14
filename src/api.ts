@@ -4,8 +4,8 @@ export function getCategories(companyId: number) {
     return api.get(`/companies/${companyId}/categories/`)
 }
 
-export function getServices(companyId:number, categoryId: number) {
-   return api.get(`/companies/${companyId}/company-services/`, {
+export function getServices(categoryId: number) {
+   return api.get(`/companies/${localStorage.getItem("companyId")}/company-services/`, {
         params: { category_id: categoryId },
       })
 }

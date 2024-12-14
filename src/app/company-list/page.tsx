@@ -1,12 +1,13 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { api } from "../axios";
-import CompanyCard from "./components/company-card/company-card";
+import CompanyCard from "./components/CompanyCard/CompanyCard";
 import { CategoryType, CompanyItemType } from "./types";
 import { useSearchParams } from "next/navigation";
 import Icon from "@/components/UI/icon/icon";
 import CategoryModal from "./components/CategoryModal/CategoryModal";
 import CategoryItem from "./components/CategoryItem/CategoryItem";
+import Footer from "@/components/Footer/Footer";
 
 export default function CompanyList() {
   const searchParams = useSearchParams();
@@ -16,7 +17,7 @@ export default function CompanyList() {
   const [categories, setCategories] = useState([]);
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [categoryId, setCategory] = useState<number>();
+  const [categoryId, setCategory] = useState<number | null>(null);
   const [serviceId, setService] = useState<number | null>();
   const [categoryVisible, setCategoryVisible] = useState(false);
 
@@ -24,10 +25,15 @@ export default function CompanyList() {
     setCategory(Number(category));
   }, [category]);
 
+  console.log(serviceId);
+
   useEffect(() => {
     api
       .get("/companies/", {
-        params: { services__service_id: null, category_id: serviceId },
+        params: {
+          services__service_id: serviceId,
+          category_id: serviceId ? null : localStorage.getItem("categoryId"),
+        },
       })
       .then((res) => {
         setCompanies(res.data.results);
@@ -36,6 +42,8 @@ export default function CompanyList() {
 
   const onChangeService = (value: string) => {
     setService(Number(value));
+    localStorage.removeItem("categoryId");
+    setCategory(null);
   };
 
   useEffect(() => {
@@ -122,6 +130,7 @@ export default function CompanyList() {
                     background_photo={company.background_photo}
                     certified_company={company.certified_company}
                     slug={company.slug}
+                    is_favorite={company.is_favorite}
                   />
                 );
               })}
@@ -129,6 +138,7 @@ export default function CompanyList() {
           </div>
         </div>
       </div>
+      <Footer />
       <CategoryModal
         categories={categories}
         categoryVisible={categoryVisible}

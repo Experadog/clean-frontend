@@ -22,7 +22,5 @@ export function getAddresses() {
 }
 
 export function getAppeals() {
-  return api.get("/reservation/", { headers: {
-    Authorization: `Bearer ${sessionStorage.getItem("access")}`,
-  },})
+  return api.get("/reservation/")
 }

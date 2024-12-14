@@ -27,7 +27,7 @@ export default function SearchCompanyForm() {
                 width={20}
                 height={20}
                 className="flex m-0 p-0"
-                src={"./search_icon.svg"}
+                src={"/search_icon.svg"}
                 alt={"search_icon"}
               />
             </button>
