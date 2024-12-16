@@ -13,6 +13,8 @@ import {
 } from "../types";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { getCategories, getServices } from "@/api";
+import Icon from "@/components/UI/icon/icon";
+import { convertToISO } from "@/utls";
 
 export default function Services() {
   const {
@@ -30,7 +32,48 @@ export default function Services() {
 
   const [categoryId, setCategory] = useState<number | null>(null);
   const AREAS = [40, 50, 60, 70, 80, 90, 100, 110, 120];
+  const TIMES = [
+    "09:00",
+    "09:15",
+    "09:30",
+    "09:45",
+    "10:00",
+    "10:15",
+    "10:30",
+    "10:45",
+    "11:00",
+    "11:15",
+    "11:30",
+    "11:45",
+    "12:00",
+    "12:15",
+    "12:30",
+    "12:45",
+    "13:00",
+    "13:15",
+    "13:30",
+    "13:45",
+    "14:00",
+    "14:15",
+    "14:30",
+    "14:45",
+    "15:00",
+    "15:15",
+    "15:30",
+    "15:45",
+    "16:00",
+    "16:15",
+    "16:30",
+    "16:45",
+    "17:00",
+    "17:15",
+    "17:30",
+    "17:45",
+    "18:00",
+  ];
+
   const [time, setTime] = useState<string>();
+  const [dateCleaning, setDateCleaning] = useState<string>();
 
   const queryClient = useQueryClient();
 
@@ -48,11 +91,7 @@ export default function Services() {
 
   const services = useQuery({
     queryKey: ["services"],
-    queryFn: () =>
-      getServices(
-        Number(localStorage.getItem("companyId")),
-        Number(categoryId)
-      ),
+    queryFn: () => getServices(Number(categoryId)),
     select: (data) => data.data,
   });
 
@@ -72,19 +111,26 @@ export default function Services() {
   });
 
   const onChangeDate = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const dateValue = event.target.value;
-    const dateObject = new Date(dateValue);
-    const isoString = dateObject.toISOString();
-    setDate_time_of_cleaning(isoString);
-    const time = new Date(isoString).toLocaleTimeString("ky-KG", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    setTime(time);
+    console.log(event.target.value);
+    setDateCleaning(event.target.value);
   };
 
+  const onChangeTime = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    console.log(e.target.value);
+    setTime(e.target.value);
+  };
+
+  useEffect(() => {
+    if (dateCleaning && time) {
+      console.log(dateCleaning + " " + time);
+      const dateData = convertToISO(dateCleaning, time);
+      console.log(dateData);
+      setDate_time_of_cleaning(convertToISO(dateCleaning, time));
+    }
+  }, [dateCleaning, time]);
+
   const createReservationService = useMutation({
-    mutationKey: [],
+    mutationKey: ["create-service"],
     mutationFn: () =>
       createReservationServiceApi({
         service: serviceId,
@@ -109,9 +155,9 @@ export default function Services() {
     }
   }, [area, serviceId]);
 
-  const onGetCategory = (id: number) => {
-    setCategory(id);
-    queryClient.invalidateQueries({
+  const onGetCategory = async (id: number) => {
+    await setCategory(id);
+    await queryClient.invalidateQueries({
       queryKey: ["services"],
     });
   };
@@ -146,13 +192,16 @@ export default function Services() {
                   placeholder="Время"
                   required
                 />
-                <input
-                  type="text"
+
+                <select
                   value={time}
-                  className="bg-white border flex w-full  text-base text-[#767E8C] rounded-[10px] px-[18px] py-[14px]"
-                  placeholder="Время"
-                  required
-                />
+                  onChange={onChangeTime}
+                  className="bg-white border flex-1 h-[50px] border-[#E0E5ED] rounded-[10px] px-[18px] py-[14px] mr-2"
+                >
+                  {TIMES.map((timeItem) => (
+                    <option key={timeItem}>{timeItem}</option>
+                  ))}
+                </select>
               </div>
             </div>
             <div className="flex flex-col flex-1 w-full">
@@ -164,24 +213,6 @@ export default function Services() {
                   onChange={onChangeRegularity}
                   className="bg-white border flex-1 h-[50px] border-[#E0E5ED] rounded-[10px] px-[18px] py-[14px] mr-2"
                 >
-                  <option value={"one_time_cleaning"}>
-                    {RegularityEnums.every_eight_weeks}
-                  </option>
-                  <option value={"every_four_weeks"}>
-                    {RegularityEnums.every_four_weeks}
-                  </option>
-                  <option value={"every_six_weeks"}>
-                    {RegularityEnums.every_six_weeks}
-                  </option>
-                  <option value={"every_three_weeks"}>
-                    {RegularityEnums.every_eight_weeks}
-                  </option>
-                  <option value={"every_two_weeks"}>
-                    {RegularityEnums.every_two_weeks}
-                  </option>
-                  <option value={"weekly_cleaning"}>
-                    {RegularityEnums.weekly_cleaning}
-                  </option>
                   <option value={"one_time_cleaning"}>
                     {RegularityEnums.one_time_cleaning}
                   </option>
@@ -248,14 +279,13 @@ export default function Services() {
                           category.id === categoryId
                             ? "bg-[#E9F4FE] border border-[#0162DD]"
                             : "bg-white border border-white"
-                        }   cursor-pointer rounded-[7px]  w-[16.66%] tablet:w-[20%] mobile:w-[180px] flex flex-col justify-center gap-3 items-center px-9 py-6`}
+                        }   cursor-pointer rounded-[7px]  w-1/6 tablet:w-[20%] mobile:w-[180px] flex flex-col justify-center gap-3 items-center px-9 py-6`}
                       >
-                        <img
-                          src={category.icon}
+                        <Icon
+                          icon={category.icon}
                           width={44}
                           height={44}
-                          alt="icon"
-                          className="h-11 w-11"
+                          style="h-11 w-11"
                         />
                         <h4 className="text-[#000000] font-medium text-center">
                           {category.name_ru}
@@ -293,9 +323,9 @@ export default function Services() {
                           serviceId === service.id
                             ? "border border-[#0162DD]"
                             : "bg-[#FFFFFF] border border-white"
-                        } cursor-pointer w-[16.66%] tablet:w-[20%] mobile:w-[121px] rounded-[7px] flex flex-col justify-center items-center px-8 py-3`}
+                        } cursor-pointer w-1/5 tablet:w-[20%] mobile:w-[121px] rounded-[7px] flex flex-col justify-center items-center px-8 py-3`}
                       >
-                        <img src={service.icon} height={44} alt="icon" />
+                        <Icon icon={service.icon} width={44} height={44} />
 
                         <h4 className="text-[#000000] font-medium text-center py-3">
                           {service.service}
@@ -318,6 +348,7 @@ export default function Services() {
 
               <div className="flex flex-row tablet:flex-wrap mobile:flex-wrap  pt-3 gap-2">
                 {AREAS.map((item) => {
+                  console.log(item === area);
                   return (
                     <div
                       onClick={() => setArea(item)}

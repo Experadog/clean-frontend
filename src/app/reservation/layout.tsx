@@ -11,6 +11,7 @@ import { useReservationContext } from "@/Context/ReservationContext";
 import { usePathname, useRouter } from "next/navigation";
 import Icon from "@/components/UI/icon/icon";
 import ModalReservation from "./components/ModalReservation/ModalReservation";
+import Header from "./components/Header/Header";
 
 export default function ReservationLayout({
   children,
@@ -30,6 +31,7 @@ export default function ReservationLayout({
     serviceId,
     regularity,
     reservationModalVisible,
+    setReservationModal,
   } = useReservationContext();
   const pathName = usePathname();
   const router = useRouter();
@@ -136,17 +138,21 @@ export default function ReservationLayout({
 
   return (
     <>
-      <div className="container mx-auto hidden mobile:flex ">
+      <Header
+        setReservationModal={setReservationModal}
+        reservationModalVisible={reservationModalVisible}
+      />
+      <div className="container mx-auto hidden tablet:flex mobile:flex ">
         <ReservationRoute routes={routes} />
       </div>
 
       <div className="container mx-auto">
         <div className="flex flex-col mb-4">
           <div className="flex flex-row justify-between gap-[24px]">
-            <div className="w-[67%] flex tablet:w-full mobile:w-full">
+            <div className="w-2/3 flex tablet:w-full mobile:w-full">
               {children}
             </div>
-            <div className="flex flex-col  w-[32%] tablet:hidden mobile:hidden  mt-[155px]">
+            <div className="flex flex-col  w-1/3 tablet:hidden mobile:hidden  mt-[155px]">
               <DetailReservation reservation={data} />
             </div>
           </div>
@@ -165,7 +171,11 @@ export default function ReservationLayout({
         </div>
       </div>
       <ModalReservation isVisible={reservationModalVisible} />
-      <ModalOrder isVisible={isVisible} setIsVisible={setIsVisible} />
+      <ModalOrder
+        dateTimeOfCleaning={data.date_time_of_cleaning}
+        isVisible={isVisible}
+        setIsVisible={setIsVisible}
+      />
     </>
   );
 }

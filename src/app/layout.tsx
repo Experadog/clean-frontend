@@ -4,7 +4,6 @@ import "./globals.css";
 import Header from "@/components/Header/Header";
 import { Suspense } from "react";
 import ReactQueryProvider from "./ReactQueryProvider";
-import Footer from "@/components/Footer/Footer";
 import ReservationProvide from "@/Context/ReservationContext";
 
 const geistSans = localFont({
@@ -31,7 +30,6 @@ export default function RootLayout({
             <ReservationProvide>
               <Header />
               <main>{children}</main>
-              <Footer />
             </ReservationProvide>
           </ReactQueryProvider>
         </Suspense>

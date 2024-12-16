@@ -8,6 +8,7 @@ import QuestionsAnswers from "@/components/QuestionAnwswers/QuestionsAnswers";
 import SearchCompanyForm from "@/components/SearchCompanyForm/SearchCompanyForm";
 import TopCompanies from "@/components/TopCompanies/TopCompanies";
 import { api } from "./axios";
+import Footer from "@/components/Footer/Footer";
 
 export default async function Page() {
   const categoriesData = await api.get("/directories/categories/");
@@ -28,6 +29,7 @@ export default async function Page() {
       <FeedbackAll />
       <QuestionsAnswers />
       <Action />
+      <Footer />
     </>
   );
 }

@@ -1,12 +1,13 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { api } from "../axios";
-import CompanyCard from "./components/company-card/company-card";
+import CompanyCard from "./components/CompanyCard/CompanyCard";
 import { CategoryType, CompanyItemType } from "./types";
 import { useSearchParams } from "next/navigation";
 import Icon from "@/components/UI/icon/icon";
 import CategoryModal from "./components/CategoryModal/CategoryModal";
 import CategoryItem from "./components/CategoryItem/CategoryItem";
+import Footer from "@/components/Footer/Footer";
 
 export default function CompanyList() {
   const searchParams = useSearchParams();
@@ -16,7 +17,7 @@ export default function CompanyList() {
   const [categories, setCategories] = useState([]);
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [categoryId, setCategory] = useState<number>();
+  const [categoryId, setCategory] = useState<number | null>(null);
   const [serviceId, setService] = useState<number | null>();
   const [categoryVisible, setCategoryVisible] = useState(false);
 
@@ -27,7 +28,10 @@ export default function CompanyList() {
   useEffect(() => {
     api
       .get("/companies/", {
-        params: { services__service_id: null, category_id: serviceId },
+        params: {
+          services__service_id: serviceId,
+          category_id: serviceId ? null : localStorage.getItem("categoryId"),
+        },
       })
       .then((res) => {
         setCompanies(res.data.results);
@@ -36,6 +40,8 @@ export default function CompanyList() {
 
   const onChangeService = (value: string) => {
     setService(Number(value));
+    localStorage.removeItem("categoryId");
+    setCategory(null);
   };
 
   useEffect(() => {
@@ -95,22 +101,8 @@ export default function CompanyList() {
               Сбросить фильтр
             </button>
           </div>
-          <div className="hidden flex-row justify-between tablet:flex gap-3">
-            <button
-              onClick={() => setCategoryVisible(true)}
-              className=" flex flex-row  items-center justify-between border px-4 py-2 w-6/12 rounded-[20px]"
-            >
-              <p className="text-[20px] mobile:text-base">Категории</p>
-              <button className="border rounded-full p-2 bg-white items-center">
-                <Icon icon={"/setting_icon.svg"} width={20} height={20} />
-              </button>
-            </button>
-            <button className="border px-2 py-4 w-6/12 rounded-[20px]">
-              <p className="text-[20px] mobile:text-base">Сортировка</p>
-            </button>
-          </div>
-          <div>
-            <div className="grid grid-cols-3  gap-4 justify-center w-[75%] flex-wrap tablet:grid-cols-2 mobile:grid-cols-1 tablet:w-full h-auto tablet:pt-5  tablet:flex-wrap">
+          <div className="w-9/12 tablet:w-full mobile:w-full">
+            <div className="grid grid-cols-3  gap-4 justify-center flex-wrap tablet:grid-cols-2 mobile:grid-cols-1 tablet:w-full h-auto tablet:pt-5  tablet:flex-wrap">
               {companies.map((company: CompanyItemType) => {
                 return (
                   <CompanyCard
@@ -122,6 +114,7 @@ export default function CompanyList() {
                     background_photo={company.background_photo}
                     certified_company={company.certified_company}
                     slug={company.slug}
+                    is_favorite={company.is_favorite}
                   />
                 );
               })}
@@ -129,6 +122,21 @@ export default function CompanyList() {
           </div>
         </div>
       </div>
+      <div className="hidden flex-row justify-between tablet:flex gap-3">
+        <button
+          onClick={() => setCategoryVisible(true)}
+          className=" flex flex-row  items-center justify-between border px-4 py-2 w-6/12 rounded-[20px]"
+        >
+          <p className="text-[20px] mobile:text-base">Категории</p>
+          <button className="border rounded-full p-2 bg-white items-center">
+            <Icon icon={"/setting_icon.svg"} width={20} height={20} />
+          </button>
+        </button>
+        <button className="border px-2 py-4 w-6/12 rounded-[20px]">
+          <p className="text-[20px] mobile:text-base">Сортировка</p>
+        </button>
+      </div>
+      <Footer />
       <CategoryModal
         categories={categories}
         categoryVisible={categoryVisible}

@@ -172,11 +172,13 @@ export default function DetailReservation({ reservation }: ReservationType) {
         </div>
         <div>
           <div>
-            <p className="text-[#000000] text-base font-normal leading-[21px]">
-              {reservation?.payment_method === "in_cash"
-                ? "Наличными"
-                : "Картой/Онлайн"}
-            </p>
+            {reservation?.payment_method === null ? null : (
+              <p className="text-[#000000] text-base font-normal leading-[21px]">
+                {reservation?.payment_method === "in_cash"
+                  ? "Наличными"
+                  : "Картой/Онлайн"}
+              </p>
+            )}
           </div>
         </div>
       </div>
