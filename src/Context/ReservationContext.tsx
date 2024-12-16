@@ -85,7 +85,9 @@ export default function ReservationProvide({
   children: React.ReactNode;
 }) {
   const [type_of_room, setTypeRoom] = useState<number | null>(null);
-  const [regularity, setRegularity] = useState<string | null>(null);
+  const [regularity, setRegularity] = useState<string | null>(
+    "one_time_cleaning"
+  );
   const [date_time_of_cleaning, setDate_time_of_cleaning] = useState<
     string | null
   >(null);

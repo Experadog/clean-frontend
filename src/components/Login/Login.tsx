@@ -56,7 +56,7 @@ export default function Login({
           className="absolute right-5 top-5"
           onClick={() => setLoginModal(false)}
         >
-          <Image src={"./clear_icon.svg"} width={32} height={32} alt={"ss"} />
+          <Image src={"/clear_icon.svg"} width={32} height={32} alt={"ss"} />
         </button>
 
         {loginContent()}

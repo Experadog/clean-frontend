@@ -69,7 +69,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
           onClick={() => setOtpModal(false)}
           className="absolute right-5 top-5 hover:bg-gray rounded-full"
         >
-          <Image src={"./clear_icon.svg"} width={32} height={32} alt={"ss"} />
+          <Image src={"/clear_icon.svg"} width={32} height={32} alt={"ss"} />
         </button>
         <Image
           className="tablet:flex hidden"
@@ -96,7 +96,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
             {otp.map((data, index) => (
               <input
                 key={index}
-                type="number"
+                type="phone"
                 maxLength={1}
                 id={`otp-input-${index}`}
                 defaultValue={data}

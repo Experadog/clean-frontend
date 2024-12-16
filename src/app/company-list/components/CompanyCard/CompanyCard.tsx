@@ -3,7 +3,8 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { CompanyItemType } from "../../types";
 import { useRouter } from "next/navigation";
-import default_image from "../../../../../public/default_bg_company.png";
+import default_image from "../../../../../public/default_background_company.png";
+import DefaultLogo from "../../../../../public/logo_default.png";
 
 export default function CompanyCard({
   name,
@@ -40,7 +41,7 @@ export default function CompanyCard({
         <div className="flex items-center justify-center w-[84px] rounded-full h-[84px] bg-[#BEAAAA] absolute top-[108px]   tablet:top-[108px] mobile:top-[82px] ">
           <Image
             className="w-[84px] rounded-full h-auto object-cover"
-            src={logo}
+            src={logo || DefaultLogo}
             alt={"logo"}
             width={84}
             height={84}

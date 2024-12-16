@@ -40,3 +40,21 @@ export function formatToCustomString(isoDate: string) {
       /* @ts-expect-error: Unreachable code error */
     return RegularityEnums[period]  || period ; // Если периода нет в словаре, возвращаем его как есть
   }
+
+
+ 
+export function convertToISO(date: string, time: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  const [hours, minutes] = time.split(":").map(Number);
+
+
+
+  // Формируем строку в ISO формате
+  const isoString = `${year.toString().padStart(4, "0")}-${month
+    .toString()
+    .padStart(2, "0")}-${day.toString().padStart(2, "0")}T${hours
+    .toString()
+    .padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:00Z`;
+
+  return isoString;
+}

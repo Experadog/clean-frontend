@@ -5,7 +5,8 @@ import Icon from "@/components/UI/icon/icon";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-import DEFAULT_BACKGROUND from "../../../../public/DEFAULT_BACKGROUND.png";
+import DEFAULT_IMAGE_BACKGROUND from "../../../../public/preview_background_image.svg";
+import DEFAULT_LOGO_IMAGE from ".././../../../public/preview_logo_image.png";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Registration from "@/components/Registration/Registration";
@@ -103,23 +104,26 @@ export default function Company({ slug }: { slug: string }) {
       <div className="wrapper mx-auto mobile:px-0">
         <div className="rounded-[16px] bg-white border border-[#E0DFDC] mb-8">
           <div
-            className="relative bg-contain flex items-center justify-start mobile:h-[299px] rounded-t-[16px] mobile:rounded-none"
+            className="relative bg-contain flex object-fill items-center justify-start mobile:h-[299px] rounded-t-[16px] mobile:rounded-none"
             style={{
               backgroundImage: `url(${
-                data?.data.background_photo || DEFAULT_BACKGROUND
+                data?.data.background_photo === null
+                  ? DEFAULT_IMAGE_BACKGROUND
+                  : data?.data.background_photo
               })`,
               height: 255,
               width: "auto",
+              backgroundColor: "#D9D9D9",
             }}
           >
-            <div className="rounded-full  mx-8 w-[156px] h-[156px] border-[4px] border-white bg-white absolute top-[67%] flex justify-center items-center">
+            <div className="rounded-full  mx-8 w-[156px] h-[156px] border border-white bg-white absolute top-[67%] flex justify-center items-center">
               <Image
                 width={156}
                 height={156}
-                src={data?.data?.logo as never}
+                src={data?.data.logo || DEFAULT_LOGO_IMAGE}
                 alt="logo"
                 unoptimized
-                className="rounded-full"
+                className="rounded-full object-fill"
                 loading="lazy"
               />
             </div>

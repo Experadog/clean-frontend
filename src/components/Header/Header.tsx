@@ -59,7 +59,10 @@ export default function Header() {
     mutationKey: ["route-move"],
     mutationFn: () => changeRoute(),
     onSuccess: (data) => {
-      router.push(`/reservation/${data?.data.state}/`);
+      data.data.status
+        ? router.push("/account/appeal/")
+        : router.push(`/reservation/${data?.data.state}/`);
+
       queryClient.invalidateQueries({
         queryKey: ["reservation-id"],
       });
@@ -138,10 +141,10 @@ export default function Header() {
 
   return (
     <>
-      <header className="border-b border-b-border_gray  bg-white">
+      <header className="border-b border-b-border_gray  bg-white tablet:hidden mobile:hidden">
         <div className="container mx-auto">
-          <div className="flex justify-between items-center py-4">
-            <Link className="flex-1" href={"/"}>
+          <div className="flex justify-between items-center  py-4">
+            <Link href={"/"}>
               <Image height={40} width={90} src={Logo} alt={"logo"} />
             </Link>
 

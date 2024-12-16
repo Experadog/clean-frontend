@@ -25,8 +25,6 @@ export default function CompanyList() {
     setCategory(Number(category));
   }, [category]);
 
-  console.log(serviceId);
-
   useEffect(() => {
     api
       .get("/companies/", {
@@ -103,22 +101,8 @@ export default function CompanyList() {
               Сбросить фильтр
             </button>
           </div>
-          <div className="hidden flex-row justify-between tablet:flex gap-3">
-            <button
-              onClick={() => setCategoryVisible(true)}
-              className=" flex flex-row  items-center justify-between border px-4 py-2 w-6/12 rounded-[20px]"
-            >
-              <p className="text-[20px] mobile:text-base">Категории</p>
-              <button className="border rounded-full p-2 bg-white items-center">
-                <Icon icon={"/setting_icon.svg"} width={20} height={20} />
-              </button>
-            </button>
-            <button className="border px-2 py-4 w-6/12 rounded-[20px]">
-              <p className="text-[20px] mobile:text-base">Сортировка</p>
-            </button>
-          </div>
-          <div>
-            <div className="grid grid-cols-3  gap-4 justify-center w-[75%] flex-wrap tablet:grid-cols-2 mobile:grid-cols-1 tablet:w-full h-auto tablet:pt-5  tablet:flex-wrap">
+          <div className="w-9/12 tablet:w-full mobile:w-full">
+            <div className="grid grid-cols-3  gap-4 justify-center flex-wrap tablet:grid-cols-2 mobile:grid-cols-1 tablet:w-full h-auto tablet:pt-5  tablet:flex-wrap">
               {companies.map((company: CompanyItemType) => {
                 return (
                   <CompanyCard
@@ -137,6 +121,20 @@ export default function CompanyList() {
             </div>
           </div>
         </div>
+      </div>
+      <div className="hidden flex-row justify-between tablet:flex gap-3">
+        <button
+          onClick={() => setCategoryVisible(true)}
+          className=" flex flex-row  items-center justify-between border px-4 py-2 w-6/12 rounded-[20px]"
+        >
+          <p className="text-[20px] mobile:text-base">Категории</p>
+          <button className="border rounded-full p-2 bg-white items-center">
+            <Icon icon={"/setting_icon.svg"} width={20} height={20} />
+          </button>
+        </button>
+        <button className="border px-2 py-4 w-6/12 rounded-[20px]">
+          <p className="text-[20px] mobile:text-base">Сортировка</p>
+        </button>
       </div>
       <Footer />
       <CategoryModal

@@ -1,14 +1,20 @@
 import Modal from "@/components/UI/Modal/Modal";
 import Icon from "@/components/UI/icon/icon";
+import { formatToCustomString } from "@/utls";
 import Link from "next/link";
 import React from "react";
 
 type ModalOrder = {
   isVisible: boolean;
   setIsVisible: (val: boolean) => void;
+  dateTimeOfCleaning: string;
 };
 
-export default function ModalOrder({ isVisible, setIsVisible }: ModalOrder) {
+export default function ModalOrder({
+  isVisible,
+  setIsVisible,
+  dateTimeOfCleaning,
+}: ModalOrder) {
   return (
     <Modal isVisible={isVisible} setIsVisible={setIsVisible}>
       <div className="flex flex-col items-center text-center py-16">
@@ -17,7 +23,7 @@ export default function ModalOrder({ isVisible, setIsVisible }: ModalOrder) {
           Ваш заказ успешно оформлен
         </h2>
         <p className="text-[#0162DD] text-2xl font-semibold pt-6 pb-[6px]">
-          Воскресенье 8 сент, 13:00
+          {formatToCustomString(dateTimeOfCleaning)}
         </p>
         <div className="w-9/12">
           <p className="text-base text-[#767E8C] mx-10">

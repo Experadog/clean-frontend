@@ -51,7 +51,7 @@ export default function CategoryServices({
   return (
     <div className="border-b py-3 border-[#E1E1E1]">
       <div className="container mx-auto">
-        <div className="swiper-container">
+        <div className="swiper-container bg-red">
           <Swiper
             slidesPerView={7}
             spaceBetween={10}
@@ -109,7 +109,7 @@ export default function CategoryServices({
                 <SwiperSlide
                   style={{ width: 95 }}
                   key={item.id}
-                  className="hover:cursor-pointer items-center hover:border"
+                  className="border hover:cursor-pointer  border-white items-center hover:border hover:border-[#0162DD]"
                   onClick={() => onNavigateCompanyByCategoryId(item.id)}
                 >
                   <Image

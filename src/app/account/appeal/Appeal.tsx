@@ -1,6 +1,5 @@
 import React from "react";
 
-export default function Appeal({ appeals }) {
-  console.log(appeals, "appeals");
+export default function Appeal() {
   return <div>Appeal</div>;
 }

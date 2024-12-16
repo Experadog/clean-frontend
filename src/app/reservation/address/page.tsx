@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import { addAddressApi, createAddress } from "../api/api";
 import { AddresItemType, AddressData, CityItemType } from "../types";
 import { useReservationContext } from "@/Context/ReservationContext";
+import Icon from "@/components/UI/icon/icon";
 
 export default function Address() {
   const { address, setAddres } = useReservationContext();
@@ -138,8 +139,13 @@ export default function Address() {
                       100
                     </h2>
                   </div>
-                  <div>
-                    <li>1</li>
+                  <div className="flex flex-row gap-1 items-start">
+                    <button>
+                      <Icon icon="/edite_icon.svg" width={24} height={24} />
+                    </button>
+                    <button>
+                      <Icon icon="/delete_icon.svg" width={24} height={24} />
+                    </button>
                   </div>
                 </div>
               );

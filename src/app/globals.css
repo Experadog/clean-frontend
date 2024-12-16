@@ -29,6 +29,7 @@ body::-webkit-scrollbar {
 .swiper-container {
   background-color: white;
   position: relative;
+  margin-bottom: 5px;
 }
 .swiper-container .swiper {
   margin: 0 0;
