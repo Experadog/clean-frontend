@@ -85,3 +85,23 @@ body::-webkit-scrollbar {
   right: unset !important;
   background-color: white;
 }
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+/* Кастомный плейсхолдер */
+/* input[type="date"]::before {
+  content: attr(placeholder);
+  color: #999;
+  position: absolute;
+  left: 18px; 
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+} */
+
+/* input[type="date"]:focus::before,
+input[type="date"]:valid::before {
+  content: '';
+} */
