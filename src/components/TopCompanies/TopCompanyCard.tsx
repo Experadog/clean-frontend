@@ -24,7 +24,7 @@ export default function TopCompanyCard({
   return (
     <div
       onClick={() => onNavigateCompany(slug)}
-      className="bg rounded-2xl w-[23%] first:ml-[5px]  tablet:w-[47%] mobile:w-full border hover:cursor-pointer"
+      className="bg rounded-2xl w-[23%] tablet:w-[47%] mobile:w-full border hover:cursor-pointer"
       key={id}
     >
       <div
