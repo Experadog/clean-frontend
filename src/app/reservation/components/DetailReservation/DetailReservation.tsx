@@ -60,13 +60,13 @@ export default function DetailReservation({ reservation }: ReservationType) {
         </h2>
         <div className="py-[27px]">
           <div className="flex flex-row gap-2">
-            <div className="flex border-2 border-[#C9C9C9] h-16 w-16 rounded-full">
+            <div className="flex border-2 border-[#C9C9C9] h-14 w-16 rounded-full">
               <Image
                 src={reservation?.company.logo}
                 width={64}
                 height={64}
                 alt="logo"
-                className="rounded-full w-16 h-16"
+                className="rounded-full w-16 h-15"
               />
             </div>
 
@@ -135,7 +135,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
         </div>
       </div>
       <div className="border-b py-6">
-        <div className="flex flex-row justify-between  align-middle gap-6 ">
+        <div className="flex flex-row justify-between items-center align-middle gap-6 ">
           <div className="flex flex-row  align-middle pb-3 gap-1  flex-1">
             <Icon icon={"/calendar_icon.svg"} width={24} height={24} />
             <p className="text-[#767E8C] font-medium text-sm">Дата Услуги</p>
@@ -146,14 +146,14 @@ export default function DetailReservation({ reservation }: ReservationType) {
             </p>
           </div>
         </div>
-        <div className="flex flex-row justify-between  gap-6">
+        <div className="flex flex-row justify-between items-center gap-6">
           <div className="flex flex-row  pb-3 gap-1">
             <Icon icon={"/time_icon.svg"} width={24} height={24} />
             <p className="text-[#767E8C] font-medium text-sm">Время уборки</p>
           </div>
           <p className="text-[#000000] text-base">5 часов</p>
         </div>
-        <div className="flex flex-row justify-between  gap-6">
+        <div className="flex flex-row justify-between items-center gap-6">
           <div className="flex flex-row  pb-3 gap-1">
             <Icon icon={"/regularyty_icon.svg"} width={24} height={24} />
             <p className="text-[#767E8C] font-medium text-sm">Регулярность</p>
