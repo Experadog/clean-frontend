@@ -149,7 +149,7 @@ export default function FeedbackAll() {
             <div className="button-swipper flex flex-row justify-between mt-8 mobile:hidden">
               <button
                 ref={prevRef}
-                className="swipper-button-next text-[#000000] disabled:bg-[#E0E0E0]  w-[60px] h-[60px] bg-white rounded-full"
+                className="swipper-button-prev text-[#000000] disabled:bg-[#E0E0E0]  w-[60px] h-[60px] bg-white rounded-full"
               >
                 &larr;
               </button>
@@ -159,7 +159,7 @@ export default function FeedbackAll() {
               />
               <button
                 ref={nextRef}
-                className="swipper-button-prev text-[#000000]  disabled:bg-[#E0E0E0]  w-[60px] h-[60px] bg-white rounded-full"
+                className="swipper-button-next text-[#000000]  disabled:bg-[#E0E0E0]  w-[60px] h-[60px] bg-white rounded-full"
               >
                 &rarr;
               </button>
