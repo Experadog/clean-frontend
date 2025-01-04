@@ -16,6 +16,9 @@ import { getCategories, getServices } from "@/api";
 import Icon from "@/components/UI/icon/icon";
 import { convertToISO } from "@/utls";
 import CalendarIcon from "@/app/icons/CalendarIcon";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import { ru } from "date-fns/locale"; // Импортируем русскую локализацию
 
 export default function Services() {
     const {
@@ -75,6 +78,7 @@ export default function Services() {
 
     const [time, setTime] = useState<string>();
     const [dateCleaning, setDateCleaning] = useState<string>();
+    const [open, setOpen] = useState(false); // Контролируем состояние открытия календаря
 
     const queryClient = useQueryClient();
 
@@ -111,9 +115,12 @@ export default function Services() {
         },
     });
 
-    const onChangeDate = (event: React.ChangeEvent<HTMLInputElement>) => {
-        console.log(event.target.value);
-        setDateCleaning(event.target.value);
+    const onChangeDate = (date: Date | null) => {
+        if (date) {
+            const formattedDate = date.toISOString().split("T")[0]; // Пример: 2024-05-12
+            console.log(formattedDate); // Логируем значение
+            setDateCleaning(formattedDate); // Обновляем состояние
+        }
     };
 
     const onChangeTime = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -186,20 +193,35 @@ export default function Services() {
                             </label>
                             <div className="flex gap-6 ">
                                 <div className="relative w-full">
-                                    <input
-                                        type="text" // Используем текстовый инпут
-                                        onChange={onChangeDate}
-                                        id="first_name"
-                                        className="bg-white border flex w-full leading-none text-[#000000] rounded-[10px] px-[18px] py-[14px] focus:outline-none"
-                                        placeholder="Дата" // кастомный плейсхолдер
-                                        onFocus={(e) =>
-                                            (e.target.type = "date")
-                                        } // Меняем тип на "date" при фокусе
-                                        onBlur={(e) => (e.target.type = "text")} // Возвращаем "text" при потере фокуса
-                                        required
-                                    />
-                                    <div className="absolute right-[12px] top-1/2 transform -translate-y-1/2">
-                                        <CalendarIcon />
+                                    <div className="flex items-center w-full bg-white border rounded-[10px] px-[18px] py-[14px]">
+                                        <DatePicker
+                                            selected={
+                                                dateCleaning
+                                                    ? new Date(dateCleaning)
+                                                    : null
+                                            } // Преобразуем строку в Date
+                                            onChange={(date) => {
+                                                onChangeDate(date);
+                                                setOpen(false);
+                                            }}
+                                            dateFormat="dd MMM yyyy"
+                                            placeholderText="Дата"
+                                            className="flex-1 bg-transparent focus:outline-none text-[#000000]"
+                                            onCalendarOpen={() => setOpen(true)}
+                                            onCalendarClose={() => setOpen(false)} 
+                                            open={open}
+                                            locale={ru}
+                                        />
+                                        <div
+                                            className="ml-2 cursor-pointer"
+                                            onClick={() =>
+                                                setOpen(
+                                                    (prevState) => !prevState
+                                                )
+                                            }
+                                        >
+                                            <CalendarIcon />
+                                        </div>
                                     </div>
                                 </div>
 
@@ -239,39 +261,33 @@ export default function Services() {
                         </h4>
 
                         <div className="grid grid-cols-5 tablet:grid-cols-3 mobile:grid-cols-2 pt-3 gap-2">
-                            {roomTypes.data?.results.map(
-                                (room: RoomType, index: number) => {
-                                    return (
-                                        <div
-                                            onClick={() =>
-                                                setTypeRoom(Number(room.id))
-                                            }
-                                            className={`flex flex-1 justify-center cursor-pointer ${
-                                                room.id === type_of_room
-                                                    ? "bg-[#E9F4FE] border border-[#0162DD]"
-                                                    : "bg-white border"
-                                            } rounded-[100px] border border-[#E0E5ED] py-4 px-[42px] ${
-                                                index ===
-                                                roomTypes.data?.results.length -
-                                                    1
-                                                    ? "w-auto px-[80px]"
-                                                    : ""
-                                            }`}
-                                            key={room.id}
-                                        >
-                                            {room.name_ru}
-                                        </div>
-                                    );
-                                }
-                            )}
+                            {roomTypes.data?.results.map((room: RoomType) => {
+                                return (
+                                    <div
+                                        onClick={() =>
+                                            setTypeRoom(Number(room.id))
+                                        }
+                                        className={`flex flex-1 justify-center cursor-pointer ${
+                                            room.id === type_of_room
+                                                ? "bg-[#E9F4FE] border border-[#0162DD]"
+                                                : "bg-white border"
+                                        } rounded-[100px] border border-[#E0E5ED] py-4 px-[42px]`}
+                                        key={room.id}
+                                    >
+                                        {room.name_ru}
+                                    </div>
+                                );
+                            })}
 
-<input
-    type="text"
-    className="bg-white border text-base text-[#767E8C] rounded-[10px] px-[18px] py-[14px] w-full ml-[60px]"
-    placeholder="Другое"
-    required
-    onChange={(e) => setDate_time_of_cleaning(e.target.value)}
-/>
+                            <input
+                                type="text"
+                                className="bg-white border text-base text-[#767E8C] rounded-[10px] px-[18px] py-[14px] w-full"
+                                placeholder="Другое"
+                                required
+                                onChange={(e) =>
+                                    setDate_time_of_cleaning(e.target.value)
+                                }
+                            />
                         </div>
                     </div>
                 </form>
