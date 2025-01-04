@@ -299,7 +299,7 @@ export default function Services() {
                         <div className="flex flex-row gap-6 border-b">
                             <div className="w-full">
                                 <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
-                                    Выберите услугу
+                                    Выберите категорию
                                 </label>
                                 <div
                                     className="flex flex-row gap-6  mb-8 mt-3 snap-x"
