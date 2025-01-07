@@ -4,6 +4,8 @@ import Image from "next/image";
 import { CompanyItemType } from "@/app/company-list/types";
 import { useRouter } from "next/navigation";
 
+const BASE_DOMAIN = process.env.NEXT_PUBLIC_BASE_DOMAIN
+
 export default function TopCompanyCard({
   id,
   background_photo,
@@ -19,12 +21,12 @@ export default function TopCompanyCard({
   const navigation = useRouter();
 
   const onNavigateCompany = (slug: string) => {
-    navigation.push(`/${slug}`);
+    navigation.push(`http://${slug}.${BASE_DOMAIN}`);
   };
   return (
     <div
       onClick={() => onNavigateCompany(slug)}
-      className="bg rounded-2xl w-[23%] first:ml-[5px]  tablet:w-[47%] mobile:w-full border hover:cursor-pointer"
+      className="bg rounded-2xl w-[23%] tablet:w-[47%] mobile:w-full border hover:cursor-pointer"
       key={id}
     >
       <div

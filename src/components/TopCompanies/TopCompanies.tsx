@@ -15,7 +15,7 @@ export default function TopCompanies({ topCompanies }: topCompanies) {
           Топ клиниговые компании вокуруг вас
         </h2>
       </div>
-      <div className="mt-8 flex-row justify-center flex flex-wrap gap-5 mobile:hidden">
+      <div className="mt-8 flex flex-wrap gap-4 mobile:hidden">
         {topCompanies.map((main: { companies: CompanyItemType[] }) =>
           main.companies.map((company: CompanyItemType) => {
             return (

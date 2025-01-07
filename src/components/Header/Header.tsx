@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Login from "../Login/Login";
-import { useState } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import OTP from "../OTP";
 import Link from "next/link";
 import BottomNav from "./BottomNav";
@@ -43,6 +43,25 @@ export default function Header() {
   const router = useRouter();
 
   const pathName = usePathname();
+
+  const languageRef = useRef<HTMLLIElement | null>(null);
+  const cityRef = useRef<HTMLLIElement | null>(null);
+
+  const handleClickOutside = useCallback((e: MouseEvent) => {
+    if (languageRef.current && e.target instanceof Node && !languageRef.current.contains(e.target) ) {
+      setLanguageOpen(false);
+    }
+    if (cityRef.current && e.target instanceof Node && !cityRef.current.contains(e.target)) {
+      setCityIsOpen(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const user = useQuery({
     queryKey: ["user-me"],
@@ -152,6 +171,7 @@ export default function Header() {
               <nav className="text-base gap-5">
                 <ul className="flex align-center flex-1">
                   <li
+                    ref={languageRef}
                     onClick={() => setLanguageOpen(!languageIsOpen)}
                     className="flex items-center w-[130px] relative px-8 cursor-pointer"
                   >
@@ -193,7 +213,7 @@ export default function Header() {
                       </ul>
                     ) : null}
                   </li>
-                  <li className="flex align-center relative px-2 flex-1 basis-6">
+                  <li ref={cityRef} className="flex align-center relative px-2 flex-1 basis-6">
                     <button
                       onClick={() => {
                         setCityIsOpen(!cityIsOpen);
@@ -207,7 +227,8 @@ export default function Header() {
                       <ul className="flex flex-col border bg-white absolute rounded-[10px] top-11 w-full">
                         <li
                           onClick={() => {
-                            setCity("Бишкек"), setCityIsOpen(!cityIsOpen);
+                            setCity("Бишкек");
+                            setCityIsOpen(false);
                           }}
                           className={`flex-row  rounded-[10px] flex gap-[6px] ${
                             language ? "bg-[#F3F3F3]" : "bg-[#FFF]"
@@ -219,7 +240,8 @@ export default function Header() {
                         </li>
                         <li
                           onClick={() => {
-                            setCity("Ош"), setCityIsOpen(!cityIsOpen);
+                            setCity("Ош");
+                            setCityIsOpen(false);
                           }}
                           className="flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer"
                         >
