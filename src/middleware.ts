@@ -29,9 +29,7 @@ export type CompanyType = {
   owner: number;
 };
 
-const BASE_DOMAIN = process.env.NEXT_PUBLIC_BASE_DOMAIN || 'front.clean.kg';
-console.log(BASE_DOMAIN)
-
+const BASE_DOMAIN = process.env.NEXT_PUBLIC_BASE_DOMAIN?.replace(/^https?:\/\//, '') || 'front.clean.kg';
 let companies: string[] = [];
 
 async function fetchCompanies() {
@@ -52,13 +50,13 @@ export async function middleware(req: NextRequest) {
   const host = req.headers.get('host') || '';
   const subdomain = host.replace(`.${BASE_DOMAIN}`, '');
 
-  if (companies.length === 0) {
-    console.log('Companies not loaded yet. Skipping...');
+  if (host === BASE_DOMAIN || subdomain === '') {
     return NextResponse.next();
   }
 
-  if (subdomain === 'www' || subdomain === BASE_DOMAIN || url.pathname.endsWith('/not-found')) {
-    return NextResponse.next();
+  if (companies.length === 0) {
+    console.log('Companies not loaded yet. Allowing request...');
+    await new Promise(resolve => setTimeout(resolve, 2000));
   }
 
   const isValid = companies.includes(subdomain);
