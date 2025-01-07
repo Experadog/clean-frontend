@@ -29,13 +29,16 @@ export type CompanyType = {
   owner: number;
 };
 
-const BASE_DOMAIN = process.env.NEXT_PUBLIC_BASE_DOMAIN;
+const BASE_DOMAIN = process.env.NEXT_PUBLIC_BASE_DOMAIN || 'front.clean.kg';
+console.log(BASE_DOMAIN)
+
 let companies: string[] = [];
 
 async function fetchCompanies() {
   try {
     const response = await api.get<{ results: CompanyType[] }>("/companies/");
     companies = response.data.results.map((company) => company.slug);
+    console.log('Fetched companies:', companies);
   } catch (error) {
     console.error('Error fetching companies:', error);
   }
@@ -47,7 +50,12 @@ setInterval(fetchCompanies, 1000 * 60 * 10);
 export async function middleware(req: NextRequest) {
   const url = req.nextUrl.clone();
   const host = req.headers.get('host') || '';
-  const subdomain = host?.split('.')[0];
+  const subdomain = host.replace(`.${BASE_DOMAIN}`, '');
+
+  if (companies.length === 0) {
+    console.log('Companies not loaded yet. Skipping...');
+    return NextResponse.next();
+  }
 
   if (subdomain === 'www' || subdomain === BASE_DOMAIN || url.pathname.endsWith('/not-found')) {
     return NextResponse.next();
@@ -56,6 +64,7 @@ export async function middleware(req: NextRequest) {
   const isValid = companies.includes(subdomain);
 
   if (!isValid) {
+    console.log(`Invalid subdomain: ${subdomain}`);
     return NextResponse.redirect(
       new URL(`${url.protocol}//${BASE_DOMAIN}/not-found`, req.url)
     );
