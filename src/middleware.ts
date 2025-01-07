@@ -1,9 +1,50 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { api } from './app/axios';
 
-const BASE_DOMAIN = process.env.NEXT_PUBLIC_BASE_DOMAIN
+export type CompanyType = {
+  id: number;
+  equipment: string[];
+  services: string;
+  is_favorite: string;
+  company_numbers: string;
+  city: {
+    id: number;
+    name: string;
+  };
+  created: string;
+  modified: string;
+  name: string;
+  slug: string;
+  description: string;
+  website: string;
+  phone: string;
+  address: string;
+  email: string;
+  logo: string;
+  background_photo: string;
+  latitude: number;
+  longitude: number;
+  certified_company: boolean;
+  owner: number;
+};
 
-export function middleware(req: NextRequest) {
+const BASE_DOMAIN = process.env.NEXT_PUBLIC_BASE_DOMAIN;
+let companies: string[] = [];
+
+async function fetchCompanies() {
+  try {
+    const response = await api.get<{ results: CompanyType[] }>("/companies/");
+    companies = response.data.results.map((company) => company.slug);
+  } catch (error) {
+    console.error('Error fetching companies:', error);
+  }
+}
+
+fetchCompanies();
+setInterval(fetchCompanies, 1000 * 60 * 10);
+
+export async function middleware(req: NextRequest) {
   const url = req.nextUrl.clone();
   const host = req.headers.get('host') || '';
   const subdomain = host?.split('.')[0];
@@ -12,32 +53,21 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const isValid = isValidSlug(subdomain)
+  const isValid = companies.includes(subdomain);
 
   if (!isValid) {
     return NextResponse.redirect(
       new URL(`${url.protocol}//${BASE_DOMAIN}/not-found`, req.url)
-    )
+    );
   }
 
-  console.log('values', {
-    url,
-    host,
-    subdomain
-  })
+  console.log('Request processed:', { url, host, subdomain });
 
   return NextResponse.rewrite(
     new URL(`/${subdomain}${url.pathname}${url.search}${url.hash}`, req.url)
-  )
-
-}
-
-function isValidSlug(slug: string | undefined): boolean {
-  if (!slug) return false
-  const companies = ['wipekg', 'pchelakgcompany', 'klinoracompany']
-  return companies.includes(slug)
+  );
 }
 
 export const config = {
   matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
-}
+};
