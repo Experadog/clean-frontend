@@ -59,16 +59,14 @@ export async function middleware(req: NextRequest) {
     await new Promise(resolve => setTimeout(resolve, 2000));
   }
 
-  const isValid = companies.includes(subdomain);
+  // const isValid = companies.includes(subdomain);
 
-  if (!isValid) {
-    console.log(`Invalid subdomain: ${subdomain}`);
-    return NextResponse.redirect(
-      new URL(`${url.protocol}//${BASE_DOMAIN}/not-found`, req.url)
-    );
-  }
-
-  console.log('Request processed:', { url, host, subdomain });
+  // if (!isValid) {
+  //   console.log(`Invalid subdomain: ${subdomain}`);
+  //   return NextResponse.redirect(
+  //     new URL(`${url.protocol}//${BASE_DOMAIN}/not-found`, req.url)
+  //   );
+  // }
 
   return NextResponse.rewrite(
     new URL(`/${subdomain}${url.pathname}${url.search}${url.hash}`, req.url)
