@@ -1,0 +1,154 @@
+import React, { useEffect, useState } from "react";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import { ru } from "date-fns/locale";
+import CalendarIcon from "@/app/icons/CalendarIcon";
+import { RegularityEnums } from "@/app/types";
+import { convertToISO } from "@/utls";
+
+interface DateDetailsProps {
+    dateCleaning: string | undefined;
+    setDateCleaning: (value: string) => void;
+    time: string | undefined;
+    setTime: (value: string) => void;
+    regularity: string;
+    setRegularity: (value: string) => void;
+    setDateTime: (value: string) => void;
+}
+
+const TIMES = [
+    "09:00",
+    "09:15",
+    "09:30",
+    "09:45",
+    "10:00",
+    "10:15",
+    "10:30",
+    "10:45",
+    "11:00",
+    "11:15",
+    "11:30",
+    "11:45",
+    "12:00",
+    "12:15",
+    "12:30",
+    "12:45",
+    "13:00",
+    "13:15",
+    "13:30",
+    "13:45",
+    "14:00",
+    "14:15",
+    "14:30",
+    "14:45",
+    "15:00",
+    "15:15",
+    "15:30",
+    "15:45",
+    "16:00",
+    "16:15",
+    "16:30",
+    "16:45",
+    "17:00",
+    "17:15",
+    "17:30",
+    "17:45",
+    "18:00",
+];
+
+const DateDetails: React.FC<DateDetailsProps> = ({
+    dateCleaning,
+    setDateCleaning,
+    time,
+    setTime,
+    regularity,
+    setRegularity,
+    setDateTime,
+}) => {
+    const [open, setOpen] = useState(false);
+
+    useEffect(() => {
+        if (dateCleaning && time) {
+            const dateData = convertToISO(dateCleaning, time);
+            setDateTime(dateData);
+        }
+    }, [dateCleaning, time, setDateTime]);
+
+    const handleDateChange = (date: Date | null) => {
+        if (date) {
+            setDateCleaning(date.toISOString().split("T")[0]);
+        }
+    };
+
+    const onChangeRegularity = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        setRegularity(e.target.value);
+    };
+
+    return (
+        <div className="flex flex-row tablet:flex-col gap-6 flex-1">
+            <div className="flex flex-col flex-1 w-[70%] tablet:w-full">
+                <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
+                    Дата и время уборки
+                </label>
+                <div className="flex gap-6">
+                    <div className="relative w-full">
+                        <div className="flex items-center w-full bg-white border rounded-[10px] px-[18px] py-[14px]">
+                            <DatePicker
+                                selected={
+                                    dateCleaning ? new Date(dateCleaning) : null
+                                }
+                                onChange={(date) => {
+                                    handleDateChange(date);
+                                    setOpen(false);
+                                }}
+                                dateFormat="dd MMM yyyy"
+                                placeholderText="Дата"
+                                className="flex-1 bg-transparent focus:outline-none text-[#000000]"
+                                onCalendarOpen={() => setOpen(true)}
+                                onCalendarClose={() => setOpen(false)}
+                                open={open}
+                                locale={ru}
+                            />
+                            <div
+                                className="ml-2 cursor-pointer"
+                                onClick={() => setOpen((prev) => !prev)}
+                            >
+                                <CalendarIcon />
+                            </div>
+                        </div>
+                    </div>
+                    <select
+                        value={time}
+                        onChange={(e) => setTime(e.target.value)}
+                        className="bg-white border flex-1 h-[50px] border-[#E0E5ED] rounded-[10px] px-[18px] py-[14px] mr-2"
+                    >
+                        <option value="">Время</option>
+                        {TIMES.map((timeItem) => (
+                            <option key={timeItem} value={timeItem}>
+                                {timeItem}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            </div>
+            <div className="flex flex-col flex-1 w-full">
+                <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
+                    Регулярность
+                </label>
+                <div className="flex gap-6 flex-1">
+                    <select
+                        value={regularity}
+                        onChange={onChangeRegularity}
+                        className="bg-white border h-[50px] border-[#E0E5ED] rounded-[10px] px-[18px] py-[14px"
+                    >
+                        <option value="one_time_cleaning">
+                            {RegularityEnums.one_time_cleaning}
+                        </option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default DateDetails;
