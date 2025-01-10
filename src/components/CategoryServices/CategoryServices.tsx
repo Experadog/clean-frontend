@@ -6,7 +6,7 @@ import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/routing";
 import { CategoryItemType } from "@/app/types";
 
 export default function CategoryServices({
@@ -17,7 +17,6 @@ export default function CategoryServices({
   const navigation = useRouter();
   const prevRef = useRef(null);
   const nextRef = useRef(null);
-
   const result = categories.reduce<CategoryItemType[]>(
     (acc, item: CategoryItemType) => {
       const category: CategoryItemType = {
@@ -44,7 +43,7 @@ export default function CategoryServices({
   );
 
   const onNavigateCompanyByCategoryId = (categoryId: number) => {
-    navigation.push("/company-list");
+    navigation.push(`/company-list`);
     localStorage.setItem("categoryId", JSON.stringify(categoryId));
   };
 

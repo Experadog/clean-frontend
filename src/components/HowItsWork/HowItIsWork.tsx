@@ -6,7 +6,7 @@ export default function HowItIsWork() {
       <div className="flex flex-col pt-[100px] pb-[100px]">
         <div className="flex flex-col items-center justify-center text-[#333333]  mobile:pt-[20px] mobile:pb-[34px]">
           <button className="rounded-[1000px] text-[#333333] px-6 py-3  text-xs bg-[#F6F6F6] uppercase leading-4">
-            вызовите убрку за считанные минуты
+            вызовите уборку за считанные минуты
           </button>
           <h2 className="text-[32px] text-[#1D1F1E] font-medium leading-[37.66px] text-center pt-6 pb-3">
             Как это работает?

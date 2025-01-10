@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import Icon from "../UI/icon/icon";
 import Image from "next/image";
-import { CompanyItemType } from "@/app/company-list/types";
-import { useRouter } from "next/navigation";
+import { CompanyItemType } from "@/app/[locale]/company-list/types";
+import { useRouter } from "@/i18n/routing";
 
 // const BASE_DOMAIN = process.env.NEXT_PUBLIC_BASE_DOMAIN
 
@@ -19,7 +19,6 @@ export default function TopCompanyCard({
   const [stars] = useState([1, 2, 3, 4, 5]);
 
   const navigation = useRouter();
-
   const onNavigateCompany = (slug: string) => {
     navigation.push(`/${slug}`);
   };

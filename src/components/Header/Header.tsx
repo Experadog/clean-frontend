@@ -1,21 +1,27 @@
 "use client";
 import Image from "next/image";
 import Login from "../Login/Login";
-import { useState, useRef, useEffect, useCallback } from "react";
 import OTP from "../OTP";
-import Link from "next/link";
 import BottomNav from "./BottomNav";
 import Registration from "../Registration/Registration";
-import Icon from "../UI/icon/icon";
-import { useRouter, usePathname } from "next/navigation";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { changeRoute } from "@/app/reservation/api/api";
-import Logo from "../../../public/logo_main.svg";
-import { getUserApi } from "@/app/account/api/api";
-import { useReservationContext } from "@/Context/ReservationContext";
 import Som from "../../../public/som_sign_icon.svg.svg";
+import Icon from "../UI/icon/icon";
+import Logo from "../../../public/logo_main.svg";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { useParams } from "next/navigation";
+import { useRouter, usePathname, Locale, Link } from "@/i18n/routing";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { changeRoute } from "@/app/[locale]/reservation/api/api";
+import { getUserApi } from "@/app/[locale]/account/api/api";
+import { useReservationContext } from "@/Context/ReservationContext";
 
 export default function Header() {
+  const languageMap: { [key: string]: string } = {
+    ru: 'Рус',
+    en: 'Eng',
+    ky: 'Кыр',
+  };
+
   const {
     type_of_room,
     regularity,
@@ -31,18 +37,19 @@ export default function Header() {
     reservationModalVisible,
     setReservationModal,
   } = useReservationContext();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useParams();
+  const locale: string | string[]= params.locale || 'ru'
+  const resolvedLocale = Array.isArray(locale) ? locale[0] : locale;
+  const queryClient = useQueryClient();
   const [loginModal, setLoginModal] = useState(false);
   const [registrationModal, setRegistrationModal] = useState(false);
   const [otpModal, setOtpModal] = useState(false);
-  const queryClient = useQueryClient();
   const [languageIsOpen, setLanguageOpen] = useState(false);
   const [cityIsOpen, setCityIsOpen] = useState(false);
-  const [language, setLanguage] = useState("Рус");
+  const [language, setLanguage] = useState<string>(languageMap[resolvedLocale]);
   const [city, setCity] = useState("Бишкек");
-
-  const router = useRouter();
-
-  const pathName = usePathname();
 
   const languageRef = useRef<HTMLLIElement | null>(null);
   const cityRef = useRef<HTMLLIElement | null>(null);
@@ -57,11 +64,24 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
+    setLanguage(languageMap[resolvedLocale] || "Рус");
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [handleClickOutside, resolvedLocale]);
+
+  const changeLanguage = (locale: string) => {
+    const languageLabel = languageMap[locale] || 'Рус';
+    setLanguage(languageLabel);
+    setLanguageOpen(false);
+  
+    router.replace(
+      { pathname },
+      { locale: locale as Locale }
+    );
+  };
 
   const user = useQuery({
     queryKey: ["user-me"],
@@ -74,13 +94,14 @@ export default function Header() {
     setRegistrationModal(true);
   };
 
+
   const { mutate } = useMutation({
     mutationKey: ["route-move"],
     mutationFn: () => changeRoute(),
     onSuccess: (data) => {
       data.data.status
-        ? router.push("/account/appeal/")
-        : router.push(`/reservation/${data?.data.state}/`);
+        ? router.push(`/account/appeal/`)
+        : router.push(`${locale}/reservation/${data?.data.state}/`);
 
       queryClient.invalidateQueries({
         queryKey: ["reservation-id"],
@@ -88,12 +109,12 @@ export default function Header() {
     },
   });
 
-  const isRoute = pathName.includes("additionally");
+  const isRoute = pathname.includes("additionally");
 
   const isDisaledRoute = () => {
-    const currentRoute = pathName;
+    const currentRoute = pathname;
     switch (currentRoute) {
-      case "/reservation/services":
+      case `/reservation/services`:
         return (
           !type_of_room ||
           !date_time_of_cleaning ||
@@ -101,13 +122,13 @@ export default function Header() {
           !serviceId ||
           !regularity
         );
-      case "/reservation/contact":
+      case `/reservation/contact`:
         return !selectedContact;
-      case "/reservation/address":
+      case `/reservation/address`:
         return !address;
-      case "/reservation/payment":
+      case `/reservation/payment`:
         return !payment || !agreement || !acceptance;
-      case "/reservation/additionally":
+      case `/reservation/additionally`:
         return !additionally.length;
       default:
         return true;
@@ -142,7 +163,7 @@ export default function Header() {
     },
   ]);
 
-  const [currentIndex, setCurrentIndex] = useState(0); // Для отслеживания текущего индекса
+  const [currentIndex, setCurrentIndex] = useState(0);
 
   const handleNext = () => {
     setRoutes((prevRoutes) =>
@@ -163,7 +184,7 @@ export default function Header() {
       <header className="border-b border-b-border_gray  bg-white tablet:hidden mobile:hidden">
         <div className="container mx-auto">
           <div className="flex justify-between items-center  py-4">
-            <Link href={"/"}>
+            <Link href={`/`}>
               <Image height={40} width={90} src={Logo} alt={"logo"} />
             </Link>
 
@@ -173,7 +194,7 @@ export default function Header() {
                   <li
                     ref={languageRef}
                     onClick={() => setLanguageOpen(!languageIsOpen)}
-                    className="flex items-center w-[130px] relative px-8 cursor-pointer"
+                    className="flex items-center w-[130px] relative px-8 cursor-pointer z-20"
                   >
                     <Image
                       width={24}
@@ -185,21 +206,8 @@ export default function Header() {
                     {languageIsOpen ? (
                       <ul className="flex flex-col bg-white absolute rounded-[10px] top-11 w-full">
                         <li
-                          onClick={() => setLanguage("Кыр")}
-                          className="flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer"
-                        >
-                          <div className="flex justify-between px-3 py-3 gap-[6px]">
-                            <Icon
-                              width={22}
-                              height={16}
-                              icon="/kyrgyz_language_icon.svg"
-                            />
-                            <p className="text-[#6B6B6B] text-sm">Кыргызский</p>
-                          </div>
-                        </li>
-                        <li
-                          onClick={() => setLanguage("Руc")}
-                          className="flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer "
+                          onClick={() => changeLanguage('ru')}
+                          className={`${language === 'Рус' ? 'bg-[#F3F3F3]' : 'bg-[#FFF]'} flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
                         >
                           <div className="flex justify-between px-3 py-3 gap-[6px]">
                             <Icon
@@ -210,6 +218,35 @@ export default function Header() {
                             <p className="text-[#6B6B6B] text-sm">Русский</p>
                           </div>
                         </li>
+
+                        <li
+                          onClick={() => changeLanguage('en')}
+                          className={`${language === 'Eng' ? 'bg-[#F3F3F3]' : 'bg-[#FFF]'} flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
+                        >
+                          <div className="flex justify-between px-3 py-3 gap-[6px]">
+                            <Icon
+                              width={22}
+                              height={16}
+                              icon="/russian_language_icon.svg"
+                            />
+                            <p className="text-[#6B6B6B] text-sm">English</p>
+                          </div>
+                        </li>
+
+                        <li
+                          onClick={() => changeLanguage('ky')}
+                          className={`${language === 'Кыр' ? 'bg-[#F3F3F3]' : 'bg-[#FFF]'} flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
+                        >
+                          <div className="flex justify-between px-3 py-3 gap-[6px]">
+                            <Icon
+                              width={22}
+                              height={16}
+                              icon="/kyrgyz_language_icon.svg"
+                            />
+                            <p className="text-[#6B6B6B] text-sm">Кыргызский</p>
+                          </div>
+                        </li>
+                        
                       </ul>
                     ) : null}
                   </li>
@@ -263,7 +300,7 @@ export default function Header() {
                         />
 
                         <Link
-                          href={"/account/appeal"}
+                          href={`/account/appeal`}
                           className="bg-black-100  w-[32px] h-[32px] rounded-[100px] justify-center items-center flex overflow-hidden"
                         >
                           <p className="text-white text-center">A</p>
@@ -307,7 +344,7 @@ export default function Header() {
                               nav.status
                                 ? "bg-[#0162DD]"
                                 : `${
-                                    `${pathName}` ===
+                                    `${pathname}` ===
                                     `/reservation/` + nav.state
                                       ? "bg-[#0162DD]"
                                       : "bg-[#ABABAB]"

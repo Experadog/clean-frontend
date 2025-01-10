@@ -1,7 +1,7 @@
 import Modal from "@/components/UI/Modal/Modal";
 import Icon from "@/components/UI/icon/icon";
 import { formatToCustomString } from "@/utls";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import React from "react";
 
 type ModalOrder = {
@@ -35,7 +35,7 @@ export default function ModalOrder({
           </p>
         </div>
         <Link
-          href={"/account/appeal"}
+          href={`/account/appeal`}
           className="bg-[#0162DD] text-base font-medium rounded-[188px] text-white py-[19px] px-[53.5px]"
         >
           Перейти к заказу

@@ -1,18 +1,20 @@
 "use client";
 import React from "react";
 import Icon from "../UI/icon/icon";
-import { CompanyItemType } from "@/app/company-list/types";
+import { CompanyItemType } from "@/app/[locale]/company-list/types";
 import TopCompanyCard from "./TopCompanyCard";
+import {useTranslations} from 'next-intl';
 
 type topCompanies = {
   topCompanies: [];
 };
 export default function TopCompanies({ topCompanies }: topCompanies) {
+  const t = useTranslations('HomePage');
   return (
     <div className="container tablet:px-[1rem] mobile:[1rem]">
       <div className="item-center flex justify-center mt-[124px] mobile:mt-12">
         <h2 className="text-[32px] font-medium text-black-100 text-center mobile:text-2xl">
-          Топ клиниговые компании вокуруг вас
+          {t('h2')}
         </h2>
       </div>
       <div className="mt-8 flex flex-wrap gap-4 mobile:hidden">

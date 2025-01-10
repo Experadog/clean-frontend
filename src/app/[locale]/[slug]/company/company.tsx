@@ -2,11 +2,11 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Icon from "@/components/UI/icon/icon";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useRouter } from "@/i18n/routing"
+import { Link } from "@/i18n/routing";
 
-import DEFAULT_IMAGE_BACKGROUND from "../../../../public/preview_background_image.svg";
-import DEFAULT_LOGO_IMAGE from ".././../../../public/preview_logo_image.png";
+import DEFAULT_IMAGE_BACKGROUND from "../../../../../public/preview_background_image.svg";
+import DEFAULT_LOGO_IMAGE from ".././../../../../public/preview_logo_image.png";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Registration from "@/components/Registration/Registration";
@@ -30,6 +30,7 @@ export default function Company({ slug }: { slug: string }) {
   const [isVisibleOpt, setIsVisibleOpt] = useState(false);
   const [detailCompany, setCompany] = useState<DetailCompany>();
   const [social_network, setNetWork] = useState<SocialNetwork[]>([]);
+
 
   useEffect(() => {
     api.get(`/companies/${slug}/`).then((res) => {
@@ -66,7 +67,7 @@ export default function Company({ slug }: { slug: string }) {
     mutationKey: ["create-reservation"],
     mutationFn: () => createReservationApi(Number(detailCompany?.id)),
     onSuccess: (data) => {
-      router.push("/reservation/services/");
+      router.push(`/reservation/services`);
       localStorage.setItem("reservationId", data?.data.id);
       localStorage.setItem("status", data?.data?.status);
       localStorage.setItem("companyId", JSON.stringify(detailCompany?.id));
@@ -82,16 +83,16 @@ export default function Company({ slug }: { slug: string }) {
         <nav className="my-5 flex justify-between">
           <ul className="flex flex-row gap-3 mobile:hidden text-[#121212]">
             <Link
-              href={"/"}
+              href={`/`}
               className="text-base text-black-400 font-norm flex items-center justify-center"
             >
-              <span>Главный</span>
+              <span>Главная</span>
               <Icon icon={"/chevron-right.svg"} width={12} height={12} />
             </Link>
             <li>{detailCompany?.name}</li>
           </ul>
           <Link
-            href={"/"}
+            href={`/`}
             className="text-base text-black-400 font-norm hidden mobile:flex"
           >
             <Icon icon={"/left_icon.svg"} width={24} height={24} />

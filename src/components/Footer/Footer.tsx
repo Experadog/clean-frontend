@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Icon from "../UI/icon/icon";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/i18n/routing";
 
 export default function Footer() {
   const pathName = usePathname();
@@ -14,7 +14,7 @@ export default function Footer() {
       <div className="container">
         <div className="flex flex-row justify-between pt-[64px] pb-10 mobile:flex-col gap-6">
           <ul className="flex flex-col justify-start gap-3 w-1/3">
-            <h2 className="text-base text-black-100 font-medium">Поддепжка</h2>
+            <h2 className="text-base text-black-100 font-medium">Поддержка</h2>
             <li className="text-sm text-gray-700">Help Center</li>
             <li className="text-sm text-gray-700">Safety information</li>
             <li className="text-sm text-gray-700">Cancellation options</li>
@@ -29,7 +29,7 @@ export default function Footer() {
             <li className="text-sm text-gray-700">
               Celebrating diversity & belonging
             </li>
-            <li className="text-sm text-gray-700">Combating discriminatino</li>
+            <li className="text-sm text-gray-700">Combating discriminatinon</li>
           </ul>
           <ul className="flex flex-col justify-start gap-3 w-1/3">
             <h2 className="text-base text-black-100 font-medium">About</h2>
@@ -46,7 +46,7 @@ export default function Footer() {
               © 2024 Clean тейлоо кызматы, Inc.
             </li>
             <li className="text-sm text-gray-700">
-              Политика Конфиденциальность
+              Политика Конфиденциальности
             </li>
             <li className="text-sm text-gray-700">Условия использования</li>
           </ul>

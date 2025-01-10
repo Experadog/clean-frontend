@@ -2,7 +2,7 @@ import Icon from "@/components/UI/icon/icon";
 import Image from "next/image";
 import React from "react";
 import { nav } from "./utils";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { User } from "../../layout";
 
 export default function Sidebar({ user }: { user: User }) {
