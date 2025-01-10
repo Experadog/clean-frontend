@@ -91,8 +91,8 @@ const DateDetails: React.FC<DateDetailsProps> = ({
                     Дата и время уборки
                 </label>
                 <div className="flex gap-6">
-                    <div className="relative w-full">
-                        <div className="flex items-center w-full bg-white border rounded-[10px] px-[18px] py-[14px]">
+                    <div className="relative w-1/2">
+                        <div className="flex items-center bg-white border rounded-[10px] px-[18px] h-[50px] w-full">
                             <DatePicker
                                 selected={
                                     dateCleaning ? new Date(dateCleaning) : null
@@ -103,32 +103,35 @@ const DateDetails: React.FC<DateDetailsProps> = ({
                                 }}
                                 dateFormat="dd MMM yyyy"
                                 placeholderText="Дата"
-                                className="flex-1 bg-transparent focus:outline-none text-[#000000]"
+                                className="flex-1 bg-transparent focus:outline-none text-[#000000] h-full"
                                 onCalendarOpen={() => setOpen(true)}
                                 onCalendarClose={() => setOpen(false)}
                                 open={open}
                                 locale={ru}
                             />
                             <div
-                                className="ml-2 cursor-pointer"
+                                className="absolute right-[18px] cursor-pointer"
                                 onClick={() => setOpen((prev) => !prev)}
                             >
                                 <CalendarIcon />
                             </div>
                         </div>
                     </div>
-                    <select
-                        value={time}
-                        onChange={(e) => setTime(e.target.value)}
-                        className="bg-white border flex-1 h-[50px] border-[#E0E5ED] rounded-[10px] px-[18px] py-[14px] mr-2"
-                    >
-                        <option value="">Время</option>
-                        {TIMES.map((timeItem) => (
-                            <option key={timeItem} value={timeItem}>
-                                {timeItem}
-                            </option>
-                        ))}
-                    </select>
+
+                    <div className="w-1/2">
+                        <select
+                            value={time}
+                            onChange={(e) => setTime(e.target.value)}
+                            className="bg-white border h-[50px] border-[#E0E5ED] rounded-[10px] px-[18px] w-full"
+                        >
+                            <option value="">Время</option>
+                            {TIMES.map((timeItem) => (
+                                <option key={timeItem} value={timeItem}>
+                                    {timeItem}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
                 </div>
             </div>
             <div className="flex flex-col flex-1 w-full">
@@ -139,7 +142,7 @@ const DateDetails: React.FC<DateDetailsProps> = ({
                     <select
                         value={regularity}
                         onChange={onChangeRegularity}
-                        className="bg-white border h-[50px] border-[#E0E5ED] rounded-[10px] px-[18px] py-[14px"
+                        className="bg-white border h-[50px] flex-1 border-[#E0E5ED] rounded-[10px] px-[18px] py-[14px"
                     >
                         <option value="one_time_cleaning">
                             {RegularityEnums.one_time_cleaning}
