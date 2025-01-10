@@ -1,3 +1,4 @@
+'use client'
 import React, { FormEvent, useState } from "react";
 import Modal from "../UI/Modal/Modal";
 import { api } from "@/app/axios";

@@ -1,5 +1,5 @@
 "use client";
-import { getUserApi } from "@/app/account/api/api";
+import { getUserApi } from "@/app/[locale]/account/api/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
 import {
@@ -23,6 +23,7 @@ export default function Contacts() {
     phone: "",
     contact_person: "",
   });
+  const [whatsApp, setWhatsApp] = useState<string>("");
 
   const { selectedContact, setSelectedContact } = useReservationContext();
 
@@ -69,6 +70,10 @@ export default function Contacts() {
     }));
   };
 
+  const handleWhatsAppChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setWhatsApp(e.target.value);
+  };
+
   const handlerContactBlure = () => {
     mutate();
   };
@@ -77,6 +82,17 @@ export default function Contacts() {
     setSelectedContact(value);
     addContactPerson.mutate();
   };
+
+  useEffect(() => {
+    if (data?.phone) {
+      setWhatsApp(data.phone); // Инициализируем номер WhatsApp из данных с сервера
+    } else {
+      const storedPhone = localStorage.getItem("whatsApp");
+      if (storedPhone) {
+        setWhatsApp(storedPhone); // Инициализируем номер WhatsApp из localStorage
+      }
+    }
+  }, [data]);
 
   return (
     <div className="flex flex-col gap-6 mb-[100px]">
@@ -110,10 +126,11 @@ export default function Contacts() {
             <div className="flex flex-col gap-2 flex-1 relative">
               <label className="text-sm font-normal">WhatsApp</label>
               <input
+                onChange={handleWhatsAppChange}
                 onBlur={handlerContactBlure}
                 className="bg-[#FFFFFF] relative border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
                 placeholder="+996"
-                value={data?.phone}
+                value={whatsApp}
               />
               <div className="flex flex-row gap-[6px]">
                 <input className="" type="checkbox"></input>
@@ -130,7 +147,7 @@ export default function Contacts() {
             Выбрать из добавленных
           </h2>
           <p className="text-[#767E8C] font-base font-normal pt-[6px]">
-            Можете дать дополнитеотные контактные данные кто будет принимать
+            Можете дать дополнительные контактные данные кто будет принимать
             работу
           </p>
 

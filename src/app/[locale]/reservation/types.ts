@@ -1,4 +1,4 @@
-import { PaymentEnum, RegularityEnums } from "../types"
+import { PaymentEnum, RegularityEnums } from "../../types"
 
 export type ServiceType = {
     id: number

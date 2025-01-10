@@ -1,3 +1,4 @@
+"use state"
 import Icon from "@/components/UI/icon/icon";
 import React, { useState } from "react";
 import Image from "next/image";
@@ -6,250 +7,274 @@ import { formatPeriod, formatToCustomString } from "@/utls";
 import Som from "../../../../../../public/som_sign_icon.svg.svg";
 
 type ServicesType = {
-  cleaning_area: number;
-  service_name: string;
-  id: number;
-  price: number;
-  unit: string;
+    cleaning_area: number;
+    service_name: string;
+    id: number;
+    price: number;
+    unit: string;
 };
 
 type ReservationType = {
-  reservation: {
-    company: {
-      logo: string;
-      name: string;
-      unit: string;
+    reservation: {
+        company: {
+            logo: string;
+            name: string;
+            unit: string;
+        };
+        reservation_services: ServicesType[];
+        date_time_of_cleaning: string;
+        regularity: RegularityEnums;
+        payment_method: PaymentEnum;
+        address: {
+            address: string;
+            house_number: number;
+            number_of_apartments: string;
+            city: {
+                name: string;
+            };
+        };
+        contact_person: {
+            contact_person: string;
+            middle_name: string;
+            phone: string;
+        };
     };
-    reservation_services: ServicesType[];
-    date_time_of_cleaning: string;
-    regularity: RegularityEnums;
-    payment_method: PaymentEnum;
-    address: {
-      address: string;
-      house_number: number;
-      number_of_apartments: string;
-      city: {
-        name: string;
-      };
-    };
-    contact_person: {
-      contact_person: string;
-      middle_name: string;
-      phone: string;
-    };
-  };
 };
 
 export default function DetailReservation({ reservation }: ReservationType) {
-  const [stars] = useState([1, 2, 3, 4, 5]);
+    const [stars] = useState([1, 2, 3, 4, 5]);
 
-  const totalCleaningAreaPrice = reservation.reservation_services.reduce(
-    (sum, service) => {
-      const price = service.price; // Преобразуем цену в число
-      const area = service.cleaning_area || 1; // Учитываем площадь, по умолчанию 1
-      return sum + price * area; // Умножаем цену на площадь
-    },
-    0
-  );
+    const totalCleaningAreaPrice = reservation.reservation_services.reduce(
+        (sum, service) => {
+            const price = service.price; // Преобразуем цену в число
+            const area = service.cleaning_area || 1; // Учитываем площадь, по умолчанию 1
+            return sum + price * area; // Умножаем цену на площадь
+        },
+        0
+    );
 
-  return (
-    <div className="flex flex-col justify-between bg-[#F3F6FB] tablet:w-full mobile:w-full rounded-[16px] tablet:rounded-t-none tablet:h-[85%] mobile::h-[85%] mobile:rounded-t-none  p-6">
-      <div>
-        <h2 className="text-xl text-[#000000] font-medium">
-          Детали Бронирования
-        </h2>
-        <div className="py-[27px]">
-          <div className="flex flex-row gap-2">
-            <div className="flex border-2 border-[#C9C9C9] h-14 w-16 rounded-full">
-              <Image
-                src={reservation?.company.logo}
-                width={64}
-                height={64}
-                alt="logo"
-                className="rounded-full w-16 h-15"
-              />
+    return (
+        <div className="flex flex-col justify-between bg-[#F3F6FB] tablet:w-full mobile:w-full rounded-[16px] tablet:rounded-t-none tablet:h-[85%] mobile::h-[85%] mobile:rounded-t-none  p-6">
+            <div>
+                <h2 className="text-xl text-[#000000] font-medium">
+                    Детали Бронирования
+                </h2>
+                <div className="py-[27px]">
+                    <div className="flex flex-row gap-2">
+                        <div className="flex items-center justify-center border-2 border-[#C9C9C9] h-16 w-16 rounded-full overflow-hidden">
+                            <Image
+                                src={reservation?.company.logo}
+                                width={64}
+                                height={64}
+                                alt="logo"
+                                className="rounded-full w-full h-full object-cover"
+                            />
+                        </div>
+                        <div className="flex flex-col">
+                            <h4 className="text-lg text-[#1C1C1C] font-medium">
+                                {reservation.company?.name}
+                            </h4>
+                            <span className="flex flex-row  items-center">
+                                {stars.map((star) => {
+                                    return (
+                                        <Icon
+                                            key={star}
+                                            icon={"/star_feedback_in.svg"}
+                                            width={24}
+                                            height={24}
+                                        />
+                                    );
+                                })}
+                                <p className="px-2 text-base font-normal text-gray-500">
+                                    {"(0 отзывов)"}
+                                </p>
+                            </span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div className="flex flex-col">
-              <h4 className="text-lg text-[#1C1C1C] font-medium">
-                {reservation.company?.name}
-              </h4>
-              <span className="flex flex-row  items-center">
-                {stars.map((star) => {
-                  return (
-                    <Icon
-                      key={star}
-                      icon={"/star_feedback_in.svg"}
-                      width={24}
-                      height={24}
+            <div className="border-y py-6">
+                <p className="text-[#767E8C] text-sm font-medium">Услуга:</p>
+                <div className="flex flex-col gap-5 mt-[18px]">
+                    {reservation.reservation_services.map((item) => {
+                        return (
+                            <div className="flex flex-col gap-1" key={item.id}>
+                                <span className="flex flex-row justify-between">
+                                    <p
+                                        key={item.id}
+                                        className="text-base font-normal text-[#1B1C1F]"
+                                    >
+                                        {item.service_name}
+                                    </p>
+                                    <p
+                                        key={item.id}
+                                        className="text-sm font-normal text-[#767E8C]"
+                                    >
+                                        4 дня
+                                    </p>
+                                </span>
+                                <span className="flex flex-row justify-between">
+                                    <p className="text-[#1B1C1F] text-base font-bold left-5">
+                                        {item.price}сом/{item.unit}
+                                    </p>
+                                    <p className="text-[#1B1C1F] text-base font-medium leading-5">
+                                        {item.cleaning_area}
+                                        {item.unit}
+                                    </p>
+                                    <div className="flex flex-row items-center gap-[6px]">
+                                        <p className="text-[#1B1C1F] text-base font-semibold leading-6">
+                                            {item.price * item.cleaning_area}
+                                        </p>
+                                        <Image src={Som} alt={"som"} />
+                                    </div>
+                                </span>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+            <div className="border-b py-6">
+                <div className="flex flex-row justify-between items-center gap-6 mb-[10px]">
+                    <div className="flex flex-row items-center gap-1 flex-1">
+                        <Icon
+                            icon={"/calendar_icon.svg"}
+                            width={24}
+                            height={24}
+                        />
+                        <p className="text-[#767E8C] font-medium text-sm">
+                            Дата Услуги
+                        </p>
+                    </div>
+                    <div className="flex-1 flex justify-end">
+                        <p className="text-[#000000] text-base">
+                            {formatToCustomString(
+                                reservation.date_time_of_cleaning
+                            )}
+                        </p>
+                    </div>
+                </div>
+                <div className="flex flex-row justify-between items-center gap-6 mb-[10px]">
+                    <div className="flex flex-row items-center gap-1 flex-1">
+                        <Icon icon={"/time_icon.svg"} width={24} height={24} />
+                        <p className="text-[#767E8C] font-medium text-sm">
+                            Время уборки
+                        </p>
+                    </div>
+                    <p className="text-[#000000] text-base">5 часов</p>
+                </div>
+                <div className="flex flex-row justify-between items-center gap-6 mb-[10px]">
+                    <div className="flex flex-row items-center gap-1 flex-1">
+                        <Icon
+                            icon={"/regularyty_icon.svg"}
+                            width={24}
+                            height={24}
+                        />
+                        <p className="text-[#767E8C] font-medium text-sm">
+                            Регулярность
+                        </p>
+                    </div>
+                    <div className="flex flex-1 justify-end">
+                        <p className="text-[#000000] text-base font-normal leading-[21px]">
+                            {formatPeriod(reservation?.regularity)}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div className="flex flex-row justify-between gap-6 py-6">
+                <div className="flex flex-row  pb-3 gap-1 flex-1">
+                    <Icon icon={"/payment_icon.svg"} width={24} height={24} />
+                    <p className="text-[#767E8C] font-medium text-sm">
+                        Способ оплаты
+                    </p>
+                </div>
+                <div>
+                    <div>
+                        {reservation?.payment_method === null ? null : (
+                            <p className="text-[#000000] text-base font-normal leading-[21px]">
+                                {reservation?.payment_method === "in_cash"
+                                    ? "Наличными"
+                                    : "Картой/Онлайн"}
+                            </p>
+                        )}
+                    </div>
+                </div>
+            </div>
+            {reservation?.address ? (
+                <div className="flex flex-row justify-between items-start gap-6 py-6">
+                    <div className="flex flex-row  pb-3 gap-1 items-end">
+                        <Icon
+                            icon={"/location_reservation_icon.svg"}
+                            width={24}
+                            height={24}
+                        />
+                        <p className="text-[#767E8C] font-medium text-sm">
+                            Адрес
+                        </p>
+                    </div>
+
+                    <div className="text-[#000000] text-base font-normal leading-[21px]">
+                        <span className="flex flex-col gap-[6px] text-base text-[#000000]">
+                            <p>
+                                {reservation?.address?.city.name},{" "}
+                                {reservation?.address?.address}
+                            </p>
+                            <span className="flex flex-row gap-1">
+                                <p>Дом:</p>
+                                <p>{reservation?.address?.house_number}</p>
+                                <p>Кв:</p>
+                                <p>
+                                    {reservation?.address?.number_of_apartments}
+                                </p>
+                            </span>
+                            <span className="flex flex-row gap-1">
+                                <p>Контактное лицо - </p>
+                                <p>
+                                    {reservation?.contact_person.contact_person}{" "}
+                                    <b className="text-[#17183B]">
+                                        {
+                                            reservation?.contact_person
+                                                .middle_name
+                                        }
+                                    </b>
+                                </p>
+                            </span>
+                            <span className="flex flex-row gap-1">
+                                <p>Номер телеофна - </p>
+                                <p>
+                                    {reservation?.contact_person.contact_person}{" "}
+                                    <b className="text-[#17183B]">
+                                        {reservation?.contact_person.phone}
+                                    </b>
+                                </p>
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            ) : null}
+
+            <div className="flex  flex-row border-y py-5 w-full">
+                <div className="flex flex-row justify-between gap-3 w-full">
+                    <input
+                        placeholder="Промокод"
+                        className="flex w-[70%] tablet:w-full mobile:w-full flex-1 border text-base text-[#767E8C] rounded-[10px] py-[12px] px-[18px] border-[#E0E5ED]"
                     />
-                  );
-                })}
-                <p className="px-2 text-base font-normal text-gray-500">
-                  {"(0 отзывов)"}
-                </p>
-              </span>
+                    <button className="bg-black-100  flex-1 py-[15px] px-[23px] rounded-[100px] text-white">
+                        Применить
+                    </button>
+                </div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="border-y py-6">
-        <p className="text-[#767E8C] text-sm font-medium">Услуга:</p>
-        <div className="flex flex-col gap-5 mt-[18px]">
-          {reservation.reservation_services.map((item) => {
-            return (
-              <div className="flex flex-col gap-1" key={item.id}>
-                <span className="flex flex-row justify-between">
-                  <p
-                    key={item.id}
-                    className="text-base font-normal text-[#1B1C1F]"
-                  >
-                    {item.service_name}
-                  </p>
-                  <p
-                    key={item.id}
-                    className="text-sm font-normal text-[#767E8C]"
-                  >
-                    4 дня
-                  </p>
-                </span>
-                <span className="flex flex-row justify-between">
-                  <p className="text-[#1B1C1F] text-base font-bold left-5">
-                    {item.price}сом/{item.unit}
-                  </p>
-                  <p className="text-[#1B1C1F] text-base font-medium leading-5">
-                    {item.cleaning_area}
-                    {item.unit}
-                  </p>
-                  <div className="flex flex-row items-center gap-[6px]">
-                    <p className="text-[#1B1C1F] text-base font-semibold leading-6">
-                      {item.price * item.cleaning_area}
+            <div className="flex flex-row justify-between mt-5 items-center">
+                <h3 className="text-[#000000] text-2xl leading-9 font-bold">
+                    К оплате
+                </h3>
+                <div className="flex flex-row gap-[6px]">
+                    <p className="text-[#000000] text-xl leading-5 font-semibold">
+                        {totalCleaningAreaPrice}
                     </p>
                     <Image src={Som} alt={"som"} />
-                  </div>
-                </span>
-              </div>
-            );
-          })}
+                </div>
+            </div>
         </div>
-      </div>
-      <div className="border-b py-6">
-        <div className="flex flex-row justify-between items-center align-middle gap-6 ">
-          <div className="flex flex-row  align-middle pb-3 gap-1  flex-1">
-            <Icon icon={"/calendar_icon.svg"} width={24} height={24} />
-            <p className="text-[#767E8C] font-medium text-sm">Дата Услуги</p>
-          </div>
-          <div className="flex-1 flex justify-end">
-            <p className="text-[#000000] text-base justify-end">
-              {formatToCustomString(reservation.date_time_of_cleaning)}
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-row justify-between items-center gap-6">
-          <div className="flex flex-row  pb-3 gap-1">
-            <Icon icon={"/time_icon.svg"} width={24} height={24} />
-            <p className="text-[#767E8C] font-medium text-sm">Время уборки</p>
-          </div>
-          <p className="text-[#000000] text-base">5 часов</p>
-        </div>
-        <div className="flex flex-row justify-between items-center gap-6">
-          <div className="flex flex-row  pb-3 gap-1">
-            <Icon icon={"/regularyty_icon.svg"} width={24} height={24} />
-            <p className="text-[#767E8C] font-medium text-sm">Регулярность</p>
-          </div>
-          <div className="flex flex-1 justify-end">
-            <p className="text-[#000000] text-base font-normal leading-[21px] justify-end">
-              {formatPeriod(reservation?.regularity)}
-            </p>
-          </div>
-        </div>
-      </div>
-      <div className="flex flex-row justify-between gap-6 py-6">
-        <div className="flex flex-row  pb-3 gap-1 flex-1">
-          <Icon icon={"/payment_icon.svg"} width={24} height={24} />
-          <p className="text-[#767E8C] font-medium text-sm">Способ оплаты</p>
-        </div>
-        <div>
-          <div>
-            {reservation?.payment_method === null ? null : (
-              <p className="text-[#000000] text-base font-normal leading-[21px]">
-                {reservation?.payment_method === "in_cash"
-                  ? "Наличными"
-                  : "Картой/Онлайн"}
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-      {reservation?.address ? (
-        <div className="flex flex-row justify-between items-start gap-6 py-6">
-          <div className="flex flex-row  pb-3 gap-1 items-end">
-            <Icon
-              icon={"/location_reservation_icon.svg"}
-              width={24}
-              height={24}
-            />
-            <p className="text-[#767E8C] font-medium text-sm">Адрес</p>
-          </div>
-
-          <div className="text-[#000000] text-base font-normal leading-[21px]">
-            <span className="flex flex-col gap-[6px] text-base text-[#000000]">
-              <p>
-                {reservation?.address?.city.name},{" "}
-                {reservation?.address?.address}
-              </p>
-              <span className="flex flex-row gap-1">
-                <p>Дом:</p>
-                <p>{reservation?.address?.house_number}</p>
-                <p>Кв:</p>
-                <p>{reservation?.address?.number_of_apartments}</p>
-              </span>
-              <span className="flex flex-row gap-1">
-                <p>Контактное лицо - </p>
-                <p>
-                  {reservation?.contact_person.contact_person}{" "}
-                  <b className="text-[#17183B]">
-                    {reservation?.contact_person.middle_name}
-                  </b>
-                </p>
-              </span>
-              <span className="flex flex-row gap-1">
-                <p>Номер телеофна - </p>
-                <p>
-                  {reservation?.contact_person.contact_person}{" "}
-                  <b className="text-[#17183B]">
-                    {reservation?.contact_person.phone}
-                  </b>
-                </p>
-              </span>
-            </span>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="flex  flex-row border-y py-5 w-full">
-        <div className="flex flex-row justify-between gap-3 w-full">
-          <input
-            placeholder="Промокод"
-            className="flex w-[70%] tablet:w-full mobile:w-full flex-1 border text-base text-[#767E8C] rounded-[10px] py-[12px] px-[18px] border-[#E0E5ED]"
-          />
-          <button className="bg-black-100  flex-1 py-[15px] px-[23px] rounded-[100px] text-white">
-            Применить
-          </button>
-        </div>
-      </div>
-      <div className="flex flex-row justify-between mt-5 items-center">
-        <h3 className="text-[#000000] text-2xl leading-9 font-bold">
-          К оплате
-        </h3>
-        <div className="flex flex-row gap-[6px]">
-          <p className="text-[#000000] text-xl leading-5 font-semibold">
-            {totalCleaningAreaPrice}
-          </p>
-          <Image src={Som} alt={"som"} />
-        </div>
-      </div>
-    </div>
-  );
+    );
 }

@@ -1,4 +1,4 @@
-import { getReservation } from "@/app/reservation/api/api"
+import { getReservation } from "@/app/[locale]/reservation/api/api"
 import { useQuery } from "@tanstack/react-query"
 
 export const useReservation = () =>{
