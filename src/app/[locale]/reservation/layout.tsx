@@ -103,14 +103,12 @@ export default function ReservationLayout({
     setIsVisible(data?.status === "new_appeal");
   }, [data?.status]);
 
-  const locale = pathName?.split("/")[1] || "ru";
-
   const { mutate } = useMutation({
     mutationKey: ["route-move"],
     mutationFn: () => changeRoute(),
     onSuccess: (data) => {
       console.log(data?.data.state);
-      router.push(`${locale}/reservation/${data?.data.state}/`);
+      router.push(`/reservation/${data?.data.state}/`);
       queryClient.invalidateQueries({
         queryKey: ["reservation-id"],
       });
