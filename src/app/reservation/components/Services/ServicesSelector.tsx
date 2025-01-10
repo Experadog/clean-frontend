@@ -1,0 +1,54 @@
+import React from 'react';
+import { ServiceType } from '../../types';
+import Icon from '@/components/UI/icon/icon';
+
+interface ServiceSelectorProps {
+    services: ServiceType[]; // Массив услуг
+    selectedServiceId: number | null; // Выбранная услуга
+    onSelectService: (id: number) => void; // Функция для установки выбранной услуги
+}
+
+const ServiceSelector: React.FC<ServiceSelectorProps> = ({
+    services,
+    selectedServiceId,
+    onSelectService,
+}) => {
+    return (
+        <div className="flex flex-col w-full">
+            <h4 className="text-[#1B1C1F] text-sm font-normal">
+                Какую уборку вы хотите?
+            </h4>
+            <div
+                style={{
+                    overflow: 'auto',
+                    width: '100%',
+                    scrollbarWidth: 'none',
+                    msOverflowStyle: 'none',
+                }}
+                className="flex flex-row mt-4 gap-2 snap-x"
+            >
+                {services.map((service: ServiceType) => (
+                    <div
+                        key={service.id}
+                        onClick={() => onSelectService(service.id)}
+                        className={`${
+                            selectedServiceId === service.id
+                                ? 'border border-[#0162DD]'
+                                : 'bg-[#FFFFFF] border border-white'
+                        } cursor-pointer w-1/5 tablet:w-[20%] mobile:w-[121px] rounded-[7px] flex flex-col justify-center items-center px-8 py-3`}
+                    >
+                        <Icon icon={service.icon} width={44} height={44} />
+                        <h4 className="text-[#000000] font-medium text-center py-3">
+                            {service.service}
+                        </h4>
+                        <p className="text-xs font-semibold text-[#000000] border-t border-[#ABABAB] py-3">
+                            {service.price}/{service.unit}
+                        </p>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+export default ServiceSelector;
