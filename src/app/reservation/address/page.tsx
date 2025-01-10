@@ -53,7 +53,7 @@ export default function Address() {
         return true; // Данные валидны
     };
 
-    const { mutate, isError } = useMutation({
+    const { mutate } = useMutation({
         mutationKey: ["post-contact"],
         mutationFn: () => createAddress(formAddressData),
         onError: (error) => {
