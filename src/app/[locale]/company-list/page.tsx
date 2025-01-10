@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { api } from "../axios";
+import { api } from "../../axios";
 import CompanyCard from "./components/CompanyCard/CompanyCard";
 import { CategoryType, CompanyItemType } from "./types";
 import { useSearchParams } from "next/navigation";
@@ -63,7 +63,7 @@ export default function CompanyList() {
     <>
       <div className="container mx-auto desktop:p-2 tablet:pl-4 tablet:pr-5">
         <h3 className="text-base text-black-300 py-5 font-normal">
-          Результпты поиска по вашим запросам {companies.length}+ Компаний
+          Результаты поиска по вашим запросам {companies.length}+ Компаний
         </h3>
         <div className="flex flex-row tablet:flex-col gap-6">
           <div className="w-1/4 border border-[#0000001A] rounded-2xl p-6 tablet:hidden h-screen">

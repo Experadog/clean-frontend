@@ -1,9 +1,9 @@
 import Icon from "@/components/UI/icon/icon";
 import React from "react";
-import Som from "../../../../../public/som_sign_icon.svg.svg";
-import Link from "next/link";
+import Som from "../../../../../../public/som_sign_icon.svg.svg";
+import { Link } from "@/i18n/routing";
 import Image from "next/image";
-import Logo from "../../../../../public/logo_main.svg";
+import Logo from "../../../../../../public/logo_main.svg";
 type HeaderType = {
   setReservationModal: (val: boolean) => void;
   reservationModalVisible: boolean;
@@ -14,7 +14,7 @@ export default function Header({
 }: HeaderType) {
   return (
     <div className="justify-between py-3 px-4 tablet:flex hidden mobile:flex ">
-      <Link className="flex-1" href={"/"}>
+      <Link className="flex-1" href={`/`}>
         <Image height={40} width={90} src={Logo} alt={"logo"} />
       </Link>
       <button

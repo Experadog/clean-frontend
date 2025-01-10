@@ -1,7 +1,7 @@
 import React from "react";
 import Icon from "../UI/icon/icon";
-import Link from "next/link";
-import FaqsItem from "@/app/[slug]/faqs/faqsItem/FaqsItem";
+import { Link } from "@/i18n/routing";
+import FaqsItem from "@/app/[locale]/[slug]/faqs/faqsItem/FaqsItem";
 
 const DATA = [
   {

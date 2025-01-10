@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import React from "react";
 import { accountSubLink } from "../../utils";
 
@@ -12,7 +12,7 @@ export default function Content() {
               <Link
                 className="text-[15px] px-2 py-3"
                 key={key}
-                href={`account/${item.link}`}
+                href={`/account/${item.link}`}
               >
                 {item.link}
               </Link>

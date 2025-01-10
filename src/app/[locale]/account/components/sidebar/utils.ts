@@ -3,7 +3,7 @@ export const nav = [
     {
     title: "Мои заказы",
     icon: "/mop_icon.svg",
-    link: "orders"
+    link: "/orders"
 },
 {
     title: "Мои обращения",

@@ -89,7 +89,7 @@ export default function CategoryModal({
                         return (
                           <li
                             onClick={() => setService(service.id)}
-                            className="flex hover:cursor-pointer flex-row items-center my-2 leading-[20.88px] text-lg text-black-100 font-normal py-1 hover:cursor-pointer"
+                            className="flex flex-row items-center my-2 leading-[20.88px] text-lg text-black-100 font-normal py-1 hover:cursor-pointer"
                             key={service.id}
                           >
                             <label className="flex">

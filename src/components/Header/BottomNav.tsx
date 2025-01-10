@@ -1,34 +1,33 @@
 import React from "react";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
-import Link from "next/link";
+import { Link, usePathname } from "@/i18n/routing";
 
 export default function BottomNav() {
-  const pathname = usePathname();
+  const pathName = usePathname();
   const navArray = [
     {
       name: "Главная",
       icon: "/home_icon.svg",
       active_icon: "/home_active_icon.svg",
-      path: "/",
+      path: `/`,
     },
     {
       name: "Услуги",
       icon: "/star_icon.svg",
       active_icon: "/star_active_icon.svg",
-      path: "/services",
+      path: `/services`,
     },
     {
       name: "Избранные",
       icon: "/heart_icon.svg",
       active_icon: "/heart_active_icon.svg",
-      path: "/saves",
+      path: `/saves`,
     },
     {
       name: "Аккаунт",
       icon: "/user_icon.svg",
       active_icon: "/user_active_icon.svg",
-      path: "/account/my-orders",
+      path: `/account/my-orders`,
     },
   ];
   return (
@@ -37,7 +36,7 @@ export default function BottomNav() {
         <Link
           href={item.path}
           className={`px-3 rounded-full ${
-            pathname === item.path ? "bg-blue-100" : "bg-white"
+            pathName === item.path ? "bg-blue-100" : "bg-white"
           } w-[44px] h-[44px] items-center justify-center flex flex-col`}
           key={key}
         >
@@ -45,11 +44,11 @@ export default function BottomNav() {
             width={24}
             height={24}
             alt="icon"
-            src={pathname === item.path ? item.active_icon : item.icon}
+            src={pathName === item.path ? item.active_icon : item.icon}
           />
           <p
             className={`text-[10px] font-normal text-[#000000] ${
-              pathname === item.path ? "hidden" : "block"
+              pathName === item.path ? "hidden" : "block"
             }`}
           >
             {item.name}

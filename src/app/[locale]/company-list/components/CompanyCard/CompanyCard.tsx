@@ -2,9 +2,9 @@ import Icon from "@/components/UI/icon/icon";
 import React, { useState } from "react";
 import Image from "next/image";
 import { CompanyItemType } from "../../types";
-import { useRouter } from "next/navigation";
-import default_image from "../../../../../public/default_background_company.png";
-import DefaultLogo from "../../../../../public/logo_default.png";
+import { useRouter } from "@/i18n/routing";
+import default_image from "../../../../../../public/default_background_company.png";
+import DefaultLogo from "../../../../../../public/logo_default.png";
 
 export default function CompanyCard({
   name,
