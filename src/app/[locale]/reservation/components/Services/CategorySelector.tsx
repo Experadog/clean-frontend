@@ -1,5 +1,5 @@
 import React from 'react';
-import { CategoryType } from "@/app/company-list/types";
+import { CategoryType } from "@/app/[locale]/company-list/types";
 import Icon from '@/components/UI/icon/icon';
 
 interface CategorySelectorProps {

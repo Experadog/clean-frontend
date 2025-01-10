@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { ru } from "date-fns/locale";
-import CalendarIcon from "@/app/icons/CalendarIcon";
+import CalendarIcon from "@/app/[locale]/icons/CalendarIcon";
 import { RegularityEnums } from "@/app/types";
 import { convertToISO } from "@/utls";
 
