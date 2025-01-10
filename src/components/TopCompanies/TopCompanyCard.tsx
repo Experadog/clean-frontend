@@ -1,4 +1,3 @@
-'use client'
 import React, { useState } from "react";
 import Icon from "../UI/icon/icon";
 import Image from "next/image";

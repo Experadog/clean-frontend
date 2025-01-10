@@ -1,8 +1,8 @@
 import localFont from "next/font/local";
 import Header from "@/components/Header/Header";
-import { Suspense } from "react";
 import ReactQueryProvider from "../ReactQueryProvider";
 import ReservationProvide from "@/Context/ReservationContext";
+import { Suspense } from "react";
 import {NextIntlClientProvider} from 'next-intl';
 import {getMessages} from 'next-intl/server';
 import {notFound} from 'next/navigation';

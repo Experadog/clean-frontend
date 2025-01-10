@@ -69,8 +69,7 @@ export default function Header() {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [handleClickOutside, resolvedLocale]);
+  }, [handleClickOutside]);
 
   const changeLanguage = (locale: string) => {
     const languageLabel = languageMap[locale] || 'Рус';
@@ -99,10 +98,11 @@ export default function Header() {
     mutationKey: ["route-move"],
     mutationFn: () => changeRoute(),
     onSuccess: (data) => {
-      data.data.status
-        ? router.push(`/account/appeal/`)
-        : router.push(`${locale}/reservation/${data?.data.state}/`);
-
+      if (data.data.status) {
+        router.push(`/account/appeal/`);
+      } else {
+        router.push(`/reservation/${data?.data.state}/`);
+      }
       queryClient.invalidateQueries({
         queryKey: ["reservation-id"],
       });

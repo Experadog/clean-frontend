@@ -1,4 +1,3 @@
-"use state"
 import Icon from "@/components/UI/icon/icon";
 import React, { useState } from "react";
 import Image from "next/image";
