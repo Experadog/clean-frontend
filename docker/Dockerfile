@@ -8,9 +8,10 @@ COPY package*.json *config.* .eslintrc.json ./
 RUN npm install --ignore-scripts --prefer-offline
 
 # Add commands
-COPY docker/commands /app/commands  # Заменили $ROOT на абсолютный путь /app
-RUN chmod +x /app/commands/*         # Здесь тоже заменили $ROOT
-ENV PATH="/app/commands:$PATH"      # Заменили $ROOT на /app
+COPY docker/commands $ROOT/commands
+RUN chmod +x $ROOT/commands/*
+ENV PATH="$ROOT/commands:$PATH"
+
 
 # Dev image
 FROM base AS dev
@@ -39,9 +40,9 @@ WORKDIR /app
 COPY --from=build /app .
 
 # Add commands
-COPY docker/commands /app/commands  # Заменили $ROOT на абсолютный путь /app
-RUN chmod +x /app/commands/*         # Здесь тоже заменили $ROOT
-ENV PATH="/app/commands:$PATH"      # Заменили $ROOT на /app
+COPY docker/commands $ROOT/commands
+RUN chmod +x $ROOT/commands/*
+ENV PATH="$ROOT/commands:$PATH"
 
 ENTRYPOINT [ "entrypoint.sh" ]
 CMD [ "start.sh" ]
