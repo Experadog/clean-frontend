@@ -1,5 +1,5 @@
 # Build image
-FROM node:20-alpine as base
+FROM node:20-alpine AS base
 
 WORKDIR /app
 
@@ -8,19 +8,18 @@ COPY package*.json *config.* .eslintrc.json ./
 RUN npm install --ignore-scripts --prefer-offline
 
 # Add commands
-COPY docker/commands $ROOT/commands
-RUN chmod +x $ROOT/commands/*
-ENV PATH="$ROOT/commands:$PATH"
-
+COPY docker/commands /app/commands  # Заменили $ROOT на абсолютный путь /app
+RUN chmod +x /app/commands/*         # Здесь тоже заменили $ROOT
+ENV PATH="/app/commands:$PATH"      # Заменили $ROOT на /app
 
 # Dev image
-FROM base as dev
+FROM base AS dev
 
 ENTRYPOINT [ "entrypoint.sh" ]
 
 
 # Build image
-FROM base as build
+FROM base AS build
 
 # Build
 ARG APP_ENV_FILE .env
@@ -33,16 +32,16 @@ RUN npm run build
 
 
 # App image
-FROM node:20-alpine as app
+FROM node:20-alpine AS app
 
 WORKDIR /app
 
 COPY --from=build /app .
 
 # Add commands
-COPY docker/commands $ROOT/commands
-RUN chmod +x $ROOT/commands/*
-ENV PATH="$ROOT/commands:$PATH"
+COPY docker/commands /app/commands  # Заменили $ROOT на абсолютный путь /app
+RUN chmod +x /app/commands/*         # Здесь тоже заменили $ROOT
+ENV PATH="/app/commands:$PATH"      # Заменили $ROOT на /app
 
 ENTRYPOINT [ "entrypoint.sh" ]
 CMD [ "start.sh" ]
