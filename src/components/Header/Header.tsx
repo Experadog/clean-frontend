@@ -111,7 +111,7 @@ export default function Header() {
   const isRoute = pathname.includes("additionally");
 
   const isDisaledRoute = () => {
-    const currentRoute = pathName;
+    const currentRoute = pathname;
 
     switch (currentRoute) {
         case "/reservation/services":
