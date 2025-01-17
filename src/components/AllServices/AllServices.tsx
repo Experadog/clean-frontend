@@ -58,7 +58,7 @@ export default function AllServices() {
                   loading="lazy"
                 />
                 <h4 className="text-base text-center text-[#404040] font-semibold leading-[20.8px]">
-                  {service[`name_${currentLocale}`]}
+                  {service[`name_${currentLocale}` as keyof AllServiceType]}
                 </h4>
                 <span
                   className={`flex justify-between text-[#7B7B7B] ${raleway.variable}`}

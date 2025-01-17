@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import { api } from "../../axios";
 import { CategoryType, CompanyItemType } from "./types";
 import { useSearchParams } from "next/navigation";
-import { useParams } from "next/navigation";
 import {useTranslations} from 'next-intl';
 import CompanyCard from "./components/CompanyCard/CompanyCard";
 import Icon from "@/components/UI/icon/icon";
@@ -16,8 +15,6 @@ import Footer from "@/components/Footer/Footer";
 export default function CompanyList() {
   const t = useTranslations();
   const searchParams = useSearchParams();
-  const params = useParams();
-  const currentLocale = params.locale as string
   const category = searchParams.get("category");
   const [companies, setCompanies] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -90,15 +87,15 @@ export default function CompanyList() {
                 return (
                   <CategoryItem
                     key={key}
-                    name={category[`name_${currentLocale}`] !== null
-                      ? category[`name_${currentLocale}`]
-                      : category.name_ru
-                    }
+                    serviceId={serviceId}
+                    name_ru={category.name_ru}
+                    name_ky={category.name_ky}
+                    name_en={category.name_en}
                     // eslint-disable-next-line react/no-children-prop
                     children={category.children}
-                    serviceId={serviceId}
                     onChangeService={onChangeService} 
-                    currentLocale={currentLocale}                  
+                    id={0} 
+                    icon={""}                  
                   />
                 );
               })}
@@ -115,9 +112,10 @@ export default function CompanyList() {
               {companies.map((company: CompanyItemType) => {
                 return (
                   <CompanyCard
-                    currentLocale={currentLocale}
                     key={company.id}
-                    name={company.name}
+                    name_ru={company.name_ru}
+                    name_ky={company.name_ky}
+                    name_en={company.name_en}
                     id={company.id}
                     logo={company.logo}
                     services={company.services}
@@ -148,7 +146,6 @@ export default function CompanyList() {
       </div>
       <Footer />
       <CategoryModal
-        currentLocale={currentLocale}
         categories={categories}
         categoryVisible={categoryVisible}
         setCompanies={setCompanies}

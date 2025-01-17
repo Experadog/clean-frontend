@@ -1,8 +1,18 @@
 import { PaymentEnum, RegularityEnums } from "../../types"
 
+export type Locale = "ru" | "ky" | "en";
+
+// Тип для дочерней категории
+export type CategoryChildren = {
+  name_ru: string;
+  name_ky: string;
+  name_en: string;
+  id: number;
+} & Record<`name_${Locale}`, string>;
+
 export type ServiceType = {
     id: number
-    service: string
+    service: CategoryChildren
     price: number
     unit: string
     icon: string

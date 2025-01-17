@@ -1,24 +1,25 @@
 import React, { useState } from "react";
-import { CategoryType } from "../../types";
+import { CategoryType, CategoryChildren } from "../../types";
 import Icon from "@/components/UI/icon/icon";
 import { api } from "@/app/axios";
 import {useTranslations} from 'next-intl';
+import { useParams } from "next/navigation";
 
 
 type OpenItems = { [key: number]: boolean };
 export default function CategoryModal({
-  currentLocale,
   categories,
   categoryVisible,
   setCategoryVisible,
   setCompanies,
 }: {
-  currentLocale: string;
   categories: CategoryType[];
   categoryVisible: boolean;
   setCompanies: (val: []) => void;
   setCategoryVisible: (val: boolean) => void;
 }) {
+  const params = useParams();
+  const currentLocale = params.locale
   const t = useTranslations();
   const [openItems, setOpenItems] = useState<OpenItems>({});
   const [serviceId, setService] = useState<number | null>(null);
@@ -68,15 +69,11 @@ export default function CategoryModal({
                   key={key}
                 >
                   <span
-                    onClick={() => {
-                      toggleItem(key);
-                    }}
+                    onClick={() => toggleItem(key)}
                     className="flex hover:cursor-pointer flex-row justify-between items-center"
                   >
-                    <span>{category[`name_${currentLocale}`] !== null
-                        ? category[`name_${currentLocale}`]
-                        :  category?.name_ru
-                      }
+                    <span>
+                      {String(category[`name_${currentLocale}` as keyof CategoryType] ?? category.name_ru)}
                     </span>
                     {openItems[key] ? (
                       <Icon
@@ -92,9 +89,9 @@ export default function CategoryModal({
                       />
                     )}
                   </span>
-                  {openItems[key] && category.children.length > 0 && (
+                  {openItems[key] && category.children && category.children?.length > 0 && (
                     <ul className="px-3">
-                      {category?.children?.map((service) => {
+                      {category?.children?.map((service: CategoryChildren) => {
                         return (
                           <li
                             onClick={() => setService(service.id)}
@@ -107,10 +104,8 @@ export default function CategoryModal({
                                 type="radio"
                                 value={service.id}
                               />
-                              <span className="px-1"> {service[`name_${currentLocale}`] !== null
-                                  ? service[`name_${currentLocale}`]
-                                  : service.name_ru
-                                }
+                              <span className="px-1">
+                                {service[`name_${currentLocale}` as keyof CategoryChildren] ?? service.name_ru}
                               </span>
                             </label>
                           </li>

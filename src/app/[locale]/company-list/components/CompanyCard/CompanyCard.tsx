@@ -1,22 +1,24 @@
 import Icon from "@/components/UI/icon/icon";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { CompanyItemType } from "../../types";
+import { CategoryChildren, CompanyItemType } from "../../types";
 import { useRouter } from "@/i18n/routing";
 import {useTranslations} from 'next-intl';
 import { api } from "@/app/axios";
 import default_image from "../../../../../../public/default_background_company.png";
 import DefaultLogo from "../../../../../../public/logo_default.png";
+import { useParams } from "next/navigation";
 
 export default function CompanyCard({
-  name,
+  name_ru,
+  name_ky,
+  name_en,
   id,
   logo,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   services,
   background_photo,
   slug,
-  currentLocale,
 }: CompanyItemType, ) {
   const t = useTranslations();
   const navigation = useRouter();
@@ -26,6 +28,12 @@ export default function CompanyCard({
     localStorage.setItem("companyId", JSON.stringify(id));
   };
   const [serviceCard, setServiceCard] = useState([]);
+  const params = useParams();
+  const currentLocale = params.locale
+  const getName = (service: CategoryChildren) => {
+  const localeKey = `name_${currentLocale}` as keyof CategoryChildren;
+  return service[localeKey] ?? service.name_ru;
+  };
 
   useEffect(() => {
     api
@@ -71,7 +79,7 @@ export default function CompanyCard({
         <div className="flex flex-col justify-center items-center gap-1">
           <span className="flex flex-row">
             <h2 className="text-base font-medium text-black-200 text-center">
-              {name}
+              {getName({ name_ru, name_ky, name_en, id: 0 })}
             </h2>
           </span>
           <p className="text-xs text-gray-500 font-normal">
@@ -97,11 +105,11 @@ export default function CompanyCard({
           {serviceCard.slice(0,4).map(({service, id}) => {
             return (
               <button
-                title={service[`name_${currentLocale}`]}
+                title={service[`name_${currentLocale}` as keyof CategoryChildren]}
                 key={id}
                 className="rounded-[100px] text-[#000000] whitespace-nowrap overflow-hidden  truncate text-ellipsis bg-gray-600 text-xs px-3 py-3"
               >
-                {service[`name_${currentLocale}`]}
+                {service[`name_${currentLocale}` as keyof CategoryChildren]}
               </button>
             );
           })}

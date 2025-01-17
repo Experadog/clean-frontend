@@ -18,10 +18,13 @@ export type SocialNetwork = {
 }
 
 export type ServiceItemType = {
-    service: object
+    service: {
+        name_ru: string
+        name_en: string
+        name_ky: string
+    }
     id: number
     price: number
-    service_name?: string
 }
 
 export type GalleryItemType = {

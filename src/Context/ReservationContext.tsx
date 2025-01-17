@@ -7,7 +7,7 @@ type ServiceDetails = {
   company: number;
   icon: string;
   id: number;
-  price: string;
+  price: number;
   service: {
     id: number;
     name_ru: string;

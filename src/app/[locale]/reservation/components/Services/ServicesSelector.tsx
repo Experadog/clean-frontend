@@ -1,5 +1,5 @@
 import React from 'react';
-import { ServiceType } from '../../types';
+import { CategoryChildren, ServiceType } from '../../types';
 import Icon from '@/components/UI/icon/icon';
 import { useParams } from "next/navigation"
 
@@ -42,7 +42,7 @@ const ServiceSelector: React.FC<ServiceSelectorProps> = ({
                     >
                         <Icon icon={service.icon} width={44} height={44} />
                         <h4 className="text-[#000000] font-medium text-center py-3">
-                            {service.service[`name_${currentLocale}`]}
+                            {service.service[`name_${currentLocale}` as keyof CategoryChildren]}
                         </h4>
                         <p className="text-xs font-semibold text-[#000000] border-t border-[#ABABAB] py-3">
                             {service.price}/{service.unit}

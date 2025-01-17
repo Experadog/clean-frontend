@@ -10,6 +10,14 @@ export const SOCIAL_NETWORK_ALL = [
 
 export const links = ["Услуги", "Галлерея","Оборудование", "Сотрудники", "Отзывы","Часы работы", "Вопрос ответ"]
 
+export interface NavigationItem {
+    id: number;
+    name_ru: string;
+    name_en: string;
+    name_ky: string;
+    link: string;
+  }
+
 export const NAVIGATION_COMPANY = [
     {
         id:1,
