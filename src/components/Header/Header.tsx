@@ -26,8 +26,7 @@ export default function Header() {
     type_of_room,
     regularity,
     date_time_of_cleaning,
-    serviceId,
-    area,
+    servicesData,
     selectedContact,
     address,
     payment,
@@ -112,28 +111,45 @@ export default function Header() {
   const isRoute = pathname.includes("additionally");
 
   const isDisaledRoute = () => {
-    const currentRoute = pathname;
+    const currentRoute = pathName;
+
     switch (currentRoute) {
-      case `/reservation/services`:
-        return (
-          !type_of_room ||
-          !date_time_of_cleaning ||
-          !area ||
-          !serviceId ||
-          !regularity
-        );
-      case `/reservation/contact`:
-        return !selectedContact;
-      case `/reservation/address`:
-        return !address;
-      case `/reservation/payment`:
-        return !payment || !agreement || !acceptance;
-      case `/reservation/additionally`:
-        return !additionally.length;
-      default:
-        return true;
+        case "/reservation/services":
+            const hasIncompleteServices = servicesData.some(
+                (service) =>
+                    service.area === null ||
+                    service.area === undefined ||
+                    !service.serviceId
+            );
+            return (
+                !type_of_room || !date_time_of_cleaning || !regularity ||
+                hasIncompleteServices
+            );
+
+        case "/reservation/contact":
+            console.log("Контактные данные:", { selectedContact });
+            return !selectedContact;
+
+        case "/reservation/address":
+            console.log("Адрес:", { address });
+            return !address;
+
+        case "/reservation/payment":
+            console.log("Оплата:", {
+                payment,
+                agreement,
+                acceptance,
+            });
+            return !payment || !agreement || !acceptance;
+
+        case "/reservation/additionally":
+            console.log("Дополнительно:", { additionally });
+            return !additionally.length;
+
+        default:
+            return true;
     }
-  };
+};
 
   const [routes, setRoutes] = useState([
     {
