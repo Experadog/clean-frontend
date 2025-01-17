@@ -2,6 +2,14 @@
 import { PaymentEnum } from "@/app/types";
 import React, { createContext, useContext, useState } from "react";
 
+type ServiceItem = {
+  id: number | null;
+  categoryId: number | null;
+  serviceId: number | null;
+  area: number;
+  services: any[];
+};
+
 type ReservationType = {
   type_of_room: number | null;
   setTypeRoom: (value: number) => void;
@@ -12,11 +20,8 @@ type ReservationType = {
   date_time_of_cleaning: string | null;
   setDate_time_of_cleaning: (val: string) => void;
 
-  serviceId: number | null;
-  setService: (val: number) => void;
-
-  area: number | null;
-  setArea: (val: number) => void;
+  servicesData: ServiceItem[];
+  setServicesData: React.Dispatch<React.SetStateAction<ServiceItem[]>>;
 
   selectedContact: number | null;
 
@@ -53,10 +58,8 @@ const defaultValue: ReservationType = {
   setRegularity: () => {},
   date_time_of_cleaning: null,
   setDate_time_of_cleaning: () => {},
-  serviceId: null,
-  setService: () => {},
-  area: null,
-  setArea: () => {},
+  servicesData: [],
+  setServicesData: () => {},
   selectedContact: null,
   setAcceptance: () => {},
   setAgreement: () => {},
@@ -92,8 +95,16 @@ export default function ReservationProvide({
     string | null
   >(null);
 
-  const [serviceId, setService] = useState<number | null>(null);
-  const [area, setArea] = useState<number | null>(null);
+  const [servicesData, setServicesData] = useState<
+    {
+      id: number | null;
+      categoryId: number | null;
+      serviceId: number | null;
+      area: number;
+      services: any[];
+    }[]
+  >([]);
+
 
   const [selectedContact, setSelectedContact] = useState<number | null>(null);
 
@@ -118,10 +129,8 @@ export default function ReservationProvide({
         regularity,
         date_time_of_cleaning,
         setRegularity,
-        serviceId,
-        setService,
-        area,
-        setArea,
+                servicesData,
+        setServicesData,
         selectedContact,
         setSelectedContact,
         payment,
