@@ -3,9 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { getServicesCompany } from "../api/api";
 import { ServiceItemType } from "../types";
 import {useTranslations} from 'next-intl';
+import { useParams } from "next/navigation";
 import Icon from "@/components/UI/icon/icon";
 
-export default function Services({ companyId, currentLocale }: { companyId: number, currentLocale: string }) {
+export default function Services({ companyId }: { companyId: number }) {
+  const params = useParams();
+  const currentLocale = params.locale as string
   const t = useTranslations()
   const { data } = useQuery({
     queryKey: ["services-company"],
@@ -32,7 +35,7 @@ export default function Services({ companyId, currentLocale }: { companyId: numb
                 key={item.id}
               >
                 <div className="flex flex-col whitespace-nowrap overflow-hidden  text-ellipsis">
-                    {item.service[`name_${currentLocale}`]}
+                  {item.service[`name_${currentLocale}` as keyof typeof item.service]}
                   <p className="text-xs leading-[24px]">{item.price} сом</p>
                 </div>
                 <button className="bg-[#000000] rounded-[100px] p-4 py-3 opacity-0 group-hover:opacity-100">

@@ -15,7 +15,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { DetailCompany, SocialNetwork } from "../types";
 import { api } from "@/app/axios";
 import { createReservationApi } from "../api/api";
-import { NAVIGATION_COMPANY, SOCIAL_NETWORK_ALL } from "../utils";
+import { NAVIGATION_COMPANY, NavigationItem, SOCIAL_NETWORK_ALL } from "../utils";
 import {useTranslations} from 'next-intl';
 import { useParams } from "next/navigation";
 import Services from "../services/services";
@@ -228,7 +228,7 @@ export default function Company({ slug }: { slug: string }) {
                     className="active:border active:border-sky-300 rounded-b-lg hover:text-sky-300 leading-[21px]"
                     href={"#" + nav.link}
                   >
-                    {nav[`name_${currentLocale}`]}
+                    {nav[`name_${currentLocale}` as keyof NavigationItem]}
                   </a>
                 </li>
               ))}
@@ -248,7 +248,7 @@ export default function Company({ slug }: { slug: string }) {
         </div>
       </div>
 
-      <Services currentLocale={currentLocale} companyId={Number(data?.data.id)} />
+      <Services companyId={Number(data?.data.id)} />
       {/* <Gallery companyId={Number(data?.data.id)} /> */}
       <Tools tools={data?.data.equipment} />
       <WorkTimes companyId={Number(data?.data.id)} />

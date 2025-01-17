@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import Icon from "../UI/icon/icon";
 import Image from "next/image";
-import { CompanyItemType } from "@/app/[locale]/company-list/types";
+import { CategoryChildren, CompanyItemType } from "@/app/[locale]/company-list/types";
 import { useRouter } from "@/i18n/routing";
 import {useTranslations} from 'next-intl';
+import { useParams } from "next/navigation";
 
 // const BASE_DOMAIN = process.env.NEXT_PUBLIC_BASE_DOMAIN
 
@@ -11,7 +12,9 @@ export default function TopCompanyCard({
   id,
   background_photo,
   logo,
-  name,
+  name_ru,
+  name_ky,
+  name_en,
   services,
   slug,
   certified_company,
@@ -23,6 +26,12 @@ export default function TopCompanyCard({
   const onNavigateCompany = (slug: string) => {
     navigation.push(`/${slug}`);
   };
+  const params = useParams();
+    const currentLocale = params.locale
+    const getName = (service: CategoryChildren) => {
+    const localeKey = `name_${currentLocale}` as keyof CategoryChildren;
+    return service[localeKey] ?? service.name_ru;
+    };
   return (
     <div
       onClick={() => onNavigateCompany(slug)}
@@ -64,7 +73,7 @@ export default function TopCompanyCard({
         </div>
       </div>
       <div className="flex flex-col items-center justify-center mt-12">
-        <h2 className="text-base px-3 text-center font-medium">{name}</h2>
+        <h2 className="text-base px-3 text-center font-medium">{getName({ name_ru, name_ky, name_en, id: 0 })}</h2>
         <p className="text-xs text-gray-500 font-normal">
           {t('completedOrders')}:
           <span className="text-base text-black-100 px-3">0</span>

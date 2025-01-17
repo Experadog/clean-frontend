@@ -4,15 +4,12 @@ import Icon from "../UI/icon/icon";
 import TopCompanyCard from "./TopCompanyCard";
 import { CompanyItemType } from "@/app/[locale]/company-list/types";
 import {useTranslations} from 'next-intl';
-import { useParams } from "next/navigation";
 
 type topCompanies = {
   topCompanies: [];
 };
 export default function TopCompanies({ topCompanies }: topCompanies) {
   const t = useTranslations();
-  const params = useParams();
-  const currentLocale = params.locale as string
   return (
     <div className="container tablet:px-[1rem] mobile:[1rem]">
       <div className="item-center flex justify-center mt-[124px] mobile:mt-12">
@@ -27,14 +24,15 @@ export default function TopCompanies({ topCompanies }: topCompanies) {
               <TopCompanyCard
                 key={company.id}
                 id={company.id}
-                name={company.name}
+                name_ru={company.name_ru}
+                name_ky={company.name_ky}
+                name_en={company.name_en}
                 logo={company.logo}
                 background_photo={company.background_photo}
                 services={company.services}
                 slug={company.slug}
                 certified_company={company.certified_company}
                 is_favorite={company.is_favorite} 
-                currentLocale={currentLocale}
               />
             );
           })
@@ -46,7 +44,9 @@ export default function TopCompanies({ topCompanies }: topCompanies) {
             return (
               <TopCompanyCard
                 key={company.id}
-                name={company.name}
+                name_ru={company.name_ru}
+                name_ky={company.name_ky}
+                name_en={company.name_en}
                 id={company.id}
                 logo={company.logo}
                 services={company.services}
@@ -54,7 +54,6 @@ export default function TopCompanies({ topCompanies }: topCompanies) {
                 certified_company={company.certified_company}
                 slug={company.slug}
                 is_favorite={company.is_favorite} 
-                currentLocale={currentLocale}
               />
             );
           })

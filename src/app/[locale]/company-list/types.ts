@@ -1,5 +1,7 @@
 export type CompanyItemType = {
-  name: string;
+  name_ru: string;
+  name_ky: string;
+  name_en: string;
   id: number;
   logo: string;
   services: [];
@@ -7,17 +9,26 @@ export type CompanyItemType = {
   certified_company: boolean;
   slug: string;
   is_favorite: boolean,
-  currentLocale: string,
 };
 
+export type Locale = "ru" | "ky" | "en";
+
+// Тип для дочерней категории
+export type CategoryChildren = {
+  name_ru: string;
+  name_ky: string;
+  name_en: string;
+  id: number;
+} & Record<`name_${Locale}`, string>;
+
+// Основной тип категории
 export type CategoryType = {
   id: number;
-  name_ru: string | string[] | undefined;
-  children: CategoryChildren[]
-  icon: string
-}
-
-export type CategoryChildren = {
-  id: number;
-  name_ru: string
-}
+  icon: string;
+  serviceId: number | null | undefined;
+  children?: CategoryChildren[];
+  onChangeService: (value: string) => void;
+  name_ru: string;
+  name_ky: string;
+  name_en: string;
+} & Record<`name_${Locale}`, string>;
