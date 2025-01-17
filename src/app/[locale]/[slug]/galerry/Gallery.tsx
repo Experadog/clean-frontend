@@ -4,8 +4,11 @@ import { getGalleryCompany } from "../api/api";
 import Image from "next/image";
 import { GalleryItemType } from "../types";
 import AfterBeforeSlide from "./AfterBeforeSlide";
+import {useTranslations} from 'next-intl';
 
 export default function Gallery({ companyId }: { companyId: number }) {
+  const t = useTranslations();
+  
   const [slideData, setSlideData] = useState<GalleryItemType>({
     id: 1,
     after_photo: "",
@@ -23,10 +26,10 @@ export default function Gallery({ companyId }: { companyId: number }) {
       <div className="border rounded-2xl p-6 mb-7" id="gallery">
         <div className="flex justify-between items-center">
           <h2 className="text-2xl font-semibold leading-[32px] text-[#1C1C1C]">
-            Галерея
+            {t('gallery')}
           </h2>
           <button className="border border-black-600 rounded-[100px] px-3 py-2 text-[#767E8C]">
-            Посмотреть все
+            {t('seeAll')}
           </button>
         </div>
 
@@ -47,7 +50,7 @@ export default function Gallery({ companyId }: { companyId: number }) {
                   width={239}
                   height={208}
                   className="flex rounded-2xl w-[239px] h-[208px]"
-                  alt={""}
+                  alt={"foto"}
                 />
               );
             })}

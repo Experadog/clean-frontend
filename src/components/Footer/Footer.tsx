@@ -5,7 +5,6 @@ import { usePathname } from "@/i18n/routing";
 
 export default function Footer() {
   const pathName = usePathname();
-  console.log(pathName === "/reservation/");
 
   if (pathName.includes("reservation")) return null;
 

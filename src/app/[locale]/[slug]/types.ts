@@ -18,7 +18,7 @@ export type SocialNetwork = {
 }
 
 export type ServiceItemType = {
-    service: string
+    service: object
     id: number
     price: number
     service_name?: string

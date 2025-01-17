@@ -2,19 +2,24 @@ import React, { useState } from "react";
 import { CategoryType } from "../../types";
 import Icon from "@/components/UI/icon/icon";
 import { api } from "@/app/axios";
+import {useTranslations} from 'next-intl';
+
 
 type OpenItems = { [key: number]: boolean };
 export default function CategoryModal({
+  currentLocale,
   categories,
   categoryVisible,
   setCategoryVisible,
   setCompanies,
 }: {
+  currentLocale: string;
   categories: CategoryType[];
   categoryVisible: boolean;
   setCompanies: (val: []) => void;
   setCategoryVisible: (val: boolean) => void;
 }) {
+  const t = useTranslations();
   const [openItems, setOpenItems] = useState<OpenItems>({});
   const [serviceId, setService] = useState<number | null>(null);
 
@@ -45,13 +50,13 @@ export default function CategoryModal({
           <button onClick={() => setCategoryVisible(false)}>
             <Icon icon={"/clear_icon.svg"} width={32} height={32} />
           </button>
-          <h2 className="text-xl fonr-normal leading-5 px-2">Категории</h2>
+          <h2 className="text-xl fonr-normal leading-5 px-2">{t('categories')}</h2>
         </div>
         <div className="gap-4 flex flex-col">
           <div className="border flex justify-between px-3 py-3 bg-[#FAFAFA] rounded-[10px]">
             <input
               className="w-full h-full px-0 m-0 focus:outline-none bg-[#FAFAFA]"
-              placeholder="Поиск"
+              placeholder={t('search')}
             />
             <Icon icon="/search_2_icon.svg" width={24} height={24} />
           </div>
@@ -68,7 +73,11 @@ export default function CategoryModal({
                     }}
                     className="flex hover:cursor-pointer flex-row justify-between items-center"
                   >
-                    <span>{category?.name_ru}</span>
+                    <span>{category[`name_${currentLocale}`] !== null
+                        ? category[`name_${currentLocale}`]
+                        :  category?.name_ru
+                      }
+                    </span>
                     {openItems[key] ? (
                       <Icon
                         icon={"/chevron_right_icon.svg"}
@@ -98,7 +107,11 @@ export default function CategoryModal({
                                 type="radio"
                                 value={service.id}
                               />
-                              <span className="px-1"> {service.name_ru}</span>
+                              <span className="px-1"> {service[`name_${currentLocale}`] !== null
+                                  ? service[`name_${currentLocale}`]
+                                  : service.name_ru
+                                }
+                              </span>
                             </label>
                           </li>
                         );
@@ -116,13 +129,13 @@ export default function CategoryModal({
               onClick={() => setService(null)}
               className="text-gray-400 w-full px-4 py-3"
             >
-              Отменить
+              {t('cancel')}
             </button>
             <button
               onClick={() => onCategoryItemSubmit()}
               className="bg-blue-100 w-full text-white rounded-[40px] px-4 py-3"
             >
-              Применить
+              {t('apply')}
             </button>
           </div>
         </div>

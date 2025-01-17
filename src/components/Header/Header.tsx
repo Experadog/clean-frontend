@@ -8,7 +8,6 @@ import Som from "../../../public/som_sign_icon.svg.svg";
 import Icon from "../UI/icon/icon";
 import Logo from "../../../public/logo_main.svg";
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useParams } from "next/navigation";
 import { useRouter, usePathname, Locale, Link } from "@/i18n/routing";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { changeRoute } from "@/app/[locale]/reservation/api/api";
@@ -16,13 +15,11 @@ import { getUserApi } from "@/app/[locale]/account/api/api";
 import { useReservationContext } from "@/Context/ReservationContext";
 
 export default function Header() {
-  const languageMap: { [key: string]: string } = {
-    ru: 'Рус',
-    en: 'Eng',
-    ky: 'Кыр',
-  };
-
   const {
+    resolvedLocale,
+    languageMap,
+    language,
+    setLanguage,
     type_of_room,
     regularity,
     date_time_of_cleaning,
@@ -38,16 +35,12 @@ export default function Header() {
   } = useReservationContext();
   const router = useRouter();
   const pathname = usePathname();
-  const params = useParams();
-  const locale: string | string[]= params.locale || 'ru'
-  const resolvedLocale = Array.isArray(locale) ? locale[0] : locale;
   const queryClient = useQueryClient();
   const [loginModal, setLoginModal] = useState(false);
   const [registrationModal, setRegistrationModal] = useState(false);
   const [otpModal, setOtpModal] = useState(false);
   const [languageIsOpen, setLanguageOpen] = useState(false);
   const [cityIsOpen, setCityIsOpen] = useState(false);
-  const [language, setLanguage] = useState<string>(languageMap[resolvedLocale]);
   const [city, setCity] = useState("Бишкек");
 
   const languageRef = useRef<HTMLLIElement | null>(null);
@@ -68,7 +61,7 @@ export default function Header() {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [handleClickOutside]);
+  }, [handleClickOutside, languageMap, resolvedLocale, setLanguage]);
 
   const changeLanguage = (locale: string) => {
     const languageLabel = languageMap[locale] || 'Рус';

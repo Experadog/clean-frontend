@@ -1,20 +1,23 @@
 "use client";
 import React from "react";
 import Icon from "../UI/icon/icon";
-import { CompanyItemType } from "@/app/[locale]/company-list/types";
 import TopCompanyCard from "./TopCompanyCard";
+import { CompanyItemType } from "@/app/[locale]/company-list/types";
 import {useTranslations} from 'next-intl';
+import { useParams } from "next/navigation";
 
 type topCompanies = {
   topCompanies: [];
 };
 export default function TopCompanies({ topCompanies }: topCompanies) {
-  const t = useTranslations('HomePage');
+  const t = useTranslations();
+  const params = useParams();
+  const currentLocale = params.locale as string
   return (
     <div className="container tablet:px-[1rem] mobile:[1rem]">
       <div className="item-center flex justify-center mt-[124px] mobile:mt-12">
         <h2 className="text-[32px] font-medium text-black-100 text-center mobile:text-2xl">
-          {t('h2')}
+          {t('mainPageTitle1')}
         </h2>
       </div>
       <div className="mt-8 flex flex-wrap gap-4 mobile:hidden">
@@ -30,7 +33,8 @@ export default function TopCompanies({ topCompanies }: topCompanies) {
                 services={company.services}
                 slug={company.slug}
                 certified_company={company.certified_company}
-                is_favorite={company.is_favorite}
+                is_favorite={company.is_favorite} 
+                currentLocale={currentLocale}
               />
             );
           })
@@ -49,7 +53,8 @@ export default function TopCompanies({ topCompanies }: topCompanies) {
                 background_photo={company.background_photo}
                 certified_company={company.certified_company}
                 slug={company.slug}
-                is_favorite={company.is_favorite}
+                is_favorite={company.is_favorite} 
+                currentLocale={currentLocale}
               />
             );
           })

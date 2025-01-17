@@ -1,7 +1,9 @@
 export type CategoryItemType = {
     id: number;
     icon: string;
-    name_ru: string | null;
+    name_ru: string;
+    name_en: string;
+    name_ky: string;
     children?: [];
   };
 

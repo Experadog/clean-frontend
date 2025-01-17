@@ -1,6 +1,7 @@
 import React from 'react';
 import { ServiceType } from '../../types';
 import Icon from '@/components/UI/icon/icon';
+import { useParams } from "next/navigation"
 
 interface ServiceSelectorProps {
     services: ServiceType[]; // Массив услуг
@@ -13,6 +14,8 @@ const ServiceSelector: React.FC<ServiceSelectorProps> = ({
     selectedServiceId,
     onSelectService,
 }) => {
+    const params = useParams();
+    const currentLocale = params.locale as string
     return (
         <div className="flex flex-col w-full">
             <h4 className="text-[#1B1C1F] text-sm font-normal">
@@ -39,7 +42,7 @@ const ServiceSelector: React.FC<ServiceSelectorProps> = ({
                     >
                         <Icon icon={service.icon} width={44} height={44} />
                         <h4 className="text-[#000000] font-medium text-center py-3">
-                            {service.service}
+                            {service.service[`name_${currentLocale}`]}
                         </h4>
                         <p className="text-xs font-semibold text-[#000000] border-t border-[#ABABAB] py-3">
                             {service.price}/{service.unit}

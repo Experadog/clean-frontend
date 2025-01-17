@@ -1,6 +1,8 @@
 import React, { FormEvent, useState } from "react";
 import Modal from "../UI/Modal/Modal";
 import { api } from "@/app/axios";
+import {useTranslations} from 'next-intl';
+
 type RegistrationType = {
   isVisible: boolean;
   setIsVisible: (val: boolean) => void;
@@ -11,6 +13,7 @@ export default function Registration({
   setIsVisible,
   setOtp,
 }: RegistrationType) {
+  const t = useTranslations();
   const [userData, setUserData] = useState({
     phone: "",
     first_name: "",
@@ -53,9 +56,9 @@ export default function Registration({
     <Modal isVisible={isVisible} setIsVisible={setIsVisible}>
       <div className="flex  flex-col gap-4 my-5">
         <div className="py-3">
-          <h2 className="text-2xl text-center text-[#333333]">Регистрация</h2>
+          <h2 className="text-2xl text-center text-[#333333]">{t('registration')}</h2>
           <p className="text-base text-gray text-center font-medium text-[#666666CC]">
-            Полный доступ ко всем компаниям
+            {t('fullAccessToAllCompanies')}
           </p>
         </div>
         <form onSubmit={onRegistrationSubmit} className="flex  flex-col gap-4">
@@ -63,7 +66,7 @@ export default function Registration({
             type="text"
             value={userData.first_name}
             className="border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black-100 text-base"
-            placeholder="Имя"
+            placeholder={t('name')}
             required
             onChange={(e) =>
               setUserData((prev) => ({ ...prev, first_name: e.target.value }))
@@ -73,7 +76,7 @@ export default function Registration({
             type="text"
             value={userData.last_name}
             className="border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black-100 text-base"
-            placeholder="Фамилия"
+            placeholder={t('surname')}
             required
             onChange={(e) =>
               setUserData((prev) => ({ ...prev, last_name: e.target.value }))
@@ -98,14 +101,14 @@ export default function Registration({
             className="button rounded-[40px] text-lg  py-3 bg-blue-100 text-white disabled:bg-disabled"
             disabled={false}
           >
-            Продолжить
+            {t('continue')}
           </button>
           <div>
             {/* {error ? <p>{error}</p> : null} */}
             <p className="text-base text-center text-[#292929E5]">
-              Используя Clean, вы соглашаетесь{" "}
+              {t('byUsingCleanYouAgree')}{" "}
               <span className="text-[#0162DD] hover:cursor-pointer">
-                с Условиями обслуживания и Политикой конфиденциальности.
+                {t('withTermsOfServiceAndPrivacyPolicy')}.
               </span>
             </p>
           </div>

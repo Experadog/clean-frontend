@@ -7,15 +7,17 @@ import { Link } from "@/i18n/routing";
 
 import DEFAULT_IMAGE_BACKGROUND from "../../../../../public/preview_background_image.svg";
 import DEFAULT_LOGO_IMAGE from ".././../../../../public/preview_logo_image.png";
-
-import { useMutation, useQuery } from "@tanstack/react-query";
 import Registration from "@/components/Registration/Registration";
 import Login from "@/components/Login/Login";
 import OTP from "@/components/OTP";
+
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { DetailCompany, SocialNetwork } from "../types";
 import { api } from "@/app/axios";
 import { createReservationApi } from "../api/api";
 import { NAVIGATION_COMPANY, SOCIAL_NETWORK_ALL } from "../utils";
+import {useTranslations} from 'next-intl';
+import { useParams } from "next/navigation";
 import Services from "../services/services";
 import Tools from "../tools/tools";
 import WorkTimes from "../work-times/work-times";
@@ -24,6 +26,9 @@ import Faqs from "../faqs/Faqs";
 import Footer from "@/components/Footer/Footer";
 
 export default function Company({ slug }: { slug: string }) {
+  const params = useParams();
+  const currentLocale = params.locale as string
+  const t = useTranslations();
   const router = useRouter();
   const [isVisiblelLogin, setIsVisibleLogin] = useState(false);
   const [isVisibleRegister, setIsVisibleRegisters] = useState(false);
@@ -77,6 +82,8 @@ export default function Company({ slug }: { slug: string }) {
     },
   });
 
+  console.log(data)
+
   return (
     <>
       <div className="wrapper mx-auto">
@@ -86,7 +93,7 @@ export default function Company({ slug }: { slug: string }) {
               href={`/`}
               className="text-base text-black-400 font-norm flex items-center justify-center"
             >
-              <span>Главная</span>
+              <span>{t('home')}</span>
               <Icon icon={"/chevron-right.svg"} width={12} height={12} />
             </Link>
             <li>{detailCompany?.name}</li>
@@ -132,14 +139,14 @@ export default function Company({ slug }: { slug: string }) {
           <div className="py-6 px-8 mobile:mt-14">
             <div className="gap-6 flex-row flex justify-end mobile:hidden">
               <button className="border text-base px-5 py-4 tablet:py-[18x] mobile:py-[18px] border-gray-900 rounded-[188px] bg-white  text-gray-800">
-                Показать номер
+                {t('showNumber')}
               </button>
               <button
                 disabled={isPending}
                 onClick={() => mutate()}
                 className="bg-sky-100 text-base px-11 py-4 leading-[18px] text-white border rounded-[188px] flex items-center gap-2"
               >
-                <p>Заказать уборку</p>
+                <p>{t('orderCleaning')}</p>
                 <Icon icon={"/order_clear_icon.svg"} width={24} height={24} />
               </button>
             </div>
@@ -149,7 +156,7 @@ export default function Company({ slug }: { slug: string }) {
               </h2>
 
               <p className="text-base text-gray-500 font-normal leading-[25px]">
-                Выполнено заказов:
+                {t('completedOrders')}:
                 <span className="text-base text-black-100 px-2">22</span>
               </p>
               <span className="flex flex-row  items-center">
@@ -164,7 +171,7 @@ export default function Company({ slug }: { slug: string }) {
                   );
                 })}
                 <p className="px-2 text-base font-normal text-gray-500">
-                  {"(0 отзывов)"}
+                  0 {t('reviews')}
                 </p>
               </span>
               <div className="flex flex-row justify-between items-center  mobile:flex-col mobile:justify-start mobile:items-start">
@@ -178,7 +185,7 @@ export default function Company({ slug }: { slug: string }) {
                       {detailCompany?.address}
                     </p>
                     <p className=" text-sky-100 hover:cursor-pointer">
-                      На карте
+                      {t('onTheMap')}
                     </p>
                   </div>
                   <div className="flex flex-row items-center justify-between gap-2 mobile:py-5 mobile:justify-start">
@@ -205,7 +212,7 @@ export default function Company({ slug }: { slug: string }) {
                   </div>
                 </div>
                 <button className="w-full hidden mobile:flex justify-center rounded-[188px] border py-3 text-base text-gray-800 leading-[18px]">
-                  Показать номер
+                  {t('showNumber')}
                 </button>
               </div>
             </div>
@@ -221,7 +228,7 @@ export default function Company({ slug }: { slug: string }) {
                     className="active:border active:border-sky-300 rounded-b-lg hover:text-sky-300 leading-[21px]"
                     href={"#" + nav.link}
                   >
-                    {nav.name}
+                    {nav[`name_${currentLocale}`]}
                   </a>
                 </li>
               ))}
@@ -235,14 +242,14 @@ export default function Company({ slug }: { slug: string }) {
             onClick={() => mutate()}
             className="bg-sky-100 w-full text-base leading-[18px] text-white border justify-center rounded-[188px] py-[19px] flex items-center gap-2"
           >
-            <p>Заказать уборку</p>
+            <p>{t('orderCleaning')}</p>
             <Icon icon={"/order_clear_icon.svg"} width={24} height={24} />
           </button>
         </div>
       </div>
 
-      <Services companyId={Number(data?.data.id)} />
-      {/* <Gallery companyId={companyId} /> */}
+      <Services currentLocale={currentLocale} companyId={Number(data?.data.id)} />
+      {/* <Gallery companyId={Number(data?.data.id)} /> */}
       <Tools tools={data?.data.equipment} />
       <WorkTimes companyId={Number(data?.data.id)} />
       <Employers companyId={Number(data?.data.id)} />
