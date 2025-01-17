@@ -1,5 +1,5 @@
 import React from "react";
 
 export default function Feedback() {
-  return <div>s</div>;
+  return <div>Feedback</div>;
 }

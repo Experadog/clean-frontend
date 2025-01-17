@@ -1,8 +1,10 @@
 import React from "react";
 import Image from "next/image";
 import { Link, usePathname } from "@/i18n/routing";
+// import { useTranslations } from "next-intl";
 
 export default function BottomNav() {
+  // const t = useTranslations()
   const pathName = usePathname();
   const navArray = [
     {
@@ -15,19 +17,19 @@ export default function BottomNav() {
       name: "Услуги",
       icon: "/star_icon.svg",
       active_icon: "/star_active_icon.svg",
-      path: `/services`,
+      path: `/company-list`,
     },
     {
-      name: "Избранные",
+      name: "Избранное",
       icon: "/heart_icon.svg",
       active_icon: "/heart_active_icon.svg",
-      path: `/saves`,
+      path: `/account/favorites`,
     },
     {
       name: "Аккаунт",
       icon: "/user_icon.svg",
       active_icon: "/user_active_icon.svg",
-      path: `/account/my-orders`,
+      path: `/account/orders`,
     },
   ];
   return (

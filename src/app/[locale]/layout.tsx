@@ -36,11 +36,12 @@ export default async function RootLayout({
         <Suspense>
           <ReactQueryProvider>
             <ReservationProvide>
-              <Header />
-              <main>
-                <NextIntlClientProvider messages={messages}>
+              <NextIntlClientProvider messages={messages}>
+                <Header />
+                <main>
                   {children}
-                </NextIntlClientProvider></main>
+                </main>
+              </NextIntlClientProvider>
             </ReservationProvide>
           </ReactQueryProvider>
         </Suspense>

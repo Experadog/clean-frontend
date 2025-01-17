@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import { getWorkTimesCompany } from "../api/api";
 import { WorkTimesItemType } from "../types";
+import {useTranslations} from 'next-intl';
+
 
 export default function WorkTimes({ companyId }: { companyId: number }) {
   const { data } = useQuery({
@@ -10,6 +12,8 @@ export default function WorkTimes({ companyId }: { companyId: number }) {
     select: (data) => data.data,
   });
 
+  const t = useTranslations();
+  
   const daysMap: Record<string, string> = {
     monday: "Пнд",
     tuesday: "Втр",
@@ -23,7 +27,7 @@ export default function WorkTimes({ companyId }: { companyId: number }) {
   const translateDay = (day: string) => daysMap[day] || day;
 
   const getCurrentDay = () => {
-    const today = new Date().toLocaleString("en-US", { weekday: "long" }); // Текущий день на английском
+    const today = new Date().toLocaleString("en-US", { weekday: "long" });
     return today;
   };
   const currentDay = getCurrentDay();
@@ -33,7 +37,7 @@ export default function WorkTimes({ companyId }: { companyId: number }) {
       <div className="border rounded-2xl p-6 mb-7" id="work-times">
         <div className="flex justify-between items-center">
           <h2 className="text-2xl mobile:text-xl font-semibold leading-[32px]">
-            Часы работы
+            {t('openingHours')}
           </h2>
         </div>
         <div className="flex flex-row flex-wrap mt-5">
@@ -61,7 +65,7 @@ export default function WorkTimes({ companyId }: { companyId: number }) {
                   } `}
                 >
                   {item.is_closed ? (
-                    <p>Выходной</p>
+                    <p>{t('dayOff')}</p>
                   ) : (
                     <>
                       <p>{item.start_time.slice(0, 5)}</p> -

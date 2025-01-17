@@ -2,6 +2,7 @@
 import React, { useRef } from "react";
 import { Navigation, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
+import {useTranslations} from 'next-intl';
 import Icon from "../UI/icon/icon";
 import "swiper/css";
 import "swiper/css/navigation";
@@ -62,6 +63,7 @@ const DATA = [
 ];
 
 export default function FeedbackAll() {
+  const t = useTranslations();
   const prevRef = useRef(null);
   const nextRef = useRef(null);
   return (
@@ -70,10 +72,10 @@ export default function FeedbackAll() {
         <div className="flex flex-col">
           <div>
             <h2 className="text-4xl tablet:text-[32px] mobile:text-2xl text-white font-semibold leading-[68px] tablet:leading-10">
-              Присоединяйтесь к компаниям, которые нам доверяют
+              {t('joinTheCompaniesThatTrustUs')}
             </h2>
             <p className="text-white  text-[18px] leading-[18px] pt-4">
-              Создайте свою историю успеха с Clean!
+              {t('createYourSuccessStoryWithClean')}
             </p>
           </div>
           <div className="py-11 tablet:py-8 mobile:py-8">

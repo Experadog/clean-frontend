@@ -13,37 +13,51 @@ export const links = ["Услуги", "Галлерея","Оборудовани
 export const NAVIGATION_COMPANY = [
     {
         id:1,
-        name: 'Услуги',
+        name_ru: "Услуги",
+        name_en: "Services",
+        name_ky: "Кызматтар",
         link: 'service'
     },
     {
         id:2,
-        name: 'Галерея',
+        name_ru: "Галерея",
+        name_en: "Gallery",
+        name_ky: "Галерея",
         link: 'gallery'
     },
     {
         id:3,
-        name: 'Оборудование',
+        name_ru: "Оборудование",
+        name_en: "Equipment",
+        name_ky: "Жабдуулар",
         link: 'tools'
     },
     {
         id:4,
-        name: 'Сотрудники',
+        name_ru: "Сотрудники",
+        name_en: "Employees",
+        name_ky: "Кызматкерлер",
         link: 'employes'
     },
     {
         id:5,
-        name: 'Отзывы',
+        name_ru: "Отзывы",
+        name_en: "Reviews",
+        name_ky: "Сын-пикирлер",
         link: 'feeedbacks'
     },
     {
         id:6,
-        name: 'Часы работы',
+        name_ru: "Часы работы",
+        name_en: "Opening hours",
+        name_ky: "Иштөө сааттары",
         link: 'work-times'
     },
     {
         id:7,
-        name: 'Вопрос ответ',
+        name_ru: "Вопрос ответ",
+        name_en: "Question answer",
+        name_ky: "Суроо жооп",
         link: 'questions'
     },
 

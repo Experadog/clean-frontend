@@ -1,11 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
 import React from "react";
+import { useQuery } from "@tanstack/react-query";
 import { getEmployersCompany } from "../api/api";
+import {useTranslations} from 'next-intl';
+import { EmployersType } from "../types";
 import Image from "next/image";
 import Icon from "@/components/UI/icon/icon";
-import { EmployersType } from "../types";
+
 
 export default function Employers({ companyId }: { companyId: number }) {
+  const t = useTranslations();
   const { data } = useQuery({
     queryKey: ["employers"],
     queryFn: () => getEmployersCompany(companyId),
@@ -16,10 +19,10 @@ export default function Employers({ companyId }: { companyId: number }) {
       <div className="border rounded-2xl p-6 mb-7" id="employes">
         <div className="flex justify-between items-center">
           <h2 className="text-2xl mobile:text-xl font-semibold leading-[32px] text-[#1C1C1C]">
-            Топ сотрудники месяца
+            {t('topEmployeesOfTheMonth')}
           </h2>
           <button className="border text-sm text-[#767E8C] flex rounded-[100px] px-3 py-2 border-black-600 mobile:hidden">
-            Посмотреть все
+            {t('seeAll')}
           </button>
         </div>
 
@@ -66,11 +69,11 @@ export default function Employers({ companyId }: { companyId: number }) {
                       <span className="px-1">|</span>
                       <span className="flex flex-row">
                         <p>366</p>
-                        <p className="px-2">Уборок</p>
+                        <p className="px-2">{t('cleanings')}</p>
                       </span>
                     </div>
                     <button className="flex text-black-800 flex-row items-center justify-center bg-transparent">
-                      <span>Подробнее</span>
+                      <span>{t('moreDetails')}</span>
                       <Icon
                         icon={"/arrow_right.svg"}
                         width={24}
@@ -83,7 +86,7 @@ export default function Employers({ companyId }: { companyId: number }) {
             })}
         </div>
         <button className="hidden text-base  border w-full text-[#222222] justify-center rounded-[100px] px-3 py-2 border-black-600 mobile:flex">
-          Посмотреть все
+          {t('seeAll')}
         </button>
       </div>
     </div>

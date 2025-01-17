@@ -1,5 +1,5 @@
 import React from "react";
 
 export default function MyOrders() {
-  return <div></div>;
+  return <div>My orders</div>;
 }

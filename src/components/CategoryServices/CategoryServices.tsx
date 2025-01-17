@@ -2,12 +2,24 @@
 import React, { useRef } from "react";
 import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation } from "swiper/modules";
+import { Navigation, Pagination } from "swiper/modules";
+import { useRouter } from "@/i18n/routing";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
-import { useRouter } from "@/i18n/routing";
-import { CategoryItemType } from "@/app/types";
+import { useParams } from "next/navigation";
+
+type Locale = "ru" | "ky" | "en";
+
+export interface CategoryItemType {
+  id: number;
+  name_ru: string;
+  name_ky: string;
+  name_en: string;
+  icon: string;
+  children?: CategoryItemType[];
+  name?: string;
+}
 
 export default function CategoryServices({
   categories,
@@ -17,22 +29,38 @@ export default function CategoryServices({
   const navigation = useRouter();
   const prevRef = useRef(null);
   const nextRef = useRef(null);
+  const params = useParams();
+  const currentLocale: Locale = (params.locale as Locale) || "ru"
+
+  const getCategoryName = (category: CategoryItemType): string => {
+    const name = category[`name_${currentLocale}` as keyof CategoryItemType];
+    return (typeof name === 'string' ? name : category.name_ru) || category.name_ru;
+  };
+
   const result = categories.reduce<CategoryItemType[]>(
     (acc, item: CategoryItemType) => {
       const category: CategoryItemType = {
-        name_ru: item.name_ru,
+        name: getCategoryName(item),
         icon: item.icon,
         id: item.id,
         children: item.children,
+        name_ru: "",
+        name_ky: "",
+        name_en: ""
       };
       acc.push(category);
+
+      // Обработка детей категории
       if (item.children && item.children.length > 0) {
         item.children.forEach((child: CategoryItemType) => {
-          acc.push({
-            name_ru: child.name_ru,
+          return acc.push({
+            name: getCategoryName(child),
             icon: child.icon,
             id: child.id,
             children: child.children,
+            name_ru: "",
+            name_ky: "",
+            name_en: ""
           });
         });
       }
@@ -52,9 +80,9 @@ export default function CategoryServices({
       <div className="container mx-auto">
         <div className="swiper-container bg-red">
           <Swiper
+            modules={[Pagination, Navigation]}
             slidesPerView={7}
             spaceBetween={10}
-            modules={[Navigation]}
             navigation={{
               prevEl: prevRef.current,
               nextEl: nextRef.current,
@@ -121,7 +149,7 @@ export default function CategoryServices({
                     loading="lazy"
                   />
                   <p className="text-center flex flex-1 pt-2 pb-3 text-xs text-[#000000]">
-                    {item.name_ru}
+                    {item.name}
                   </p>
                 </SwiperSlide>
               );

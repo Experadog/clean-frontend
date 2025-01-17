@@ -3,6 +3,7 @@ import Icon from "../UI/icon/icon";
 import Image from "next/image";
 import { CompanyItemType } from "@/app/[locale]/company-list/types";
 import { useRouter } from "@/i18n/routing";
+import {useTranslations} from 'next-intl';
 
 // const BASE_DOMAIN = process.env.NEXT_PUBLIC_BASE_DOMAIN
 
@@ -17,7 +18,7 @@ export default function TopCompanyCard({
   is_favorite,
 }: CompanyItemType) {
   const [stars] = useState([1, 2, 3, 4, 5]);
-
+  const t = useTranslations();
   const navigation = useRouter();
   const onNavigateCompany = (slug: string) => {
     navigation.push(`/${slug}`);
@@ -65,7 +66,7 @@ export default function TopCompanyCard({
       <div className="flex flex-col items-center justify-center mt-12">
         <h2 className="text-base px-3 text-center font-medium">{name}</h2>
         <p className="text-xs text-gray-500 font-normal">
-          Выполнено заказов:
+          {t('completedOrders')}:
           <span className="text-base text-black-100 px-3">0</span>
         </p>
         <span className="text-base opacity-55 flex flex-row font-normal">
@@ -79,7 +80,7 @@ export default function TopCompanyCard({
               />
             );
           })}
-          0 отзывов
+          0 {t('reviews')}
         </span>
       </div>
       <div className="gap-2 flex flex-wrap scroll-smooth p-3 justify-center">

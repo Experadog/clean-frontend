@@ -1,8 +1,41 @@
 "use client";
 import { PaymentEnum } from "@/app/types";
 import React, { createContext, useContext, useState } from "react";
+import { useParams } from "next/navigation";
+
+type ServiceDetails = {
+  company: number;
+  icon: string;
+  id: number;
+  price: string;
+  service: {
+    id: number;
+    name_ru: string;
+    name_ky: string;
+    name_en: string;
+    icon: string;
+  };
+  typeof_rooms: {
+    id: number;
+    name: string;
+  }[];
+  unit: string;
+};
+
+type ServiceItem = {
+  id: number | null;
+  categoryId: number | null;
+  serviceId: number | null;
+  area: number;
+  services: ServiceDetails[];
+};
 
 type ReservationType = {
+  resolvedLocale: string,
+  languageMap: { [key: string]: string | null }
+  language: string | null;
+  setLanguage: React.Dispatch<React.SetStateAction<string>>;
+
   type_of_room: number | null;
   setTypeRoom: (value: number) => void;
 
@@ -12,11 +45,8 @@ type ReservationType = {
   date_time_of_cleaning: string | null;
   setDate_time_of_cleaning: (val: string) => void;
 
-  serviceId: number | null;
-  setService: (val: number) => void;
-
-  area: number | null;
-  setArea: (val: number) => void;
+  servicesData: ServiceItem[];
+  setServicesData: React.Dispatch<React.SetStateAction<ServiceItem[]>>;
 
   selectedContact: number | null;
 
@@ -47,16 +77,18 @@ type ReservationType = {
 // type GreetFunction = (a: string) => void;
 
 const defaultValue: ReservationType = {
+  resolvedLocale: "",
+  languageMap: { key: null },
+  language: null,
+  setLanguage: () => {},
   type_of_room: null,
   setTypeRoom: () => {},
   regularity: null,
   setRegularity: () => {},
   date_time_of_cleaning: null,
   setDate_time_of_cleaning: () => {},
-  serviceId: null,
-  setService: () => {},
-  area: null,
-  setArea: () => {},
+  servicesData: [],
+  setServicesData: () => {},
   selectedContact: null,
   setAcceptance: () => {},
   setAgreement: () => {},
@@ -84,17 +116,27 @@ export default function ReservationProvide({
 }: {
   children: React.ReactNode;
 }) {
+  const languageMap: { [key: string]: string } = {
+    ru: 'Рус',
+    en: 'Eng',
+    ky: 'Кыр',
+  };
+  const params = useParams();
+  const locale: string | string[]= params.locale || 'ru'
+  const resolvedLocale = Array.isArray(locale) ? locale[0] : locale;
+  const [language, setLanguage] = useState(languageMap[resolvedLocale]);
   const [type_of_room, setTypeRoom] = useState<number | null>(null);
   const [regularity, setRegularity] = useState<string | null>(
     "one_time_cleaning"
   );
+
+
+
   const [date_time_of_cleaning, setDate_time_of_cleaning] = useState<
     string | null
   >(null);
 
-  const [serviceId, setService] = useState<number | null>(null);
-  const [area, setArea] = useState<number | null>(null);
-
+  const [servicesData, setServicesData] = useState<ServiceItem[]>([]);
   const [selectedContact, setSelectedContact] = useState<number | null>(null);
 
   const [payment, setPayment] = useState<PaymentEnum | null>(null);
@@ -112,16 +154,18 @@ export default function ReservationProvide({
   return (
     <ReservationContext.Provider
       value={{
+        resolvedLocale,
+        languageMap,
+        language,
+        setLanguage,
         type_of_room,
         setDate_time_of_cleaning,
         setTypeRoom,
         regularity,
         date_time_of_cleaning,
         setRegularity,
-        serviceId,
-        setService,
-        area,
-        setArea,
+                servicesData,
+        setServicesData,
         selectedContact,
         setSelectedContact,
         payment,

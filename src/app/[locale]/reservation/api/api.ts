@@ -19,18 +19,41 @@ export function createReservationServiceApi(data: ReservationServiceData) {
         "Authorization": `Bearer ${localStorage.getItem('access')}`
     }})
 }
+
+export function updateReservationServiceApi(
+    reservationId: string,
+    serviceId: number,
+    data: Partial<ReservationServiceData>
+) {
+    return api.patch(
+        `/reservation/${reservationId}/reservation-services/${serviceId}/`,
+        data,
+        {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("access")}`,
+            },
+        }
+    );
+}
 export function getContactsApi() {
     return api.get("/users/contact-persons/", {headers :{
         "Authorization": `Bearer ${localStorage.getItem('access')}`
     }})
 }
 
-
 export function createContactsApi(data: ContactTypeData) {
     return api.post("/users/contact-persons/",data, {headers :{
         "Authorization": `Bearer ${localStorage.getItem('access')}`
     }})
 }
+
+export function deleteContactApi(id: number) {
+    return api.delete(`/users/contact-persons/${id}/`, {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("access")}`,
+      },
+    });
+  }
 
 export function changeRoute() {
     return api.patch(`/reservation/${localStorage.getItem("reservationId")}/route-movement/`,{api: 1}, {headers :{

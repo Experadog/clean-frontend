@@ -1,10 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import FaqsItem from "./faqsItem/FaqsItem";
+import { useQuery } from "@tanstack/react-query";
 import { getFaqsCompany } from "../api/api";
 import { FaqsType } from "../types";
+import {useTranslations} from 'next-intl';
 
 export default function Faqs({ companyId }: { companyId: number }) {
+  const t = useTranslations();
   const { data } = useQuery({
     queryKey: ["fags"],
     queryFn: () => getFaqsCompany(companyId),
@@ -16,7 +18,7 @@ export default function Faqs({ companyId }: { companyId: number }) {
       <div className="border rounded-2xl p-6" id="service">
         <div className="flex justify-between items-center">
           <h2 className="text-2xl text-[#101828] mobile:text-xl font-semibold leading-[44px]">
-            Часто задаваемые вопросы
+            {t('frequentlyAskedQuestions')}
           </h2>
         </div>
         <div className="flex flex-col gap-4 mt-6">

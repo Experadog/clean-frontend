@@ -21,6 +21,14 @@ export function getAddresses() {
   })
 }
 
+export function deleteAddress(id: number) {
+  return api.delete(`/users/addresses/${id}/`, {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("access")}`,
+    },
+  });
+}
+
 export function getAppeals() {
   return api.get("/reservation/")
 }

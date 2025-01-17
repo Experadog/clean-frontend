@@ -8,7 +8,6 @@ import Som from "../../../public/som_sign_icon.svg.svg";
 import Icon from "../UI/icon/icon";
 import Logo from "../../../public/logo_main.svg";
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useParams } from "next/navigation";
 import { useRouter, usePathname, Locale, Link } from "@/i18n/routing";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { changeRoute } from "@/app/[locale]/reservation/api/api";
@@ -16,18 +15,15 @@ import { getUserApi } from "@/app/[locale]/account/api/api";
 import { useReservationContext } from "@/Context/ReservationContext";
 
 export default function Header() {
-  const languageMap: { [key: string]: string } = {
-    ru: 'Рус',
-    en: 'Eng',
-    ky: 'Кыр',
-  };
-
   const {
+    resolvedLocale,
+    languageMap,
+    language,
+    setLanguage,
     type_of_room,
     regularity,
     date_time_of_cleaning,
-    serviceId,
-    area,
+    servicesData,
     selectedContact,
     address,
     payment,
@@ -39,16 +35,12 @@ export default function Header() {
   } = useReservationContext();
   const router = useRouter();
   const pathname = usePathname();
-  const params = useParams();
-  const locale: string | string[]= params.locale || 'ru'
-  const resolvedLocale = Array.isArray(locale) ? locale[0] : locale;
   const queryClient = useQueryClient();
   const [loginModal, setLoginModal] = useState(false);
   const [registrationModal, setRegistrationModal] = useState(false);
   const [otpModal, setOtpModal] = useState(false);
   const [languageIsOpen, setLanguageOpen] = useState(false);
   const [cityIsOpen, setCityIsOpen] = useState(false);
-  const [language, setLanguage] = useState<string>(languageMap[resolvedLocale]);
   const [city, setCity] = useState("Бишкек");
 
   const languageRef = useRef<HTMLLIElement | null>(null);
@@ -69,7 +61,7 @@ export default function Header() {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [handleClickOutside]);
+  }, [handleClickOutside, languageMap, resolvedLocale, setLanguage]);
 
   const changeLanguage = (locale: string) => {
     const languageLabel = languageMap[locale] || 'Рус';
@@ -113,27 +105,44 @@ export default function Header() {
 
   const isDisaledRoute = () => {
     const currentRoute = pathname;
+
     switch (currentRoute) {
-      case `/reservation/services`:
-        return (
-          !type_of_room ||
-          !date_time_of_cleaning ||
-          !area ||
-          !serviceId ||
-          !regularity
-        );
-      case `/reservation/contact`:
-        return !selectedContact;
-      case `/reservation/address`:
-        return !address;
-      case `/reservation/payment`:
-        return !payment || !agreement || !acceptance;
-      case `/reservation/additionally`:
-        return !additionally.length;
-      default:
-        return true;
+        case "/reservation/services":
+            const hasIncompleteServices = servicesData.some(
+                (service) =>
+                    service.area === null ||
+                    service.area === undefined ||
+                    !service.serviceId
+            );
+            return (
+                !type_of_room || !date_time_of_cleaning || !regularity ||
+                hasIncompleteServices
+            );
+
+        case "/reservation/contact":
+            console.log("Контактные данные:", { selectedContact });
+            return !selectedContact;
+
+        case "/reservation/address":
+            console.log("Адрес:", { address });
+            return !address;
+
+        case "/reservation/payment":
+            console.log("Оплата:", {
+                payment,
+                agreement,
+                acceptance,
+            });
+            return !payment || !agreement || !acceptance;
+
+        case "/reservation/additionally":
+            console.log("Дополнительно:", { additionally });
+            return !additionally.length;
+
+        default:
+            return true;
     }
-  };
+};
 
   const [routes, setRoutes] = useState([
     {

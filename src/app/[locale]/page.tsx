@@ -23,7 +23,7 @@ export default async function Page() {
     return (
         <>
             <div className="container">
-                <SearchCompanyForm />
+              <SearchCompanyForm />
             </div>
             <CategoryServices categories={categories} />
             <TopCompanies topCompanies={topCompanies} />

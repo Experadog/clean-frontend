@@ -6,12 +6,14 @@ type CategoryItemType = {
   name: string;
   children: CategoryChildren[];
   serviceId: number | null | undefined;
+  currentLocale: string;
 };
 export default function CategoryItem({
   onChangeService,
   name,
   children,
   serviceId,
+  currentLocale,
 }: CategoryItemType) {
   const [categoryChildVisible, setCategoryChildVisible] = useState(false);
 
@@ -43,7 +45,10 @@ export default function CategoryItem({
                     checked={serviceId === service.id}
                     onChange={(e) => onChangeService(e.target.value)}
                   />
-                  <span> {service.name_ru}</span>
+                  <span> {service[`name_${currentLocale}`] !== null
+                    ? service[`name_${currentLocale}`]
+                    : service.name_ru
+                  }</span>
                 </label>
               </li>
             );

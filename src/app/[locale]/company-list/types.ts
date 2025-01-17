@@ -6,12 +6,13 @@ export type CompanyItemType = {
   background_photo: string;
   certified_company: boolean;
   slug: string;
-  is_favorite: boolean
+  is_favorite: boolean,
+  currentLocale: string,
 };
 
 export type CategoryType = {
   id: number;
-  name_ru: string;
+  name_ru: string | string[] | undefined;
   children: CategoryChildren[]
   icon: string
 }

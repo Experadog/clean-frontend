@@ -1,6 +1,7 @@
 "use client";
 import { api } from "@/app/axios";
 import React, { FormEvent, useState } from "react";
+import {useTranslations} from 'next-intl';
 
 type SignInType = {
     setOtpModal: (val: boolean) => void;
@@ -8,6 +9,7 @@ type SignInType = {
 };
 
 export default function SignIn({ setOtpModal, setLoginModal }: SignInType) {
+    const t = useTranslations();
     const [userNumber, setUserNumber] = useState("");
 
     const onSubmut = async (e: FormEvent<HTMLFormElement>) => {
@@ -31,9 +33,9 @@ export default function SignIn({ setOtpModal, setLoginModal }: SignInType) {
     return (
         <div className="flex flex-col gap-4 my-5">
             <div className="py-3">
-                <h2 className="text-2xl text-center text-[#333333]">Войти</h2>
+                <h2 className="text-2xl text-center text-[#333333]">{t('signIn')}</h2>
                 <p className="text-base text-[#666666CC] text-center font-medium">
-                    Полный доступ ко всем компаниям
+                    {t('fullAccessToAllCompanies')}
                 </p>
             </div>
             <form onSubmit={onSubmut} className="flex  flex-col gap-4">
@@ -70,7 +72,7 @@ export default function SignIn({ setOtpModal, setLoginModal }: SignInType) {
                     className="button rounded-[40px] text-lg  py-3 bg-blue-100 text-white disabled:bg-disabled"
                     disabled={false}
                 >
-                    Продолжить
+                    {t('continue')}
                 </button>
             </form>
         </div>
