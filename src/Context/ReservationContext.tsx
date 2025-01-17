@@ -3,12 +3,31 @@ import { PaymentEnum } from "@/app/types";
 import React, { createContext, useContext, useState } from "react";
 import { useParams } from "next/navigation";
 
+type ServiceDetails = {
+  company: number;
+  icon: string;
+  id: number;
+  price: string;
+  service: {
+    id: number;
+    name_ru: string;
+    name_ky: string;
+    name_en: string;
+    icon: string;
+  };
+  typeof_rooms: {
+    id: number;
+    name: string;
+  }[];
+  unit: string;
+};
+
 type ServiceItem = {
   id: number | null;
   categoryId: number | null;
   serviceId: number | null;
   area: number;
-  services: any[];
+  services: ServiceDetails[];
 };
 
 type ReservationType = {
@@ -117,17 +136,7 @@ export default function ReservationProvide({
     string | null
   >(null);
 
-  const [servicesData, setServicesData] = useState<
-    {
-      id: number | null;
-      categoryId: number | null;
-      serviceId: number | null;
-      area: number;
-      services: any[];
-    }[]
-  >([]);
-
-
+  const [servicesData, setServicesData] = useState<ServiceItem[]>([]);
   const [selectedContact, setSelectedContact] = useState<number | null>(null);
 
   const [payment, setPayment] = useState<PaymentEnum | null>(null);
