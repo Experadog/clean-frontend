@@ -1,5 +1,5 @@
 "use client";
-import { getAddresses, getCityes } from "@/app/[locale]/account/api/api";
+import { deleteAddress, getAddresses, getCityes } from "@/app/[locale]/account/api/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
 import { addAddressApi, createAddress } from "../api/api";
@@ -69,6 +69,17 @@ export default function Address() {
             }),
     });
 
+    const deleteAddressMutation = useMutation({
+        mutationKey: ["delete-address"],
+        mutationFn: (id: number) => deleteAddress(id),
+        onSuccess: () => {
+            addresses.refetch(); // Обновляет список адресов после удаления
+        },
+        onError: (error) => {
+            console.error("Ошибка при удалении адреса:", error);
+        },
+    });
+
     const onAddressAdd = (value: number) => {
         setAddres(value);
         addAddressId.mutate();
@@ -79,6 +90,10 @@ export default function Address() {
             mutate();
         }
     }, [formAddressData]);
+
+    const handleDeleteAddress = (id: number) => {
+        deleteAddressMutation.mutate(id);
+    };
 
     const handleChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -149,7 +164,6 @@ export default function Address() {
                                                 <span className="font-normal">
                                                     Контактное лицо -{" "}
                                                 </span>
-                                                100
                                             </h2>
                                         </div>
                                         <div className="flex flex-row gap-1 items-start">
@@ -160,7 +174,11 @@ export default function Address() {
                                                     height={24}
                                                 />
                                             </button>
-                                            <button>
+                                            <button
+                                                onClick={() =>
+                                                    handleDeleteAddress(item.id)
+                                                }
+                                            >
                                                 <Icon
                                                     icon="/delete_icon.svg"
                                                     width={24}

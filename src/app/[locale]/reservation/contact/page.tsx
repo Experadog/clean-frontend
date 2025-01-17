@@ -3,238 +3,291 @@ import { getUserApi } from "@/app/[locale]/account/api/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
 import {
-  addContactPersonApi,
-  createContactsApi,
-  getContactsApi,
+    addContactPersonApi,
+    createContactsApi,
+    deleteContactApi,
+    getContactsApi,
 } from "../api/api";
 import Icon from "@/components/UI/icon/icon";
 import { ContactType, ContactTypeData } from "../types";
 import { useReservationContext } from "@/Context/ReservationContext";
 
 export default function Contacts() {
-  const queryClient = useQueryClient();
-  const [reservationId, setReservationId] = useState<string | null>(null);
-  useEffect(() => {
-    const data = localStorage.getItem("reservationId");
-    setReservationId(data);
-  }, []);
-  const [contactData, setContactData] = useState<ContactTypeData>({
-    first_name: "",
-    phone: "",
-    contact_person: "",
-  });
-  const [whatsApp, setWhatsApp] = useState<string>("");
+    const queryClient = useQueryClient();
+    const [reservationId, setReservationId] = useState<string | null>(null);
+    useEffect(() => {
+        const data = localStorage.getItem("reservationId");
+        setReservationId(data);
+    }, []);
+    const [contactData, setContactData] = useState<ContactTypeData>({
+        first_name: "",
+        phone: "",
+        contact_person: "",
+    });
+    const [whatsApp, setWhatsApp] = useState<string>("");
 
-  const { selectedContact, setSelectedContact } = useReservationContext();
+    const { selectedContact, setSelectedContact } = useReservationContext();
 
-  const { data } = useQuery({
-    queryKey: ["user-me"],
-    queryFn: () => getUserApi(),
-    select: (data) => data.data,
-  });
+    const { data } = useQuery({
+        queryKey: ["user-me"],
+        queryFn: () => getUserApi(),
+        select: (data) => data.data,
+    });
 
-  const { data: contacts } = useQuery({
-    queryKey: ["contacts"],
-    queryFn: () => getContactsApi(),
-    select: (data) => data.data,
-  });
+    const { data: contacts } = useQuery({
+        queryKey: ["contacts"],
+        queryFn: () => getContactsApi(),
+        select: (data) => data.data,
+    });
 
-  const { mutate } = useMutation({
-    mutationKey: ["create-contact"],
-    mutationFn: () => createContactsApi(contactData),
-    onSuccess: (data) => {
-      localStorage.setItem("contact-person", data.data.icon);
-    },
-  });
+    const { mutate } = useMutation({
+        mutationKey: ["create-contact"],
+        mutationFn: () => createContactsApi(contactData),
+        onSuccess: (data) => {
+            localStorage.setItem("contact-person", data.data.icon);
+        },
+    });
 
-  const addContactPerson = useMutation({
-    mutationKey: ["add-contact-percon"],
-    mutationFn: () =>
-      addContactPersonApi(Number(reservationId), {
-        contact_person: selectedContact as number,
-      }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["reservation-id"],
-      });
-    },
-  });
+    const addContactPerson = useMutation({
+        mutationKey: ["add-contact-person"],
+        mutationFn: () =>
+            addContactPersonApi(Number(reservationId), {
+                contact_person: selectedContact as number,
+            }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["reservation-id"],
+            });
+        },
+        onError: (error) => {
+          console.error("Ошибка при добавлении контакта:", error);
+      },
+    });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
+    const deleteContactMutation = useMutation({
+        mutationKey: ["delete-contact-person"],
+        mutationFn: (id: number) => deleteContactApi(id),
+        retry: false, // Отключаем повторный запрос при ошибке
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["contacts"] });
+        },
+        onError: (error) => {
+            console.error("Ошибка при удалении контакта:", error);
+        },
+    });
 
-    // Обновляем локальное состояние
-    setContactData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
 
-  const handleWhatsAppChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setWhatsApp(e.target.value);
-  };
+        // Обновляем локальное состояние
+        setContactData((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+    };
 
-  const handlerContactBlure = () => {
-    mutate();
-  };
+    const handleWhatsAppChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setWhatsApp(e.target.value);
+    };
 
-  const onContactPersonAdd = (value: number) => {
-    setSelectedContact(value);
-    addContactPerson.mutate();
-  };
+    const handlerContactBlure = () => {
+        mutate();
+    };
 
-  useEffect(() => {
-    if (data?.phone) {
-      setWhatsApp(data.phone); // Инициализируем номер WhatsApp из данных с сервера
-    } else {
-      const storedPhone = localStorage.getItem("whatsApp");
-      if (storedPhone) {
-        setWhatsApp(storedPhone); // Инициализируем номер WhatsApp из localStorage
-      }
-    }
-  }, [data]);
+    const onContactPersonAdd = (value: number) => {
+      console.log("Удаление контакта с ID:", value);
 
-  return (
-    <div className="flex flex-col gap-6 mb-[100px]">
-      <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
-        <p className="text-sm font-[#1B1C1F]">
-          Шаг 2. Добавьте контактную информацию
-        </p>
-        <h2 className="text-2xl text-[#1B1C1F] font-semibold">
-          Ваши контактные данные
-        </h2>
-      </div>
-      <div className="bg-sky-700 rounded-[16px] p-[32px]">
-        <form className="flex flex-col gap-5 pb-8">
-          <div className="flex flex-row justify-between flex-wrap gap-6">
-            <div className="flex flex-col gap-2 flex-1">
-              <label className="text-sm font-normal">Имя</label>
-              <input
-                className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
-                placeholder="Имя"
-                value={data?.first_name}
-              />
-            </div>
-            <div className="flex flex-col gap-2 flex-1">
-              <label className="text-sm font-normal">Номер телефона</label>
-              <input
-                className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
-                placeholder="Имя"
-                value={data?.phone}
-              />
-            </div>
-            <div className="flex flex-col gap-2 flex-1 relative">
-              <label className="text-sm font-normal">WhatsApp</label>
-              <input
-                onChange={handleWhatsAppChange}
-                onBlur={handlerContactBlure}
-                className="bg-[#FFFFFF] relative border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
-                placeholder="+996"
-                value={whatsApp}
-              />
-              <div className="flex flex-row gap-[6px]">
-                <input className="" type="checkbox"></input>
-                <p className="text-sm text-[#666666] text-normal">
-                  Как номер телефона
+        setSelectedContact(value);
+        addContactPerson.mutate();
+    };
+
+    const handleDeleteContact = (id: number) => {
+        console.log("Удаление контакта с ID:", id);
+        deleteContactMutation.mutate(id);
+    };
+
+    useEffect(() => {
+        if (data?.phone) {
+            setWhatsApp(data.phone); // Инициализируем номер WhatsApp из данных с сервера
+        } else {
+            const storedPhone = localStorage.getItem("whatsApp");
+            if (storedPhone) {
+                setWhatsApp(storedPhone); // Инициализируем номер WhatsApp из localStorage
+            }
+        }
+    }, [data]);
+
+    return (
+        <div className="flex flex-col gap-6 mb-[100px]">
+            <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
+                <p className="text-sm font-[#1B1C1F]">
+                    Шаг 2. Добавьте контактную информацию
                 </p>
-              </div>
+                <h2 className="text-2xl text-[#1B1C1F] font-semibold">
+                    Ваши контактные данные
+                </h2>
             </div>
-          </div>
-        </form>
+            <div className="bg-sky-700 rounded-[16px] p-[32px]">
+                <form className="flex flex-col gap-5 pb-8">
+                    <div className="flex flex-row justify-between flex-wrap gap-6">
+                        <div className="flex flex-col gap-2 flex-1">
+                            <label className="text-sm font-normal">Имя</label>
+                            <input
+                                className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
+                                placeholder="Имя"
+                                value={data?.first_name}
+                            />
+                        </div>
+                        <div className="flex flex-col gap-2 flex-1">
+                            <label className="text-sm font-normal">
+                                Номер телефона
+                            </label>
+                            <input
+                                className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
+                                placeholder="Имя"
+                                value={data?.phone}
+                            />
+                        </div>
+                        <div className="flex flex-col gap-2 flex-1 relative">
+                            <label className="text-sm font-normal">
+                                WhatsApp
+                            </label>
+                            <input
+                                onChange={handleWhatsAppChange}
+                                onBlur={handlerContactBlure}
+                                className="bg-[#FFFFFF] relative border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
+                                placeholder="+996"
+                                value={whatsApp}
+                            />
+                            <div className="flex flex-row gap-[6px]">
+                                <input className="" type="checkbox"></input>
+                                <p className="text-sm text-[#666666] text-normal">
+                                    Как номер телефона
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </form>
 
-        <div className="flex flex-col gap-2 pt-8 border-t border-[#D2D2D2]">
-          <h2 className="text-[#000000] font-medium text-xl">
-            Выбрать из добавленных
-          </h2>
-          <p className="text-[#767E8C] font-base font-normal pt-[6px]">
-            Можете дать дополнительные контактные данные кто будет принимать
-            работу
-          </p>
+                <div className="flex flex-col gap-2 pt-8 border-t border-[#D2D2D2]">
+                    <h2 className="text-[#000000] font-medium text-xl">
+                        Выбрать из добавленных
+                    </h2>
+                    <p className="text-[#767E8C] font-base font-normal pt-[6px]">
+                        Можете дать дополнительные контактные данные кто будет
+                        принимать работу
+                    </p>
 
-          <div className="grid grid-cols-2 mobile:grid-cols-1 gap-6 mt-6 py-8">
-            {contacts?.results.map((item: ContactType) => {
-              return (
-                <div
-                  className="flex flex-row  justify-between bg-white rounded-xl p-4 gap-[6px] border border-[#ECECEC]"
-                  key={item.id}
-                >
-                  <div className="flex justify-start items-start mt-2 pr-2">
-                    <input
-                      checked={selectedContact === item.id}
-                      onChange={() => onContactPersonAdd(item.id)}
-                      className="w-5 h-5"
-                      type="radio"
-                    />
-                  </div>
-                  <div className="flex-1 flex flex-col gap-2">
-                    <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                      <span className="font-normal">Имя - </span>
-                      {item.first_name}
-                    </h2>
-                    <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                      <span className="font-normal">Контактное лицо - </span>
-                      {item.contact_person}
-                    </h2>
-                    <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                      <span className="font-normal">Номер телефона - </span>
-                      {item.phone}
-                    </h2>
-                  </div>
-                  <div className="flex flex-row gap-1 items-start">
-                    <button>
-                      <Icon icon="/edite_icon.svg" width={24} height={24} />
-                    </button>
-                    <button>
-                      <Icon icon="/delete_icon.svg" width={24} height={24} />
-                    </button>
-                  </div>
+                    <div className="grid grid-cols-2 mobile:grid-cols-1 gap-6 mt-6 py-8">
+                        {contacts?.results.map((item: ContactType) => {
+                            return (
+                                <div
+                                    className="flex flex-row  justify-between bg-white rounded-xl p-4 gap-[6px] border border-[#ECECEC]"
+                                    key={item.id}
+                                >
+                                    <div className="flex justify-start items-start mt-2 pr-2">
+                                        <input
+                                            checked={
+                                                selectedContact === item.id
+                                            }
+                                            onChange={() =>
+                                                onContactPersonAdd(item.id)
+                                            }
+                                            className="w-5 h-5"
+                                            type="radio"
+                                        />
+                                    </div>
+                                    <div className="flex-1 flex flex-col gap-2">
+                                        <h2 className="text-base font-semibold text-[#17183B] leading-6">
+                                            <span className="font-normal">
+                                                Имя -{" "}
+                                            </span>
+                                            {item.first_name}
+                                        </h2>
+                                        <h2 className="text-base font-semibold text-[#17183B] leading-6">
+                                            <span className="font-normal">
+                                                Контактное лицо -{" "}
+                                            </span>
+                                            {item.contact_person}
+                                        </h2>
+                                        <h2 className="text-base font-semibold text-[#17183B] leading-6">
+                                            <span className="font-normal">
+                                                Номер телефона -{" "}
+                                            </span>
+                                            {item.phone}
+                                        </h2>
+                                    </div>
+                                    <div className="flex flex-row gap-1 items-start">
+                                        <button>
+                                            <Icon
+                                                icon="/edite_icon.svg"
+                                                width={24}
+                                                height={24}
+                                            />
+                                        </button>
+                                        <button
+                                            onClick={() =>
+                                                handleDeleteContact(item.id)
+                                            }
+                                        >
+                                            <Icon
+                                                icon="/delete_icon.svg"
+                                                width={24}
+                                                height={24}
+                                            />
+                                        </button>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
                 </div>
-              );
-            })}
-          </div>
+                <div className="flex flex-col gap-2 border-t  border-[#D2D2D2] pt-8">
+                    <h2 className="text-[#000000] font-medium text-xl">
+                        Контактоне лицо
+                    </h2>
+                    <p className="text-[#767E8C] font-base font-normal pt-[6px]">
+                        Можете дать дополнитеотные контактные данные кто будет
+                        принимать работу
+                    </p>
+                </div>
+                <form className="mt-6">
+                    <div className="flex flex-row flex-wrap justify-between gap-6">
+                        <div className="flex flex-col gap-2 flex-1">
+                            <label className="text-sm font-normal">Имя</label>
+                            <input
+                                name="first_name"
+                                onChange={handleChange}
+                                className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
+                                placeholder="Имя"
+                            />
+                        </div>
+                        <div className="flex flex-col gap-2 flex-1">
+                            <label className="text-sm font-normal">
+                                Контактное лицо
+                            </label>
+                            <input
+                                name="contact_person"
+                                onChange={handleChange}
+                                className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
+                                placeholder="Брат, Сестра и тд"
+                            />
+                        </div>
+                        <div className="flex flex-col gap-2 flex-1">
+                            <label className="text-sm font-normal">
+                                Номер телефона
+                            </label>
+                            <input
+                                name="phone"
+                                onChange={handleChange}
+                                onBlur={handlerContactBlure}
+                                className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
+                                placeholder="+996"
+                            />
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
-        <div className="flex flex-col gap-2 border-t  border-[#D2D2D2] pt-8">
-          <h2 className="text-[#000000] font-medium text-xl">
-            Контактоне лицо
-          </h2>
-          <p className="text-[#767E8C] font-base font-normal pt-[6px]">
-            Можете дать дополнитеотные контактные данные кто будет принимать
-            работу
-          </p>
-        </div>
-        <form className="mt-6">
-          <div className="flex flex-row flex-wrap justify-between gap-6">
-            <div className="flex flex-col gap-2 flex-1">
-              <label className="text-sm font-normal">Имя</label>
-              <input
-                name="first_name"
-                onChange={handleChange}
-                className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
-                placeholder="Имя"
-              />
-            </div>
-            <div className="flex flex-col gap-2 flex-1">
-              <label className="text-sm font-normal">Контактное лицо</label>
-              <input
-                name="contact_person"
-                onChange={handleChange}
-                className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
-                placeholder="Брат, Сестра и тд"
-              />
-            </div>
-            <div className="flex flex-col gap-2 flex-1">
-              <label className="text-sm font-normal">Номер телефона</label>
-              <input
-                name="phone"
-                onChange={handleChange}
-                onBlur={handlerContactBlure}
-                className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
-                placeholder="+996"
-              />
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
+    );
 }
