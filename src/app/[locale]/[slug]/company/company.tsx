@@ -10,6 +10,7 @@ import DEFAULT_LOGO_IMAGE from ".././../../../../public/preview_logo_image.png";
 import Registration from "@/components/Registration/Registration";
 import Login from "@/components/Login/Login";
 import OTP from "@/components/OTP";
+import { AxiosError } from "axios";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { DetailCompany, SocialNetwork } from "../types";
@@ -77,10 +78,14 @@ export default function Company({ slug }: { slug: string }) {
       localStorage.setItem("status", data?.data?.status);
       localStorage.setItem("companyId", JSON.stringify(detailCompany?.id));
     },
-    onError: () => {
-      setIsVisibleLogin(true);
+    onError: (error: AxiosError) => {
+      if (error.response?.status === 401) {
+        localStorage.removeItem("authToken");
+        setIsVisibleLogin(true);
+      }
     },
   });
+  
 
   console.log(data)
 
