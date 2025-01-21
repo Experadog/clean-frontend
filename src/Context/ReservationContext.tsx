@@ -62,7 +62,7 @@ type ReservationType = {
   address: number | null;
   setAddres: (val: number) => void;
 
-  setSelectedContact: (val: number) => void;
+  setSelectedContact: (val: number | null) => void;
 
   payment: PaymentEnum | null;
   setPayment: (val: PaymentEnum) => void;

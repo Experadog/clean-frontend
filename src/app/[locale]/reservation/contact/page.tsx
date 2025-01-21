@@ -12,6 +12,13 @@ import Icon from "@/components/UI/icon/icon";
 import { ContactType, ContactTypeData } from "../types";
 import { useReservationContext } from "@/Context/ReservationContext";
 
+interface Contact {
+    id: number;
+    first_name: string;
+    phone: string;
+    contact_person: string;
+}
+
 export default function Contacts() {
     const queryClient = useQueryClient();
     const [reservationId, setReservationId] = useState<string | null>(null);
@@ -21,10 +28,16 @@ export default function Contacts() {
     }, []);
     const [contactData, setContactData] = useState<ContactTypeData>({
         first_name: "",
-        phone: "",
+        phone: "+996",
+        contact_person: "",
+    });
+    const [originalContactData, setOriginalContactData] = useState<ContactTypeData>({
+        first_name: "",
+        phone: "+996",
         contact_person: "",
     });
     const [whatsApp, setWhatsApp] = useState<string>("");
+    const [usePhoneForWhatsApp, setUsePhoneForWhatsApp] = useState(false);
 
     const { selectedContact, setSelectedContact } = useReservationContext();
 
@@ -44,26 +57,45 @@ export default function Contacts() {
         mutationKey: ["create-contact"],
         mutationFn: () => createContactsApi(contactData),
         onSuccess: (data) => {
-            localStorage.setItem("contact-person", data.data.icon);
+            const newContact = data.data;
+    
+            queryClient.setQueryData(["contacts"], (oldData: { results: Contact[] }) => {
+                if (!oldData || !oldData.results) {
+                    return { results: [newContact] };
+                }
+                return {
+                    ...oldData,
+                    results: [...oldData.results, newContact],
+                };
+            });
+    
+            setSelectedContact(newContact.id);
+    
+            addContactPerson.mutate({ contact_person: newContact.id });
         },
-    });
+        onError: (error) => {
+            console.error("Ошибка при создании контакта:", error);
+        },
+    });  
 
     const addContactPerson = useMutation({
         mutationKey: ["add-contact-person"],
-        mutationFn: () =>
-            addContactPersonApi(Number(reservationId), {
-                contact_person: selectedContact as number,
-            }),
+        mutationFn: (data: { contact_person: number }) => {
+            if (!reservationId) {
+                throw new Error("Не удалось определить reservationId.");
+            }
+            return addContactPersonApi(Number(reservationId), data);
+        },
         onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ["reservation-id"],
             });
         },
         onError: (error) => {
-          console.error("Ошибка при добавлении контакта:", error);
-      },
+            console.error("Ошибка при добавлении контакта:", error);
+        },
     });
-
+    
     const deleteContactMutation = useMutation({
         mutationKey: ["delete-contact-person"],
         mutationFn: (id: number) => deleteContactApi(id),
@@ -78,12 +110,25 @@ export default function Contacts() {
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-
-        // Обновляем локальное состояние
-        setContactData((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
+        if (name === "phone") {
+            // Обновляем только те символы, что идут после "+996"
+            if (!value.startsWith("+996")) {
+                setContactData((prev) => ({
+                    ...prev,
+                    phone: "+996", // Возвращаем значение +996, если пользователь пытается удалить его
+                }));
+            } else {
+                setContactData((prev) => ({
+                    ...prev,
+                    phone: value, // Обновляем только остальную часть
+                }));
+            }
+        } else {
+            setContactData((prev) => ({
+                ...prev,
+                [name]: value,
+            }));
+        }
     };
 
     const handleWhatsAppChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -91,14 +136,26 @@ export default function Contacts() {
     };
 
     const handlerContactBlure = () => {
-        mutate();
+        if (
+            contactData.first_name.trim() !== originalContactData.first_name.trim() ||
+            contactData.phone.trim() !== originalContactData.phone.trim() ||
+            contactData.contact_person.trim() !== originalContactData.contact_person.trim()
+        ) {
+            // Если изменились, выполняем запрос
+            mutate();
+            // Сохраняем новые данные как оригинальные
+            setOriginalContactData(contactData);
+        }
     };
 
     const onContactPersonAdd = (value: number) => {
-      console.log("Удаление контакта с ID:", value);
-
+        // Обновляем выбранный контакт
         setSelectedContact(value);
-        addContactPerson.mutate();
+
+        // Отправляем запрос на сервер для обновления контакта
+        addContactPerson.mutate({
+            contact_person: value, // передаем новый контакт
+        });
     };
 
     const handleDeleteContact = (id: number) => {
@@ -116,6 +173,28 @@ export default function Contacts() {
             }
         }
     }, [data]);
+
+    useEffect(() => {
+        if (usePhoneForWhatsApp && data?.phone) {
+            setWhatsApp(data.phone); // Устанавливаем номер телефона как WhatsApp, если чекбокс включен
+        } else {
+            setWhatsApp(""); // Очищаем поле WhatsApp, если чекбокс отключен
+        }
+    }, [usePhoneForWhatsApp, data?.phone]);
+
+    useEffect(() => {
+        if (data) {
+            setOriginalContactData({
+                first_name: data.first_name || "",
+                phone: data.phone || "+996",
+                contact_person: "",
+            });
+        }
+    }, [data]);
+
+    const handleCheckboxChange = () => {
+        setUsePhoneForWhatsApp((prev) => !prev);
+    };
 
     return (
         <div className="flex flex-col gap-6 mb-[100px]">
@@ -158,9 +237,14 @@ export default function Contacts() {
                                 className="bg-[#FFFFFF] relative border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
                                 placeholder="+996"
                                 value={whatsApp}
+                                disabled={usePhoneForWhatsApp} // Блокируем ввод, если включен чекбокс
                             />
-                            <div className="flex flex-row gap-[6px]">
-                                <input className="" type="checkbox"></input>
+                            <div className="flex flex-row gap-[6px] mt-2">
+                                <input
+                                    type="checkbox"
+                                    checked={usePhoneForWhatsApp}
+                                    onChange={handleCheckboxChange}
+                                />
                                 <p className="text-sm text-[#666666] text-normal">
                                     Как номер телефона
                                 </p>
@@ -179,67 +263,63 @@ export default function Contacts() {
                     </p>
 
                     <div className="grid grid-cols-2 mobile:grid-cols-1 gap-6 mt-6 py-8">
-                        {contacts?.results.map((item: ContactType) => {
-                            return (
-                                <div
-                                    className="flex flex-row  justify-between bg-white rounded-xl p-4 gap-[6px] border border-[#ECECEC]"
-                                    key={item.id}
-                                >
-                                    <div className="flex justify-start items-start mt-2 pr-2">
-                                        <input
-                                            checked={
-                                                selectedContact === item.id
-                                            }
-                                            onChange={() =>
-                                                onContactPersonAdd(item.id)
-                                            }
-                                            className="w-5 h-5"
-                                            type="radio"
-                                        />
-                                    </div>
-                                    <div className="flex-1 flex flex-col gap-2">
-                                        <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                                            <span className="font-normal">
-                                                Имя -{" "}
-                                            </span>
-                                            {item.first_name}
-                                        </h2>
-                                        <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                                            <span className="font-normal">
-                                                Контактное лицо -{" "}
-                                            </span>
-                                            {item.contact_person}
-                                        </h2>
-                                        <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                                            <span className="font-normal">
-                                                Номер телефона -{" "}
-                                            </span>
-                                            {item.phone}
-                                        </h2>
-                                    </div>
-                                    <div className="flex flex-row gap-1 items-start">
-                                        <button>
-                                            <Icon
-                                                icon="/edite_icon.svg"
-                                                width={24}
-                                                height={24}
-                                            />
-                                        </button>
-                                        <button
-                                            onClick={() =>
-                                                handleDeleteContact(item.id)
-                                            }
-                                        >
-                                            <Icon
-                                                icon="/delete_icon.svg"
-                                                width={24}
-                                                height={24}
-                                            />
-                                        </button>
-                                    </div>
+                        {contacts?.results.map((item: ContactType) => (
+                            <div
+                                className="flex flex-row justify-between bg-white rounded-xl p-4 gap-[6px] border border-[#ECECEC]"
+                                key={item.id}
+                            >
+                                <div className="flex justify-start items-start mt-2 pr-2">
+                                    <input
+                                        checked={selectedContact === item.id}
+                                        onChange={() =>
+                                            onContactPersonAdd(item.id)
+                                        }
+                                        className="w-5 h-5"
+                                        type="radio"
+                                    />
                                 </div>
-                            );
-                        })}
+                                <div className="flex-1 flex flex-col gap-2">
+                                    <h2 className="text-base font-semibold text-[#17183B] leading-6">
+                                        <span className="font-normal">
+                                            Имя -{" "}
+                                        </span>
+                                        {item.first_name}
+                                    </h2>
+                                    <h2 className="text-base font-semibold text-[#17183B] leading-6">
+                                        <span className="font-normal">
+                                            Контактное лицо -{" "}
+                                        </span>
+                                        {item.contact_person}
+                                    </h2>
+                                    <h2 className="text-base font-semibold text-[#17183B] leading-6">
+                                        <span className="font-normal">
+                                            Номер телефона -{" "}
+                                        </span>
+                                        {item.phone}
+                                    </h2>
+                                </div>
+                                <div className="flex flex-row gap-1 items-start">
+                                    <button>
+                                        <Icon
+                                            icon="/edite_icon.svg"
+                                            width={24}
+                                            height={24}
+                                        />
+                                    </button>
+                                    <button
+                                        onClick={() =>
+                                            handleDeleteContact(item.id)
+                                        }
+                                    >
+                                        <Icon
+                                            icon="/delete_icon.svg"
+                                            width={24}
+                                            height={24}
+                                        />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 </div>
                 <div className="flex flex-col gap-2 border-t  border-[#D2D2D2] pt-8">
@@ -260,6 +340,7 @@ export default function Contacts() {
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
                                 placeholder="Имя"
+                                value={contactData.first_name}
                             />
                         </div>
                         <div className="flex flex-col gap-2 flex-1">
@@ -271,6 +352,7 @@ export default function Contacts() {
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
                                 placeholder="Брат, Сестра и тд"
+                                value={contactData.contact_person}
                             />
                         </div>
                         <div className="flex flex-col gap-2 flex-1">
@@ -283,6 +365,7 @@ export default function Contacts() {
                                 onBlur={handlerContactBlure}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
                                 placeholder="+996"
+                                value={contactData.phone}
                             />
                         </div>
                     </div>
