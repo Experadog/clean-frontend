@@ -52,7 +52,6 @@ export default function ReservationLayout({
                 );
 
             case "/reservation/contact":
-                console.log("Контактные данные:", { selectedContact });
                 return !selectedContact;
 
             case "/reservation/address":

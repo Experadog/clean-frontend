@@ -101,6 +101,12 @@ export default function Header() {
     },
   });
 
+  const { data } = useQuery({
+    queryKey: ["user-me"],
+    queryFn: () => getUserApi(),
+    select: (data) => data.data,
+});
+
   const isRoute = pathname.includes("additionally");
 
   const isDisaledRoute = () => {
@@ -121,10 +127,10 @@ export default function Header() {
 
         case "/reservation/contact":
             console.log("Контактные данные:", { selectedContact });
-            return !selectedContact;
-
+            return !(selectedContact || data?.first_name);
+            
         case "/reservation/address":
-            console.log("Адрес:", { address });
+            // console.log("Адрес:", { address });
             return !address;
 
         case "/reservation/payment":
