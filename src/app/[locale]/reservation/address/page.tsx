@@ -1,11 +1,16 @@
 "use client";
-import { deleteAddress, getAddresses, getCityes } from "@/app/[locale]/account/api/api";
+import {
+    deleteAddress,
+    getAddresses,
+    getCityes,
+} from "@/app/[locale]/account/api/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { addAddressApi, createAddress } from "../api/api";
 import { AddresItemType, AddressData, CityItemType } from "../types";
 import { useReservationContext } from "@/Context/ReservationContext";
 import Icon from "@/components/UI/icon/icon";
+import { AxiosError } from "axios";
 
 export default function Address() {
     const { address, setAddres } = useReservationContext();
@@ -21,7 +26,6 @@ export default function Address() {
         is_default: true,
         additional_information: "",
     });
-    console.log(formAddressData);
 
     const addresses = useQuery({
         queryKey: ["addresses"],
@@ -35,34 +39,35 @@ export default function Address() {
         select: (data) => data.data,
     });
 
-    const validateAddressData = (data: {
-        city: number;
-        address: string;
-        house_number: number;
-        number_of_apartments?: number;
-        entrance_number?: number;
-        floor?: string;
-        intercom_code?: string;
-        is_default?: boolean;
-        additional_information?: string;
-    }) => {
-        if (!data.city || data.city <= 0) return false; // Город обязателен
-        if (!data.address || data.address.trim() === "") return false; // Адрес обязателен
-        if (!data.house_number || data.house_number <= 0) return false; // Номер дома обязателен
-
-        return true; // Данные валидны
+    const validateAddressData = (data: AddressData) => {
+        if (!data.city || data.city < 0) return false;
+        if (!data.address || data.address.trim() === "") return false;
+        if (!data.house_number || data.house_number <= 0) return false;
+        return true;
     };
 
-    const { mutate } = useMutation({
-        mutationKey: ["post-contact"],
-        mutationFn: () => createAddress(formAddressData),
-        onError: (error) => {
-            console.error("Ошибка создания адреса:", error);
+    const addNewAddressMutation = useMutation({
+        mutationFn: createAddress,
+        onSuccess: (newAddress) => {
+            console.log("Адрес успешно добавлен:", newAddress);
+            addresses.refetch();
+            setAddres(newAddress.data.id);
+        },
+        onError: (error: unknown) => {
+            // Проверяем, является ли ошибка экземпляром AxiosError
+            if (error instanceof AxiosError) {
+                if (error.response?.data) {
+                    console.error("Ошибка добавления адреса (response):", error.response.data);
+                } else {
+                    console.error("Ошибка добавления адреса (message):", error.message);
+                }
+            } else {
+                console.error("Неизвестная ошибка добавления адреса:", error);
+            }
         },
     });
 
     const addAddressId = useMutation({
-        mutationKey: ["add-address"],
         mutationFn: () =>
             addAddressApi({
                 address: address,
@@ -70,8 +75,7 @@ export default function Address() {
     });
 
     const deleteAddressMutation = useMutation({
-        mutationKey: ["delete-address"],
-        mutationFn: (id: number) => deleteAddress(id),
+        mutationFn: deleteAddress,
         onSuccess: () => {
             addresses.refetch(); // Обновляет список адресов после удаления
         },
@@ -80,23 +84,50 @@ export default function Address() {
         },
     });
 
-    const onAddressAdd = (value: number) => {
-        setAddres(value);
-        addAddressId.mutate();
-    };
-
-    useEffect(() => {
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+    
+        console.log("Данные перед отправкой на сервер:", formAddressData);
+    
         if (validateAddressData(formAddressData)) {
-            mutate();
+            addNewAddressMutation.mutate(formAddressData, {
+                onSuccess: async (newAddress) => {
+                    console.log("Адрес успешно добавлен:", newAddress);
+    
+                    // Установка ID нового адреса в контекст
+                    setAddres(newAddress.data.id);
+    
+                    // Обновление списка адресов
+                    await addresses.refetch();
+    
+                    // Отправка ID адреса после обновления списка
+                    addAddressId.mutate();
+                },
+                onError: (error: unknown) => {
+                    if (error instanceof AxiosError) {
+                        if (error.response?.data) {
+                            console.error("Ошибка добавления адреса (response):", error.response.data);
+                        } else {
+                            console.error("Ошибка добавления адреса (message):", error.message);
+                        }
+                    } else {
+                        console.error("Неизвестная ошибка добавления адреса:", error);
+                    }
+                },
+            });
+        } else {
+            console.error("Некорректные данные формы:", formAddressData);
         }
-    }, [formAddressData]);
+    };
 
     const handleDeleteAddress = (id: number) => {
         deleteAddressMutation.mutate(id);
     };
 
     const handleChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+        e: React.ChangeEvent<
+            HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+        >
     ) => {
         const { name, value }: { name: string; value: string } = e.target;
 
@@ -117,104 +148,99 @@ export default function Address() {
                     Где вам нужно обслуживание?
                 </h2>
             </div>
-            {addresses?.data?.results.length > 0 ? (
-                <div>
+            {addresses?.data?.results.length > 0 && (
+                <div className="bg-sky-700 rounded-[16px] p-[32px]">
                     <div className="flex flex-col gap-2">
                         <h2 className="text-[#000000] font-medium text-xl">
                             Выбрать из добавленных
                         </h2>
                         <p className="text-[#767E8C] font-base font-normal">
-                            Можете дать дополнитеотные контактные данные кто
+                            Можете дать дополнительные контактные данные кто
                             будет принимать работу
                         </p>
                     </div>
                     <div className="grid grid-cols-2 mobile:grid-cols-1 gap-6 mt-6 py-8">
                         {addresses?.data?.results.map(
-                            (item: AddresItemType) => {
-                                return (
-                                    <div
-                                        className="flex flex-row  justify-between bg-white rounded-xl p-4 gap-[6px] border border-[#ECECEC]"
-                                        key={item.id}
-                                    >
-                                        <div className="flex justify-start items-start mt-2">
-                                            <input
-                                                checked={item.id === address}
-                                                onChange={() =>
-                                                    onAddressAdd(item.id)
-                                                }
-                                                className="w-5 h-5"
-                                                type="radio"
-                                            />
-                                        </div>
-
-                                        <div className="flex-1 flex flex-col gap-2">
-                                            <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                                                {item.city.name}
-                                            </h2>
-                                            <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                                                {item.address}
-                                            </h2>
-                                            <h2 className="text-base font-nornal leading-6 gap-2 flex flex-row">
-                                                <span className="font-normal">
-                                                    {item.number_of_apartments}
-                                                </span>
-                                                <span>{item.house_number}</span>
-                                            </h2>
-                                            <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                                                <span className="font-normal">
-                                                    Контактное лицо -{" "}
-                                                </span>
-                                            </h2>
-                                        </div>
-                                        <div className="flex flex-row gap-1 items-start">
-                                            <button>
-                                                <Icon
-                                                    icon="/edite_icon.svg"
-                                                    width={24}
-                                                    height={24}
-                                                />
-                                            </button>
-                                            <button
-                                                onClick={() =>
-                                                    handleDeleteAddress(item.id)
-                                                }
-                                            >
-                                                <Icon
-                                                    icon="/delete_icon.svg"
-                                                    width={24}
-                                                    height={24}
-                                                />
-                                            </button>
-                                        </div>
+                            (item: AddresItemType) => (
+                                <div
+                                    className="flex flex-row justify-between bg-white rounded-xl p-4 gap-[6px] border border-[#ECECEC]"
+                                    key={item.id}
+                                >
+                                    <div className="flex justify-start items-start mt-2">
+                                        <input
+                                            checked={item.id === address}
+                                            onChange={() => {
+                                                setAddres(item.id);
+                                                addAddressId.mutate();
+                                            }}
+                                            className="w-5 h-5"
+                                            type="radio"
+                                        />
                                     </div>
-                                );
-                            }
+
+                                    <div className="flex-1 flex flex-col gap-2">
+                                        <h2 className="text-base font-semibold text-[#17183B] leading-6">
+                                            г.{item.city.name}
+                                        </h2>
+                                        <h2 className="text-base font-semibold text-[#17183B] leading-6">
+                                            ул.{item.address}
+                                        </h2>
+                                        <h2 className="text-base font-normal leading-6 gap-2 flex flex-row">
+                                            <span>
+                                                кв: №{item.number_of_apartments}
+                                                ,
+                                            </span>
+                                            <span>
+                                                дом: №{item.house_number}
+                                            </span>
+                                        </h2>
+                                    </div>
+                                    <div className="flex flex-row gap-1 items-start">
+                                        <button>
+                                            <Icon
+                                                icon="/edite_icon.svg"
+                                                width={24}
+                                                height={24}
+                                            />
+                                        </button>
+                                        <button
+                                            onClick={() =>
+                                                handleDeleteAddress(item.id)
+                                            }
+                                        >
+                                            <Icon
+                                                icon="/delete_icon.svg"
+                                                width={24}
+                                                height={24}
+                                            />
+                                        </button>
+                                    </div>
+                                </div>
+                            )
                         )}
                     </div>
                 </div>
-            ) : null}
+            )}
 
             <div className="bg-sky-700 rounded-[16px] p-[32px]">
-                <form className="flex flex-col gap-5">
+                <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
                     <div className="flex flex-row justify-start gap-3">
                         <div className="flex flex-col gap-2">
                             <label className="text-sm font-normal">Город</label>
                             <select
-                                className="bg-[#FFFFFF] h-[50px] border border-[#E0E5ED] py-[16px] px-[18px] text-base text-[#767E8C] rounded-[10px]"
+                                className="bg-[#FFFFFF] h-[57px] border border-[#E0E5ED] py-[15px] px-[18px] text-base text-[#767E8C] rounded-[10px]"
                                 name="city"
                                 onChange={handleChange}
+                                value={formAddressData.city} // Установите текущее значение
                             >
+                                <option value="0">Выберите город</option>{" "}
+                                {/* Значение по умолчанию */}
                                 {cityes.data?.results.map(
-                                    (city: CityItemType) => {
-                                        return (
-                                            <option
-                                                key={city.id}
-                                                value={city.id}
-                                            >
-                                                {city.name}
-                                            </option>
-                                        );
-                                    }
+                                    (city: CityItemType) => (
+                                        <option key={city.id} value={city.id}>
+                                            {city.name}
+                                        </option>
+                                    )
                                 )}
                             </select>
                         </div>
@@ -251,7 +277,6 @@ export default function Address() {
                                 type="number"
                                 onChange={handleChange}
                                 name="number_of_apartments"
-                                required
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
                                 placeholder="Номер кв"
                             />
@@ -268,7 +293,6 @@ export default function Address() {
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
                                 placeholder="Номер подъезда"
-                                required
                             />
                         </div>
                         <div className="flex flex-col gap-2 flex-1">
@@ -279,7 +303,6 @@ export default function Address() {
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
                                 placeholder="Этаж"
-                                required
                             />
                         </div>
                         <div className="flex flex-col gap-2 flex-1">
@@ -295,6 +318,33 @@ export default function Address() {
                             />
                         </div>
                     </div>
+                    <div className="flex flex-row flex-wrap justify-between gap-3">
+                        <div className="flex flex-col gap-2 flex-1">
+                            <div className="flex flex-col gap-2">
+                                <h2 className="text-[#000000] font-medium text-xl">
+                                    Дополнительная информация
+                                </h2>
+                            </div>
+                            <label className="text-sm font-normal">
+                                Можете дать дополнитеотные контактные данные кто
+                                будет принимать работу
+                            </label>
+                            <textarea
+                                name="additional_information"
+                                value={formAddressData.additional_information}
+                                onChange={(e) => handleChange(e)}
+                                className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px] resize-none"
+                                placeholder="Включите сюда примечания, такие как коды доступа, инструкции по парковке"
+                                rows={4}
+                            />
+                        </div>
+                    </div>
+                    <button
+                        type="submit"
+                        className="bg-blue-500 text-white rounded-lg py-2 px-4"
+                    >
+                        Добавить адрес
+                    </button>
                 </form>
             </div>
         </div>
