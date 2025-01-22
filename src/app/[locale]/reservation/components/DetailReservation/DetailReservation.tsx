@@ -51,6 +51,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
         },
         0
     );
+    console.log("reserve", reservation);
 
     return (
         <div className="flex flex-col justify-between bg-[#F3F6FB] tablet:w-full mobile:w-full rounded-[16px] tablet:rounded-t-none tablet:h-[85%] mobile::h-[85%] mobile:rounded-t-none  p-6">
@@ -220,33 +221,46 @@ export default function DetailReservation({ reservation }: ReservationType) {
                             </p>
                             <span className="flex flex-row gap-1">
                                 <p>Дом:</p>
-                                <p>{reservation?.address?.house_number}</p>
+                                <p>{reservation?.address?.house_number},</p>
                                 <p>Кв:</p>
                                 <p>
                                     {reservation?.address?.number_of_apartments}
                                 </p>
                             </span>
-                            <span className="flex flex-row gap-1">
-                                <p>Контактное лицо - </p>
-                                <p>
-                                    {reservation?.contact_person.contact_person}{" "}
-                                    <b className="text-[#17183B]">
-                                        {
-                                            reservation?.contact_person
-                                                .middle_name
-                                        }
-                                    </b>
-                                </p>
-                            </span>
-                            <span className="flex flex-row gap-1">
-                                <p>Номер телеофна - </p>
-                                <p>
-                                    {reservation?.contact_person.contact_person}{" "}
-                                    <b className="text-[#17183B]">
-                                        {reservation?.contact_person.phone}
-                                    </b>
-                                </p>
-                            </span>
+                            {reservation.contact_person && (
+                                <>
+                                    <span className="flex flex-row gap-1">
+                                        <p>Контактное лицо - </p>
+                                        <p>
+                                            {
+                                                reservation?.contact_person
+                                                    ?.contact_person
+                                            }{" "}
+                                            <b className="text-[#17183B]">
+                                                {
+                                                    reservation?.contact_person
+                                                        ?.middle_name
+                                                }
+                                            </b>
+                                        </p>
+                                    </span>
+                                    <span className="flex flex-row gap-1">
+                                        <p>Номер телеофна - </p>
+                                        <p>
+                                            {
+                                                reservation?.contact_person
+                                                    ?.contact_person
+                                            }{" "}
+                                            <b className="text-[#17183B]">
+                                                {
+                                                    reservation?.contact_person
+                                                        ?.phone
+                                                }
+                                            </b>
+                                        </p>
+                                    </span>
+                                </>
+                            )}
                         </span>
                     </div>
                 </div>
