@@ -77,7 +77,7 @@ export default function Header() {
     <>
       <header className="border-b border-b-border_gray  bg-white tablet:hidden mobile:hidden">
         <div className="container mx-auto">
-          <div className="flex justify-between items-center  py-4">
+          <div className="flex justify-between items-center py-4">
             <Link href={`/`}>
               <Image height={40} width={90} src={Logo} alt={"logo"} />
             </Link>

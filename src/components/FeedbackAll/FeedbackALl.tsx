@@ -68,7 +68,7 @@ export default function FeedbackAll() {
   const nextRef = useRef(null);
   return (
     <div className="bg-[#1A78F2] py-[100px] tablet:py-16 mobile:py-8">
-      <div className="container  tablet:px-[1rem] mobile:[1rem]">
+      <div className="container tablet:px-[1rem] mobile:[1rem]">
         <div className="flex flex-col">
           <div>
             <h2 className="text-4xl tablet:text-[32px] mobile:text-2xl text-white font-semibold leading-[68px] tablet:leading-10">
