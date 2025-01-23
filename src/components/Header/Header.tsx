@@ -21,6 +21,7 @@ export default function Header() {
     language,
     setLanguage
   } = useReservationContext();
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const [loginModal, setLoginModal] = useState(false);
@@ -120,7 +121,7 @@ export default function Header() {
                             <Icon
                               width={22}
                               height={16}
-                              icon="/russian_language_icon.svg"
+                              icon="/english_language_icon.svg"
                             />
                             <p className="text-[#6B6B6B] text-sm">English</p>
                           </div>

@@ -23,13 +23,13 @@ export default function Welcome({
       <div className="gap-2 w-full flex flex-1 flex-col">
         <button
           onClick={handleNext}
-          className="bg-blue-100 text-white text-lg rounded-[40px] w-full py-3"
+          className="bg-blue-100 text-white text-lg rounded-[40px] w-full py-3 hover:bg-blue-300 transition duration-300"
         >
           {t('signIn')}
         </button>
         <button
           onClick={() => setRegistrationModal(true)}
-          className="bg-white text-black-100 text-lg rounded-[40px] border border-bg-black w-full py-3"
+          className="bg-white text-black-100 text-lg rounded-[40px] border border-bg-black w-full py-3 hover:bg-gray-75 transition duration-300"
         >
           {t('createAccount')}
         </button>

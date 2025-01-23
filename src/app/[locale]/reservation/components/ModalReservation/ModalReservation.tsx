@@ -14,8 +14,6 @@ export default function ModalReservation({ isVisible }: Type) {
     select: (data) => data.data,
   });
 
-  console.log(isVisible);
-
   if (!isVisible) return null;
   return (
     <div className="absolute top-16 bg-black-100 h-full z-20  w-full hidden tablet:flex mobile:flex">

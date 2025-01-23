@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import SearchCompanyModalForm from "./SearchCompanyModalForm";
 export default function SearchCompanyForm() {
   const [isVisible, setIsVisible] = useState(false);
@@ -8,6 +9,7 @@ export default function SearchCompanyForm() {
   const onSearchCleaningCompany = (e: { preventDefault: () => void }) => {
     e.preventDefault();
   };
+  const t = useTranslations();
   return (
     <div className="flex justify-center py-10 ">
       <form
@@ -18,11 +20,11 @@ export default function SearchCompanyForm() {
           <div className="flex flex-col w-full justify-center tablet:justify-center px-4">
             <input
               className="text-sm w-full focus:outline-none"
-              placeholder="Поиск"
+              placeholder={t('search')}
             />
           </div>
           <div className="flex justify-end tablet:justify-center px-4 mobile:px-2">
-            <button className=" w-12 h-12 mobile:w-8 mobile:h-8 bg-blue-100 mobile:bg-sky rounded-full flex items-center justify-center">
+            <button className=" w-12 h-12 mobile:w-8 mobile:h-8 bg-blue-100 mobile:bg-sky rounded-full flex items-center justify-center hover:bg-blue-300 transition duration-300">
               <Image
                 width={20}
                 height={20}

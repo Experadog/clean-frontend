@@ -1,20 +1,16 @@
 import React, { useState } from "react";
 import Icon from "../UI/icon/icon";
 import Image from "next/image";
-import { CategoryChildren, CompanyItemType } from "@/app/[locale]/company-list/types";
+import { CompanyItemType } from "@/app/[locale]/company-list/types";
 import { useRouter } from "@/i18n/routing";
 import {useTranslations} from 'next-intl';
-import { useParams } from "next/navigation";
-
-// const BASE_DOMAIN = process.env.NEXT_PUBLIC_BASE_DOMAIN
+// import { useParams } from "next/navigation";
 
 export default function TopCompanyCard({
   id,
   background_photo,
   logo,
-  name_ru,
-  name_ky,
-  name_en,
+  name,
   services,
   slug,
   certified_company,
@@ -26,16 +22,12 @@ export default function TopCompanyCard({
   const onNavigateCompany = (slug: string) => {
     navigation.push(`/${slug}`);
   };
-  const params = useParams();
-    const currentLocale = params.locale
-    const getName = (service: CategoryChildren) => {
-    const localeKey = `name_${currentLocale}` as keyof CategoryChildren;
-    return service[localeKey] ?? service.name_ru;
-    };
+  // const params = useParams();
+  // const currentLocale = params.locale
   return (
     <div
       onClick={() => onNavigateCompany(slug)}
-      className="bg rounded-2xl w-[23%] tablet:w-[47%] mobile:w-full border hover:cursor-pointer"
+      className="bg rounded-2xl w-[23%] tablet:w-[47%] mobile:w-full border hover:cursor-pointer transform transition-transform duration-300 hover:scale-105"
       key={id}
     >
       <div
@@ -73,7 +65,7 @@ export default function TopCompanyCard({
         </div>
       </div>
       <div className="flex flex-col items-center justify-center mt-12">
-        <h2 className="text-base px-3 text-center font-medium">{getName({ name_ru, name_ky, name_en, id: 0 })}</h2>
+        <h2 className="text-base px-3 text-center font-medium">{name}</h2>
         <p className="text-xs text-gray-500 font-normal">
           {t('completedOrders')}:
           <span className="text-base text-black-100 px-3">0</span>
@@ -93,12 +85,12 @@ export default function TopCompanyCard({
         </span>
       </div>
       <div className="gap-2 flex flex-wrap scroll-smooth p-3 justify-center">
-        {services.slice(0, 4).map((service) => {
+        {services.slice(0,4).map((service: string) => {
           return (
             <button
               title={service}
               key={service}
-              className="rounded-[100px] whitespace-nowrap overflow-hidden  truncate text-ellipsis bg-gray-600 text-xs px-3 py-2"
+              className="rounded-[100px] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-2"
             >
               {service}
             </button>

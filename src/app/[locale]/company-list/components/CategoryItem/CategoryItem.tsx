@@ -14,10 +14,6 @@ export default function CategoryItem({
   const [categoryChildVisible, setCategoryChildVisible] = useState(false);
   const params = useParams();
   const currentLocale = params.locale
-  const getName = (service: CategoryChildren) => {
-  const localeKey = `name_${currentLocale}` as keyof CategoryChildren;
-  return service[localeKey] ?? service.name_ru;
-  };
   
   return (
     <li
@@ -29,7 +25,13 @@ export default function CategoryItem({
         onClick={() => setCategoryChildVisible(!categoryChildVisible)}
         className="flex flex-row justify-between items-center"
       >
-        <span>{getName({ name_ru, name_ky, name_en, id: 0 })}</span>
+        <span>
+          {
+            (currentLocale === "ky" && name_ky) ||
+            (currentLocale === "en" && name_en) ||
+            name_ru
+          }
+        </span>
         <Icon icon={"/chevron-right.svg"} width={16} height={16} />
       </span>
       {categoryChildVisible ? (
@@ -47,10 +49,7 @@ export default function CategoryItem({
                     checked={serviceId === service.id}
                     onChange={(e) => onChangeService(e.target.value)}
                   />
-                  <span> {service[`name_${currentLocale}` as keyof CategoryChildren] !== null
-                    ? service[`name_${currentLocale}` as keyof CategoryChildren]
-                    : service.name_ru
-                  }</span>
+                  <span> {service[`name_${currentLocale}` as keyof CategoryChildren] ?? service.name_ru}</span>
                 </label>
               </li>
             );

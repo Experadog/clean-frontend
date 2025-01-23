@@ -2,7 +2,6 @@ import { PaymentEnum, RegularityEnums } from "../../types"
 
 export type Locale = "ru" | "ky" | "en";
 
-// Тип для дочерней категории
 export type CategoryChildren = {
   name_ru: string;
   name_ky: string;
@@ -21,6 +20,8 @@ export type ServiceType = {
 export type RoomType = {
     id: number
     name_ru: string
+    name_ky: string
+    name_en: string
 }
 
 export type ContactType = {

@@ -1,5 +1,8 @@
 import React from 'react';
 import { RoomType } from '../../types'; // Импортируйте тип RoomType из вашего файла с типами
+import { useTranslations } from 'next-intl';
+import { useParams } from 'next/navigation';
+import { Locale } from '@/i18n/routing';
 
 interface RoomTypeSelectorProps {
     roomTypes: RoomType[]; // Массив типов помещений
@@ -12,10 +15,13 @@ const RoomTypeSelector: React.FC<RoomTypeSelectorProps> = ({
     selectedRoomType,
     setTypeRoom,
 }) => {
+    const params = useParams();
+    const currentLocale = params.locale as Locale
+    const t = useTranslations();
     return (
         <div className="flex flex-col">
             <h4 className="text-[#1B1C1F] text-sm font-normal">
-                Тип помещения
+                {t('roomType')}
             </h4>
             <div className="grid grid-cols-5 tablet:grid-cols-3 mobile:grid-cols-2 pt-3 gap-2">
                 {roomTypes.map((room: RoomType) => (
@@ -28,13 +34,13 @@ const RoomTypeSelector: React.FC<RoomTypeSelectorProps> = ({
                                 : 'bg-white border'
                         } rounded-[100px] border border-[#E0E5ED] py-4 px-[42px]`}
                     >
-                        {room.name_ru}
+                        {room[`name_${currentLocale}`] ?? room.name_ru}
                     </div>
                 ))}
                 <input
                     type="text"
                     className="bg-white border text-base text-[#767E8C] rounded-[10px] px-[18px] py-[14px] w-full"
-                    placeholder="Другое"
+                    placeholder={t('other')}
                     required
                     onChange={(e) => setTypeRoom(Number(e.target.value))}
                 />

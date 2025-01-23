@@ -24,9 +24,7 @@ export default function TopCompanies({ topCompanies }: topCompanies) {
               <TopCompanyCard
                 key={company.id}
                 id={company.id}
-                name_ru={company.name_ru}
-                name_ky={company.name_ky}
-                name_en={company.name_en}
+                name={company.name}
                 logo={company.logo}
                 background_photo={company.background_photo}
                 services={company.services}
@@ -44,9 +42,7 @@ export default function TopCompanies({ topCompanies }: topCompanies) {
             return (
               <TopCompanyCard
                 key={company.id}
-                name_ru={company.name_ru}
-                name_ky={company.name_ky}
-                name_en={company.name_en}
+                name={company.name}
                 id={company.id}
                 logo={company.logo}
                 services={company.services}
@@ -60,8 +56,8 @@ export default function TopCompanies({ topCompanies }: topCompanies) {
         )}
       </div>
       <div className="flex justify-center">
-        <button className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2   border-black-600 rounded-[200px] px-6 py-4">
-          <p className="text-lg  leading-6"> Посмотреть все</p>
+        <button className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300">
+          <p className="text-lg  leading-6">{t('seeAll')}</p>
           <Icon icon={"/arrow_right.svg"} width={24} height={24}></Icon>
         </button>
       </div>
