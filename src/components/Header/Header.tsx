@@ -13,6 +13,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { changeRoute } from "@/app/[locale]/reservation/api/api";
 import { getUserApi } from "@/app/[locale]/account/api/api";
 import { useReservationContext } from "@/Context/ReservationContext";
+import { useTranslations } from "next-intl";
 
 export default function Header() {
   const {
@@ -33,6 +34,7 @@ export default function Header() {
     reservationModalVisible,
     setReservationModal,
   } = useReservationContext();
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
@@ -134,15 +136,9 @@ export default function Header() {
             return !address;
 
         case "/reservation/payment":
-            console.log("Оплата:", {
-                payment,
-                agreement,
-                acceptance,
-            });
             return !payment || !agreement || !acceptance;
 
         case "/reservation/additionally":
-            console.log("Дополнительно:", { additionally });
             return !additionally.length;
 
         default:
@@ -242,7 +238,7 @@ export default function Header() {
                             <Icon
                               width={22}
                               height={16}
-                              icon="/russian_language_icon.svg"
+                              icon="/english_language_icon.svg"
                             />
                             <p className="text-[#6B6B6B] text-sm">English</p>
                           </div>
@@ -383,7 +379,7 @@ export default function Header() {
                     isRoute ? " bg-[#0162DD]" : "bg-[#4F4F4F]"
                   } text-white flex flex-row tablet:hidden mobile:hidden items-center gap-[6px] text-base font-semibold rounded-[199px] py-[15px] px-6`}
                 >
-                  <span>{isRoute ? "Оформить" : "Следующий"}</span>
+                  <span>{isRoute ? t('design') : t('next')}</span>
                   <Icon
                     icon="/arrow_right_white_icon.svg"
                     width={24}

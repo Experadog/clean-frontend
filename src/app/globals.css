@@ -57,10 +57,17 @@ body::-webkit-scrollbar {
 
 #nav-button {
   position: absolute;
-  right: 10px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 3;
+}
+
+.leftButton {
+  left: -3px;
+}
+
+.rightButton {
+  right: -3px;
 }
 
 @media screen and (max-width: 769px) {

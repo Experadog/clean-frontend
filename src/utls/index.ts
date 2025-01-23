@@ -1,3 +1,20 @@
+import { Locale } from "@/i18n/routing";
+
+export type PeriodKey =
+  | "one_time_cleaning"
+  | "weekly_cleaning"
+  | "every_two_weeks"
+  | "every_three_weeks"
+  | "every_four_weeks"
+  | "every_six_weeks"
+  | "every_eight_weeks";
+
+export type Translations = {
+  [key in Locale]: {
+    [key in PeriodKey]: string;
+  };
+};
+
 export function formatToCustomString(isoDate: string) {
     const monthNames = [
       'янв', 'февр', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
@@ -27,18 +44,40 @@ export function formatToCustomString(isoDate: string) {
     return `${dayOfWeek}, ${day} ${month}, ${hours}:${minutes}`;
   }
 
-  export function formatPeriod(period: string) {
-     enum RegularityEnums {
-        one_time_cleaning = "Одноразовая уборка",
-        weekly_cleaning = " Еженедельная уборка",
-        every_two_weeks = "Каждые 2 недели",
-        every_three_weeks = "Каждые 3 недели",
-        every_four_weeks = "Каждые 4 недели",
-        every_six_weeks =  "Каждые 6 недели",
-        every_eight_weeks = "Каждые 8 недели"
-      }
-      /* @ts-expect-error: Unreachable code error */
-    return RegularityEnums[period]  || period ; // Если периода нет в словаре, возвращаем его как есть
+  export function formatPeriod(period: PeriodKey, locale: Locale): string {
+    const translations: Translations = {
+      ru: {
+        one_time_cleaning: "Одноразовая уборка",
+        weekly_cleaning: "Еженедельная уборка",
+        every_two_weeks: "Каждые 2 недели",
+        every_three_weeks: "Каждые 3 недели",
+        every_four_weeks: "Каждые 4 недели",
+        every_six_weeks: "Каждые 6 недели",
+        every_eight_weeks: "Каждые 8 недели",
+      },
+      en: {
+        one_time_cleaning: "One-time cleaning",
+        weekly_cleaning: "Weekly cleaning",
+        every_two_weeks: "Every 2 weeks",
+        every_three_weeks: "Every 3 weeks",
+        every_four_weeks: "Every 4 weeks",
+        every_six_weeks: "Every 6 weeks",
+        every_eight_weeks: "Every 8 weeks",
+      },
+      ky: {
+        one_time_cleaning: "Бир жолку тазалоо",
+        weekly_cleaning: "Жумалык тазалоо",
+        every_two_weeks: "Ар 2 жумада",
+        every_three_weeks: "Ар 3 жумада",
+        every_four_weeks: "Ар 4 жумада",
+        every_six_weeks: "Ар 6 жумада",
+        every_eight_weeks: "Ар 8 жумада",
+      },
+    };
+  
+    const localeTranslations = translations[locale] || translations['ru'];
+  
+    return localeTranslations[period] || period;
   }
 
 

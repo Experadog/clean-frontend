@@ -11,6 +11,7 @@ import { ReservationServiceData, StateService } from "../types";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { getCategories, getServices } from "@/api";
 import { convertToISO } from "@/utls";
+import { useTranslations } from "next-intl";
 import AreaSelector from "../components/Services/AreaSelector";
 import DateDetails from "../components/Services/DateDetails";
 import RoomTypeSelector from "../components/Services/RoomTypeSelector";
@@ -19,6 +20,7 @@ import ServiceSelector from "../components/Services/ServicesSelector";
 import AddButtonIcon from "@/app/icons/AddButtonIcon";
 
 export default function Services() {
+    const t = useTranslations();
     const {
         type_of_room,
         setTypeRoom,
@@ -145,7 +147,6 @@ export default function Services() {
         }
     }, [type_of_room]);
 
-    console.log(servicesData);
 
     const addNewService = () => {
         if (!type_of_room) {
@@ -177,21 +178,16 @@ export default function Services() {
                     : item
             )
         );
-
-        // Лог после обновления состояния
-        setTimeout(() => {
-            console.log("Обновленное servicesData:", servicesData);
-        }, 0);
     };
 
     return (
         <div className="flex flex-col gap-6 w-full pb-28">
             <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
                 <p className="text-sm font-[#1B1C1F]">
-                    Шаг 1. Выберите сведения об услуге.
+                    {t('step1')}
                 </p>
                 <h2 className="text-2xl text-[#1B1C1F] font-semibold">
-                    Детали вашего бронирования
+                    {t('yourReservationDetails')}
                 </h2>
             </div>
             <div className="bg-sky-700 rounded-[16px] p-[32px] mobile:p-4">
@@ -220,7 +216,7 @@ export default function Services() {
                             <div className="flex flex-row gap-6 border-b">
                                 <div className="w-full">
                                     <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
-                                        Выберите категорию
+                                        {t('selectCategory')}
                                     </label>
                                     {categories?.data?.results?.length > 0 ? (
                                         <CategorySelector
@@ -235,7 +231,7 @@ export default function Services() {
                                             }
                                         />
                                     ) : (
-                                        <p>Загрузка категорий...</p>
+                                        <p>{t('loadingCategories')}</p>
                                     )}
                                 </div>
                             </div>
@@ -258,8 +254,7 @@ export default function Services() {
                         {service.serviceId && (
                             <div className="flex flex-col">
                                 <h4 className="text-[#1B1C1F] text-sm font-normal">
-                                    Вы можете выбрать или указать точную площадь
-                                    для уборки
+                                    {t('youCanSelectOrSpecify')}
                                 </h4>
                                 <AreaSelector
                                     area={service.area}
@@ -284,11 +279,11 @@ export default function Services() {
 
             <button
                 type="button"
-                className="mt-4 p-4 bg-sky-700 text-[#1B1C1F] rounded-md flex items-center gap-2 justify-center"
+                className="mt-4 p-4 bg-sky-700 text-[#1B1C1F] rounded-md flex items-center gap-2 justify-center hover:bg-sky-600 transition duration-300"
                 onClick={addNewService}
             >
                 <AddButtonIcon />
-                <span>Добавить новую услугу</span>
+                <span>{t('addaNewService')}</span>
             </button>
         </div>
     );

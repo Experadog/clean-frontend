@@ -2,6 +2,7 @@ import React, { FormEvent, useState } from "react";
 import Image from "next/image";
 import { api } from "@/app/axios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 
 type OtpType = {
     otpModal: boolean;
@@ -12,6 +13,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
     const [otp, setOtp] = useState(Array(6).fill(""));
     const [error, setError] = useState(false);
     const queryClient = useQueryClient();
+    const t = useTranslations();
 
     const { mutate } = useMutation({
         mutationKey: ["otp"],
@@ -103,10 +105,10 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
 
                 <div className="py-3">
                     <h2 className="text-2xl text-center font-medium text-[#333333]">
-                        Введите код
+                        {t('enterCode')}
                     </h2>
                     <p className="text-base text-gray text-center text-[#666666CC]">
-                        Мы отправили SMS с кодом активации на ваш телефон{" "}
+                        {t('weSentAnSMS')}{" "}
                         {localStorage.getItem("phoneNumber")}
                     </p>
                 </div>
@@ -142,15 +144,15 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
                     </div>
                     {error ? (
                         <p className="text-red text-base font-normal text-center">
-                            Неправильный код, попробуйте еще раз
+                            {t('wrongCode')}
                         </p>
                     ) : null}
 
                     <button
                         disabled={isButtonDisabled}
-                        className="bg-blue-100 opacity-75 text-white text-lg rounded-[40px] w-full py-3 disabled:bg-disabled"
+                        className="bg-blue-100 opacity-75 text-white text-lg rounded-[40px] w-full py-3 disabled:bg-disabled hover:bg-sky-hover transition duration-300"
                     >
-                        Войти
+                        {t('signIn')}
                     </button>
                     <div className="flex justify-center items-center">
                         <button
@@ -163,7 +165,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
                                 )
                             }
                         >
-                            Отправить код снова
+                            {t('sendCodeAgain')}
                         </button>
                         <span className="text-blue px-2">00:20</span>
                     </div>

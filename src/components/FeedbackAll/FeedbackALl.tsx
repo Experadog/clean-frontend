@@ -2,7 +2,7 @@
 import React, { useRef } from "react";
 import { Navigation, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
-import {useTranslations} from 'next-intl';
+import { useTranslations } from "next-intl";
 import Icon from "../UI/icon/icon";
 import "swiper/css";
 import "swiper/css/navigation";
@@ -72,10 +72,10 @@ export default function FeedbackAll() {
         <div className="flex flex-col">
           <div>
             <h2 className="text-4xl tablet:text-[32px] mobile:text-2xl text-white font-semibold leading-[68px] tablet:leading-10">
-              {t('joinTheCompaniesThatTrustUs')}
+              {t("joinTheCompaniesThatTrustUs")}
             </h2>
             <p className="text-white  text-[18px] leading-[18px] pt-4">
-              {t('createYourSuccessStoryWithClean')}
+              {t("createYourSuccessStoryWithClean")}
             </p>
           </div>
           <div className="py-11 tablet:py-8 mobile:py-8">
@@ -112,36 +112,37 @@ export default function FeedbackAll() {
               {DATA.map((item) => {
                 return (
                   <SwiperSlide
-                    className="bg-white rounded-xl p-10 "
                     key={item.comment}
                   >
-                    <span className="flex  flex-row items-baseline gap-2">
-                      <div>
-                        <Icon
-                          icon={"/star_user_icon.svg"}
-                          width={20}
-                          height={20}
-                        />
-                      </div>
-                      <div>
-                        <p className="text-xl text-[#222222]  font-semibold leading-[30px]">
-                          {item.raitung}
-                        </p>
-                      </div>
-                    </span>
+                    <div className="bg-white rounded-xl p-10 transform transition-transform duration-300 hover:scale-95 hover:cursor-pointer">
+                      <span className="flex flex-row items-baseline gap-2">
+                        <div>
+                          <Icon
+                            icon={"/star_user_icon.svg"}
+                            width={20}
+                            height={20}
+                          />
+                        </div>
+                        <div>
+                          <p className="text-xl text-[#222222]  font-semibold leading-[30px]">
+                            {item.raitung}
+                          </p>
+                        </div>
+                      </span>
 
-                    <p className="text-2xl py-5 text-[#1D1F1E]">
-                      &quot;{item.comment}&quot;
-                    </p>
-                    <div className="flex flex-row gap-6 items-center">
-                      <div className="w-[56px] h-[56px] bg-gray-200 rounded-full" />
-                      <div className="flex flex-col gap-1">
-                        <h4 className="text-xl font-medium leading-6 text-[#1D1F1E]">
-                          {item.company.name}
-                        </h4>
-                        <p className="text-lg text-[#646A69] font-normal leading-4">
-                          {item.company.desctiption}
-                        </p>
+                      <p className="text-2xl py-5 text-[#1D1F1E]">
+                        &quot;{item.comment}&quot;
+                      </p>
+                      <div className="flex flex-row gap-6 items-center">
+                        <div className="w-[56px] h-[56px] bg-gray-200 rounded-full" />
+                        <div className="flex flex-col gap-1">
+                          <h4 className="text-xl font-medium leading-6 text-[#1D1F1E]">
+                            {item.company.name}
+                          </h4>
+                          <p className="text-lg text-[#646A69] font-normal leading-4">
+                            {item.company.desctiption}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </SwiperSlide>
@@ -151,7 +152,7 @@ export default function FeedbackAll() {
             <div className="button-swipper flex flex-row justify-between mt-8 mobile:hidden">
               <button
                 ref={prevRef}
-                className="swipper-button-prev text-[#000000] disabled:bg-[#E0E0E0]  w-[60px] h-[60px] bg-white rounded-full"
+                className="swipper-button-prev text-[#000000] disabled:bg-[#E0E0E0] w-[60px] h-[60px] bg-white rounded-full hover:bg-gray-75 transition duration-300"
               >
                 &larr;
               </button>
@@ -161,7 +162,7 @@ export default function FeedbackAll() {
               />
               <button
                 ref={nextRef}
-                className="swipper-button-next text-[#000000]  disabled:bg-[#E0E0E0]  w-[60px] h-[60px] bg-white rounded-full"
+                className="swipper-button-next text-[#000000] disabled:bg-[#E0E0E0] w-[60px] h-[60px] bg-white rounded-full hover:bg-gray-75 transition duration-300"
               >
                 &rarr;
               </button>

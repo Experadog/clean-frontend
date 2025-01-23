@@ -98,7 +98,7 @@ export default function Registration({
           />
           <button
             type="submit"
-            className="button rounded-[40px] text-lg  py-3 bg-blue-100 text-white disabled:bg-disabled"
+            className="button rounded-[40px] text-lg  py-3 bg-blue-100 text-white disabled:bg-disabled hover:bg-blue-300 transition duration-300"
             disabled={false}
           >
             {t('continue')}

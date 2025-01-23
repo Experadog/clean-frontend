@@ -1,12 +1,17 @@
 "use client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import React from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addAdditionally, getAdditional } from "../api/api";
-import { AdditionalType } from "../types";
+import { AdditionalType, Locale } from "../types";
 import { useReservationContext } from "@/Context/ReservationContext";
+import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 
 export default function Other() {
   const queryClient = useQueryClient();
+  const t = useTranslations();
+  const params = useParams();
+  const currentLocale = params.locale as Locale
 
   const {
     additionally,
@@ -59,16 +64,15 @@ export default function Other() {
     <div className="flex flex-col gap-6 mb-[100px]">
       <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
         <p className="text-sm font-[#1B1C1F]">
-          Шаг 5. Дополнительная информация
+          {t('step5')}
         </p>
         <h2 className="text-2xl text-[#1B1C1F] font-semibold">
-          Заполните дополнительные детали
+          {t('fillDetails')}
         </h2>
       </div>
       <div className="bg-sky-700 rounded-[16px] p-[32px]">
         <p className="text-[#767E8C] text-base leading-[18px] text-normal">
-          Вы можете зполнить эти поля чтобы специалнисты были в полном готове
-          или же можете пропустить эти вопросы
+          {t('youTheSpecialists')}
         </p>
         <form className="flex flex-col justify-between mt-8">
           <div className="flex flex-row flex-wrap mobile:flex-col gap-8 justify-between">
@@ -79,7 +83,7 @@ export default function Other() {
                   className="flex flex-col tablet:w-1/2 w-1/3 mobile:w-full gap-3"
                 >
                   <label className="text-[#1B1C1F] font-medium">
-                    {additional.name_ru}
+                    {additional[`name_${currentLocale}`] ?? additional.name_ru}
                   </label>
                   <div className="flex flex-col gap-2">
                     {additional.selections.map((child) => {
@@ -93,7 +97,7 @@ export default function Other() {
                             onChange={() => onHanAdditionall(child.id)}
                           />
                           <p className="text-base text-[#767E8C]">
-                            {child.name_ru}
+                            {child[`name_${currentLocale}`] ?? child.name_ru}
                           </p>
                         </div>
                       );
@@ -106,12 +110,12 @@ export default function Other() {
 
           <div className="mt-[63px]">
             <label className="text-sm text-[#1B1C1F] font-normal my-2">
-              Дополнительная иноформация
+              {t('additionalInformation')}
             </label>
             <textarea
               onChange={(e) => handlerAdditionalInformation(e.target.value)}
               className="w-full rounded-[10px] text-base h-[239px] py-4 px-[18px] text-[#767E8C]"
-              placeholder="Включите сюда примечания, такие как коды доступа, инструкции по парковке"
+              placeholder={t('includeNotesHere')}
             />
           </div>
         </form>

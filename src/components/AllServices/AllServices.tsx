@@ -36,7 +36,7 @@ export default function AllServices() {
               {t('ourCompanyProvidesAFullRangeOfCleaningServices')}
             </p>
           </div>
-          <button className="border  flex mobile:hidden justify-center items-center gap-2   border-black-600 rounded-[200px] px-6 py-4">
+          <button className="border flex mobile:hidden justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300">
             <p className="text-lg  leading-6 text-[#1D1F1E]">{t('seeAll')}</p>
             <Icon icon={"/arrow_right.svg"} width={24} height={24}></Icon>
           </button>
@@ -46,7 +46,7 @@ export default function AllServices() {
             return (
               <div
                 key={key}
-                className="flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-center rounded-xl"
+                className="flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-center rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer"
               >
                 <Image
                   src={service.icon}
@@ -58,7 +58,7 @@ export default function AllServices() {
                   loading="lazy"
                 />
                 <h4 className="text-base text-center text-[#404040] font-semibold leading-[20.8px]">
-                  {service[`name_${currentLocale}` as keyof AllServiceType]}
+                  {service[`name_${currentLocale}` as keyof AllServiceType] ?? service.name_ru}
                 </h4>
                 <span
                   className={`flex justify-between text-[#7B7B7B] ${raleway.variable}`}
@@ -73,7 +73,7 @@ export default function AllServices() {
           })}
         </div>
         <div className="flex justify-center">
-          <button className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2   border-black-600 rounded-[200px] px-6 py-4">
+          <button className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300">
             <p className="text-lg  leading-6">{t('seeAll')}</p>
             <Icon icon={"/arrow_right.svg"} width={24} height={24}></Icon>
           </button>
