@@ -21,7 +21,7 @@ export default function Header() {
     language,
     setLanguage
   } = useReservationContext();
-  const t = useTranslations();
+
   const router = useRouter();
   const pathname = usePathname();
   const [loginModal, setLoginModal] = useState(false);

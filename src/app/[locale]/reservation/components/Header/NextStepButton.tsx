@@ -1,5 +1,7 @@
 import React from "react";
 import Icon from "@/components/UI/icon/icon";
+import { useTranslations } from "next-intl";
+
 
 type NextStepButtonProps = {
   isRouteComplete: boolean; // Доступность кнопки
@@ -14,6 +16,7 @@ export default function NextStepButton({
   variant = "desktop", // По умолчанию десктопная версия
   pathname,
 }: NextStepButtonProps) {
+  const t = useTranslations();
   // Внутренняя функция для определения последнего шага
   const isLastStep = React.useMemo(() => {
     return pathname === "/reservation/additionally"; // Укажите последний маршрут
@@ -33,7 +36,7 @@ export default function NextStepButton({
       onClick={handleNext}
       className={`${baseStyles} ${currentStyles} ${bgColor}`}
     >
-      <span>{isLastStep ? "Оформить" : "Следующий"}</span>
+      <span>{isLastStep ? t('design') : t('next')}</span>
       <Icon icon="/arrow_right_white_icon.svg" width={24} height={24} />
     </button>
   );

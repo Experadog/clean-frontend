@@ -20,11 +20,51 @@ export function useReservationRoutes() {
     } = useReservationContext();
 
     const [routes, setRoutes] = useState([
-        { link: "Услуги", state: "services", status: false },
-        { link: "Контактные", state: "contact", status: false },
-        { link: "Адрес", state: "address", status: false },
-        { link: "Оплаты", state: "payment", status: false },
-        { link: "Дополнительно", state: "additionally", status: false },
+        {
+            link: {
+                name_ru: "Услуги",
+                name_ky: "Кызматтар",
+                name_en: "Services",
+            },
+            state: "services",
+            status: false,
+        },
+        {
+            link: {
+                name_ru: "Контактные",
+                name_ky: "Байланыш",
+                name_en: "Contact",
+            },
+            state: "contact",
+            status: false,
+        },
+        {
+            link: {
+                name_ru: "Адрес",
+                name_ky: "Дарек",
+                name_en: "Address",
+            },
+            state: "address",
+            status: false,
+        },
+        {
+            link: {
+                name_ru: "Оплаты",
+                name_ky: "Төлөмдөр",
+                name_en: "Payment",
+            },
+            state: "payment",
+            status: false,
+        },
+        {
+            link: {
+                name_ru: "Дополнительно",
+                name_ky: "Кошумча",
+                name_en: "Additionally",
+            },
+            state: "additionally",
+            status: false,
+        },
     ]);
 
     const [currentIndex, setCurrentIndex] = useState(0);

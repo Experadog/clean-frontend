@@ -1,10 +1,15 @@
+import { Locale } from "@/i18n/routing";
 import React from "react";
+import { useParams } from "next/navigation";
 
 type RouteItemType = {
   status: boolean;
   state: string;
-  link: string;
-};
+link: {
+    name_ru: string;
+    name_ky: string;
+    name_en: string;
+  }};
 
 type RouteListProps = {
   routes: RouteItemType[];
@@ -13,6 +18,8 @@ type RouteListProps = {
 };
 
 export default function RouteList({ routes, pathname, isCompact = false }: RouteListProps) {
+  const params = useParams();
+  const currentLocale = params.locele as Locale
   console.log("routes:", routes);
   return (
     <nav
@@ -36,7 +43,7 @@ export default function RouteList({ routes, pathname, isCompact = false }: Route
             >
               {nav.status ? "\u2713" : key + 1}
             </div>
-            <p className="text-sm font-semibold text-[#ABABAB]">{nav.link}</p>
+            <p className="text-sm font-semibold text-[#ABABAB]">{nav.link[`name_${currentLocale}`] ?? nav.link.name_ru}</p>
           </li>
         ))}
       </ul>
