@@ -1,112 +1,27 @@
 "use client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
-import { changeRoute, getReservation } from "./api/api";
+import { getReservation } from "./api/api";
 import ModalOrder from "./components/ModalOrder/ModalOrder";
 import DetailReservation from "./components/DetailReservation/DetailReservation";
-import ReservationRoute, {
-    RouteItemType,
-} from "@/components/Header/ReservationRoute";
 import { useReservationContext } from "@/Context/ReservationContext";
-import { usePathname, useRouter } from "@/i18n/routing";
-import Icon from "@/components/UI/icon/icon";
 import ModalReservation from "./components/ModalReservation/ModalReservation";
 import Header from "./components/Header/Header";
+import { useReservationRoutes } from "@/hooks/useReservationRoutes";
+import RouteList from "./components/Header/RouteList";
+import NextStepButton from "./components/Header/NextStepButton";
 
 export default function ReservationLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    const {
-        type_of_room,
-        date_time_of_cleaning,
-        selectedContact,
-        servicesData,
-        address,
-        payment,
-        agreement,
-        acceptance,
-        additionally,
-        regularity,
-        reservationModalVisible,
-        setReservationModal,
-    } = useReservationContext();
-    const pathName = usePathname();
-    const router = useRouter();
+    const { reservationModalVisible, setReservationModal } =
+        useReservationContext();
 
-    const isDisaledRoute = () => {
-        const currentRoute = pathName;
-
-        switch (currentRoute) {
-            case "/reservation/services":
-                const hasIncompleteServices = servicesData.some(
-                    (service) =>
-                        service.area === null ||
-                        service.area === undefined ||
-                        !service.serviceId
-                );
-                return (
-                    !type_of_room || !date_time_of_cleaning || !regularity ||
-                    hasIncompleteServices
-                );
-
-            case "/reservation/contact":
-                return !selectedContact;
-
-            case "/reservation/address":
-                console.log("Адрес:", { address });
-                return !address;
-
-            case "/reservation/payment":
-                console.log("Оплата:", {
-                    payment,
-                    agreement,
-                    acceptance,
-                });
-                return !payment || !agreement || !acceptance;
-
-            case "/reservation/additionally":
-                console.log("Дополнительно:", { additionally });
-                return !additionally.length;
-
-            default:
-                return true;
-        }
-    };
-
-    const isRoute = pathName.includes("additionally");
-
-    const [routes, setRoutes] = useState<RouteItemType[]>([
-        {
-            link: "Услуги",
-            state: "services",
-            status: false,
-        },
-        {
-            link: "Контактные",
-            state: "contact",
-            status: false,
-        },
-        {
-            link: "Адрес",
-            state: "address",
-            status: false,
-        },
-        {
-            link: "Оплаты",
-            state: "payment",
-            status: false,
-        },
-        {
-            link: "Дополнительно",
-            state: "additionally",
-            status: false,
-        },
-    ]);
     const [isVisible, setIsVisible] = useState(false);
-
-    const queryClient = useQueryClient();
+    const { handleNext, isRouteComplete, routes, pathname } =
+        useReservationRoutes();
 
     const { data, isLoading } = useQuery({
         queryKey: ["reservation-id"],
@@ -114,40 +29,12 @@ export default function ReservationLayout({
         select: (data) => data.data,
     });
 
+    console.log("data", data);
+    console.log("routes", routes);
+
     useEffect(() => {
         setIsVisible(data?.status === "new_appeal");
     }, [data?.status]);
-
-    const { mutate } = useMutation({
-        mutationKey: ["route-move"],
-        mutationFn: () => changeRoute(),
-        onSuccess: (data) => {
-            console.log(data?.data.state);
-            router.push(`/reservation/${data?.data.state}/`);
-            queryClient.invalidateQueries({
-                queryKey: ["reservation-id"],
-            });
-        },
-        onError: (e) => {
-            console.log(e);
-        },
-    });
-
-    const idDisabled = isDisaledRoute();
-
-    const [currentIndex, setCurrentIndex] = useState(0);
-
-    const handleNext = () => {
-        setRoutes((prevRoutes) =>
-            prevRoutes.map((route, index) =>
-                index === currentIndex ? { ...route, status: true } : route
-            )
-        );
-        if (currentIndex < routes.length - 1) {
-            setCurrentIndex((prevIndex) => prevIndex + 1);
-        }
-        mutate();
-    };
 
     if (isLoading) return null;
 
@@ -158,9 +45,8 @@ export default function ReservationLayout({
                 reservationModalVisible={reservationModalVisible}
             />
             <div className="container mx-auto hidden tablet:flex mobile:flex ">
-                <ReservationRoute routes={routes} />
+                <RouteList routes={routes} pathname={pathname} isCompact />
             </div>
-
             <div className="container mx-auto">
                 <div className="flex flex-col mb-4">
                     <div className="flex flex-row justify-between gap-[24px]">
@@ -173,20 +59,12 @@ export default function ReservationLayout({
                     </div>
                 </div>
                 <div className="hidden w-full tablet:flex mobile:flex py-4 bg-[#FFFFFF] fixed left-0 bottom-0 z-10 px-4">
-                    <button
-                        disabled={idDisabled}
-                        onClick={() => handleNext()}
-                        className={`w-full flex ${
-                            isRoute ? " bg-[#0162DD]" : "bg-[#4F4F4F]"
-                        }  text-white flex flex-row items-center justify-center rounded-[188px] py-[19px] text-base font-medium`}
-                    >
-                        <span>{isRoute ? "Оформить" : "Следующий"}</span>
-                        <Icon
-                            icon="/arrow_right_white_icon.svg"
-                            width={24}
-                            height={24}
-                        />
-                    </button>
+                    <NextStepButton
+                        isRouteComplete={isRouteComplete}
+                        handleNext={handleNext}
+                        variant="mobile"
+                        pathname={pathname}
+                    />
                 </div>
             </div>
             <ModalReservation isVisible={reservationModalVisible} />
