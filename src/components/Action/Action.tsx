@@ -10,7 +10,7 @@ export default function Action() {
           <h2 className="text-[48px] mobile:text-[28px] font-normal leading-[64.96px] mobile:leading-[32px] text-black-800  tracking-[-3%]">
             {t('oneStep')}
           </h2>
-          <button className="bg-blue-300 mt-[24px] rounded-[200px] py-4 px-6 text-xl font-medium text-white">
+          <button className="bg-blue-300 mt-[24px] rounded-[200px] py-4 px-6 text-xl font-medium text-white hover:cursor-pointer hover:bg-blue-200 transition duration-300">
             {t('applyNow')}
           </button>
         </div>

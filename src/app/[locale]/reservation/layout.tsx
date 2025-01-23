@@ -9,6 +9,7 @@ import ReservationRoute, {
 } from "@/components/Header/ReservationRoute";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { usePathname, useRouter } from "@/i18n/routing";
+import { useTranslations } from "next-intl";
 import Icon from "@/components/UI/icon/icon";
 import ModalReservation from "./components/ModalReservation/ModalReservation";
 import Header from "./components/Header/Header";
@@ -34,6 +35,7 @@ export default function ReservationLayout({
     } = useReservationContext();
     const pathName = usePathname();
     const router = useRouter();
+    const t = useTranslations();
 
     const isDisaledRoute = () => {
         const currentRoute = pathName;
@@ -55,19 +57,12 @@ export default function ReservationLayout({
                 return !selectedContact;
 
             case "/reservation/address":
-                console.log("Адрес:", { address });
                 return !address;
 
             case "/reservation/payment":
-                console.log("Оплата:", {
-                    payment,
-                    agreement,
-                    acceptance,
-                });
                 return !payment || !agreement || !acceptance;
 
             case "/reservation/additionally":
-                console.log("Дополнительно:", { additionally });
                 return !additionally.length;
 
             default:
@@ -79,31 +74,52 @@ export default function ReservationLayout({
 
     const [routes, setRoutes] = useState<RouteItemType[]>([
         {
-            link: "Услуги",
+            link: {
+                name_ru: "Услуги",
+                name_ky: "Кызматтар",
+                name_en: "Services",
+            },
             state: "services",
             status: false,
         },
         {
-            link: "Контактные",
+            link: {
+                name_ru: "Контактные",
+                name_ky: "Байланыш",
+                name_en: "Contact",
+            },
             state: "contact",
             status: false,
         },
         {
-            link: "Адрес",
+            link: {
+                name_ru: "Адрес",
+                name_ky: "Дарек",
+                name_en: "Address",
+            },
             state: "address",
             status: false,
         },
         {
-            link: "Оплаты",
+            link: {
+                name_ru: "Оплаты",
+                name_ky: "Төлөмдөр",
+                name_en: "Payment",
+            },
             state: "payment",
             status: false,
         },
         {
-            link: "Дополнительно",
+            link: {
+                name_ru: "Дополнительно",
+                name_ky: "Кошумча",
+                name_en: "Additionally",
+            },
             state: "additionally",
             status: false,
         },
     ]);
+    
     const [isVisible, setIsVisible] = useState(false);
 
     const queryClient = useQueryClient();
@@ -122,7 +138,6 @@ export default function ReservationLayout({
         mutationKey: ["route-move"],
         mutationFn: () => changeRoute(),
         onSuccess: (data) => {
-            console.log(data?.data.state);
             router.push(`/reservation/${data?.data.state}/`);
             queryClient.invalidateQueries({
                 queryKey: ["reservation-id"],
@@ -178,9 +193,9 @@ export default function ReservationLayout({
                         onClick={() => handleNext()}
                         className={`w-full flex ${
                             isRoute ? " bg-[#0162DD]" : "bg-[#4F4F4F]"
-                        }  text-white flex flex-row items-center justify-center rounded-[188px] py-[19px] text-base font-medium`}
+                        }  text-white flex flex-row items-center justify-center rounded-[188px] py-[19px] text-base font-medium hover:cursor-pointer`}
                     >
-                        <span>{isRoute ? "Оформить" : "Следующий"}</span>
+                        <span>{isRoute ? t('design') : t('next')}</span>
                         <Icon
                             icon="/arrow_right_white_icon.svg"
                             width={24}

@@ -23,7 +23,7 @@ export default function Services({ companyId }: { companyId: number }) {
           <h2 className="text-2xl mobile:text-xl font-semibold leading-[32px] text-[#1C1C1C]">
             {t('services')}
           </h2>
-          <button className="border text-sm text-[#767E8C] flex rounded-[100px] px-3 py-2 border-black-600 mobile:hidden">
+          <button className="border text-sm text-[#767E8C] flex rounded-[100px] px-3 py-2 border-black-600 mobile:hidden hover:bg-gray-75 transition duration-300">
             {t('seeAll')}
           </button>
         </div>
@@ -35,7 +35,7 @@ export default function Services({ companyId }: { companyId: number }) {
                 key={item.id}
               >
                 <div className="flex flex-col whitespace-nowrap overflow-hidden  text-ellipsis">
-                  {item.service[`name_${currentLocale}` as keyof typeof item.service]}
+                  {item.service[`name_${currentLocale}` as keyof typeof item.service] ?? item.service.name_ru}
                   <p className="text-xs leading-[24px]">{item.price} сом</p>
                 </div>
                 <button className="bg-[#000000] rounded-[100px] p-4 py-3 opacity-0 group-hover:opacity-100">
@@ -45,7 +45,7 @@ export default function Services({ companyId }: { companyId: number }) {
             );
           })}
         </div>
-        <button className="hidden text-base  border w-full text-[#222222] justify-center rounded-[100px] py-3 border-black-600 mobile:flex">
+        <button className="hidden text-base  border w-full text-[#222222] justify-center rounded-[100px] py-3 border-black-600 mobile:flex hover:bg-gray-75 transition duration-300">
         {t('seeAll')}
         </button>
       </div>

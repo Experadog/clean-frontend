@@ -1,10 +1,8 @@
 export type CompanyItemType = {
-  name_ru: string;
-  name_ky: string;
-  name_en: string;
+  services: [];
+  name: string;
   id: number;
   logo: string;
-  services: [];
   background_photo: string;
   certified_company: boolean;
   slug: string;
@@ -13,15 +11,13 @@ export type CompanyItemType = {
 
 export type Locale = "ru" | "ky" | "en";
 
-// Тип для дочерней категории
 export type CategoryChildren = {
   name_ru: string;
   name_ky: string;
   name_en: string;
   id: number;
-} & Record<`name_${Locale}`, string>;
+}
 
-// Основной тип категории
 export type CategoryType = {
   id: number;
   icon: string;
@@ -30,5 +26,5 @@ export type CategoryType = {
   onChangeService: (value: string) => void;
   name_ru: string;
   name_ky: string;
-  name_en: string;
-} & Record<`name_${Locale}`, string>;
+  name_en: string
+}

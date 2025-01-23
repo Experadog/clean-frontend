@@ -119,16 +119,16 @@ export default function CategoryModal({
           </ul>
         </div>
         <div className="flex flex-col justify-end flex-1">
-          <div className="flex flex-row justify-between font-medium bg-white">
+          <div className="flex flex-row justify-between font-medium bg-white gap-[5px]">
             <button
               onClick={() => setService(null)}
-              className="text-gray-400 w-full px-4 py-3"
+              className="text-gray-400 w-full px-4 py-3 rounded-[40px] border hover:bg-gray-75 transition duration-300"
             >
               {t('cancel')}
             </button>
             <button
               onClick={() => onCategoryItemSubmit()}
-              className="bg-blue-100 w-full text-white rounded-[40px] px-4 py-3"
+              className="bg-blue-100 w-full text-white rounded-[40px] px-4 py-3 hover:bg-blue-300 transition duration-300"
             >
               {t('apply')}
             </button>

@@ -1,32 +1,41 @@
 import React from "react";
 import Image from "next/image";
-import { Link, usePathname } from "@/i18n/routing";
-// import { useTranslations } from "next-intl";
+import { Link, Locale, usePathname } from "@/i18n/routing";
+import { useParams } from "next/navigation";
 
 export default function BottomNav() {
-  // const t = useTranslations()
+  const params = useParams();
+  const currentLocale = params.locale as Locale
   const pathName = usePathname();
   const navArray = [
     {
-      name: "Главная",
+      name_ru: "Главная",
+      name_ky: "Үй",
+      name_en: "Home",
       icon: "/home_icon.svg",
       active_icon: "/home_active_icon.svg",
       path: `/`,
     },
     {
-      name: "Услуги",
+      name_ru: "Услуги",
+      name_ky: "Кызматтар",
+      name_en: "Services",
       icon: "/star_icon.svg",
       active_icon: "/star_active_icon.svg",
       path: `/company-list`,
     },
     {
-      name: "Избранное",
+      name_ru: "Избранное",
+      name_ky: "Сүйүктүүлөр",
+      name_en: "Favorites",
       icon: "/heart_icon.svg",
       active_icon: "/heart_active_icon.svg",
       path: `/account/favorites`,
     },
     {
-      name: "Аккаунт",
+      name_ru: "Аккаунт",
+      name_ky: "Каттоо эсеби",
+      name_en: "Account",
       icon: "/user_icon.svg",
       active_icon: "/user_active_icon.svg",
       path: `/account/orders`,
@@ -53,7 +62,7 @@ export default function BottomNav() {
               pathName === item.path ? "hidden" : "block"
             }`}
           >
-            {item.name}
+            {item[`name_${currentLocale}`] ?? item.name_ru}
           </p>
         </Link>
       ))}

@@ -21,7 +21,7 @@ export default function Employers({ companyId }: { companyId: number }) {
           <h2 className="text-2xl mobile:text-xl font-semibold leading-[32px] text-[#1C1C1C]">
             {t('topEmployeesOfTheMonth')}
           </h2>
-          <button className="border text-sm text-[#767E8C] flex rounded-[100px] px-3 py-2 border-black-600 mobile:hidden">
+          <button className="border text-sm text-[#767E8C] flex rounded-[100px] px-3 py-2 border-black-600 mobile:hidden hover:bg-gray-75 transition duration-300">
             {t('seeAll')}
           </button>
         </div>
@@ -72,7 +72,7 @@ export default function Employers({ companyId }: { companyId: number }) {
                         <p className="px-2">{t('cleanings')}</p>
                       </span>
                     </div>
-                    <button className="flex text-black-800 flex-row items-center justify-center bg-transparent">
+                    <button className="flex text-black-800 flex-row items-center justify-center bg-transparent ">
                       <span>{t('moreDetails')}</span>
                       <Icon
                         icon={"/arrow_right.svg"}
@@ -85,7 +85,7 @@ export default function Employers({ companyId }: { companyId: number }) {
               );
             })}
         </div>
-        <button className="hidden text-base  border w-full text-[#222222] justify-center rounded-[100px] px-3 py-2 border-black-600 mobile:flex">
+        <button className="hidden text-base  border w-full text-[#222222] justify-center rounded-[100px] px-3 py-2 border-black-600 mobile:flex hover:bg-gray-75 transition duration-300">
           {t('seeAll')}
         </button>
       </div>

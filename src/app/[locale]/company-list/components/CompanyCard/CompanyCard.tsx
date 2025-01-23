@@ -2,7 +2,7 @@ import Icon from "@/components/UI/icon/icon";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { CategoryChildren, CompanyItemType } from "../../types";
-import { useRouter } from "@/i18n/routing";
+import { Locale, useRouter } from "@/i18n/routing";
 import {useTranslations} from 'next-intl';
 import { api } from "@/app/axios";
 import default_image from "../../../../../../public/default_background_company.png";
@@ -10,13 +10,9 @@ import DefaultLogo from "../../../../../../public/logo_default.png";
 import { useParams } from "next/navigation";
 
 export default function CompanyCard({
-  name_ru,
-  name_ky,
-  name_en,
+  name,
   id,
   logo,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  services,
   background_photo,
   slug,
 }: CompanyItemType, ) {
@@ -29,11 +25,7 @@ export default function CompanyCard({
   };
   const [serviceCard, setServiceCard] = useState([]);
   const params = useParams();
-  const currentLocale = params.locale
-  const getName = (service: CategoryChildren) => {
-  const localeKey = `name_${currentLocale}` as keyof CategoryChildren;
-  return service[localeKey] ?? service.name_ru;
-  };
+  const currentLocale = params.locale as Locale
 
   useEffect(() => {
     api
@@ -49,7 +41,7 @@ export default function CompanyCard({
   return (
     <div
       onClick={() => onNavigate(slug, id)}
-      className="min-h-[451px] bg-[#FFFFFF] relative tablet:h[451px] mobile:h-[451px] justify-between table:self-center  border border-[#ECECEC] flex   mobile:w-full   flex-col  rounded-2xl  bg-white hover:cursor-pointer"
+      className="min-h-[451px] bg-[#FFFFFF] relative tablet:h[451px] mobile:h-[451px] justify-between table:self-center border border-[#ECECEC] flex mobile:w-full flex-col  rounded-2xl bg-white hover:cursor-pointer transform transition-transform duration-300 hover:scale-105 group"
       key={id}
     >
       <div
@@ -79,7 +71,7 @@ export default function CompanyCard({
         <div className="flex flex-col justify-center items-center gap-1">
           <span className="flex flex-row">
             <h2 className="text-base font-medium text-black-200 text-center">
-              {getName({ name_ru, name_ky, name_en, id: 0 })}
+              {name}
             </h2>
           </span>
           <p className="text-xs text-gray-500 font-normal">
@@ -102,19 +94,19 @@ export default function CompanyCard({
         </div>
 
         <div className="gap-2 grid grid-cols-2 flex-1  scroll-smooth mb-6 mt-4">
-          {serviceCard.slice(0,4).map(({service, id}) => {
+          {serviceCard.slice(0,4).map(({service, id}: {service: CategoryChildren; id: number}) => {
             return (
               <button
-                title={service[`name_${currentLocale}` as keyof CategoryChildren]}
+                title={(service[`name_${currentLocale}` as keyof CategoryChildren] ?? service.name_ru) as string}
                 key={id}
-                className="rounded-[100px] text-[#000000] whitespace-nowrap overflow-hidden  truncate text-ellipsis bg-gray-600 text-xs px-3 py-3"
+                className="rounded-[100px] text-[#000000] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-3"
               >
-                {service[`name_${currentLocale}` as keyof CategoryChildren]}
+                {service[`name_${currentLocale}` as keyof CategoryChildren] ?? service.name_ru}
               </button>
             );
           })}
         </div>
-        <button className="rounded-[188px] py-3  border border-[#00000014] text-base font-medium bg-sky-600 text-blue-200">
+        <button className="rounded-[188px] py-3  border border-[#00000014] text-base font-medium bg-sky-600 text-blue-200 group-hover:bg-blue-200 group-hover:text-sky-600 transition duration-300">
           {t('orderCleaning')}
         </button>
       </div>

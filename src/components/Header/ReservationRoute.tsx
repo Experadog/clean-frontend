@@ -1,5 +1,6 @@
-import { usePathname } from "@/i18n/routing";
+import { Locale, usePathname } from "@/i18n/routing";
 import React from "react";
+import { useParams } from "next/navigation";
 
 type RoutesType = {
   routes: RouteItemType[];
@@ -8,11 +9,17 @@ type RoutesType = {
 export type RouteItemType = {
   status: boolean;
   state: string;
-  link: string;
+  link: {
+    name_ru: string;
+    name_ky: string;
+    name_en: string;
+  }
 };
 
 export default function ReservationRoute({ routes }: RoutesType) {
   const pathName = usePathname();
+  const params = useParams();
+  const currentLocale = params.locele as Locale
 
   return (
     <nav
@@ -41,7 +48,7 @@ export default function ReservationRoute({ routes }: RoutesType) {
               >
                 {nav.status ? "\u2713" : key + 1}
               </div>
-              <p className="text-sm font-semibold text-[#ABABAB]">{nav.link}</p>
+              <p className="text-sm font-semibold text-[#ABABAB]">{nav.link[`name_${currentLocale}`] ?? nav.link.name_ru}</p>
             </li>
           );
         })}

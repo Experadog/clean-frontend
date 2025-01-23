@@ -14,6 +14,7 @@ const config: Config = {
       'mobile': {'max': '769px'},
       'min-mobile': {'max': '375px'},
       'container':'1312px',
+      'for-nav':{'min':'770px'},
     },
     extend: {
       colors: {
@@ -29,6 +30,7 @@ const config: Config = {
         }, 
         modal_bg: "rgba(31, 31, 31, 0.7)",
         gray: {
+          75: "#F7F7F7",
           100: "rgba(102, 102, 102, 0.8)",
           200: "rgba(229, 231, 235, 1)",
           300: "rgba(0, 0, 0, 0.3)",
@@ -61,7 +63,8 @@ const config: Config = {
           400: "rgba(47, 128, 237, 0.1)",
           500: "rgba(47, 128, 237, 1)",
           600: "rgba(218, 234, 255, 1)",
-          700: "rgba(243, 246, 251, 1)"
+          700: "rgba(243, 246, 251, 1)",
+          hover: "rgba(21, 100, 202, 1)"
         },
         silver: {
           100: "rgba(117, 117, 117, 1)"
@@ -86,7 +89,7 @@ const config: Config = {
       maxWidth: {
         'wrapper': '1090px',
       },
-      wrapper: {}
+      wrapper: {},
     },
   },
   plugins: [

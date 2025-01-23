@@ -78,7 +78,7 @@ export default function CompanyList() {
               <h3 className="text-black-100 text-xl font-normal text-[20px]">
                 {t('categories')}
               </h3>
-              <button className="border rounded-[100px] px-1 py-1">
+              <button className="border rounded-[100px] px-1 py-1 hover:bg-gray-75 transition duration-300">
                 <Icon icon={"/setting_icon.svg"} width={20} height={20} />
               </button>
             </span>
@@ -94,15 +94,15 @@ export default function CompanyList() {
                     // eslint-disable-next-line react/no-children-prop
                     children={category.children}
                     onChangeService={onChangeService} 
-                    id={0} 
-                    icon={""}                  
+                    id={category.id} 
+                    icon={category.icon}                  
                   />
                 );
               })}
             </ul>
             <button
               onClick={onResetFilter}
-              className="bg-blue-200 my-6 rounded-[62px] py-4 px-5 text-sm text-normal text-white w-full"
+              className="bg-blue-100 my-6 rounded-[62px] py-4 px-5 text-sm text-normal text-white w-full hover:bg-blue-300 transition duration-300"
             >
               {t('resetFilter')}
             </button>
@@ -113,16 +113,14 @@ export default function CompanyList() {
                 return (
                   <CompanyCard
                     key={company.id}
-                    name_ru={company.name_ru}
-                    name_ky={company.name_ky}
-                    name_en={company.name_en}
+                    name={company.name}
                     id={company.id}
                     logo={company.logo}
-                    services={company.services}
                     background_photo={company.background_photo}
                     certified_company={company.certified_company}
                     slug={company.slug}
-                    is_favorite={company.is_favorite}
+                    is_favorite={company.is_favorite} 
+                    services={[]}
                   />
                 );
               })}
@@ -133,14 +131,14 @@ export default function CompanyList() {
       <div className="hidden flex-row justify-between tablet:flex gap-3">
         <button
           onClick={() => setCategoryVisible(true)}
-          className=" flex flex-row  items-center justify-between border px-4 py-2 w-6/12 rounded-[20px]"
+          className="flex flex-row items-center justify-between border px-4 py-2 w-6/12 rounded-[20px]  hover:bg-gray-75 transition duration-300"
         >
           <p className="text-[20px] mobile:text-base">{t('categories')}</p>
           <span className="border rounded-full p-2 bg-white items-center">
             <Icon icon={"/setting_icon.svg"} width={20} height={20} />
           </span>
         </button>
-        <button className="border px-2 py-4 w-6/12 rounded-[20px]">
+        <button className="border px-2 py-4 w-6/12 rounded-[20px] hover:bg-gray-75 transition duration-300">
           <p className="text-[20px] mobile:text-base">{t('sorting')}</p>
         </button>
       </div>

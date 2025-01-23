@@ -8,7 +8,7 @@ export default function HowItIsWork() {
     <div className="container mx-auto">
       <div className="flex flex-col pt-[100px] pb-[100px]">
         <div className="flex flex-col items-center justify-center text-[#333333]  mobile:pt-[20px] mobile:pb-[34px]">
-          <button className="rounded-[1000px] text-[#333333] px-6 py-3  text-xs bg-[#F6F6F6] uppercase leading-4">
+          <button className="rounded-[1000px] text-[#333333] px-6 py-3 text-xs bg-[#F6F6F6] uppercase leading-4 hover:bg-gray-75 transition duration-300">
             {t('callACleaningServiceInMinutes')}
           </button>
           <h2 className="text-[32px] text-[#1D1F1E] font-medium leading-[37.66px] text-center pt-6 pb-3">
@@ -19,7 +19,7 @@ export default function HowItIsWork() {
           </p>
         </div>
         <div className="flex flex-row tablet:flex-wrap  gap-6  pt-[65px] mobile:pt-[10px]">
-          <div className="flex px-8 py-8  flex-col  items-start gap-3 w-1/3 h-[370px] tablet:w-full mobile:w-full bg-[#F6F6F6] rounded-3xl text-[#333333]">
+          <div className="flex px-8 py-8  flex-col  items-start gap-3 w-1/3 h-[370px] tablet:w-full mobile:w-full bg-[#F6F6F6] rounded-3xl text-[#333333] transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer">
             <h2 className="text-[32px] font-medium leading-[34px]">
               {t('searchByCleaning')}
             </h2>
@@ -27,7 +27,7 @@ export default function HowItIsWork() {
               One place to start, manag- and scale your benefits globally
             </p>
           </div>
-          <div className="flex px-8 py-8  flex-col  items-start gap-3 w-1/3 h-[370px] tablet:w-full mobile:w-full bg-[#F6F6F6] rounded-3xl text-[#333333]">
+          <div className="flex px-8 py-8  flex-col  items-start gap-3 w-1/3 h-[370px] tablet:w-full mobile:w-full bg-[#F6F6F6] rounded-3xl text-[#333333] transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer">
             <h2 className="text-[32px] font-medium leading-[34px]">
               {t('topCompanies')}
             </h2>
@@ -35,7 +35,7 @@ export default function HowItIsWork() {
               One place to start, manag- and scale your benefits globally
             </p>
           </div>
-          <div className="flex px-8 py-8  flex-col  items-start gap-3 w-1/3 h-[370px] tablet:w-full mobile:w-full bg-[#F6F6F6] rounded-3xl text-[#333333]">
+          <div className="flex px-8 py-8  flex-col  items-start gap-3 w-1/3 h-[370px] tablet:w-full mobile:w-full bg-[#F6F6F6] rounded-3xl text-[#333333] transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer">
             <h2 className="text-[32px] font-medium leading-[34px]">
               {t('hireACompany')}
             </h2>

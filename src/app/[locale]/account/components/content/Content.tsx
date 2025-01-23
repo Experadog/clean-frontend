@@ -19,7 +19,7 @@ export default function Content() {
             );
           })}
         </div>
-        <button className="bg-white text-blue-200 border-blue-500 border rounded-[48px] text-base py-2 px-4">
+        <button className="bg-white text-blue-200 border-blue-500 border rounded-[48px] text-base py-2 px-4 hover:bg-blue-200 hover:text-white hover:border-blue-200 transition duration-300">
           Оформить заказ
         </button>
       </div>

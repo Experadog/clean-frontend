@@ -5,6 +5,7 @@ import { ru } from "date-fns/locale";
 import CalendarIcon from "@/app/[locale]/icons/CalendarIcon";
 import { RegularityEnums } from "@/app/types";
 import { convertToISO } from "@/utls";
+import { useTranslations } from "next-intl";
 
 interface DateDetailsProps {
     dateCleaning: string | undefined;
@@ -65,6 +66,7 @@ const DateDetails: React.FC<DateDetailsProps> = ({
     setRegularity,
     setDateTime,
 }) => {
+    const t = useTranslations();
     const [open, setOpen] = useState(false);
 
     useEffect(() => {
@@ -88,7 +90,7 @@ const DateDetails: React.FC<DateDetailsProps> = ({
         <div className="flex flex-row tablet:flex-col gap-6 flex-1">
             <div className="flex flex-col flex-1 w-[70%] tablet:w-full">
                 <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
-                    Дата и время уборки
+                    {t('dateAndTimeOfCleaning')}
                 </label>
                 <div className="flex gap-6">
                     <div className="relative w-1/2">
@@ -102,7 +104,7 @@ const DateDetails: React.FC<DateDetailsProps> = ({
                                     setOpen(false);
                                 }}
                                 dateFormat="dd MMM yyyy"
-                                placeholderText="Дата"
+                                placeholderText={t('date')}
                                 className="flex-1 bg-transparent focus:outline-none text-[#000000] h-full"
                                 onCalendarOpen={() => setOpen(true)}
                                 onCalendarClose={() => setOpen(false)}
@@ -124,7 +126,7 @@ const DateDetails: React.FC<DateDetailsProps> = ({
                             onChange={(e) => setTime(e.target.value)}
                             className="bg-white border h-[50px] border-[#E0E5ED] rounded-[10px] px-[18px] w-full"
                         >
-                            <option value="">Время</option>
+                            <option value="">{t('time')}</option>
                             {TIMES.map((timeItem) => (
                                 <option key={timeItem} value={timeItem}>
                                     {timeItem}
@@ -136,7 +138,7 @@ const DateDetails: React.FC<DateDetailsProps> = ({
             </div>
             <div className="flex flex-col flex-1 w-full">
                 <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
-                    Регулярность
+                    {t('regularity')}
                 </label>
                 <div className="flex gap-6 flex-1">
                     <select

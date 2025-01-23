@@ -1,13 +1,12 @@
 "use client";
-import React, { useRef } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Pagination } from "swiper/modules";
+import { Navigation } from "swiper/modules";
 import { useRouter } from "@/i18n/routing";
+import { useParams } from "next/navigation";
 import "swiper/css";
 import "swiper/css/navigation";
-import "swiper/css/pagination";
-import { useParams } from "next/navigation";
 
 type Locale = "ru" | "ky" | "en";
 
@@ -27,10 +26,10 @@ export default function CategoryServices({
   categories: CategoryItemType[];
 }) {
   const navigation = useRouter();
-  const prevRef = useRef(null);
-  const nextRef = useRef(null);
   const params = useParams();
   const currentLocale: Locale = (params.locale as Locale) || "ru"
+  const [isBeginning, setIsBeginning] = useState(true);
+  const [isEnd, setIsEnd] = useState(false);
 
   const getCategoryName = (category: CategoryItemType): string => {
     const name = category[`name_${currentLocale}` as keyof CategoryItemType];
@@ -80,37 +79,12 @@ export default function CategoryServices({
       <div className="container mx-auto">
         <div className="swiper-container bg-red">
           <Swiper
-            modules={[Pagination, Navigation]}
+            modules={[Navigation]}
             slidesPerView={7}
             spaceBetween={10}
             navigation={{
-              prevEl: prevRef.current,
-              nextEl: nextRef.current,
-            }}
-            className="swiper"
-            onSlideChange={(swiper) => {
-              if (
-                window.innerWidth <= 769 &&
-                prevRef.current &&
-                nextRef.current
-              ) {
-                // Hide both navigation buttons on small screens
-                (prevRef.current as HTMLElement).style.display = "none";
-                (nextRef.current as HTMLElement).style.display = "none";
-              } else {
-                // Default behavior for showing/hiding based on slider state
-                if (swiper.isBeginning && prevRef.current) {
-                  (prevRef.current as HTMLElement).style.display = "none";
-                } else if (prevRef.current) {
-                  (prevRef.current as HTMLElement).style.display = "flex";
-                }
-
-                if (swiper.isEnd && nextRef.current) {
-                  (nextRef.current as HTMLElement).style.display = "none";
-                } else if (nextRef.current) {
-                  (nextRef.current as HTMLElement).style.display = "flex";
-                }
-              }
+              prevEl: ".leftButton",
+              nextEl: ".rightButton",
             }}
             breakpoints={{
               375: {
@@ -125,6 +99,10 @@ export default function CategoryServices({
                 slidesPerView: 12,
               },
             }}
+            onSlideChange={(swiper) => {
+              setIsBeginning(swiper.isBeginning);
+              setIsEnd(swiper.isEnd);
+            }}
             onSwiper={(swiper) => {
               setTimeout(() => {
                 swiper.navigation.update();
@@ -136,7 +114,7 @@ export default function CategoryServices({
                 <SwiperSlide
                   style={{ width: 95 }}
                   key={item.id}
-                  className="border hover:cursor-pointer  border-white items-center hover:border hover:border-[#0162DD]"
+                  className="border hover:cursor-pointer border-white items-center hover:border hover:border-[#0162DD]"
                   onClick={() => onNavigateCompanyByCategoryId(item.id)}
                 >
                   <Image
@@ -156,23 +134,18 @@ export default function CategoryServices({
             })}
           </Swiper>
           <div
-            ref={prevRef}
             id="nav-button"
-            style={{
-              left: "-3px",
-              display: "none",
-            }}
-            className="border hover:cursor-pointer rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center tablet::hidden flex"
+            className={`border hover:cursor-pointer rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden flex leftButton hover:bg-gray-75 transition duration-300 ${
+              isBeginning ? "hidden" : "flex"
+            }`}
           >
             <Image width={12} height={12} src={"/prev_icon.svg"} alt="icon" />
           </div>
           <div
             id="nav-button"
-            ref={nextRef}
-            style={{
-              right: "-3px",
-            }}
-            className="border hover:cursor-pointer rounded-full  border-gray-300 w-[27px] h-[27px] justify-center  flex tablet:hidden"
+            className={`border hover:cursor-pointer rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center flex mobile:hidden rightButton hover:bg-gray-75 transition duration-300 ${
+              isEnd ? "hidden" : "flex"
+            }`}
           >
             <Image width={12} height={12} src={"/next_icon.svg"} alt="icon" />
           </div>

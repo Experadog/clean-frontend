@@ -1,11 +1,17 @@
 "use client";
+import React, { useEffect } from "react";
 import { PaymentEnum } from "@/app/types";
 import { useMutation } from "@tanstack/react-query";
-import React, { useEffect } from "react";
 import { addPaymentApi } from "../api/api";
 import { useReservationContext } from "@/Context/ReservationContext";
+import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
+import { Locale } from "../types";
 
 export default function Payment() {
+  const t = useTranslations();
+  const params = useParams();
+  const currentLocale = params.locale as Locale
   const {
     payment,
     setPayment,
@@ -18,11 +24,15 @@ export default function Payment() {
   const PAYMENT_LIST = [
     {
       payment: PaymentEnum.in_cash,
-      name: "Наличные",
+      name_ru: "Наличные",
+      name_ky: "Накталай акча",
+      name_en: "Cash",
     },
     {
       payment: PaymentEnum.bank_card,
-      name: "Картой/Онлайн",
+      name_ru: "Картой/Онлайн",
+      name_ky: "Карта/Онлайн аркылуу",
+      name_en: "By card/Online",
     },
   ];
 
@@ -48,15 +58,14 @@ export default function Payment() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
-        <p className="text-sm font-[#1B1C1F]">Шаг 4. Способ оплаты</p>
+        <p className="text-sm font-[#1B1C1F]">{t('step4')}</p>
         <h2 className="text-2xl text-[#1B1C1F] font-semibold">
-          Выберите способ оплаты
+          {t('selectPaymentMethod')}
         </h2>
       </div>
       <div className="bg-sky-700 rounded-[16px] p-[32px]">
         <p className="font-normal text-[#767E8C] leading-[18px]">
-          Вы можете зполнить этии поля стобы специалнисты были в поном готво или
-          же можете пропустить эти вопросы
+          {t('youCanFillIn')}
         </p>
       </div>
       <div className="flex flex-row mobile:flex-col gap-6">
@@ -77,7 +86,7 @@ export default function Payment() {
                 onChange={() => onHandlerPayment(item.payment)}
                 checked={payment == item.payment}
               />
-              <p className="text-center">{item.name}</p>
+              <p className="text-center">{item[`name_${currentLocale}`] ?? item.name_ru}</p>
             </div>
           );
         })}
@@ -90,8 +99,7 @@ export default function Payment() {
             className="p-[1px] h-[18px] w-[18px]"
           />
           <p className="text-[#767E8C] text-base text-normal">
-            Оформляя заказ согласен с договором публичной оферты и с политикой
-            приватности{" "}
+            {t('byPlacingAnOrder')}{" "}
           </p>
         </div>
         <div className="flex flew-row gap-2">
@@ -101,7 +109,7 @@ export default function Payment() {
             className="p-[1px] h-[18px] w-[18px]"
           />
           <p className="text-[#767E8C] text-base text-normal">
-            Даю согласие нга обработку моих персональныз данных{" "}
+            {t('iAgreeTo')}{" "}
           </p>
         </div>
       </div>
