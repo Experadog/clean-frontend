@@ -14,7 +14,6 @@ const config: Config = {
       'mobile': {'max': '769px'},
       'min-mobile': {'max': '375px'},
       'container':'1312px',
-      'for-nav':{'min':'770px'},
     },
     extend: {
       colors: {

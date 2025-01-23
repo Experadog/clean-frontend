@@ -32,7 +32,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale}>
-      <body className={`${geistSans.variable} antialiased  bg-white`}>
+      <body className={`${geistSans.variable} antialiased bg-white`}>
         <Suspense>
           <ReactQueryProvider>
             <ReservationProvide>
