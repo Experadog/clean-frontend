@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import Icon from "../UI/icon/icon";
 import Image from "next/image";
-import { CompanyItemType } from "@/app/[locale]/company-list/types";
+import { CategoryChildren, CompanyItemType } from "@/app/[locale]/company-list/types";
 import { useRouter } from "@/i18n/routing";
 import {useTranslations} from 'next-intl';
-// import { useParams } from "next/navigation";
+import { useParams } from "next/navigation";
 
 export default function TopCompanyCard({
   id,
@@ -22,8 +22,8 @@ export default function TopCompanyCard({
   const onNavigateCompany = (slug: string) => {
     navigation.push(`/${slug}`);
   };
-  // const params = useParams();
-  // const currentLocale = params.locale
+  const params = useParams();
+  const currentLocale = params.locale
   return (
     <div
       onClick={() => onNavigateCompany(slug)}
@@ -85,14 +85,14 @@ export default function TopCompanyCard({
         </span>
       </div>
       <div className="gap-2 flex flex-wrap scroll-smooth p-3 justify-center">
-        {services.slice(0,4).map((service: string) => {
+        {services.slice(0,4).map((service: CategoryChildren) => {
           return (
             <button
-              title={service}
-              key={service}
+              title={String(service[`name_${currentLocale}` as keyof CategoryChildren] ?? service.name_ru as string)}
+              key={service.id}
               className="rounded-[100px] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-2"
             >
-              {service}
+              {service[`name_${currentLocale}` as keyof CategoryChildren] ?? service.name_ru as string}
             </button>
           );
         })}

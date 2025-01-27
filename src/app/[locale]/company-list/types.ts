@@ -16,6 +16,7 @@ export type CategoryChildren = {
   name_ky: string;
   name_en: string;
   id: number;
+  icon: string;
 }
 
 export type CategoryType = {
