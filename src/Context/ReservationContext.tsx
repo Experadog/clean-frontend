@@ -37,13 +37,13 @@ type ReservationType = {
   setLanguage: React.Dispatch<React.SetStateAction<string>>;
 
   type_of_room: number | null;
-  setTypeRoom: (value: number) => void;
+  setTypeRoom: (value: number | null) => void;
 
   regularity: string | null;
   setRegularity: (val: string) => void;
 
   date_time_of_cleaning: string | null;
-  setDate_time_of_cleaning: (val: string) => void;
+  setDate_time_of_cleaning: (val: string | null) => void;
 
   servicesData: ServiceItem[];
   setServicesData: React.Dispatch<React.SetStateAction<ServiceItem[]>>;
@@ -60,12 +60,12 @@ type ReservationType = {
   setAdditionally: (val: number[]) => void;
 
   address: number | null;
-  setAddres: (val: number) => void;
+  setAddres: (val: number | null) => void;
 
   setSelectedContact: (val: number | null) => void;
 
   payment: PaymentEnum | null;
-  setPayment: (val: PaymentEnum) => void;
+  setPayment: (val: PaymentEnum | null) => void;
 
   additionalInformation: string;
   setAdditionalInformation: (val: string) => void;

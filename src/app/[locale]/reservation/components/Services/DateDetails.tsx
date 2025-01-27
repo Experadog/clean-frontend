@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { ru } from "date-fns/locale";
 import CalendarIcon from "@/app/[locale]/icons/CalendarIcon";
 import { RegularityEnums } from "@/app/types";
-import { convertToISO } from "@/utls";
+import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 
 interface DateDetailsProps {
@@ -68,32 +68,44 @@ const DateDetails: React.FC<DateDetailsProps> = ({
 }) => {
     const t = useTranslations();
     const [open, setOpen] = useState(false);
+    const calendarRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (dateCleaning && time) {
-            const dateData = convertToISO(dateCleaning, time);
+            const dateData = `${dateCleaning}T${time}:00`; // Простой ISO-формат
             setDateTime(dateData);
         }
     }, [dateCleaning, time, setDateTime]);
 
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (
+                calendarRef.current &&
+                !calendarRef.current.contains(event.target as Node)
+            ) {
+                setOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () =>
+            document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
+
     const handleDateChange = (date: Date | null) => {
         if (date) {
-            setDateCleaning(date.toISOString().split("T")[0]);
+            const formattedDate = format(date, "yyyy-MM-dd");
+            setDateCleaning(formattedDate);
         }
-    };
-
-    const onChangeRegularity = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        setRegularity(e.target.value);
     };
 
     return (
         <div className="flex flex-row tablet:flex-col gap-6 flex-1">
             <div className="flex flex-col flex-1 w-[70%] tablet:w-full">
                 <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
-                    {t('dateAndTimeOfCleaning')}
+                    {t("dateAndTimeOfCleaning")}
                 </label>
                 <div className="flex gap-6">
-                    <div className="relative w-1/2">
+                    <div className="relative w-1/2" ref={calendarRef}>
                         <div className="flex items-center bg-white border rounded-[10px] px-[18px] h-[50px] w-full">
                             <DatePicker
                                 selected={
@@ -104,11 +116,10 @@ const DateDetails: React.FC<DateDetailsProps> = ({
                                     setOpen(false);
                                 }}
                                 dateFormat="dd MMM yyyy"
-                                placeholderText={t('date')}
+                                placeholderText={t("date")}
                                 className="flex-1 bg-transparent focus:outline-none text-[#000000] h-full"
-                                onCalendarOpen={() => setOpen(true)}
-                                onCalendarClose={() => setOpen(false)}
                                 open={open}
+                                onFocus={() => setOpen(true)} // Открытие при фокусе на инпут
                                 locale={ru}
                             />
                             <div
@@ -126,7 +137,7 @@ const DateDetails: React.FC<DateDetailsProps> = ({
                             onChange={(e) => setTime(e.target.value)}
                             className="bg-white border h-[50px] border-[#E0E5ED] rounded-[10px] px-[18px] w-full"
                         >
-                            <option value="">{t('time')}</option>
+                            <option value="">{t("time")}</option>
                             {TIMES.map((timeItem) => (
                                 <option key={timeItem} value={timeItem}>
                                     {timeItem}
@@ -138,12 +149,12 @@ const DateDetails: React.FC<DateDetailsProps> = ({
             </div>
             <div className="flex flex-col flex-1 w-full">
                 <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
-                    {t('regularity')}
+                    {t("regularity")}
                 </label>
                 <div className="flex gap-6 flex-1">
                     <select
                         value={regularity}
-                        onChange={onChangeRegularity}
+                        onChange={(e) => setRegularity(e.target.value)}
                         className="bg-white border h-[50px] flex-1 border-[#E0E5ED] rounded-[10px] px-[18px] py-[14px"
                     >
                         <option value="one_time_cleaning">
