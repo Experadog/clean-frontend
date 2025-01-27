@@ -8,9 +8,15 @@ import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { Locale } from "@/i18n/routing";
 
+type ServiceNameType = {
+  name_en: string;
+  name_ky: string;
+  name_ru: string;
+};
+
 type ServicesType = {
   cleaning_area: number;
-  service_name: string;
+  service: ServiceNameType;
   id: number;
   price: number;
   unit: string;
@@ -111,14 +117,14 @@ export default function DetailReservation({ reservation }: ReservationType) {
                     key={item.id}
                     className="text-base font-normal text-[#1B1C1F]"
                   >
-                    {item.service_name}
+                    {item.service[`name_${currentLocale}`] || item.service.name_ru}
                   </p>
-                  <p
+                  {/* <p
                     key={item.id}
                     className="text-sm font-normal text-[#767E8C]"
                   >
                     4 дня
-                  </p>
+                  </p> */}
                 </span>
                 <span className="flex flex-row justify-between">
                   <p className="text-[#1B1C1F] text-base font-bold left-5">
