@@ -20,7 +20,7 @@ type RouteListProps = {
 export default function RouteList({ routes, pathname, isCompact = false }: RouteListProps) {
   const params = useParams();
   const currentLocale = params.locele as Locale
-  console.log("routes:", routes);
+
   return (
     <nav
       style={isCompact ? { overflow: "auto", width: "100%", scrollbarWidth: "none", msOverflowStyle: "none" } : {}}
