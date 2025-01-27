@@ -16,8 +16,21 @@ export default function ReservationLayout({
 }: {
     children: React.ReactNode;
 }) {
-    const { reservationModalVisible, setReservationModal } =
-        useReservationContext();
+    const {
+        setTypeRoom,
+        setRegularity,
+        setDate_time_of_cleaning,
+        setServicesData,
+        setSelectedContact,
+        setPayment,
+        setAcceptance,
+        setAgreement,
+        setAddres,
+        setAdditionally,
+        setAdditionalInformation,
+        reservationModalVisible,
+        setReservationModal,
+    } = useReservationContext();
 
     const [isVisible, setIsVisible] = useState(false);
     const { handleNext, isRouteComplete, routes, pathname } =
@@ -30,9 +43,23 @@ export default function ReservationLayout({
     });
 
     console.log("data", data);
-    console.log("routes", routes);
 
     useEffect(() => {
+        if (data?.status === "new_appeal") {
+            // Очистка данных из контекста
+            setTypeRoom(null);
+            setRegularity("one_time_cleaning");
+            setDate_time_of_cleaning(null);
+            setServicesData([]);
+            setSelectedContact(null);
+            setPayment(null);
+            setAcceptance(false);
+            setAgreement(false);
+            setAddres(null);
+            setAdditionally([]);
+            setAdditionalInformation("");
+        }
+
         setIsVisible(data?.status === "new_appeal");
     }, [data?.status]);
 
