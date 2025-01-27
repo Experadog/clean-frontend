@@ -1,10 +1,9 @@
 import Icon from "@/components/UI/icon/icon";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { CategoryChildren, CompanyItemType } from "../../types";
 import { Locale, useRouter } from "@/i18n/routing";
 import {useTranslations} from 'next-intl';
-import { api } from "@/app/axios";
 import default_image from "../../../../../../public/default_background_company.png";
 import DefaultLogo from "../../../../../../public/logo_default.png";
 import { useParams } from "next/navigation";
@@ -15,7 +14,10 @@ export default function CompanyCard({
   logo,
   background_photo,
   slug,
+  services,
 }: CompanyItemType, ) {
+  const params = useParams();
+  const currentLocale = params.locale as Locale
   const t = useTranslations();
   const navigation = useRouter();
   const [stars] = useState([1, 2, 3, 4, 5]);
@@ -23,20 +25,6 @@ export default function CompanyCard({
     navigation.push(`/${slug}`);
     localStorage.setItem("companyId", JSON.stringify(id));
   };
-  const [serviceCard, setServiceCard] = useState([]);
-  const params = useParams();
-  const currentLocale = params.locale as Locale
-
-  useEffect(() => {
-    api
-      .get(`/companies/${id}/company-services/`)
-      .then((res) => {
-        setServiceCard(res.data.results);
-      })
-      .catch((e) => {
-        console.log(e);
-      })
-  },[id])
 
   return (
     <div
@@ -94,10 +82,10 @@ export default function CompanyCard({
         </div>
 
         <div className="gap-2 grid grid-cols-2 flex-1  scroll-smooth mb-6 mt-4">
-          {serviceCard.slice(0,4).map(({service, id}: {service: CategoryChildren; id: number}) => {
+          {services.slice(0,4).map((service: CategoryChildren) => {
             return (
               <button
-                title={(service[`name_${currentLocale}` as keyof CategoryChildren] ?? service.name_ru) as string}
+                title={String(service[`name_${currentLocale}` as keyof CategoryChildren] ?? service.name_ru as string)}
                 key={id}
                 className="rounded-[100px] text-[#000000] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-3"
               >

@@ -120,7 +120,7 @@ export default function CompanyList() {
                     certified_company={company.certified_company}
                     slug={company.slug}
                     is_favorite={company.is_favorite} 
-                    services={[]}
+                    services={company.services}
                   />
                 );
               })}
