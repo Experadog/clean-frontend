@@ -18,6 +18,7 @@ import RoomTypeSelector from "../components/Services/RoomTypeSelector";
 import CategorySelector from "../components/Services/CategorySelector";
 import ServiceSelector from "../components/Services/ServicesSelector";
 import AddButtonIcon from "@/app/icons/AddButtonIcon";
+import DeleteIcon from "../../icons/DeleteIcon";
 
 export default function Services() {
     const t = useTranslations();
@@ -147,7 +148,6 @@ export default function Services() {
         }
     }, [type_of_room]);
 
-
     const addNewService = () => {
         if (!type_of_room) {
             alert("Сначала выберите тип помещения!");
@@ -164,6 +164,11 @@ export default function Services() {
                 services: [],
             },
         ]);
+    };
+
+    // Функция для удаления услуги
+    const removeService = (index: number) => {
+        setServicesData((prev) => prev.filter((_, i) => i !== index));
     };
 
     const updateServiceCategory = async (index: number, categoryId: number) => {
@@ -183,11 +188,9 @@ export default function Services() {
     return (
         <div className="flex flex-col gap-6 w-full pb-28">
             <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
-                <p className="text-sm font-[#1B1C1F]">
-                    {t('step1')}
-                </p>
+                <p className="text-sm font-[#1B1C1F]">{t("step1")}</p>
                 <h2 className="text-2xl text-[#1B1C1F] font-semibold">
-                    {t('yourReservationDetails')}
+                    {t("yourReservationDetails")}
                 </h2>
             </div>
             <div className="bg-sky-700 rounded-[16px] p-[32px] mobile:p-4">
@@ -210,13 +213,16 @@ export default function Services() {
             </div>
 
             {servicesData.map((service, index) => (
-                <div key={index} className="bg-sky-700 rounded-[16px] p-[32px]">
+                <div
+                    key={index}
+                    className="bg-sky-700 rounded-[16px] p-[32px] relative"
+                >
                     <form className="flex flex-col gap-5">
                         {type_of_room && (
                             <div className="flex flex-row gap-6 border-b">
                                 <div className="w-full">
                                     <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
-                                        {t('selectCategory')}
+                                        {t("selectCategory")}
                                     </label>
                                     {categories?.data?.results?.length > 0 ? (
                                         <CategorySelector
@@ -231,12 +237,12 @@ export default function Services() {
                                             }
                                         />
                                     ) : (
-                                        <p>{t('loadingCategories')}</p>
+                                        <p>{t("loadingCategories")}</p>
                                     )}
                                 </div>
                             </div>
                         )}
-                        {service.services && (
+                        {service.categoryId && service.services && (
                             <ServiceSelector
                                 services={service.services}
                                 selectedServiceId={service.serviceId}
@@ -254,7 +260,7 @@ export default function Services() {
                         {service.serviceId && (
                             <div className="flex flex-col">
                                 <h4 className="text-[#1B1C1F] text-sm font-normal">
-                                    {t('youCanSelectOrSpecify')}
+                                    {t("youCanSelectOrSpecify")}
                                 </h4>
                                 <AreaSelector
                                     area={service.area}
@@ -274,6 +280,16 @@ export default function Services() {
                             </div>
                         )}
                     </form>
+                    {index > 0 && (
+                        <button
+                            type="button"
+                            onClick={() => removeService(index)}
+                            className="mt-4 bg-red-500 text-black rounded-md py-2 px-4 w-full flex items-center justify-center hover:bg-red-600 transition duration-300"
+                        >
+                            <DeleteIcon />
+                            Удалить услугу
+                        </button>
+                    )}
                 </div>
             ))}
 
@@ -283,7 +299,7 @@ export default function Services() {
                 onClick={addNewService}
             >
                 <AddButtonIcon />
-                <span>{t('addaNewService')}</span>
+                <span>{t("addaNewService")}</span>
             </button>
         </div>
     );
