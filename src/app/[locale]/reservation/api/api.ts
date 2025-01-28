@@ -35,6 +35,21 @@ export function updateReservationServiceApi(
         }
     );
 }
+
+export function deleteReservationServiceApi(
+    reservationId: string,
+    serviceId: number
+) {
+    return api.delete(
+        `/reservation/${reservationId}/reservation-services/${serviceId}/`,
+        {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("access")}`,
+            },
+        }
+    );
+}
+
 export function getContactsApi() {
     return api.get("/users/contact-persons/", {headers :{
         "Authorization": `Bearer ${localStorage.getItem('access')}`
