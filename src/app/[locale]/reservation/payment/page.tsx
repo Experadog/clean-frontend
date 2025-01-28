@@ -69,27 +69,31 @@ export default function Payment() {
         </p>
       </div>
       <div className="flex flex-row mobile:flex-col gap-6">
-        {PAYMENT_LIST.map((item, key) => {
-          return (
-            <div
-              key={key}
-              onClick={() => onHandlerPayment(item.payment)}
-              className={`border ${
-                payment === item.payment
-                  ? "border-[#0056CD] text-[#0056CD]"
-                  : "border-[#9A9A9A] text-[#000000]"
-              }  relative cursor-pointer rounded-2xl basis-1/2 py-[60px]`}
-            >
-              <input
-                className="absolute top-[15.5px] left-[15.5px]"
-                type="radio"
-                onChange={() => onHandlerPayment(item.payment)}
-                checked={payment == item.payment}
-              />
-              <p className="text-center">{item[`name_${currentLocale}`] ?? item.name_ru}</p>
-            </div>
-          );
-        })}
+      {PAYMENT_LIST.map((item, key) => {
+        const isDisabled = item.payment === PaymentEnum.bank_card;
+        return (
+          <div
+            key={key}
+            onClick={() => !isDisabled && onHandlerPayment(item.payment)}
+            className={`border ${
+              payment === item.payment
+                ? "border-[#0056CD] text-[#0056CD]"
+                : "border-[#9A9A9A] text-[#000000]"
+            }  relative cursor-pointer rounded-2xl basis-1/2 py-[60px] ${
+              isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+            }`}
+          >
+            <input
+              className="absolute top-[15.5px] left-[15.5px]"
+              type="radio"
+              onChange={() => onHandlerPayment(item.payment)}
+              checked={payment === item.payment}
+              disabled={isDisabled}
+            />
+            <p className="text-center">{item[`name_${currentLocale}`] ?? item.name_ru}</p>
+          </div>
+        );
+      })}
       </div>
       <div className="flex flex-col gap-4">
         <div className="flex flew-row gap-2">
