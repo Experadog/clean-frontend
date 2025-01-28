@@ -13,7 +13,6 @@ import OTP from "@/components/OTP";
 import { AxiosError } from "axios";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { DetailCompany, SocialNetwork } from "../types";
 import { api } from "@/app/axios";
 import { createReservationApi } from "../api/api";
 import {
