@@ -100,7 +100,6 @@ export default function Services() {
         },
     });
 
-    // Установка даты и времени уборки
     useEffect(() => {
         if (dateCleaning && time) {
             const dateData = convertToISO(dateCleaning, time);
@@ -167,10 +166,9 @@ export default function Services() {
         ]);
     };
 
-    // Функция для удаления услуги
     const removeService = async (index: number) => {
         const serviceToRemove = servicesData[index]; // Находим услугу по индексу
-    
+
         // Проверяем, есть ли у услуги `id`, чтобы определить, создана ли она
         if (serviceToRemove.id) {
             try {
@@ -178,32 +176,38 @@ export default function Services() {
                     localStorage.getItem("reservationId")!,
                     serviceToRemove.id
                 );
-                console.log(`Service with id ${serviceToRemove.id} successfully deleted.`);
+                console.log(
+                    `Service with id ${serviceToRemove.id} successfully deleted.`
+                );
             } catch (error) {
                 console.error("Error deleting the service:", error);
                 alert("Не удалось удалить услугу. Попробуйте снова.");
                 return;
             }
         }
-    
+
         // Удаляем услугу из состояния
         setServicesData((prev) => prev.filter((_, i) => i !== index));
     };
-    
 
     const updateServiceCategory = async (index: number, categoryId: number) => {
         const services = await getServices(categoryId).then(
             (res) => res.data.results
         );
-    
+
         setServicesData((prev) =>
             prev.map((item, i) =>
                 i === index
-                    ? { ...item, categoryId, serviceId: null, area: 0, services }
+                    ? {
+                          ...item,
+                          categoryId,
+                          serviceId: null,
+                          area: 0,
+                          services,
+                      }
                     : item
             )
         );
-
     };
 
     return (
@@ -265,38 +269,62 @@ export default function Services() {
                         )}
                         {service.categoryId && service.services && (
                             <ServiceSelector
-                            services={service.services}
-                            selectedServiceId={service.serviceId}
-                            onSelectService={(id) => {
-                                setServicesData((prev) =>
-                                    prev.map((item, i) =>
-                                        i === index ? { ...item, serviceId: id, area: 0 } : item
-                                    )
-                                );
-                        
-                                // Если услуга уже существует (имеет `id`), обновляем её
-                                if (service.id) {
-                                    updateReservationService.mutate({
-                                        reservationId: localStorage.getItem("reservationId")!,
-                                        serviceId: service.id, // Это правильно
-                                        data: { service: id, cleaning_area: 0 }, // Используем "service" вместо "serviceId"
-                                    });
-                                } else {
-                                    // Если услуги ещё нет, создаём новую
-                                    createReservationService.mutate({
-                                        service: id,
-                                        cleaning_area: 0, // Устанавливаем `area` в 0
-                                    });
-                                }
-                            }}
-                        />
+                                services={service.services}
+                                selectedServiceId={service.serviceId}
+                                categoryId={service.categoryId}
+                                area={service.area}
+                                setArea={(val) => {
+                                    setServicesData((prev) =>
+                                        prev.map((item, i) =>
+                                            i === index
+                                                ? { ...item, area: val ?? 0 }
+                                                : item
+                                        )
+                                    );
+                                }}
+                                onSelectService={(id) => {
+                                    setServicesData((prev) =>
+                                        prev.map((item, i) =>
+                                            i === index
+                                                ? {
+                                                      ...item,
+                                                      serviceId: id,
+                                                      area: 0,
+                                                  }
+                                                : item
+                                        )
+                                    );
+
+                                    // Если услуга уже существует (имеет `id`), обновляем её
+                                    if (service.id) {
+                                        updateReservationService.mutate({
+                                            reservationId:
+                                                localStorage.getItem(
+                                                    "reservationId"
+                                                )!,
+                                            serviceId: service.id, // Это правильно
+                                            data: {
+                                                service: id,
+                                                cleaning_area: 0,
+                                            }, // Используем "service" вместо "serviceId"
+                                        });
+                                    } else {
+                                        // Если услуги ещё нет, создаём новую
+                                        createReservationService.mutate({
+                                            service: id,
+                                            cleaning_area: 0, // Устанавливаем `area` в 0
+                                        });
+                                    }
+                                }}
+                            />
                         )}
-                        {service.serviceId && (
+                        {service.serviceId && service.categoryId === 1 && (
                             <div className="flex flex-col">
-                                <h4 className="text-[#1B1C1F] text-sm font-normal">
+                                <h4 className="text-[#1B1C1F] text-sm font-normal pb-3">
                                     {t("youCanSelectOrSpecify")}
                                 </h4>
                                 <AreaSelector
+                                    isFirstCategory={true}
                                     area={service.area}
                                     setArea={(val) =>
                                         setServicesData((prev) =>
