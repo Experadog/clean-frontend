@@ -1,34 +1,42 @@
-import React from 'react';
-import { CategoryChildren, ServiceType } from '../../types';
-import Icon from '@/components/UI/icon/icon';
-import { useParams } from "next/navigation"
-import { useTranslations } from 'next-intl';
+import React from "react";
+import { CategoryChildren, ServiceType } from "../../types";
+import Icon from "@/components/UI/icon/icon";
+import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import AreaSelector from "./AreaSelector";
 
 interface ServiceSelectorProps {
-    services: ServiceType[]; // Массив услуг
-    selectedServiceId: number | null; // Выбранная услуга
-    onSelectService: (id: number) => void; // Функция для установки выбранной услуги
+    services: ServiceType[];
+    selectedServiceId: number | null;
+    onSelectService: (id: number) => void;
+    categoryId: number | null;
+    area: number | null;
+    setArea: (val: number | null) => void;
 }
 
 const ServiceSelector: React.FC<ServiceSelectorProps> = ({
     services,
     selectedServiceId,
     onSelectService,
+    categoryId,
+    area,
+    setArea,
 }) => {
     const params = useParams();
-    const currentLocale = params.locale as string
+    const currentLocale = params.locale as string;
     const t = useTranslations();
+
     return (
         <div className="flex flex-col w-full">
             <h4 className="text-[#1B1C1F] text-sm font-normal">
-                {t('whatKindOfCleaningDoYouWant')}
+                {t("whatKindOfCleaningDoYouWant")}
             </h4>
             <div
                 style={{
-                    overflow: 'auto',
-                    width: '100%',
-                    scrollbarWidth: 'none',
-                    msOverflowStyle: 'none',
+                    overflow: "auto",
+                    width: "100%",
+                    scrollbarWidth: "none",
+                    msOverflowStyle: "none",
                 }}
                 className="flex flex-row mt-4 gap-2 snap-x"
             >
@@ -38,17 +46,28 @@ const ServiceSelector: React.FC<ServiceSelectorProps> = ({
                         onClick={() => onSelectService(service.id)}
                         className={`${
                             selectedServiceId === service.id
-                                ? 'border border-[#0162DD]'
-                                : 'bg-[#FFFFFF] border border-white'
+                                ? "border border-[#0162DD]"
+                                : "bg-[#FFFFFF] border border-white"
                         } cursor-pointer w-1/5 tablet:w-[20%] mobile:w-[121px] rounded-[7px] flex flex-col justify-center items-center px-8 py-3`}
                     >
                         <Icon icon={service.icon} width={44} height={44} />
                         <h4 className="text-[#000000] font-medium text-center py-3">
-                            {service.service[`name_${currentLocale}` as keyof CategoryChildren] ?? service.service.name_ru}
+                            {service.service[
+                                `name_${currentLocale}` as keyof CategoryChildren
+                            ] ?? service.service.name_ru}
                         </h4>
                         <p className="text-xs font-semibold text-[#000000] border-t border-[#ABABAB] py-3">
                             {service.price}/{service.unit}
                         </p>
+                        {categoryId !== 1 && (
+                            <AreaSelector
+                                area={area}
+                                setArea={setArea}
+                                isFirstCategory={
+                                    categoryId === 1
+                                }
+                            />
+                        )}
                     </div>
                 ))}
             </div>

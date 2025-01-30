@@ -21,10 +21,10 @@ export default function Address() {
         city: 0,
         address: "",
         house_number: 0,
-        number_of_apartments: 0,
-        entrance_number: 0,
-        floor: "",
-        intercom_code: "",
+        number_of_apartments: null,
+        entrance_number: null,
+        floor: null,
+        intercom_code: null,
         is_default: true,
         additional_information: "",
     });
@@ -157,6 +157,8 @@ export default function Address() {
         }));
     };
 
+    console.log("formAddressData,", formAddressData)
+
     return (
         <div className="flex flex-col gap-6 mb-[100px]">
             <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
@@ -202,10 +204,12 @@ export default function Address() {
                                             ул.{item.address}
                                         </h2>
                                         <h2 className="text-base font-normal leading-6 gap-2 flex flex-row">
-                                            <span>
+                                            {item.number_of_apartments &&(
+                                                <span>
                                                 кв: №{item.number_of_apartments}
                                                 ,
                                             </span>
+                                            )}
                                             <span>
                                                 дом: №{item.house_number}
                                             </span>
@@ -307,7 +311,6 @@ export default function Address() {
                                 type="number"
                                 onChange={handleChange}
                                 name="number_of_apartments"
-                                required
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
                                 placeholder={t("apartmentNumber")}
                             />

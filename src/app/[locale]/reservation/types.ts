@@ -53,10 +53,10 @@ export type AddressData = {
   city: number,
   address: string,
   house_number: number,
-  number_of_apartments: number,
-  entrance_number: number,
-  floor: string,
-  intercom_code: string,
+  number_of_apartments: number | null,
+  entrance_number: number | null,
+  floor: number | null,
+  intercom_code: string | null,
   is_default: boolean,
   additional_information: string
 }
