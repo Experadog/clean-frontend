@@ -16,7 +16,7 @@ export default function Employers({ companyId }: { companyId: number }) {
   });
   return (
     <div className="wrapper mx-auto">
-      <div className="border rounded-2xl p-6 mb-7" id="employes">
+      <div className="border rounded-2xl p-6 mb-7" id="employers">
         <div className="flex justify-between items-center">
           <h2 className="text-2xl mobile:text-xl font-semibold leading-[32px] text-[#1C1C1C]">
             {t('topEmployeesOfTheMonth')}

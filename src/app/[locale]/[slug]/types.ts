@@ -25,6 +25,8 @@ export type ServiceItemType = {
     }
     id: number
     price: number
+    icon: string
+    unit: string
 }
 
 export type GalleryItemType = {

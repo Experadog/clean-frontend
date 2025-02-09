@@ -15,7 +15,7 @@ export default function Faqs({ companyId }: { companyId: number }) {
 
   return (
     <div className="wrapper mx-auto">
-      <div className="border rounded-2xl p-6" id="service">
+      <div className="border rounded-2xl p-6" id="questions">
         <div className="flex justify-between items-center">
           <h2 className="text-2xl text-[#101828] mobile:text-xl font-semibold leading-[44px]">
             {t('frequentlyAskedQuestions')}

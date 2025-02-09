@@ -16,11 +16,11 @@ export default function Tools({ tools }: { tools: [] | undefined }) {
             {t('seeAll')}
           </button>
         </div>
-        <div className=" flex flex-wrap flex-row mt-5 mb-5 gap-5">
+        <div className="flex flex-wrap flex-row mt-5 mb-5 gap-5">
           {tools?.map((item) => {
             return (
               <button
-                className="bg-gray-600 mr-4 rounded-[100px] px-4 py-3 text-base text-black-100"
+                className="bg-gray-600 mr-4 rounded-[100px] px-4 py-3 text-base text-black-100 hover:scale-110 transition duration-300"
                 key={item}
               >
                 {item}
