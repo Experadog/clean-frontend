@@ -12,7 +12,7 @@ export default function Modal({
 }: ModalType) {
   if (!isVisible) return null;
   return (
-    <div className="w-full h-full fixed top-0 backdrop-brightness-75 backdrop-blur-md flex justify-center items-center z-10">
+    <div className="w-full h-full fixed top-0 backdrop-brightness-75 backdrop-blur-md flex justify-center items-center z-20">
       <div className="relative  tablet:max-w-full bg-white rounded-[24px] flex flex-col justify-center   tablet:w-full tablet:h-full tablet:rounded-none items-center shadow px-8 py-6">
         <button
           className="absolute right-5 top-5"

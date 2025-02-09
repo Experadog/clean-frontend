@@ -1,13 +1,14 @@
 import Icon from "@/components/UI/icon/icon";
 import Image from "next/image";
-import React from "react";
+import React, { useState } from "react";
 import { nav } from "./utils";
 import { Link } from "@/i18n/routing";
 import { User } from "../../layout";
 
 export default function Sidebar({ user }: { user: User }) {
+  const [activeTab, setActiveTab] = useState<number>(0);
   return (
-    <div className="flex p-7 bg-white h-screen rounded-xl flex-col">
+    <div className="flex p-7 bg-white h-screen rounded-xl flex-col shadow-md">
       <div className="flex flex-row justify-between">
         <Image
           src={"/Avatar.png"}
@@ -28,8 +29,13 @@ export default function Sidebar({ user }: { user: User }) {
           {nav.map((link, key) => {
             return (
               <Link
-                href={`/account/${link.link}`}
-                className="flex text-sm py-2 px-5 gap-2 items-center text-silver-100 font-medium bg-white rounded-[100px] my-2 hover:bg-sky-400 hover:text-sky-500"
+                onClick={() => setActiveTab(key)}
+                href={`/account${link.link}`}
+                className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 ${
+                  activeTab === key
+                    ? "bg-sky-400 text-sky-500"
+                    : "bg-white text-silver-100 hover:bg-sky-400 hover:text-sky-500"
+                }`}
                 key={key}
               >
                 <Icon icon={link.icon} width={24} height={24} />

@@ -1,5 +1,5 @@
-import React from "react";
+import Orders from "./Orders";
 
 export default function MyOrders() {
-  return <div>My orders</div>;
+  return <Orders />;
 }

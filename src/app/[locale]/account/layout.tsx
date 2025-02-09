@@ -18,9 +18,9 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
   });
 
   return (
-    <div className="bg-[#F5F5F5]">
+    <div className="bg-[#F5F5F5] pb-4">
       <div className="container">
-        <div className="flex flex-row justify-between gap-4 pt-7">
+        <div className="flex flex-row justify-between gap-6 pt-6">
           <div className="w-3/12">
             <Sidebar user={data as User} />
           </div>
