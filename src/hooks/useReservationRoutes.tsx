@@ -26,7 +26,7 @@ export function useReservationRoutes() {
                 name_ky: "Кызматтар",
                 name_en: "Services",
             },
-            state: "services",
+            state: "service",
             status: false,
         },
         {
@@ -89,7 +89,7 @@ export function useReservationRoutes() {
 
     const isRouteComplete = useMemo(() => {
         switch (pathname) {
-            case "/reservation/services":
+            case "/reservation/service":
                 return (
                     type_of_room &&
                     regularity &&
