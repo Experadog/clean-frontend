@@ -12,31 +12,7 @@ import { api } from "../axios";
 import { CategoryItemType } from "../types";
 import { cacheIcons } from "@/utls/cacheIcons";
 
-// const profiles = ["hiko", "john", "test"];
-
 export default async function Page() {
-  //   const handleRedirect = (username: string) => {
-  //     const subdomain =
-  //       process.env.NODE_ENV === "development"
-  //         ? `${username}.localhost:3000` // Localhost subdomains
-  //         : `${username}.front.clean.kg`;
-
-  //     window.location.href = `http://${subdomain}`;
-  //   };
-
-  //   return (
-  //     <div>
-  //       <h1>Profiles List</h1>
-  //       <ul>
-  //         {profiles.map((username) => (
-  //           <li key={username}>
-  //             <button onClick={() => handleRedirect(username)}>{username}</button>
-  //           </li>
-  //         ))}
-  //       </ul>
-  //     </div>
-  //   );
-
   const categoriesData = await api.get<{ results: CategoryItemType[] }>(
     "/directories/categories/"
   );
