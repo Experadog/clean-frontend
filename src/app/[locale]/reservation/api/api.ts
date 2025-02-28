@@ -113,3 +113,24 @@ export function addAdditionally(data: StateAdditionallyData) {
     }})
 }
 
+export function updateReservationStep(data: { state: string }) {
+    const reservationId = localStorage.getItem("reservationId");
+    console.log("Reservation ID:", reservationId);
+    console.log("Отправляем запрос на:", `/reservation/${reservationId}/state-changes/`);
+    console.log("Payload:", data);
+
+    if (!reservationId) {
+        console.error("Ошибка: Reservation ID отсутствует в localStorage");
+        return Promise.reject(new Error("Reservation ID is missing"));
+    }
+
+    return api.patch(`/reservation/${reservationId}/state-changes/`, data, {
+        headers: {
+            "Authorization": `Bearer ${localStorage.getItem('access')}`
+        }
+    }).catch(error => {
+        console.error("Ошибка при отправке запроса:", error.response?.data || error.message);
+        throw error;
+    });
+}
+
