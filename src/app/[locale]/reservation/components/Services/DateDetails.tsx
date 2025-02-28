@@ -78,6 +78,14 @@ const DateDetails: React.FC<DateDetailsProps> = ({
     }, [dateCleaning, time, setDateTime]);
 
     useEffect(() => {
+        if (dateCleaning) {
+            const [datePart, timePart] = dateCleaning.split("T");
+            setDateCleaning(datePart); // Устанавливаем дату
+            setTime(timePart?.substring(0, 5)); // Берем только часы и минуты
+        }
+    }, [dateCleaning, setDateCleaning, setTime]);
+
+    useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (
                 calendarRef.current &&
