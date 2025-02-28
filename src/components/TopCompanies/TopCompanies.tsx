@@ -3,7 +3,7 @@ import React from "react";
 import Icon from "../UI/icon/icon";
 import TopCompanyCard from "./TopCompanyCard";
 import { CompanyItemType } from "@/app/[locale]/company-list/types";
-import {useTranslations} from 'next-intl';
+import { useTranslations } from "next-intl";
 
 type topCompanies = {
   topCompanies: [];
@@ -14,7 +14,7 @@ export default function TopCompanies({ topCompanies }: topCompanies) {
     <div className="container tablet:px-[1rem] mobile:[1rem]">
       <div className="item-center flex justify-center mt-[124px] mobile:mt-12">
         <h2 className="text-[32px] font-medium text-black-100 text-center mobile:text-2xl">
-          {t('mainPageTitle1')}
+          {t("mainPageTitle1")}
         </h2>
       </div>
       <div className="mt-8 flex flex-wrap gap-4 mobile:hidden">
@@ -30,7 +30,7 @@ export default function TopCompanies({ topCompanies }: topCompanies) {
                 services={company.services}
                 slug={company.slug}
                 certified_company={company.certified_company}
-                is_favorite={company.is_favorite} 
+                is_favorite={company.is_favorite}
               />
             );
           })
@@ -49,7 +49,7 @@ export default function TopCompanies({ topCompanies }: topCompanies) {
                 background_photo={company.background_photo}
                 certified_company={company.certified_company}
                 slug={company.slug}
-                is_favorite={company.is_favorite} 
+                is_favorite={company.is_favorite}
               />
             );
           })
@@ -57,7 +57,7 @@ export default function TopCompanies({ topCompanies }: topCompanies) {
       </div>
       <div className="flex justify-center">
         <button className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300">
-          <p className="text-lg  leading-6">{t('seeAll')}</p>
+          <p className="text-lg  leading-6">{t("seeAll")}</p>
           <Icon icon={"/arrow_right.svg"} width={24} height={24}></Icon>
         </button>
       </div>

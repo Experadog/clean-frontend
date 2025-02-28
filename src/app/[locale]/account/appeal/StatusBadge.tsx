@@ -5,18 +5,28 @@ type StatusBadgeProps = {
 };
 
 const statusClasses: Record<string, string> = {
-  "Обращение принято": "bg-[#E9F3FF] text-[#0162DD] border-[#0162DD] border",
-  "В обработке": "bg-[#FFF9E7] text-[#D6A60B] border-[#D6A60B] border",
-  "Передано в заказ": "bg-[#C9FFE5] text-[#00974F] border-[#00974F] border",
-  "Отказан": "bg-[#FFF3F2] text-[#D91A1A] border-[#D91A1A] border",
+  "new_appeal": "bg-[#E9F3FF] text-[#0162DD] border-[#0162DD] border",
+  "in_processing": "bg-[#FFF9E7] text-[#D6A60B] border-[#D6A60B] border",
+  "transferred_to_order": "bg-[#C9FFE5] text-[#00974F] border-[#00974F] border",
+  "closed_unsuccessfully": "bg-[#FFF3F2] text-[#D91A1A] border-[#D91A1A] border",
+  "draft": "bg-[#E9D8FF] text-[#9649F4] border-[#9649F4] border",
+};
+
+const statusTranslations: Record<string, string> = {
+  "new_appeal": "Новое обр.",
+  "in_processing": "В обработке",
+  "transferred_to_order": "Передано в заказ",
+  "closed_unsuccessfully": "Отказан",
+  "draft": "Черновики",
 };
 
 export default function StatusBadge({ status }: StatusBadgeProps) {
   const statusClass = statusClasses[status] || "bg-gray-100 text-black-100";
+  const statusText = statusTranslations[status] || "Cтатус";
 
   return (
-    <span className={`rounded-[30px] px-[12px] py-[6px] text-sm ${statusClass}`}>
-      {status}
+    <span className={`rounded-[30px] px-[12px] py-[6px] text-[12px] ${statusClass}`}>
+      {statusText}
     </span>
   );
 }

@@ -1,104 +1,37 @@
-'use client'
+"use client";
 import React, { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getAppeals } from "../api/api";
 import Tabs from "./Tabs";
 import Table from "./Table";
 
-const tabs = ["Все", "В работе", "Завершенные", "Отказано"];
-const statusTabs = ["В работе", "Завершен", "Отменен"];
-
-type AppealData = {
-  date: string;
-  service: string;
-  company: string;
-  status: string;
-  price: string;
-};
-
-const mockData: AppealData[] = [
-  {
-    date: "12.04.2024",
-    service: "Название услуги",
-    company: "Название компании",
-    status: "В работе",
-    price: "3200",
-  },
-  {
-    date: "12.04.2024",
-    service: "Название услуги",
-    company: "Название компании",
-    status: "Отменен",
-    price: "3200",
-  },
-  {
-    date: "12.04.2024",
-    service: "Название услуги",
-    company: "Название компании",
-    status: "Завершен",
-    price: "3200",
-  },
-  {
-    date: "12.04.2024",
-    service: "Название услуги",
-    company: "Название компании",
-    status: "Отменен",
-    price: "3200",
-  },
-  {
-    date: "12.04.2024",
-    service: "Название услуги",
-    company: "Название компании",
-    status: "В работе",
-    price: "3200",
-  },
-  {
-    date: "12.04.2024",
-    service: "Название услуги",
-    company: "Название компании",
-    status: "Отменен",
-    price: "3200",
-  },
-  {
-    date: "12.04.2024",
-    service: "Название услуги",
-    company: "Название компании",
-    status: "Завершен",
-    price: "3200",
-  },
-  {
-    date: "12.04.2024",
-    service: "Название услуги",
-    company: "Название компании",
-    status: "В работе",
-    price: "3200",
-  },
-  {
-    date: "12.04.2024",
-    service: "Название услуги",
-    company: "Название компании",
-    status: "Завершен",
-    price: "3200",
-  },
-  {
-    date: "12.04.2024",
-    service: "Название услуги",
-    company: "Название компании",
-    status: "В работе",
-    price: "3200",
-  },
+const tabs = ["Все", "В работе", "Завершенные", "Отказано", "Черновики"];
+const statusTabs = [
+  "new_appeal",
+  "transferred_to_order",
+  "closed_unsuccessfully",
+  "draft"
 ];
 
 export default function Orders() {
+  const { data } = useQuery({
+    queryKey: ["reservation"],
+    queryFn: () => getAppeals(),
+    select: (data) => data.data,
+  });
+
   const [activeTab, setActiveTab] = useState<number>(0);
   const filterStatus = statusTabs[activeTab - 1];
+
   const filteredData =
-  activeTab === 0
-    ? mockData
-    : mockData.filter((order) => order.status === filterStatus);
+    activeTab === 0 ? data?.results : data?.results.filter(
+          (order: { status: string }) => order.status === filterStatus
+        );
 
   return (
-    <div className="max-w-[1080px] h-screen">
+    <div className="max-w-[1080px] pt-6 h-full">
       <Tabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
-      <Table data={filteredData} />
+      <Table data={filteredData} activeTab={activeTab}  />
     </div>
   );
 }

@@ -5,9 +5,10 @@ import { useQuery } from "@tanstack/react-query";
 import { getUserApi } from "./api/api";
 
 export type User = {
-  id: number;
   first_name: string;
+  last_name: string;
   avatar: string;
+  phone: string;
 };
 
 const AccountLayout = ({ children }: { children: React.ReactNode }) => {
@@ -18,13 +19,13 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
   });
 
   return (
-    <div className="bg-[#F5F5F5] pb-4">
+    <div className="bg-[#F5F5F5]">
       <div className="container">
-        <div className="flex flex-row justify-between gap-6 pt-6">
-          <div className="w-3/12">
+        <div className="flex flex-row justify-between gap-6">
+          <div className="w-3/12 mobile:w-full">
             <Sidebar user={data as User} />
           </div>
-          <div className="w-9/12 borders">{children}</div>
+          <div className="w-9/12 borders mobile:hidden">{children}</div>
         </div>
       </div>
     </div>
