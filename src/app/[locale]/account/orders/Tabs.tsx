@@ -8,7 +8,7 @@ type TabsProps = {
 
 export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
   return (
-    <div className="flex justify-between py-3 px-[16px] bg-white mb-[24px] rounded-xl overflow-x-auto w-full gap-14">
+    <div className="flex justify-between py-3 px-[16px] bg-white mb-[24px] gap-5 rounded-xl overflow-x-auto w-full">
       <ul className="flex justify-between items-center gap-10">
         {tabs.map((tab, index) => (
           <li key={index} className="group">

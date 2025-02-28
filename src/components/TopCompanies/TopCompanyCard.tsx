@@ -1,9 +1,12 @@
 import React, { useState } from "react";
 import Icon from "../UI/icon/icon";
 import Image from "next/image";
-import { CategoryChildren, CompanyItemType } from "@/app/[locale]/company-list/types";
+import {
+  CategoryChildren,
+  CompanyItemType,
+} from "@/app/[locale]/company-list/types";
 import { useRouter } from "@/i18n/routing";
-import {useTranslations} from 'next-intl';
+import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 
 export default function TopCompanyCard({
@@ -16,6 +19,15 @@ export default function TopCompanyCard({
   certified_company,
   is_favorite,
 }: CompanyItemType) {
+  // const handleRedirect = (companyName: string) => {
+  //   const subdomain =
+  //     process.env.NODE_ENV === "development"
+  //       ? `${companyName}.localhost:3000` // Localhost subdomains
+  //       : `${companyName}.front.clean.kg`;
+
+  //   window.location.href = `http://${subdomain}`;
+  // };
+
   const [stars] = useState([1, 2, 3, 4, 5]);
   const t = useTranslations();
   const navigation = useRouter();
@@ -23,7 +35,8 @@ export default function TopCompanyCard({
     navigation.push(`/${slug}`);
   };
   const params = useParams();
-  const currentLocale = params.locale
+  const currentLocale = params.locale;
+
   return (
     <div
       onClick={() => onNavigateCompany(slug)}
@@ -67,7 +80,7 @@ export default function TopCompanyCard({
       <div className="flex flex-col items-center justify-center mt-12">
         <h2 className="text-base px-3 text-center font-medium">{name}</h2>
         <p className="text-xs text-gray-500 font-normal">
-          {t('completedOrders')}:
+          {t("completedOrders")}:
           <span className="text-base text-black-100 px-3">0</span>
         </p>
         <span className="text-base opacity-55 flex flex-row font-normal">
@@ -81,18 +94,22 @@ export default function TopCompanyCard({
               />
             );
           })}
-          0 {t('reviews')}
+          0 {t("reviews")}
         </span>
       </div>
       <div className="gap-2 flex flex-wrap scroll-smooth p-3 justify-center">
-        {services.slice(0,4).map((service: CategoryChildren) => {
+        {services.slice(0, 4).map((service: CategoryChildren) => {
           return (
             <button
-              title={String(service[`name_${currentLocale}` as keyof CategoryChildren] ?? service.name_ru as string)}
+              title={String(
+                service[`name_${currentLocale}` as keyof CategoryChildren] ??
+                  (service.name_ru as string)
+              )}
               key={service.id}
               className="rounded-[100px] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-2"
             >
-              {service[`name_${currentLocale}` as keyof CategoryChildren] ?? service.name_ru as string}
+              {service[`name_${currentLocale}` as keyof CategoryChildren] ??
+                (service.name_ru as string)}
             </button>
           );
         })}

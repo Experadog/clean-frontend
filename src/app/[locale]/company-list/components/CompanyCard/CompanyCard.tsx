@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { CategoryChildren, CompanyItemType } from "../../types";
 import { Locale, useRouter } from "@/i18n/routing";
-import {useTranslations} from 'next-intl';
+import { useTranslations } from "next-intl";
 import default_image from "../../../../../../public/default_background_company.png";
 import DefaultLogo from "../../../../../../public/logo_default.png";
 import { useParams } from "next/navigation";
@@ -15,16 +15,26 @@ export default function CompanyCard({
   background_photo,
   slug,
   services,
-}: CompanyItemType, ) {
+}: CompanyItemType) {
   const params = useParams();
-  const currentLocale = params.locale as Locale
+  const currentLocale = params.locale as Locale;
   const t = useTranslations();
   const navigation = useRouter();
   const [stars] = useState([1, 2, 3, 4, 5]);
+
   const onNavigate = (slug: string, id: number) => {
     navigation.push(`/${slug}`);
     localStorage.setItem("companyId", JSON.stringify(id));
   };
+
+  // const handleRedirect = (companyName: string) => {
+  //   const subdomain =
+  //     process.env.NODE_ENV === "development"
+  //       ? `${companyName}.localhost:3000` // Localhost subdomains
+  //       : `${companyName}.front.clean.kg`;
+
+  //   window.location.href = `http://${subdomain}`;
+  // };
 
   return (
     <div
@@ -63,7 +73,7 @@ export default function CompanyCard({
             </h2>
           </span>
           <p className="text-xs text-gray-500 font-normal">
-            {t('completedOrders')}:
+            {t("completedOrders")}:
             <span className="text-base text-black-100 px-2">22</span>
           </p>
           <span className="text-base opacity-55 flex flex-row font-normal text-[#3B3F5C]">
@@ -77,25 +87,29 @@ export default function CompanyCard({
                 />
               );
             })}
-            0 {t('reviews')}
+            0 {t("reviews")}
           </span>
         </div>
 
         <div className="gap-2 grid grid-cols-2 flex-1  scroll-smooth mb-6 mt-4">
-          {services.slice(0,4).map((service: CategoryChildren) => {
+          {services.slice(0, 4).map((service: CategoryChildren) => {
             return (
               <button
-                title={String(service[`name_${currentLocale}` as keyof CategoryChildren] ?? service.name_ru as string)}
+                title={String(
+                  service[`name_${currentLocale}` as keyof CategoryChildren] ??
+                    (service.name_ru as string)
+                )}
                 key={id}
                 className="rounded-[100px] text-[#000000] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-3"
               >
-                {service[`name_${currentLocale}` as keyof CategoryChildren] ?? service.name_ru}
+                {service[`name_${currentLocale}` as keyof CategoryChildren] ??
+                  service.name_ru}
               </button>
             );
           })}
         </div>
         <button className="rounded-[188px] py-3  border border-[#00000014] text-base font-medium bg-sky-600 text-blue-200 group-hover:bg-blue-200 group-hover:text-sky-600 transition duration-300">
-          {t('orderCleaning')}
+          {t("orderCleaning")}
         </button>
       </div>
     </div>

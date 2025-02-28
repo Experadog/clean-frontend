@@ -15,12 +15,8 @@ import { useReservationContext } from "@/Context/ReservationContext";
 import HeaderRoutes from "@/app/[locale]/reservation/components/Header/HeaderRoutes";
 
 export default function Header() {
-  const {
-    resolvedLocale,
-    languageMap,
-    language,
-    setLanguage
-  } = useReservationContext();
+  const { resolvedLocale, languageMap, language, setLanguage } =
+    useReservationContext();
 
   const router = useRouter();
   const pathname = usePathname();
@@ -35,31 +31,28 @@ export default function Header() {
   const cityRef = useRef<HTMLLIElement | null>(null);
 
   const handleClickOutside = useCallback((e: MouseEvent) => {
-    if (languageRef.current && e.target instanceof Node && !languageRef.current.contains(e.target) ) {
+    if (
+      languageRef.current &&
+      e.target instanceof Node &&
+      !languageRef.current.contains(e.target)
+    ) {
       setLanguageOpen(false);
     }
-    if (cityRef.current && e.target instanceof Node && !cityRef.current.contains(e.target)) {
+    if (
+      cityRef.current &&
+      e.target instanceof Node &&
+      !cityRef.current.contains(e.target)
+    ) {
       setCityIsOpen(false);
     }
   }, []);
 
-  useEffect(() => {
-    setLanguage(languageMap[resolvedLocale] || "Рус");
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [handleClickOutside, languageMap, resolvedLocale, setLanguage]);
-
   const changeLanguage = (locale: string) => {
-    const languageLabel = languageMap[locale] || 'Рус';
+    const languageLabel = languageMap[locale] || "Рус";
     setLanguage(languageLabel);
     setLanguageOpen(false);
-  
-    router.replace(
-      { pathname },
-      { locale: locale as Locale }
-    );
+
+    router.replace({ pathname }, { locale: locale as Locale });
   };
 
   const user = useQuery({
@@ -72,6 +65,14 @@ export default function Header() {
     setLoginModal(false);
     setRegistrationModal(true);
   };
+
+  useEffect(() => {
+    setLanguage(languageMap[resolvedLocale] || "Рус");
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [handleClickOutside, languageMap, resolvedLocale, setLanguage]);
 
   return (
     <>
@@ -100,8 +101,10 @@ export default function Header() {
                     {languageIsOpen ? (
                       <ul className="flex flex-col bg-white absolute rounded-[10px] top-11 w-full">
                         <li
-                          onClick={() => changeLanguage('ru')}
-                          className={`${language === 'Рус' ? 'bg-[#F3F3F3]' : 'bg-[#FFF]'} flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
+                          onClick={() => changeLanguage("ru")}
+                          className={`${
+                            language === "Рус" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
+                          } flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
                         >
                           <div className="flex justify-between px-3 py-3 gap-[6px]">
                             <Icon
@@ -114,8 +117,10 @@ export default function Header() {
                         </li>
 
                         <li
-                          onClick={() => changeLanguage('en')}
-                          className={`${language === 'Eng' ? 'bg-[#F3F3F3]' : 'bg-[#FFF]'} flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
+                          onClick={() => changeLanguage("en")}
+                          className={`${
+                            language === "Eng" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
+                          } flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
                         >
                           <div className="flex justify-between px-3 py-3 gap-[6px]">
                             <Icon
@@ -128,8 +133,10 @@ export default function Header() {
                         </li>
 
                         <li
-                          onClick={() => changeLanguage('ky')}
-                          className={`${language === 'Кыр' ? 'bg-[#F3F3F3]' : 'bg-[#FFF]'} flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
+                          onClick={() => changeLanguage("ky")}
+                          className={`${
+                            language === "Кыр" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
+                          } flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
                         >
                           <div className="flex justify-between px-3 py-3 gap-[6px]">
                             <Icon
@@ -140,11 +147,13 @@ export default function Header() {
                             <p className="text-[#6B6B6B] text-sm">Кыргызский</p>
                           </div>
                         </li>
-                        
                       </ul>
                     ) : null}
                   </li>
-                  <li ref={cityRef} className="flex align-center relative px-2 flex-1 basis-6">
+                  <li
+                    ref={cityRef}
+                    className="flex align-center relative px-2 flex-1 basis-6"
+                  >
                     <button
                       onClick={() => {
                         setCityIsOpen(!cityIsOpen);
@@ -197,7 +206,12 @@ export default function Header() {
                           href={`/account/appeal`}
                           className="bg-black-100  w-[32px] h-[32px] rounded-[100px] justify-center items-center flex overflow-hidden"
                         >
-                          <p className="text-white text-center">A</p>
+                          <Image
+                            width={24}
+                            height={24}
+                            src={user?.data.avatar ?? `/Avatar.png`}
+                            alt={"menu_icon"}
+                          />
                         </Link>
                       </div>
                     ) : (
@@ -224,7 +238,7 @@ export default function Header() {
                 </ul>
               </nav>
             ) : (
-              <HeaderRoutes/>
+              <HeaderRoutes />
             )}
           </div>
         </div>
