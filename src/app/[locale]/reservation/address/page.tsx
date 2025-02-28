@@ -20,7 +20,7 @@ export default function Address() {
     const [formAddressData, setAddressData] = useState<AddressData>({
         city: 0,
         address: "",
-        house_number: 0,
+        house_number: "",
         number_of_apartments: null,
         entrance_number: null,
         floor: null,
@@ -44,7 +44,7 @@ export default function Address() {
     const validateAddressData = (data: AddressData) => {
         if (!data.city || data.city < 0) return false;
         if (!data.address || data.address.trim() === "") return false;
-        if (!data.house_number || data.house_number <= 0) return false;
+        if (!data.house_number || data.house_number.trim() === "") return false;
         return true;
     };
 
@@ -150,17 +150,14 @@ export default function Address() {
 
         setAddressData((prev) => ({
             ...prev,
-            [name]:
-                name === "city" || name === "house_number"
-                    ? Number(value)
-                    : value,
+            [name]: name === "city" ? Number(value) : value,
         }));
     };
 
-    console.log("formAddressData,", formAddressData)
+    console.log("formAddressData,", formAddressData);
 
     return (
-        <div className="flex flex-col gap-6 mb-[100px]">
+        <div className="flex flex-col gap-6 mb-[100px] w-full max-w-full overflow-hidden">
             <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
                 <p className="text-sm font-[#1B1C1F]">{t("step3")}</p>
                 <h2 className="text-2xl text-[#1B1C1F] font-semibold">
@@ -177,7 +174,7 @@ export default function Address() {
                             {t("canYouProvideAdditional")}
                         </p>
                     </div>
-                    <div className="grid grid-cols-2 mobile:grid-cols-1 gap-6 mt-6 py-8">
+                    <div className="grid sm:grid-cols-2 xs:grid-cols-1 mobile:grid-cols-1 gap-6 mt-6 py-8">
                         {addresses?.data?.results.map(
                             (item: AddresItemType) => (
                                 <div
@@ -204,11 +201,11 @@ export default function Address() {
                                             ул.{item.address}
                                         </h2>
                                         <h2 className="text-base font-normal leading-6 gap-2 flex flex-row">
-                                            {item.number_of_apartments &&(
+                                            {item.number_of_apartments && (
                                                 <span>
-                                                кв: №{item.number_of_apartments}
-                                                ,
-                                            </span>
+                                                    кв: №
+                                                    {item.number_of_apartments},
+                                                </span>
                                             )}
                                             <span>
                                                 дом: №{item.house_number}
@@ -296,7 +293,7 @@ export default function Address() {
                                 {t("houseNumber")}{" "}
                             </label>
                             <input
-                                type="number"
+                                type="text"
                                 name="house_number"
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
@@ -309,6 +306,7 @@ export default function Address() {
                             </label>
                             <input
                                 type="number"
+                                min="0"
                                 onChange={handleChange}
                                 name="number_of_apartments"
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
@@ -323,6 +321,7 @@ export default function Address() {
                             </label>
                             <input
                                 type="number"
+                                min="0"
                                 name="entrance_number"
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
@@ -336,6 +335,7 @@ export default function Address() {
                             <input
                                 name="floor"
                                 type="number"
+                                min="0"
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
                                 placeholder={t("floor")}
@@ -347,6 +347,7 @@ export default function Address() {
                             </label>
                             <input
                                 type="number"
+                                min="0"
                                 name={"intercom_code"}
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
