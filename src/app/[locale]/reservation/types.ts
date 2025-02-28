@@ -52,7 +52,7 @@ export type ReservationServiceData ={
 export type AddressData = {
   city: number,
   address: string,
-  house_number: number,
+  house_number: string,
   number_of_apartments: number | null,
   entrance_number: number | null,
   floor: number | null,
