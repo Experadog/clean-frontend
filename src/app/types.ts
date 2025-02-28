@@ -30,8 +30,8 @@ export type CategoryItemType = {
   }
 
   export enum StatusEnum {
-    drawt = 'drawt',
-    new_appreal = 'new_appeal',
+    draft = 'draft',
+    new_appeal = 'new_appeal',
     in_processing = 'in_processing',
     transferred_to_order = 'transferred_to_order',
     closed_unsuccessfully = 'closed_unsuccessfully'
