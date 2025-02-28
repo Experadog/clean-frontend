@@ -1,7 +1,7 @@
 import { api } from "@/app/axios";
 
 export function getUserApi() {
-    return api
+  return api
     .get(`/users/me/`, {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("access")}`,
@@ -30,9 +30,5 @@ export function deleteAddress(id: number) {
 }
 
 export function getAppeals() {
-  return api.get("/reservation/", {
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("access")}`,
-    },
-  })
+  return api.get("/reservation/")
 }
