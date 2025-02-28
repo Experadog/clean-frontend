@@ -1,5 +1,7 @@
+import Decrement from "@/app/[locale]/icons/Decrement";
+import Increment from "@/app/[locale]/icons/Increment";
 import { debounce } from "lodash";
-import React from "react";
+import React, { useEffect, useState, useCallback } from "react";
 
 interface AreaSelectorProps {
     area: number | null;
@@ -9,13 +11,17 @@ interface AreaSelectorProps {
 
 const AREAS = [40, 50, 60, 70, 80, 90, 100, 110, 120];
 
-const AreaSelector: React.FC<AreaSelectorProps> = ({ area, setArea, isFirstCategory }) => {
-    const [inputValue, setInputValue] = React.useState<string>(
+const AreaSelector: React.FC<AreaSelectorProps> = ({
+    area,
+    setArea,
+    isFirstCategory,
+}) => {
+    const [inputValue, setInputValue] = useState(
         area !== null ? area.toString() : ""
     );
 
-    const debouncedSetArea = React.useCallback(
-        debounce((value: number) => {
+    const debouncedSetArea = useCallback(
+        debounce((value: number | null) => {
             setArea(value);
         }, 500),
         [setArea]
@@ -23,26 +29,51 @@ const AreaSelector: React.FC<AreaSelectorProps> = ({ area, setArea, isFirstCateg
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
-        setInputValue(value);
 
-        const numericValue = value === "" ? 0 : Number(value);
-        debouncedSetArea(numericValue);
+        if (/^\d*$/.test(value)) {
+            setInputValue(value);
+            const numericValue = value === "" ? null : parseInt(value, 10);
+            debouncedSetArea(numericValue);
+        }
     };
 
-    const handleAreaClick = (item: number) => {
-        setInputValue(item.toString()); // Обновляем отображаемое значение
-        setArea(item); // Мгновенно обновляем состояние
+    const increment = () => {
+        setInputValue((prev) => {
+            const newValue = (parseInt(prev, 10) || 0) + 1;
+            debouncedSetArea(newValue);
+            return newValue.toString();
+        });
     };
 
+    const decrement = () => {
+        setInputValue((prev) => {
+            const newValue = Math.max((parseInt(prev, 10) || 0) - 1, 0);
+            debouncedSetArea(newValue);
+            return newValue.toString();
+        });
+    };
+
+    useEffect(() => {
+        // Изменяем inputValue, только если area изменилось и оно не равно текущему значению inputValue
+        if (area !== null && area.toString() !== inputValue) {
+            // Убедимся, что новое значение area не является 0
+            if (area > 0) {
+                setInputValue(area.toString());
+            }
+        }
+    }, [area, inputValue]);
 
     return (
-        <div className="flex flex-row tablet:flex-wrap mobile:flex-wrap gap-2">
+        <div className="flex flex-row tablet:flex-wrap mobile:flex-wrap gap-2 items-center">
             {isFirstCategory && (
                 <>
                     {AREAS.map((item) => (
                         <div
                             key={item}
-                            onClick={() => handleAreaClick(item)}
+                            onClick={() => {
+                                setInputValue(item.toString());
+                                debouncedSetArea(item);
+                            }}
                             className={`flex w-[8%] tablet:w-[15%] mobile:w-[30%] h-[50px] justify-center text-[#767E8C] cursor-pointer py-[14px] px-4 ${
                                 item === area
                                     ? "bg-[#E9F4FE] border border-[#0162DD]"
@@ -54,14 +85,27 @@ const AreaSelector: React.FC<AreaSelectorProps> = ({ area, setArea, isFirstCateg
                     ))}
                 </>
             )}
+            <div className="flex items-center">
+                {!isFirstCategory && (
+                    <button type="button" onClick={decrement}>
+                        <Decrement />
+                    </button>
+                )}
                 <input
-                type="number"
-                className={`bg-white w-0 h-[50px] flex-1 border text-base text-[#767E8C] rounded-[10px] px-4 py-[15.5] ${isFirstCategory ? "w-auto" : "w-full"}`}
-                placeholder={`${isFirstCategory ? "Введите площадь" : " "}`}
-                required
-                value={inputValue}
-                onChange={handleInputChange}
-            />
+                    type="number"
+                    className={`w-[60px] h-[50px] bg-${
+                        isFirstCategory ? "white" : "transparent"
+                    } border-[#E0E5ED] text-base text-[${isFirstCategory ? "#767E8C" : "#000"}] text-center outline-none rounded-[10px]`}
+                    placeholder={`${isFirstCategory ? "Введите площадь" : " "}`}
+                    value={inputValue}
+                    onChange={handleInputChange}
+                />
+                {!isFirstCategory && (
+                    <button type="button" onClick={increment}>
+                        <Increment />
+                    </button>
+                )}
+            </div>
         </div>
     );
 };
