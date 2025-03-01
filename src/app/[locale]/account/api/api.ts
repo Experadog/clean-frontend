@@ -1,10 +1,11 @@
 import { api } from "@/app/axios";
+import Cookies from 'js-cookie';
 
 export function getUserApi() {
   return api
     .get(`/users/me/`, {
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("access")}`,
+        Authorization: `Bearer ${Cookies.get("access_token")}`,
       },
     })
 }
@@ -30,5 +31,9 @@ export function deleteAddress(id: number) {
 }
 
 export function getAppeals() {
-  return api.get("/reservation/")
+  return api.get("/reservation/", {
+    headers: {
+      Authorization: `Bearer ${Cookies.get("access_token")}`
+    }
+  })
 }

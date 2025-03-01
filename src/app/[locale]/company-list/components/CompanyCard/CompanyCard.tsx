@@ -2,7 +2,7 @@ import Icon from "@/components/UI/icon/icon";
 import React, { useState } from "react";
 import Image from "next/image";
 import { CategoryChildren, CompanyItemType } from "../../types";
-import { Locale, useRouter } from "@/i18n/routing";
+import { Locale } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import default_image from "../../../../../../public/default_background_company.png";
 import DefaultLogo from "../../../../../../public/logo_default.png";
@@ -16,25 +16,27 @@ export default function CompanyCard({
   slug,
   services,
 }: CompanyItemType) {
+  const handleRedirect = (companyName: string) => {
+    const subdomain =
+      process.env.NODE_ENV === "development"
+        ? `${companyName}.localhost:3000` // Localhost subdomains
+        : `${companyName}.front.clean.kg`;
+
+    window.location.href = `http://${subdomain}`;
+  };
+
   const params = useParams();
   const currentLocale = params.locale as Locale;
   const t = useTranslations();
-  const navigation = useRouter();
+  // const navigation = useRouter();
   const [stars] = useState([1, 2, 3, 4, 5]);
 
   const onNavigate = (slug: string, id: number) => {
-    navigation.push(`/${slug}`);
+    handleRedirect(`/${slug}`);
     localStorage.setItem("companyId", JSON.stringify(id));
   };
 
-  // const handleRedirect = (companyName: string) => {
-  //   const subdomain =
-  //     process.env.NODE_ENV === "development"
-  //       ? `${companyName}.localhost:3000` // Localhost subdomains
-  //       : `${companyName}.front.clean.kg`;
-
-  //   window.location.href = `http://${subdomain}`;
-  // };
+  
 
   return (
     <div
