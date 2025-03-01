@@ -56,7 +56,7 @@ export default function Payment() {
   }, [payment, acceptance, agreement]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 pb-[80px]">
       <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
         <p className="text-sm font-[#1B1C1F]">{t('step4')}</p>
         <h2 className="text-2xl text-[#1B1C1F] font-semibold">
@@ -101,6 +101,7 @@ export default function Payment() {
             onChange={(e) => setAcceptance(e.target.checked)}
             type="checkbox"
             className="p-[1px] h-[18px] w-[18px]"
+            checked={acceptance}
           />
           <p className="text-[#767E8C] text-base text-normal">
             {t('byPlacingAnOrder')}{" "}
@@ -111,6 +112,7 @@ export default function Payment() {
             onChange={(e) => setAgreement(e.target.checked)}
             type="checkbox"
             className="p-[1px] h-[18px] w-[18px]"
+            checked={agreement}
           />
           <p className="text-[#767E8C] text-base text-normal">
             {t('iAgreeTo')}{" "}

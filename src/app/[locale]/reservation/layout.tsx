@@ -1,6 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { getReservation } from "./api/api";
 import ModalOrder from "./components/ModalOrder/ModalOrder";
 import DetailReservation from "./components/DetailReservation/DetailReservation";
@@ -33,35 +33,47 @@ export default function ReservationLayout({
     } = useReservationContext();
 
     const [isVisible, setIsVisible] = useState(false);
-    const { handleNext, isRouteComplete, routes, pathname } =
-        useReservationRoutes();
+    const { handleNext, isRouteComplete, routes, pathname } = useReservationRoutes();
+    const prevStatus = useRef<string | null>(null);
+    const isFirstRender = useRef(true);
 
-    const { data, isLoading } = useQuery({
+    const { data, isLoading, refetch } = useQuery({
         queryKey: ["reservation-id"],
-        queryFn: () => getReservation(),
-        select: (data) => data.data,
+        queryFn: getReservation,
+        select: (response) => response.data,
+        staleTime: 1000 * 60 * 5,
     });
 
-    console.log("data", data);
+    console.log("data: ", data);
 
     useEffect(() => {
-        if (data?.status === "new_appeal") {
-            // Очистка данных из контекста
-            setTypeRoom(null);
-            setRegularity("one_time_cleaning");
-            setDate_time_of_cleaning(null);
-            setServicesData([]);
-            setSelectedContact(null);
-            setPayment(null);
-            setAcceptance(false);
-            setAgreement(false);
-            setAddres(null);
-            setAdditionally([]);
-            setAdditionalInformation("");
+        if (!data?.status) return;
+    
+        console.log("Статус изменился:", prevStatus.current, "➡", data.status);
+    
+        if (!isFirstRender.current && prevStatus.current && prevStatus.current !== data.status) {
+            setIsVisible(true);
         }
-
-        setIsVisible(data?.status === "new_appeal");
+    
+        prevStatus.current = data.status; // Обновляем предыдущее значение
+        isFirstRender.current = false; // После первого рендера сбрасываем флаг
     }, [data?.status]);
+
+    useEffect(() => {
+        if (!data?.id) return;
+
+        setServicesData(data?.reservation_services || []);
+        setTypeRoom(data?.type_of_room || null);
+        setRegularity(data?.regularity || "one_time_cleaning");
+        setDate_time_of_cleaning(data?.date_time_of_cleaning || null);
+        setSelectedContact(data?.contact_person?.id || null);
+        setPayment(data?.payment_method || null);
+        setAcceptance(data?.acceptance ?? false);
+        setAgreement(data?.agreement ?? false);
+        setAddres(data?.address?.id || null);
+        setAdditionally(data?.additionally || []);
+        setAdditionalInformation(data?.additional_information || "");
+    }, [data?.id]);
 
     if (isLoading) return null;
 
@@ -72,7 +84,12 @@ export default function ReservationLayout({
                 reservationModalVisible={reservationModalVisible}
             />
             <div className="container mx-auto hidden tablet:flex mobile:flex ">
-                <RouteList routes={routes} pathname={pathname} isCompact />
+                <RouteList
+                    routes={routes}
+                    pathname={pathname}
+                    isCompact
+                    refetchReservation={refetch}
+                />
             </div>
             <div className="container mx-auto">
                 <div className="flex flex-col mb-4">
@@ -80,7 +97,7 @@ export default function ReservationLayout({
                         <div className="w-2/3 flex tablet:w-full mobile:w-full">
                             {children}
                         </div>
-                        <div className="flex flex-col  w-1/3 tablet:hidden mobile:hidden  mt-[155px]">
+                        <div className="flex flex-col w-1/3 tablet:hidden mobile:hidden mt-[155px]">
                             <DetailReservation reservation={data} />
                         </div>
                     </div>
@@ -96,7 +113,7 @@ export default function ReservationLayout({
             </div>
             <ModalReservation isVisible={reservationModalVisible} />
             <ModalOrder
-                dateTimeOfCleaning={data.date_time_of_cleaning}
+                dateTimeOfCleaning={data?.date_time_of_cleaning}
                 isVisible={isVisible}
                 setIsVisible={setIsVisible}
             />

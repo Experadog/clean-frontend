@@ -36,7 +36,6 @@ export default function Services() {
 
     const [dateCleaning, setDateCleaning] = useState<string>();
     const [time, setTime] = useState<string>();
-
     const queryClient = useQueryClient();
 
     // Запросы данных
@@ -47,10 +46,11 @@ export default function Services() {
     });
 
     const categories = useQuery({
-        queryKey: ["categories"],
-        queryFn: () => getCategories(Number(localStorage.getItem("companyId"))),
-        select: (data) => data.data,
-    });
+        queryKey: ["categories", type_of_room], 
+        queryFn: () => getCategories(Number(localStorage.getItem("companyId")), type_of_room ?? undefined), 
+        select: (data) => {
+            return data.data;
+        },    });
 
     // Мутации
     const createReservationService = useMutation({
@@ -99,6 +99,17 @@ export default function Services() {
             });
         },
     });
+
+    useEffect(() => {
+        if (date_time_of_cleaning) {
+            const [datePart, timePart] = date_time_of_cleaning.split("T");
+            setDateCleaning(datePart);
+            setTime(timePart ? timePart.substring(0, 5) : "00:00");
+        } else {
+            setDateCleaning(""); // Сброс если нет даты
+            setTime(""); // Сброс если нет времени
+        }
+    }, [date_time_of_cleaning]);
 
     useEffect(() => {
         if (dateCleaning && time) {

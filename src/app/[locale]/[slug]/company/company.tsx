@@ -108,7 +108,7 @@ export default function Company({ slug }: { slug: string }) {
     mutationKey: ["create-reservation"],
     mutationFn: () => createReservationApi(Number(companyData?.id)),
     onSuccess: (data) => {
-      router.push(`/reservation/services`);
+      router.push(`/reservation/service`);
       localStorage.setItem("reservationId", data?.data.id);
       localStorage.setItem("status", data?.data?.status);
       localStorage.setItem("companyId", JSON.stringify(companyData?.id));

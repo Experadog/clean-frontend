@@ -1,6 +1,6 @@
-"use client";
+"use client"
 import { PaymentEnum } from "@/app/types";
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 
 type ServiceDetails = {
@@ -8,6 +8,7 @@ type ServiceDetails = {
   icon: string;
   id: number;
   price: number;
+  cleaning_area: number;
   service: {
     id: number;
     name_ru: string;
@@ -31,8 +32,8 @@ type ServiceItem = {
 };
 
 type ReservationType = {
-  resolvedLocale: string,
-  languageMap: { [key: string]: string | null }
+  resolvedLocale: string;
+  languageMap: { [key: string]: string | null };
   language: string | null;
   setLanguage: React.Dispatch<React.SetStateAction<string>>;
 
@@ -47,6 +48,9 @@ type ReservationType = {
 
   servicesData: ServiceItem[];
   setServicesData: React.Dispatch<React.SetStateAction<ServiceItem[]>>;
+
+  totalCleaningAreaPrice: number;
+  setTotalCleaningAreaPrice: (val: number) => void;
 
   selectedContact: number | null;
 
@@ -74,8 +78,6 @@ type ReservationType = {
   setReservationModal: (val: boolean) => void;
 };
 
-// type GreetFunction = (a: string) => void;
-
 const defaultValue: ReservationType = {
   resolvedLocale: "",
   languageMap: { key: null },
@@ -89,6 +91,8 @@ const defaultValue: ReservationType = {
   setDate_time_of_cleaning: () => {},
   servicesData: [],
   setServicesData: () => {},
+  totalCleaningAreaPrice: 0,
+  setTotalCleaningAreaPrice: () => {},
   selectedContact: null,
   setAcceptance: () => {},
   setAgreement: () => {},
@@ -111,45 +115,48 @@ const ReservationContext = createContext<ReservationType>(defaultValue);
 
 export const useReservationContext = () => useContext(ReservationContext);
 
-export default function ReservationProvide({
+export default function ReservationProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const languageMap: { [key: string]: string } = {
-    ru: 'Рус',
-    en: 'Eng',
-    ky: 'Кыр',
+    ru: "Рус",
+    en: "Eng",
+    ky: "Кыр",
   };
   const params = useParams();
-  const locale: string | string[]= params.locale || 'ru'
+  const locale: string | string[] = params.locale || "ru";
   const resolvedLocale = Array.isArray(locale) ? locale[0] : locale;
   const [language, setLanguage] = useState(languageMap[resolvedLocale]);
   const [type_of_room, setTypeRoom] = useState<number | null>(null);
-  const [regularity, setRegularity] = useState<string | null>(
-    "one_time_cleaning"
-  );
-
-
-
-  const [date_time_of_cleaning, setDate_time_of_cleaning] = useState<
-    string | null
-  >(null);
-
+  const [regularity, setRegularity] = useState<string | null>("one_time_cleaning");
+  const [date_time_of_cleaning, setDate_time_of_cleaning] = useState<string | null>(null);
   const [servicesData, setServicesData] = useState<ServiceItem[]>([]);
   const [selectedContact, setSelectedContact] = useState<number | null>(null);
-
   const [payment, setPayment] = useState<PaymentEnum | null>(null);
   const [acceptance, setAcceptance] = useState<boolean>(false);
   const [agreement, setAgreement] = useState<boolean>(false);
-
   const [address, setAddres] = useState<number | null>(null);
-
   const [additionally, setAdditionally] = useState<number[]>([]);
   const [additionalInformation, setAdditionalInformation] = useState("");
+  const [reservationModalVisible, setReservationModal] = useState<boolean>(false);
+  const [totalCleaningAreaPrice, setTotalCleaningAreaPrice] = useState<number>(0);
 
-  const [reservationModalVisible, setReservationModal] =
-    useState<boolean>(false);
+  useEffect(() => {
+    const newTotal = servicesData.reduce((sum, serviceItem) => {
+      const selectedService = serviceItem?.services?.find(
+        (service) => service.id === serviceItem.serviceId
+      );
+  
+      if (!selectedService || !serviceItem.area) return sum; // Пропускаем, если нет услуги или площади
+  
+      return sum + selectedService.price * serviceItem.area;
+    }, 0);
+  
+    setTotalCleaningAreaPrice(newTotal);
+  }, [servicesData]);
+  
 
   return (
     <ReservationContext.Provider
@@ -164,8 +171,10 @@ export default function ReservationProvide({
         regularity,
         date_time_of_cleaning,
         setRegularity,
-                servicesData,
+        servicesData,
         setServicesData,
+        totalCleaningAreaPrice,
+        setTotalCleaningAreaPrice,
         selectedContact,
         setSelectedContact,
         payment,
