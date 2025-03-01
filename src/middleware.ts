@@ -63,7 +63,7 @@ import type { NextRequest } from "next/server";
 export function middleware(req: NextRequest) {
   console.log("Middleware hit:", req.headers.get("host"));
   const host = req.headers.get("host") || "";
-  const subdomainMatch = host.match(/^([^\.]+)\.(localhost|mysite\.com)(:\d+)?$/);
+  const subdomainMatch = host.match(/^([^\.]+)\.(localhost|front\.clean\.kg)(:\d+)?$/);
 
   if (subdomainMatch) {
     const username = subdomainMatch[1]; // Извлекаем username из поддомена
@@ -72,7 +72,7 @@ export function middleware(req: NextRequest) {
 
     // Проверяем, есть ли локаль в пути (например, /ru/dashboard)
     const localeMatch = pathname.match(/^\/(ru|en|ky)(\/.*)?$/);
-    const locale = localeMatch ? localeMatch[1] : "en"; // По умолчанию "en"
+    const locale = localeMatch ? localeMatch[1] : "ru"; // По умолчанию "ru"
 
     return NextResponse.rewrite(new URL(`/${locale}/${username}`, req.url));
   }
