@@ -204,7 +204,7 @@ export default function Header() {
 
                         <Link
                           href={`/account/appeal`}
-                          className="bg-black-100  w-[32px] h-[32px] rounded-[100px] justify-center items-center flex overflow-hidden"
+                          className="w-[32px] h-[32px] rounded-[100px] justify-center items-center flex overflow-hidden"
                         >
                           <Image
                             width={24}
