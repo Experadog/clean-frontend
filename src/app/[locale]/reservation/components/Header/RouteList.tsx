@@ -17,7 +17,7 @@ type RouteListProps = {
   routes: RouteItemType[];
   pathname: string;
   isCompact?: boolean;
-  refetchReservation: () => void;
+  refetchReservation?: () => void; // Теперь необязательный
 };
 
 export default function RouteList({ routes, pathname, isCompact = false, refetchReservation }: RouteListProps) {
