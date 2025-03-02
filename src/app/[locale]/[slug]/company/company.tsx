@@ -106,12 +106,17 @@ export default function Company({ slug }: { slug: string }) {
     mutationKey: ["create-reservation"],
     mutationFn: () => createReservationApi(Number(companyData?.id)),
     onSuccess: (data) => {
-      localStorage.setItem("reservationId", data?.data.id);
-      localStorage.setItem("status", data?.data?.status);
-      // localStorage.setItem("companyId", JSON.stringify(companyData?.id));
-      Cookies.set("reservationId", data?.data.id);
-      Cookies.set("status", data?.data?.status);
-      // Cookies.set("companyId", JSON.stringify(companyData?.id));
+      if (!data?.data?.id) {
+        console.error("Invalid reservation data received", data);
+        return;
+      }
+
+      localStorage.setItem("reservationId", data.data.id);
+      localStorage.setItem("status", data.data.status);
+      Cookies.set("reservationId", data.data.id);
+      Cookies.set("status", data.data.status);
+
+      console.log("Reservation successfully saved:", data.data.id);
 
       const isLocalhost = window.location.hostname.includes("localhost");
       const protocol = window.location.protocol;

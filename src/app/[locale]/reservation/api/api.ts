@@ -3,17 +3,23 @@ import { AddressData, ContactTypeData, ReservationServiceData, StateAdditionally
 import Cookies from "js-cookie";
 
 export function getReservation() {
-    return api.get(`/reservation/${Cookies.get("reservationId")}/`, {
-        headers: {
-            "Authorization": `Bearer ${Cookies.get('access_token')}`
-        }
-    })
+    const reservationId = Cookies.get("reservationId");
+    const token = Cookies.get("access_token");
+
+    if (!reservationId || !token) {
+        console.warn("No reservationId or access_token found, skipping request");
+        return Promise.reject(new Error("No reservationId or token")); // Отменяем запрос
+    }
+
+    return api.get(`/reservation/${reservationId}/`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
 }
 
 export function changeStateServiceApi(data: StateService) {
     return api.patch(`/reservation/${Cookies.get("reservationId")}/state-service/`, data, {
         headers: {
-            "Authorization": `Bearer ${Cookies.get('access_token')}`
+            "Authorization": `Bearer ${Cookies.get("access_token")}`
         }
     })
 }
@@ -22,7 +28,7 @@ export function changeStateServiceApi(data: StateService) {
 export function createReservationServiceApi(data: ReservationServiceData) {
     return api.post(`/reservation/${Cookies.get("reservationId")}/reservation-services/`, data, {
         headers: {
-            "Authorization": `Bearer ${Cookies.get('access_token')}`
+            "Authorization": `Bearer ${Cookies.get("access_token")}`
         }
     })
 }
@@ -60,7 +66,7 @@ export function deleteReservationServiceApi(
 export function getContactsApi() {
     return api.get("/users/contact-persons/", {
         headers: {
-            "Authorization": `Bearer ${Cookies.get('access_token')}`
+            "Authorization": `Bearer ${Cookies.get("access_token")}`
         }
     })
 }
@@ -68,7 +74,7 @@ export function getContactsApi() {
 export function createContactsApi(data: ContactTypeData) {
     return api.post("/users/contact-persons/", data, {
         headers: {
-            "Authorization": `Bearer ${Cookies.get('access_token')}`
+            "Authorization": `Bearer ${Cookies.get("access_token")}`
         }
     })
 }
@@ -84,7 +90,7 @@ export function deleteContactApi(id: number) {
 export function changeRoute() {
     return api.patch(`/reservation/${Cookies.get("reservationId")}/route-movement/`, { api: 1 }, {
         headers: {
-            "Authorization": `Bearer ${Cookies.get('access_token')}`
+            "Authorization": `Bearer ${Cookies.get("access_token")}`
         }
     })
 }
@@ -93,7 +99,7 @@ export function changeRoute() {
 export function createAddress(data: AddressData) {
     return api.post(`/users/addresses/`, data, {
         headers: {
-            "Authorization": `Bearer ${Cookies.get('access_token')}`
+            "Authorization": `Bearer ${Cookies.get("access_token")}`
         }
     })
 }
@@ -101,7 +107,7 @@ export function createAddress(data: AddressData) {
 export function addAddressApi(data: { address: number | null }) {
     return api.patch(`/reservation/${Cookies.get("reservationId")}/state-address/`, data, {
         headers: {
-            "Authorization": `Bearer ${Cookies.get('access_token')}`
+            "Authorization": `Bearer ${Cookies.get("access_token")}`
         }
     })
 }
@@ -109,7 +115,7 @@ export function addAddressApi(data: { address: number | null }) {
 export function addContactPersonApi(id: number, data: { contact_person: number | undefined }) {
     return api.patch(`/reservation/${id}/state-contact/`, data, {
         headers: {
-            "Authorization": `Bearer ${Cookies.get('access_token')}`
+            "Authorization": `Bearer ${Cookies.get("access_token")}`
         }
     })
 }
@@ -117,7 +123,7 @@ export function addContactPersonApi(id: number, data: { contact_person: number |
 export function addPaymentApi(data: StatePaymentType) {
     return api.patch(`/reservation/${Cookies.get("reservationId")}/state-payment/`, data, {
         headers: {
-            "Authorization": `Bearer ${Cookies.get('access_token')}`
+            "Authorization": `Bearer ${Cookies.get("access_token")}`
         }
     })
 }
@@ -125,7 +131,7 @@ export function addPaymentApi(data: StatePaymentType) {
 export function getAdditional() {
     return api.get('/directories/services-additional-details/', {
         headers: {
-            "Authorization": `Bearer ${Cookies.get('access_token')}`
+            "Authorization": `Bearer ${Cookies.get("access_token")}`
         }
     })
 }
@@ -133,7 +139,7 @@ export function getAdditional() {
 export function addAdditionally(data: StateAdditionallyData) {
     return api.patch(`/reservation/${Cookies.get("reservationId")}/state-additionally/`, data, {
         headers: {
-            "Authorization": `Bearer ${Cookies.get('access_token')}`
+            "Authorization": `Bearer ${Cookies.get("access_token")}`
         }
     })
 }
@@ -151,7 +157,7 @@ export function updateReservationStep(data: { state: string }) {
 
     return api.patch(`/reservation/${reservationId}/state-changes/`, data, {
         headers: {
-            "Authorization": `Bearer ${Cookies.get('access_token')}`
+            "Authorization": `Bearer ${Cookies.get("access_token")}`
         }
     }).catch(error => {
         console.error("Ошибка при отправке запроса:", error.response?.data || error.message);
