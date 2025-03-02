@@ -27,7 +27,7 @@ export default function Contacts() {
   const [reservationId, setReservationId] = useState<string | null>(null);
   useEffect(() => {
     const data =
-      Cookies.get("reservationId") || localStorage.getItem("reservationId");
+      Cookies.get("reservationId")!;
     setReservationId(data);
   }, []);
   const [contactData, setContactData] = useState<ContactTypeData>({

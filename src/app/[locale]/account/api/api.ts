@@ -17,7 +17,7 @@ export function getCityes() {
 export function getAddresses() {
   return api.get("/users/addresses/", {
     headers: {
-      Authorization: `Bearer ${localStorage.getItem("access")}`,
+      Authorization: `Bearer ${Cookies.get("access_token")}`,
     },
   })
 }
@@ -25,7 +25,7 @@ export function getAddresses() {
 export function deleteAddress(id: number) {
   return api.delete(`/users/addresses/${id}/`, {
     headers: {
-      Authorization: `Bearer ${localStorage.getItem("access")}`,
+      Authorization: `Bearer ${Cookies.get("access_token")}`,
     },
   });
 }
