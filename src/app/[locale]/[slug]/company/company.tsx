@@ -33,6 +33,7 @@ import Gallery from "../galerry/Gallery";
 import Cookies from "js-cookie";
 
 export default function Company({ slug }: { slug: string }) {
+  const locale = Cookies.get("NEXT_LOCALE");
   const params = useParams();
   const currentLocale = params.locale as string;
   const t = useTranslations();
@@ -67,11 +68,6 @@ export default function Company({ slug }: { slug: string }) {
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
-
-  // const { data } = useQuery({
-  //   queryKey: ["company-id"],
-  //   queryFn: () => api.get(`/companies/${slug}/`),
-  // });
 
   // Fetch company details
   const { data: companyData, isLoading: isCompanyLoading } = useQuery({
@@ -119,8 +115,6 @@ export default function Company({ slug }: { slug: string }) {
         ? hostParts.length > 1
         : hostParts.length > 2;
       const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
-
-      const locale = Cookies.get("NEXT_LOCALE");
 
       if (hasSubdomain) {
         window.location.href = `${protocol}//${baseDomain}/${locale}/reservation/service`;
