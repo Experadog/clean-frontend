@@ -120,8 +120,10 @@ export default function Company({ slug }: { slug: string }) {
         : hostParts.length > 2;
       const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
 
+      const locale = Cookies.get("NEXT_LOCALE");
+
       if (hasSubdomain) {
-        window.location.href = `${protocol}//${baseDomain}/reservation/service`;
+        window.location.href = `${protocol}//${baseDomain}/${locale}/reservation/service`;
       } else {
         router.push(`/reservation/service`);
       }
@@ -160,7 +162,7 @@ export default function Company({ slug }: { slug: string }) {
     }
   };
 
-  console.log(companyData)
+  console.log(companyData);
 
   return (
     <>
