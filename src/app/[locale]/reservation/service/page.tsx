@@ -50,7 +50,7 @@ export default function Services() {
     queryKey: ["categories", type_of_room],
     queryFn: () =>
       getCategories(
-        Number(localStorage.getItem("companyId")),
+        Number(Cookies.get("companyId")),
         type_of_room ?? undefined
       ),
     select: (data) => {
@@ -137,10 +137,7 @@ export default function Services() {
       if (service.serviceId && service.area) {
         if (service.id) {
           updateReservationService.mutate({
-            reservationId:
-              localStorage.getItem("reservationId") ||
-              Cookies.get("reservationId") ||
-              "",
+            reservationId: Cookies.get("reservationId")!,
             serviceId: service.id,
             data: { cleaning_area: service.area },
           });
@@ -193,9 +190,7 @@ export default function Services() {
     if (serviceToRemove.id) {
       try {
         await deleteReservationServiceApi(
-          localStorage.getItem("reservationId") ||
-            Cookies.get("reservationId") ||
-            "",
+          Cookies.get("reservationId")!,
           serviceToRemove.id
         );
         console.log(
@@ -314,10 +309,7 @@ export default function Services() {
                   // Если услуга уже существует (имеет `id`), обновляем её
                   if (service.id) {
                     updateReservationService.mutate({
-                      reservationId:
-                        localStorage.getItem("reservationId") ||
-                        Cookies.get("reservationId") ||
-                        "",
+                      reservationId: Cookies.get("reservationId")!,
                       serviceId: service.id, // Это правильно
                       data: {
                         service: id,

@@ -1,15 +1,16 @@
 import { api } from "./app/axios";
+import Cookies from "js-cookie"
 
 export const getCategories = (companyId: number, typeofRooms?: number) => {
   console.log("Запрос на категории с параметрами:", { companyId, typeofRooms });
 
   return api.get(`/companies/${companyId}/categories/`, {
-      params: typeofRooms !== undefined ? { typeof_rooms: typeofRooms } : {},
+    params: typeofRooms !== undefined ? { typeof_rooms: typeofRooms } : {},
   });
 };
 
 export function getServices(categoryId: number) {
-   return api.get(`/companies/${localStorage.getItem("companyId")}/company-services/`, {
-        params: { category_id: categoryId },
-      })
+  return api.get(`/companies/${Cookies.get("companyId")}/company-services/`, {
+    params: { category_id: categoryId },
+  })
 }

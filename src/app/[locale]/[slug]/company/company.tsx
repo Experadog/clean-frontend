@@ -104,7 +104,15 @@ export default function Company({ slug }: { slug: string }) {
 
   const { mutate, isPending } = useMutation({
     mutationKey: ["create-reservation"],
-    mutationFn: () => createReservationApi(Number(companyData?.id)),
+    mutationFn: () => {
+      console.log("companyData.id:", companyData?.id);
+      const companyId = Number(companyData?.id);
+      console.log("Creating reservation for company:", companyId);
+      if (!companyId) {
+        throw new Error("Invalid company ID");
+      }
+      return createReservationApi(companyId);
+    },
     onSuccess: (data) => {
       localStorage.setItem("reservationId", data?.data.id);
       localStorage.setItem("status", data?.data?.status);
