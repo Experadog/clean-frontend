@@ -22,7 +22,8 @@ export async function getFaqsCompany(id: number) {
 }
 
 export async function createReservationApi(company: number) {
-    return await api.post('/reservation/', { company: company }, { headers: { "Authorization": `Bearer ${Cookies.get('access_token')}` } })
+    return await api.post('/reservation/', { company: company },
+        { headers: { "Authorization": `Bearer ${Cookies.get('access_token')}` } })
 }
 
 export async function getCompanyIdApi(id: string) {

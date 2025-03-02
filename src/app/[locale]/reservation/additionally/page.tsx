@@ -11,7 +11,7 @@ export default function Other() {
   const queryClient = useQueryClient();
   const t = useTranslations();
   const params = useParams();
-  const currentLocale = params.locale as Locale
+  const currentLocale = params.locale as Locale;
 
   const {
     additionally,
@@ -35,7 +35,7 @@ export default function Other() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["reservation-id"],
+        queryKey: ["reservationId"],
       });
     },
   });
@@ -63,16 +63,14 @@ export default function Other() {
   return (
     <div className="flex flex-col gap-6 mb-[100px]">
       <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
-        <p className="text-sm font-[#1B1C1F]">
-          {t('step5')}
-        </p>
+        <p className="text-sm font-[#1B1C1F]">{t("step5")}</p>
         <h2 className="text-2xl text-[#1B1C1F] font-semibold">
-          {t('fillDetails')}
+          {t("fillDetails")}
         </h2>
       </div>
       <div className="bg-sky-700 rounded-[16px] p-[32px]">
         <p className="text-[#767E8C] text-base leading-[18px] text-normal">
-          {t('youTheSpecialists')}
+          {t("youTheSpecialists")}
         </p>
         <form className="flex flex-col justify-between mt-8">
           <div className="flex flex-row flex-wrap mobile:flex-col gap-8 justify-between">
@@ -110,12 +108,12 @@ export default function Other() {
 
           <div className="mt-[63px]">
             <label className="text-sm text-[#1B1C1F] font-normal my-2">
-              {t('additionalInformation')}
+              {t("additionalInformation")}
             </label>
             <textarea
               onChange={(e) => handlerAdditionalInformation(e.target.value)}
               className="w-full rounded-[10px] text-base h-[239px] py-4 px-[18px] text-[#767E8C]"
-              placeholder={t('includeNotesHere')}
+              placeholder={t("includeNotesHere")}
             />
           </div>
         </form>
