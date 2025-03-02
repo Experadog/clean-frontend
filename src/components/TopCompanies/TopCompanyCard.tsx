@@ -8,6 +8,7 @@ import {
 // import { useRouter } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
+import Cookies from "js-cookie";
 
 export default function TopCompanyCard({
   id,
@@ -25,19 +26,19 @@ export default function TopCompanyCard({
   const params = useParams();
   const currentLocale = params.locale;
 
-  const onNavigateCompany = (slug: string) => {
+  const onNavigateCompany = (slug: string, id: number) => {
     const isLocalhost = window.location.hostname === "localhost";
     const protocol = window.location.protocol;
     const subdomain = isLocalhost
-    ? `${slug}.localhost:3000`
-    : `${slug}.front.clean.kg`;
-
+      ? `${slug}.localhost:3000`
+      : `${slug}.front.clean.kg`;
+    Cookies.set("companyId", JSON.stringify(id));
     window.location.href = `${protocol}//${subdomain}`;
   };
 
   return (
     <div
-      onClick={() => onNavigateCompany(slug)}
+      onClick={() => onNavigateCompany(slug, id)}
       className="bg rounded-2xl w-[23%] tablet:w-[47%] mobile:w-full border hover:cursor-pointer transform transition-transform duration-300 hover:scale-105"
       key={id}
     >

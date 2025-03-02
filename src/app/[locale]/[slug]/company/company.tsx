@@ -104,22 +104,14 @@ export default function Company({ slug }: { slug: string }) {
 
   const { mutate, isPending } = useMutation({
     mutationKey: ["create-reservation"],
-    mutationFn: () => {
-      console.log("companyData.id:", companyData?.id);
-      const companyId = Number(companyData?.id);
-      console.log("Creating reservation for company:", companyId);
-      if (!companyId) {
-        throw new Error("Invalid company ID");
-      }
-      return createReservationApi(companyId);
-    },
+    mutationFn: () => createReservationApi(Number(companyData?.id)),
     onSuccess: (data) => {
       localStorage.setItem("reservationId", data?.data.id);
       localStorage.setItem("status", data?.data?.status);
-      localStorage.setItem("companyId", JSON.stringify(companyData?.id));
+      // localStorage.setItem("companyId", JSON.stringify(companyData?.id));
       Cookies.set("reservationId", data?.data.id);
       Cookies.set("status", data?.data?.status);
-      Cookies.set("companyId", JSON.stringify(companyData?.id));
+      // Cookies.set("companyId", JSON.stringify(companyData?.id));
 
       const isLocalhost = window.location.hostname.includes("localhost");
       const protocol = window.location.protocol;

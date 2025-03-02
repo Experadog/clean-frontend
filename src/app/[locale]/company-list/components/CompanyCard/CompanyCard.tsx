@@ -30,9 +30,9 @@ export default function CompanyCard({
       ? `${slug}.localhost:3000`
       : `${slug}.front.clean.kg`;
 
-    window.location.href = `${protocol}//${subdomain}`;
     Cookies.set("companyId", JSON.stringify(id));
     localStorage.setItem("companyId", JSON.stringify(id));
+    window.location.href = `${protocol}//${subdomain}`;
   };
 
   return (
