@@ -74,14 +74,33 @@ export default function Header() {
     };
   }, [handleClickOutside, languageMap, resolvedLocale, setLanguage]);
 
+  const onNavigateMain = () => {
+    const isLocalhost = window.location.hostname.includes("localhost");
+    const protocol = window.location.protocol;
+    const port = window.location.port ? `:${window.location.port}` : "";
+
+    const hostParts = window.location.hostname.split(".");
+    const hasSubdomain = isLocalhost
+      ? hostParts.length > 1
+      : hostParts.length > 2;
+
+    const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+
+    if (hasSubdomain) {
+      window.location.href = `${protocol}//${baseDomain}/ru`;
+    } else {
+      window.location.href = "/ru";
+    }
+  };
+
   return (
     <>
       <header className="border-b border-b-border_gray  bg-white tablet:hidden mobile:hidden">
         <div className="container mx-auto">
           <div className="flex justify-between items-center py-4">
-            <Link href={`/`}>
+            <button onClick={onNavigateMain}>
               <Image height={40} width={90} src={Logo} alt={"logo"} />
-            </Link>
+            </button>
 
             {!usePathname().includes("/reservation/") ? (
               <nav className="text-base gap-5">

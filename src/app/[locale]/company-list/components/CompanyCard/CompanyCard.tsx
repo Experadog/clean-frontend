@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import default_image from "../../../../../../public/default_background_company.png";
 import DefaultLogo from "../../../../../../public/logo_default.png";
 import { useParams } from "next/navigation";
+import Cookies from "js-cookie";
 
 export default function CompanyCard({
   name,
@@ -16,15 +17,6 @@ export default function CompanyCard({
   slug,
   services,
 }: CompanyItemType) {
-  const handleRedirect = (companyName: string) => {
-    const subdomain =
-      process.env.NODE_ENV === "development"
-        ? `${companyName}.localhost:3000` // Localhost subdomains
-        : `${companyName}.front.clean.kg`;
-
-    window.location.href = `http://${subdomain}`;
-  };
-
   const params = useParams();
   const currentLocale = params.locale as Locale;
   const t = useTranslations();
@@ -32,11 +24,16 @@ export default function CompanyCard({
   const [stars] = useState([1, 2, 3, 4, 5]);
 
   const onNavigate = (slug: string, id: number) => {
-    handleRedirect(`/${slug}`);
+    const isLocalhost = window.location.hostname === "localhost";
+    const protocol = window.location.protocol;
+    const subdomain = isLocalhost
+      ? `${slug}.localhost:3000`
+      : `${slug}.front.clean.kg`;
+
+    window.location.href = `${protocol}//${subdomain}`;
+    Cookies.set("companyId", JSON.stringify(id));
     localStorage.setItem("companyId", JSON.stringify(id));
   };
-
-  
 
   return (
     <div

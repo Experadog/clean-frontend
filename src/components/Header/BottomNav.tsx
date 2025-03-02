@@ -1,12 +1,14 @@
 import React from "react";
 import Image from "next/image";
-import { Link, Locale, usePathname } from "@/i18n/routing";
-import { useParams } from "next/navigation";
+import { Locale, usePathname } from "@/i18n/routing";
+import { useParams, useRouter } from "next/navigation";
 
 export default function BottomNav() {
   const params = useParams();
-  const currentLocale = params.locale as Locale
+  const router = useRouter();
+  const currentLocale = params.locale as Locale;
   const pathName = usePathname();
+
   const navArray = [
     {
       name_ru: "Главная",
@@ -41,11 +43,34 @@ export default function BottomNav() {
       path: `/account/orders`,
     },
   ];
+
+  const handleNavigation = (path: string) => {
+    const isLocalhost = window.location.hostname.includes("localhost");
+    const protocol = window.location.protocol;
+    const port = window.location.port ? `:${window.location.port}` : "";
+
+    const hostParts = window.location.hostname.split(".");
+    const hasSubdomain = isLocalhost
+      ? hostParts.length > 1
+      : hostParts.length > 2;
+    const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+
+    if (hasSubdomain) {
+      // Если есть поддомен, удаляем его и редиректим
+      window.location.href = `${protocol}//${baseDomain}/${currentLocale}${path}`;
+    } else {
+      router.push(`/${currentLocale}${path}`);
+    }
+  };
+
   return (
     <div className=" border px-4 tablet:flex hidden z-10 bg-white drop-shadow-bottom-nav fixed w-full bottom-0 flex-row rounded-t-[26px]  items-center justify-between h-[74px]">
       {navArray.map((item, key) => (
-        <Link
-          href={item.path}
+        <button
+          onClick={(e) => {
+            e.preventDefault(); // предотвращаем стандартное поведение
+            handleNavigation(item.path);
+          }}
           className={`px-3 rounded-full ${
             pathName === item.path ? "bg-blue-100" : "bg-white"
           } w-[44px] h-[44px] items-center justify-center flex flex-col`}
@@ -64,7 +89,7 @@ export default function BottomNav() {
           >
             {item[`name_${currentLocale}`] ?? item.name_ru}
           </p>
-        </Link>
+        </button>
       ))}
     </div>
   );
