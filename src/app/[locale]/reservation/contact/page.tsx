@@ -96,7 +96,7 @@ export default function Contacts() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["reservation-id"],
+        queryKey: ["reservationId"],
       });
     },
     onError: (error) => {

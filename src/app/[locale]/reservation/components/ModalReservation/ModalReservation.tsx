@@ -9,7 +9,7 @@ type Type = {
 };
 export default function ModalReservation({ isVisible }: Type) {
   const { data } = useQuery({
-    queryKey: ["reservation-id"],
+    queryKey: ["reservationId"],
     queryFn: () => getReservation(),
     select: (data) => data.data,
   });

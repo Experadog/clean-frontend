@@ -70,7 +70,7 @@ export default function Services() {
             : service
         )
       );
-      queryClient.invalidateQueries({ queryKey: ["reservation-id"] });
+      queryClient.invalidateQueries({ queryKey: ["reservationId"] });
     },
   });
 
@@ -85,7 +85,7 @@ export default function Services() {
       data: Partial<ReservationServiceData>;
     }) => updateReservationServiceApi(reservationId, serviceId, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["reservation-id"] });
+      queryClient.invalidateQueries({ queryKey: ["reservationId"] });
     },
   });
 
@@ -101,7 +101,7 @@ export default function Services() {
       } as StateService),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["reservation-id"],
+        queryKey: ["reservationId"],
       });
     },
   });
