@@ -10,6 +10,7 @@ import Header from "./components/Header/Header";
 import { useReservationRoutes } from "@/hooks/useReservationRoutes";
 import RouteList from "./components/Header/RouteList";
 import NextStepButton from "./components/Header/NextStepButton";
+import Cookies from "js-cookie";
 
 export default function ReservationLayout({
   children,
@@ -38,11 +39,15 @@ export default function ReservationLayout({
   const prevStatus = useRef<string | null>(null);
   const isFirstRender = useRef(true);
 
-  const { data, isLoading, refetch } = useQuery({
-    queryKey: ["reservationId"],
+  const reservationId = Cookies.get("reservationId");
+
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: ["reservationId", reservationId],
     queryFn: getReservation,
-    select: (response) => response.data,
+    select: (response) => response?.data || null,
     staleTime: 1000 * 60 * 5,
+    enabled: !!reservationId, // Запрос выполняется только если есть reservationId
+    retry: false, // Отключаем автоматические повторы запроса
   });
 
   console.log("data: ", data);
@@ -81,6 +86,18 @@ export default function ReservationLayout({
   }, [data?.id]);
 
   if (isLoading) return null;
+
+  if (!reservationId) {
+    return <p>Ошибка: отсутствует идентификатор бронирования.</p>;
+  }
+
+  if (isLoading) {
+    return <p>Загрузка...</p>;
+  }
+
+  if (error) {
+    return <p>Ошибка при загрузке бронирования: {error.message}</p>;
+  }
 
   return (
     <>
