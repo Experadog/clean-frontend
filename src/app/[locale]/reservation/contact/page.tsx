@@ -12,6 +12,7 @@ import Icon from "@/components/UI/icon/icon";
 import { ContactType, ContactTypeData } from "../types";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { useTranslations } from "next-intl";
+import Cookies from "js-cookie";
 
 interface Contact {
   id: number;
@@ -25,7 +26,8 @@ export default function Contacts() {
   const queryClient = useQueryClient();
   const [reservationId, setReservationId] = useState<string | null>(null);
   useEffect(() => {
-    const data = localStorage.getItem("reservationId");
+    const data =
+      Cookies.get("reservationId") || localStorage.getItem("reservationId");
     setReservationId(data);
   }, []);
   const [contactData, setContactData] = useState<ContactTypeData>({

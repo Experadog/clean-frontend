@@ -20,6 +20,7 @@ import CategorySelector from "../components/Services/CategorySelector";
 import ServiceSelector from "../components/Services/ServicesSelector";
 import AddButtonIcon from "@/app/icons/AddButtonIcon";
 import DeleteIcon from "../../icons/DeleteIcon";
+import Cookies from "js-cookie";
 
 export default function Services() {
   const t = useTranslations();
@@ -136,7 +137,10 @@ export default function Services() {
       if (service.serviceId && service.area) {
         if (service.id) {
           updateReservationService.mutate({
-            reservationId: localStorage.getItem("reservationId")!,
+            reservationId:
+              localStorage.getItem("reservationId") ||
+              Cookies.get("reservationId") ||
+              "",
             serviceId: service.id,
             data: { cleaning_area: service.area },
           });
@@ -189,7 +193,9 @@ export default function Services() {
     if (serviceToRemove.id) {
       try {
         await deleteReservationServiceApi(
-          localStorage.getItem("reservationId")!,
+          localStorage.getItem("reservationId") ||
+            Cookies.get("reservationId") ||
+            "",
           serviceToRemove.id
         );
         console.log(
@@ -308,7 +314,10 @@ export default function Services() {
                   // Если услуга уже существует (имеет `id`), обновляем её
                   if (service.id) {
                     updateReservationService.mutate({
-                      reservationId: localStorage.getItem("reservationId")!,
+                      reservationId:
+                        localStorage.getItem("reservationId") ||
+                        Cookies.get("reservationId") ||
+                        "",
                       serviceId: service.id, // Это правильно
                       data: {
                         service: id,
