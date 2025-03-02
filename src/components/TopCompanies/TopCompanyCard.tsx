@@ -5,7 +5,7 @@ import {
   CategoryChildren,
   CompanyItemType,
 } from "@/app/[locale]/company-list/types";
-import { useRouter } from "@/i18n/routing";
+// import { useRouter } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 
@@ -19,26 +19,20 @@ export default function TopCompanyCard({
   certified_company,
   is_favorite,
 }: CompanyItemType) {
-  // const handleRedirect = (companyName: string) => {
-  //   const isLocalhost = window.location.hostname === "localhost";
-  //   const protocol = window.location.protocol; // http или https
-
-  //   const subdomain = isLocalhost
-  //   ? `${companyName}.localhost:3000` // Localhost subdomains
-  //   : `${companyName}.front.clean.kg`;
-
-  // window.location.href = `${protocol}//${subdomain}`;
-  // };
-
   const [stars] = useState([1, 2, 3, 4, 5]);
   const t = useTranslations();
-  const navigation = useRouter();
+  // const navigation = useRouter();
   const params = useParams();
   const currentLocale = params.locale;
 
   const onNavigateCompany = (slug: string) => {
-    navigation.push(`/${slug}`)
-    // handleRedirect(slug);
+    const isLocalhost = window.location.hostname === "localhost";
+    const protocol = window.location.protocol;
+    const subdomain = isLocalhost
+    ? `${slug}.localhost:3000`
+    : `${slug}.front.clean.kg`;
+
+    window.location.href = `${protocol}//${subdomain}`;
   };
 
   return (

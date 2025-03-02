@@ -17,8 +17,6 @@ export default function Services({ companyId }: { companyId: number }) {
     select: (data) => data.data,
   });
 
-  console.log(data);
-
   return (
     <div className="wrapper mx-auto">
       <div className="border rounded-2xl p-6 mb-7" id="service">

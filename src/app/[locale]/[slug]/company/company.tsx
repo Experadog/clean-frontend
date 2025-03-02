@@ -3,7 +3,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import Icon from "@/components/UI/icon/icon";
 import { useRouter } from "@/i18n/routing";
-import { Link } from "@/i18n/routing";
+// import { Link } from "@/i18n/routing";
 import DEFAULT_IMAGE_BACKGROUND from "../../../../../public/preview_background_image.svg";
 import DEFAULT_LOGO_IMAGE from ".././../../../../public/preview_logo_image.png";
 import Registration from "@/components/Registration/Registration";
@@ -30,6 +30,7 @@ import Footer from "@/components/Footer/Footer";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import Gallery from "../galerry/Gallery";
+import Cookies from "js-cookie";
 
 export default function Company({ slug }: { slug: string }) {
   const params = useParams();
@@ -67,10 +68,11 @@ export default function Company({ slug }: { slug: string }) {
     };
   }, []);
 
-  const { data } = useQuery({
-    queryKey: ["company-id"],
-    queryFn: () => api.get(`/companies/${slug}/`),
-  });
+  // const { data } = useQuery({
+  //   queryKey: ["company-id"],
+  //   queryFn: () => api.get(`/companies/${slug}/`),
+  // });
+
   // Fetch company details
   const { data: companyData, isLoading: isCompanyLoading } = useQuery({
     queryKey: ["company", slug],
@@ -108,10 +110,28 @@ export default function Company({ slug }: { slug: string }) {
     mutationKey: ["create-reservation"],
     mutationFn: () => createReservationApi(Number(companyData?.id)),
     onSuccess: (data) => {
-      router.push(`/reservation/service`);
+      const isLocalhost = window.location.hostname.includes("localhost");
+      const protocol = window.location.protocol;
+      const port = window.location.port ? `:${window.location.port}` : "";
+
+      const hostParts = window.location.hostname.split(".");
+      const hasSubdomain = isLocalhost
+        ? hostParts.length > 1
+        : hostParts.length > 2;
+      const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+
+      if (hasSubdomain) {
+        window.location.href = `${protocol}//${baseDomain}/reservation/service`;
+      } else {
+        router.push(`/reservation/service`);
+      }
+
       localStorage.setItem("reservationId", data?.data.id);
       localStorage.setItem("status", data?.data?.status);
       localStorage.setItem("companyId", JSON.stringify(companyData?.id));
+      Cookies.set("reservationId", data?.data.id);
+      Cookies.set("status", data?.data?.status);
+      Cookies.set("companyId", JSON.stringify(companyData?.id));
     },
     onError: (error: AxiosError) => {
       if (error.response?.status === 401) {
@@ -121,26 +141,47 @@ export default function Company({ slug }: { slug: string }) {
     },
   });
 
+  const onNavigateMain = () => {
+    const isLocalhost = window.location.hostname.includes("localhost");
+    const protocol = window.location.protocol;
+    const port = window.location.port ? `:${window.location.port}` : "";
+
+    const hostParts = window.location.hostname.split(".");
+    const hasSubdomain = isLocalhost
+      ? hostParts.length > 1
+      : hostParts.length > 2;
+
+    const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+
+    if (hasSubdomain) {
+      window.location.href = `${protocol}//${baseDomain}/ru`;
+    } else {
+      window.location.href = "/ru";
+    }
+  };
+
+  console.log(companyData)
+
   return (
     <>
       <div className="wrapper mx-auto">
         <nav className="my-5 flex justify-between">
           <ul className="flex flex-row gap-3 mobile:hidden text-[#121212]">
-            <Link
-              href={`/`}
+            <button
+              onClick={onNavigateMain}
               className="text-base text-black-400 font-norm flex items-center justify-center"
             >
               <span>{t("home")}</span>
               <Icon icon={"/chevron-right.svg"} width={12} height={12} />
-            </Link>
+            </button>
             <li>{companyData?.name}</li>
           </ul>
-          <Link
-            href={`/`}
+          <button
+            onClick={onNavigateMain}
             className="text-base text-black-400 font-norm hidden mobile:flex"
           >
             <Icon icon={"/left_icon.svg"} width={24} height={24} />
-          </Link>
+          </button>
           <button className="hidden mobile:flex">
             <Icon icon={"/favorite_icon.svg"} width={24} height={24} />
           </button>
@@ -310,12 +351,12 @@ export default function Company({ slug }: { slug: string }) {
         </div>
       </div>
 
-      <Services companyId={Number(data?.data.id)} />
-      <Gallery companyId={Number(data?.data.id)} />
-      <Tools tools={data?.data.equipment} />
-      <Employers companyId={Number(data?.data.id)} />
-      <WorkTimes companyId={Number(data?.data.id)} />
-      <Faqs companyId={Number(data?.data.id)} />
+      <Services companyId={Number(companyData?.id)} />
+      <Gallery companyId={Number(companyData?.id)} />
+      <Tools tools={companyData?.equipment} />
+      <Employers companyId={Number(companyData?.id)} />
+      <WorkTimes companyId={Number(companyData?.id)} />
+      <Faqs companyId={Number(companyData?.id)} />
       <Footer></Footer>
       <Registration
         isVisible={isVisibleRegister}
