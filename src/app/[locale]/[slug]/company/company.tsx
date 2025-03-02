@@ -116,8 +116,14 @@ export default function Company({ slug }: { slug: string }) {
         : hostParts.length > 2;
       const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
 
+      const lang = locale || currentLocale || "ru";
+
+      console.log("Lang:", lang);
+      console.log("locale:", locale);
+      console.log("currentLocale:", currentLocale);
+
       if (hasSubdomain) {
-        window.location.href = `${protocol}//${baseDomain}/${locale}/reservation/service`;
+        window.location.href = `${protocol}//${baseDomain}/${lang}/reservation/service`;
       } else {
         router.push(`/reservation/service`);
       }
