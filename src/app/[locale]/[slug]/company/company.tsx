@@ -106,6 +106,13 @@ export default function Company({ slug }: { slug: string }) {
     mutationKey: ["create-reservation"],
     mutationFn: () => createReservationApi(Number(companyData?.id)),
     onSuccess: (data) => {
+      localStorage.setItem("reservationId", data?.data.id);
+      localStorage.setItem("status", data?.data?.status);
+      localStorage.setItem("companyId", JSON.stringify(companyData?.id));
+      Cookies.set("reservationId", data?.data.id);
+      Cookies.set("status", data?.data?.status);
+      Cookies.set("companyId", JSON.stringify(companyData?.id));
+
       const isLocalhost = window.location.hostname.includes("localhost");
       const protocol = window.location.protocol;
       const port = window.location.port ? `:${window.location.port}` : "";
@@ -115,25 +122,13 @@ export default function Company({ slug }: { slug: string }) {
         ? hostParts.length > 1
         : hostParts.length > 2;
       const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
-
       const lang = locale || currentLocale || "ru";
-
-      console.log("Lang:", lang);
-      console.log("locale:", locale);
-      console.log("currentLocale:", currentLocale);
 
       if (hasSubdomain) {
         window.location.href = `${protocol}//${baseDomain}/${lang}/reservation/service`;
       } else {
         router.push(`/reservation/service`);
       }
-
-      localStorage.setItem("reservationId", data?.data.id);
-      localStorage.setItem("status", data?.data?.status);
-      localStorage.setItem("companyId", JSON.stringify(companyData?.id));
-      Cookies.set("reservationId", data?.data.id);
-      Cookies.set("status", data?.data?.status);
-      Cookies.set("companyId", JSON.stringify(companyData?.id));
     },
     onError: (error: AxiosError) => {
       if (error.response?.status === 401) {
@@ -161,8 +156,6 @@ export default function Company({ slug }: { slug: string }) {
       window.location.href = "/ru";
     }
   };
-
-  console.log(companyData);
 
   return (
     <>
