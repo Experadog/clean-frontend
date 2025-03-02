@@ -106,14 +106,16 @@ export default function Company({ slug }: { slug: string }) {
     mutationKey: ["create-reservation"],
     mutationFn: () => createReservationApi(Number(companyData?.id)),
     onSuccess: (data) => {
-      if (!data?.data?.id) {
-        console.error("Invalid reservation data received", data);
-        return;
-      }
+      console.log("Ответ API:", data);
+
+      console.log("Сохранение reservationId:", data?.data.id);
 
       localStorage.setItem("reservationId", data.data.id);
       localStorage.setItem("status", data.data.status);
-      Cookies.set("reservationId", data.data.id);
+      Cookies.set("reservationId", data?.data.id, {
+        sameSite: "None",
+        secure: true,
+      });
       Cookies.set("status", data.data.status);
 
       console.log("Reservation successfully saved:", data.data.id);
@@ -132,7 +134,9 @@ export default function Company({ slug }: { slug: string }) {
       if (hasSubdomain) {
         window.location.href = `${protocol}//${baseDomain}/${lang}/reservation/service`;
       } else {
-        router.push(`/reservation/service`);
+        setTimeout(() => {
+          router.push(`/reservation/service`);
+        }, 100);
       }
     },
     onError: (error: AxiosError) => {

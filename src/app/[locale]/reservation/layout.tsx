@@ -40,6 +40,7 @@ export default function ReservationLayout({
   const isFirstRender = useRef(true);
 
   const reservationId = Cookies.get("reservationId");
+  console.log("reservationId из Cookies:", reservationId);
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["reservationId", reservationId],
