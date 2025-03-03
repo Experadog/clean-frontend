@@ -38,6 +38,7 @@ export default function ReservationLayout({
     useReservationRoutes();
   const prevStatus = useRef<string | null>(null);
   const isFirstRender = useRef(true);
+  
   const reservationId = Cookies.get("reservationId");
   if (reservationId) {
     console.error("Ошибка: `reservationId` не записан в Cookies!");
