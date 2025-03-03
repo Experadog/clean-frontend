@@ -122,32 +122,31 @@ export default function Company({ slug }: { slug: string }) {
       Cookies.set("reservationId", reservationId);
       Cookies.set("status", status);
 
-      console.log("Перед редиректом:");
+      console.log("Перед изменением URL:");
       console.log("Cookies reservationId:", Cookies.get("reservationId"));
       console.log(
         "LocalStorage reservationId:",
         localStorage.getItem("reservationId")
       );
 
-      // Добавляем небольшую задержку перед редиректом
-      setTimeout(() => {
-        const isLocalhost = window.location.hostname.includes("localhost");
-        const protocol = window.location.protocol;
-        const port = window.location.port ? `:${window.location.port}` : "";
+      const isLocalhost = window.location.hostname.includes("localhost");
+      const protocol = window.location.protocol;
+      const port = window.location.port ? `:${window.location.port}` : "";
 
-        const hostParts = window.location.hostname.split(".");
-        const hasSubdomain = isLocalhost
-          ? hostParts.length > 1
-          : hostParts.length > 2;
-        const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
-        const lang = locale || currentLocale || "ru";
+      const hostParts = window.location.hostname.split(".");
+      const hasSubdomain = isLocalhost
+        ? hostParts.length > 1
+        : hostParts.length > 2;
+      const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+      const lang = locale || currentLocale || "ru";
 
-        if (hasSubdomain) {
-          window.location.href = `${protocol}//${baseDomain}/${lang}/reservation/service`;
-        } else {
-          router.push(`/reservation/service`);
-        }
-      }, 100); // 100 мс хватит
+      if (hasSubdomain) {
+        const newUrl = `${protocol}//${baseDomain}/${lang}/reservation/service`;
+        window.history.replaceState(null, "", newUrl); // 👈 Изменяем URL без перезагрузки
+        router.push(`/reservation/service`);
+      } else {
+        router.push(`/reservation/service`);
+      }
     },
     onError: (error: AxiosError) => {
       if (error.response?.status === 401) {
