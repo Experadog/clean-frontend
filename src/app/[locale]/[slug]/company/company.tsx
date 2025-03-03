@@ -108,7 +108,7 @@ export default function Company({ slug }: { slug: string }) {
     onSuccess: (data) => {
       console.log("Ответ API:", data);
       console.log("reservationId:", data?.data?.id);
-      console.log("companyId:", data?.data?.company.id);
+      console.log("companyId:", data?.data?.company?.id);
 
       if (!data?.data?.id) {
         console.error("Ошибка: отсутствует идентификатор бронирования.");
@@ -117,37 +117,30 @@ export default function Company({ slug }: { slug: string }) {
 
       const reservationId = data.data.id;
       const status = data.data.status;
-      const companyId = data?.data?.company.id;
+      const companyId = data?.data?.company?.id;
 
+      // Сохраняем данные в localStorage и Cookies
       localStorage.setItem("reservationId", reservationId);
       localStorage.setItem("status", status);
       localStorage.setItem("companyId", companyId);
-      Cookies.set("reservationId", reservationId);
-      Cookies.set("status", status);
-      Cookies.set("companyId", companyId);
+      Cookies.set("reservationId", reservationId, { domain: ".clean.kg" });
+      Cookies.set("status", status, { domain: ".clean.kg" });
+      Cookies.set("companyId", companyId, { domain: ".clean.kg" });
 
       console.log("Cookies reservationId:", Cookies.get("reservationId"));
       console.log(
         "LocalStorage reservationId:",
         localStorage.getItem("reservationId")
       );
+      console.log("Текущая локаль:", currentLocale);
 
-      // Перенаправление без перезагрузки
-      // const lang = locale || currentLocale || "ru";
-      const newPath = `/reservation/service`;
+      // Формируем новый URL без поддомена с локалью
+      const newUrl = `https://front.clean.kg/${currentLocale}/reservation/service`;
 
-      if (window.location.hostname.includes(".")) {
-        // Если есть поддомен, удаляем его
-        const domainParts = window.location.hostname.split(".");
-        if (domainParts.length > 2) {
-          const baseDomain = domainParts.slice(-2).join(".");
-          const newUrl = `${window.location.protocol}//${baseDomain}${newPath}`;
-          window.history.replaceState(null, "", newUrl);
-        }
-      }
-
-      // Обновляем URL без перезагрузки
-      router.replace(newPath);
+      // Делаем редирект через `window.location.replace()`
+      setTimeout(() => {
+        window.location.replace(newUrl);
+      }, 200); // Даем время браузеру записать данные
     },
     onError: (error: AxiosError) => {
       if (error.response?.status === 401) {
