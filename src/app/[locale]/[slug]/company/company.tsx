@@ -122,31 +122,16 @@ export default function Company({ slug }: { slug: string }) {
       Cookies.set("reservationId", reservationId);
       Cookies.set("status", status);
 
-      console.log("Перед изменением URL:");
+      console.log("Перед редиректом:");
       console.log("Cookies reservationId:", Cookies.get("reservationId"));
       console.log(
         "LocalStorage reservationId:",
         localStorage.getItem("reservationId")
       );
 
-      const isLocalhost = window.location.hostname.includes("localhost");
-      const protocol = window.location.protocol;
-      const port = window.location.port ? `:${window.location.port}` : "";
-
-      const hostParts = window.location.hostname.split(".");
-      const hasSubdomain = isLocalhost
-        ? hostParts.length > 1
-        : hostParts.length > 2;
-      const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+      // Перенаправление без перезагрузки
       const lang = locale || currentLocale || "ru";
-
-      if (hasSubdomain) {
-        const newUrl = `${protocol}//${baseDomain}/${lang}/reservation/service`;
-        window.history.replaceState(null, "", newUrl); // 👈 Изменяем URL без перезагрузки
-        router.push(`/reservation/service`);
-      } else {
-        router.push(`/reservation/service`);
-      }
+      router.replace(`/reservation/service?lang=${lang}`);
     },
     onError: (error: AxiosError) => {
       if (error.response?.status === 401) {
