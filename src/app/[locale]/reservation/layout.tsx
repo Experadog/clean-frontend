@@ -38,9 +38,11 @@ export default function ReservationLayout({
     useReservationRoutes();
   const prevStatus = useRef<string | null>(null);
   const isFirstRender = useRef(true);
-
   const reservationId = Cookies.get("reservationId");
-  console.log("reservationId из Cookies:", reservationId);
+  if (reservationId) {
+    console.error("Ошибка: `reservationId` не записан в Cookies!");
+  }
+  sessionStorage.setItem("reservationId", reservationId as string);
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["reservationId", reservationId],

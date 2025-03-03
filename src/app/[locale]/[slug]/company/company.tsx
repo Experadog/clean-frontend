@@ -114,29 +114,40 @@ export default function Company({ slug }: { slug: string }) {
         return;
       }
 
-      localStorage.setItem("reservationId", response.data.id);
-      localStorage.setItem("status", response.data.status);
-      Cookies.set("reservationId", response?.data.id);
-      Cookies.set("status", response.data.status);
+      const reservationId = response.data.id;
+      const status = response.data.status;
 
-      const isLocalhost = window.location.hostname.includes("localhost");
-      const protocol = window.location.protocol;
-      const port = window.location.port ? `:${window.location.port}` : "";
+      localStorage.setItem("reservationId", reservationId);
+      localStorage.setItem("status", status);
+      Cookies.set("reservationId", reservationId);
+      Cookies.set("status", status);
 
-      const hostParts = window.location.hostname.split(".");
-      const hasSubdomain = isLocalhost
-        ? hostParts.length > 1
-        : hostParts.length > 2;
-      const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
-      const lang = locale || currentLocale || "ru";
+      console.log("Перед редиректом:");
+      console.log("Cookies reservationId:", Cookies.get("reservationId"));
+      console.log(
+        "LocalStorage reservationId:",
+        localStorage.getItem("reservationId")
+      );
 
-      if (hasSubdomain) {
-        window.location.href = `${protocol}//${baseDomain}/${lang}/reservation/service`;
-      } else {
-        setTimeout(() => {
+      // Добавляем небольшую задержку перед редиректом
+      setTimeout(() => {
+        const isLocalhost = window.location.hostname.includes("localhost");
+        const protocol = window.location.protocol;
+        const port = window.location.port ? `:${window.location.port}` : "";
+
+        const hostParts = window.location.hostname.split(".");
+        const hasSubdomain = isLocalhost
+          ? hostParts.length > 1
+          : hostParts.length > 2;
+        const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+        const lang = locale || currentLocale || "ru";
+
+        if (hasSubdomain) {
+          window.location.href = `${protocol}//${baseDomain}/${lang}/reservation/service`;
+        } else {
           router.push(`/reservation/service`);
-        }, 100);
-      }
+        }
+      }, 100); // 100 мс хватит
     },
     onError: (error: AxiosError) => {
       if (error.response?.status === 401) {
