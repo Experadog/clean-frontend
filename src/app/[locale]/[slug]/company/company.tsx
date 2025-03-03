@@ -33,7 +33,7 @@ import Gallery from "../galerry/Gallery";
 import Cookies from "js-cookie";
 
 export default function Company({ slug }: { slug: string }) {
-  const locale = Cookies.get("NEXT_LOCALE");
+  // const locale = Cookies.get("NEXT_LOCALE");
   const params = useParams();
   const currentLocale = params.locale as string;
   const t = useTranslations();
@@ -105,24 +105,27 @@ export default function Company({ slug }: { slug: string }) {
   const { mutate, isPending } = useMutation({
     mutationKey: ["create-reservation"],
     mutationFn: () => createReservationApi(Number(companyData?.id)),
-    onSuccess: (response) => {
-      console.log("Ответ API:", response);
-      console.log("reservationId:", response?.data?.id);
+    onSuccess: (data) => {
+      console.log("Ответ API:", data);
+      console.log("reservationId:", data?.data?.id);
+      console.log("companyId:", data?.data?.company.id);
 
-      if (!response?.data?.id) {
+      if (!data?.data?.id) {
         console.error("Ошибка: отсутствует идентификатор бронирования.");
         return;
       }
 
-      const reservationId = response.data.id;
-      const status = response.data.status;
+      const reservationId = data.data.id;
+      const status = data.data.status;
+      const companyId = data?.data?.company.id;
 
       localStorage.setItem("reservationId", reservationId);
       localStorage.setItem("status", status);
+      localStorage.setItem("companyId", companyId);
       Cookies.set("reservationId", reservationId);
       Cookies.set("status", status);
+      Cookies.set("companyId", companyId);
 
-      console.log("Перед редиректом:");
       console.log("Cookies reservationId:", Cookies.get("reservationId"));
       console.log(
         "LocalStorage reservationId:",
@@ -130,8 +133,21 @@ export default function Company({ slug }: { slug: string }) {
       );
 
       // Перенаправление без перезагрузки
-      const lang = locale || currentLocale || "ru";
-      router.replace(`/reservation/service?lang=${lang}`);
+      // const lang = locale || currentLocale || "ru";
+      const newPath = `/reservation/service`;
+
+      if (window.location.hostname.includes(".")) {
+        // Если есть поддомен, удаляем его
+        const domainParts = window.location.hostname.split(".");
+        if (domainParts.length > 2) {
+          const baseDomain = domainParts.slice(-2).join(".");
+          const newUrl = `${window.location.protocol}//${baseDomain}${newPath}`;
+          window.history.replaceState(null, "", newUrl);
+        }
+      }
+
+      // Обновляем URL без перезагрузки
+      router.replace(newPath);
     },
     onError: (error: AxiosError) => {
       if (error.response?.status === 401) {
