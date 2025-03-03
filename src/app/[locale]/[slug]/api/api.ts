@@ -22,14 +22,12 @@ export async function getFaqsCompany(id: number) {
 }
 
 export async function createReservationApi(company: number) {
-    const token = Cookies.get("access_token");
-    if (!token) {
-        throw new Error("No access token found");
-    }
-
-    return await api.post("/reservation/", { company: company }, {
-        headers: { Authorization: `Bearer ${token}` }
+    console.log("Отправка запроса с company:", company);
+    const response = await api.post('/reservation/', { company }, {
+        headers: { "Authorization": `Bearer ${Cookies.get('access_token')}` }
     });
+    console.log("Ответ API:", response);
+    return response;
 }
 
 export async function getCompanyIdApi(id: string) {

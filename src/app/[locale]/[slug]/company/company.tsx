@@ -105,20 +105,19 @@ export default function Company({ slug }: { slug: string }) {
   const { mutate, isPending } = useMutation({
     mutationKey: ["create-reservation"],
     mutationFn: () => createReservationApi(Number(companyData?.id)),
-    onSuccess: (data) => {
-      console.log("Ответ API:", data);
+    onSuccess: (response) => {
+      console.log("Ответ API:", response);
+      console.log("reservationId:", response?.data?.id);
 
-      console.log("Сохранение reservationId:", data?.data.id);
+      if (!response?.data?.id) {
+        console.error("Ошибка: отсутствует идентификатор бронирования.");
+        return;
+      }
 
-      localStorage.setItem("reservationId", data.data.id);
-      localStorage.setItem("status", data.data.status);
-      Cookies.set("reservationId", data?.data.id, {
-        sameSite: "None",
-        secure: true,
-      });
-      Cookies.set("status", data.data.status);
-
-      console.log("Reservation successfully saved:", data.data.id);
+      localStorage.setItem("reservationId", response.data.id);
+      localStorage.setItem("status", response.data.status);
+      Cookies.set("reservationId", response?.data.id);
+      Cookies.set("status", response.data.status);
 
       const isLocalhost = window.location.hostname.includes("localhost");
       const protocol = window.location.protocol;
