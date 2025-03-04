@@ -1,6 +1,6 @@
 "use client"
 import { PaymentEnum } from "@/app/types";
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState } from "react";
 import { useParams } from "next/navigation";
 
 type ServiceDetails = {
@@ -142,21 +142,6 @@ export default function ReservationProvider({
   const [additionalInformation, setAdditionalInformation] = useState("");
   const [reservationModalVisible, setReservationModal] = useState<boolean>(false);
   const [totalCleaningAreaPrice, setTotalCleaningAreaPrice] = useState<number>(0);
-
-  useEffect(() => {
-    const newTotal = servicesData.reduce((sum, serviceItem) => {
-      const selectedService = serviceItem?.services?.find(
-        (service) => service.id === serviceItem.serviceId
-      );
-  
-      if (!selectedService || !serviceItem.area) return sum; // Пропускаем, если нет услуги или площади
-  
-      return sum + selectedService.price * serviceItem.area;
-    }, 0);
-  
-    setTotalCleaningAreaPrice(newTotal);
-  }, [servicesData]);
-  
 
   return (
     <ReservationContext.Provider
