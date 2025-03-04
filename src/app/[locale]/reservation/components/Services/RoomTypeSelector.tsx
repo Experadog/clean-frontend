@@ -1,13 +1,15 @@
-import React from 'react';
-import { RoomType } from '../../types'; // Импортируйте тип RoomType из вашего файла с типами
+import React, { useEffect, useRef } from 'react';
+import { RoomType } from '../../types';
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { Locale } from '@/i18n/routing';
+import { useReservationContext } from '@/Context/ReservationContext';
+import { deleteReservationServiceApi } from '../../api/api';
 
 interface RoomTypeSelectorProps {
-    roomTypes: RoomType[]; // Массив типов помещений
-    selectedRoomType: number | null; // Выбранный тип помещения
-    setTypeRoom: (type: number) => void; // Функция для установки выбранного типа помещения
+    roomTypes: RoomType[];
+    selectedRoomType: number | null;
+    setTypeRoom: (type: number) => void;
 }
 
 const RoomTypeSelector: React.FC<RoomTypeSelectorProps> = ({
@@ -15,9 +17,75 @@ const RoomTypeSelector: React.FC<RoomTypeSelectorProps> = ({
     selectedRoomType,
     setTypeRoom,
 }) => {
+    const {
+        type_of_room,
+        // servicesData,
+        setServicesData,
+    } = useReservationContext();
     const params = useParams();
-    const currentLocale = params.locale as Locale
+    const currentLocale = params.locale as Locale;
     const t = useTranslations();
+    const isResettingRef = useRef(false); // Флаг, чтобы не запускать `resetServices` повторно
+
+    useEffect(() => {
+        if (!type_of_room) return;
+
+        setServicesData((prev) => {
+            if (prev.length === 0) {
+                return [
+                    {
+                        id: null,
+                        categoryId: null,
+                        serviceId: null,
+                        area: 0,
+                        services: [],
+                    },
+                ];
+            }
+            return prev;
+        });
+
+        // Проверяем, не запущен ли уже процесс сброса
+        if (isResettingRef.current) return;
+        isResettingRef.current = true;
+
+        const resetServices = async () => {
+            setServicesData((prev) => {
+                const hasSelectedServices = prev.some((service) => service.categoryId || service.serviceId);
+                if (!hasSelectedServices) return prev; // Если нет выбранных услуг, ничего не делаем
+
+                // Удаляем услуги с `id`
+                prev.forEach(async (service) => {
+                    if (service.id) {
+                        try {
+                            await deleteReservationServiceApi(
+                                localStorage.getItem("reservationId")!,
+                                service.id
+                            );
+                        } catch (error) {
+                            console.error("Ошибка при удалении услуги:", error);
+                        }
+                    }
+                });
+
+                // Возвращаем новый массив после удаления
+                return [
+                    {
+                        id: null,
+                        categoryId: null,
+                        serviceId: null,
+                        area: 0,
+                        services: [],
+                    },
+                ];
+            });
+
+            isResettingRef.current = false;
+        };
+
+        resetServices();
+    }, [type_of_room]);
+
     return (
         <div className="flex flex-col">
             <h4 className="text-[#1B1C1F] text-sm font-normal">
