@@ -78,44 +78,47 @@ export default function ReservationLayout({
     }, [data?.status]);
 
     useEffect(() => {
-        if (data?.state !== "service" || hasShownAlert.current) return;
-
-        console.log("⚡ Переход на шаг 'service'");
-
-        if (!window.confirm("Вы хотите изменить услугу?")) {
-            console.log("🚫 Отмена изменения услуги");
-            return;
-        }
-
-        hasShownAlert.current = true; // Запоминаем, что алерт уже был
-
-        console.log("🗑 Мгновенно очищаем данные по услугам...");
-        setServicesData([]); // Очищаем UI сразу, без задержки
-
-        if (data?.reservation_services?.length && data.date_time_of_cleaning === null) {
-            console.log("⏳ Начинаем удаление услуг...");
-
-            Promise.all(
-                data.reservation_services.map((service: { id: number }) =>
-                    deleteReservationServiceApi(data.id, service.id)
-                        .then(() =>
-                            console.log(`✅ Удалена услуга ID: ${service.id}`)
-                        )
-                        .catch((error) =>
-                            console.error(
-                                `🚨 Ошибка удаления услуги ID: ${service.id}`,
-                                error
+        if (data?.state !== "service") return;
+    
+        // Проверяем, был ли уже показан алерт (чтобы не срабатывал при первом заходе)
+        if (!hasShownAlert.current && prevStatus.current !== "service") {
+            console.log("⚡ Переход на шаг 'service'");
+    
+            if (!window.confirm("Вы хотите изменить услугу?")) {
+                console.log("🚫 Отмена изменения услуги");
+                return;
+            }
+    
+            hasShownAlert.current = true; // Запоминаем, что алерт уже был
+            console.log("🗑 Очищаем данные по услугам...");
+            setServicesData([]); // Очищаем UI сразу
+    
+            if (data?.reservation_services?.length) {
+                console.log("⏳ Начинаем удаление услуг...");
+    
+                (async () => {
+                    try {
+                        await Promise.all(
+                            data.reservation_services.map((service: { id: number }) =>
+                                deleteReservationServiceApi(data.id, service.id)
+                                    .then(() =>
+                                        console.log(`✅ Удалена услуга ID: ${service.id}`)
+                                    )
                             )
-                        )
-                )
-            ).then(() => {
-                console.log("🔄 Перезапрашиваем данные после удаления");
-                refetch(); // Запрашиваем новые данные сразу после удаления
-            });
-        } else {
-            console.log("ℹ Нет услуг для удаления.");
+                        );
+                        console.log("🔄 Перезапрашиваем данные после удаления");
+                        refetch(); // Запрашиваем новые данные после удаления
+                    } catch (error) {
+                        console.error("🚨 Ошибка при удалении услуг:", error);
+                    }
+                })();
+            } else {
+                console.log("ℹ Нет услуг для удаления.");
+            }
         }
-    }, [data?.state]);
+    
+        prevStatus.current = data?.state; // Обновляем статус
+    }, [data?.state]);    
 
     // 🔹 Обновляем контекст при загрузке данных
     useEffect(() => {
