@@ -5,7 +5,7 @@ import {
     getCityes,
 } from "@/app/[locale]/account/api/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { addAddressApi, createAddress } from "../api/api";
 import { AddresItemType, AddressData, CityItemType } from "../types";
 import { useReservationContext } from "@/Context/ReservationContext";
@@ -28,6 +28,21 @@ export default function Address() {
         is_default: true,
         additional_information: "",
     });
+
+    const [isMobile, setIsMobile] = useState(false);
+
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth <= 769);
+        };
+
+        handleResize(); // Проверка при первом рендере
+        window.addEventListener("resize", handleResize); // Добавление обработчика события
+
+        return () => {
+            window.removeEventListener("resize", handleResize); // Удаление обработчика
+        };
+    }, []);
 
     const addresses = useQuery({
         queryKey: ["addresses"],
@@ -246,33 +261,26 @@ export default function Address() {
 
             <div className="bg-sky-700 rounded-[16px] p-[32px]">
                 <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-                    <div className="flex flex-row justify-start gap-3">
-                        <div className="flex flex-col gap-2">
-                            <label className="text-sm font-normal">
-                                {t("city")}
-                            </label>
-                            <select
-                                className="bg-[#FFFFFF] h-[57px] border border-[#E0E5ED] py-[15px] px-[18px] text-base text-[#767E8C] rounded-[10px]"
-                                name="city"
-                                onChange={handleChange}
-                                value={formAddressData.city} // Установите текущее значение
-                            >
-                                <option value="0">Выберите город</option>{" "}
-                                {/* Значение по умолчанию */}
-                                {cityes.data?.results.map(
-                                    (city: CityItemType) => {
-                                        return (
-                                            <option
-                                                key={city.id}
-                                                value={city.id}
-                                            >
-                                                {city.name}
-                                            </option>
-                                        );
-                                    }
-                                )}
-                            </select>
-                        </div>
+                    <div className="flex flex-row flex-wrap gap-3 md:flex-nowrap">
+                    <div
+                className="flex flex-col gap-2 city"
+                style={{ width: isMobile ? "100%" : "auto" }} // Занимает 100% ширины на мобильных
+            >
+                <label className="text-sm font-normal">{t("city")}</label>
+                <select
+                    className="bg-[#FFFFFF] h-[57px] border border-[#E0E5ED] py-[15px] px-[18px] text-base text-[#767E8C] rounded-[10px]"
+                    name="city"
+                    onChange={handleChange}
+                    value={formAddressData.city}
+                >
+                    <option value="0">Выберите город</option>
+                    {cityes.data?.results.map((city: CityItemType) => (
+                        <option key={city.id} value={city.id}>
+                            {city.name}
+                        </option>
+                    ))}
+                </select>
+            </div>
                         <div className="flex flex-col flex-1 gap-2">
                             <label className="text-sm font-normal">
                                 {t("address")}

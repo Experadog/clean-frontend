@@ -1,6 +1,6 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { api } from "@/app/axios";
 import {
   changeStateServiceApi,
@@ -151,19 +151,19 @@ export default function Services() {
     });
   }, [servicesData]);
 
-  useEffect(() => {
-    if (type_of_room && servicesData.length === 0) {
-      setServicesData([
-        {
-          id: null,
-          categoryId: null,
-          serviceId: null,
-          area: 0,
-          services: [],
-        },
-      ]);
-    }
-  }, [type_of_room]);
+  // useEffect(() => {
+  //   if (type_of_room && servicesData.length === 0) {
+  //     setServicesData([
+  //       {
+  //         id: null,
+  //         categoryId: null,
+  //         serviceId: null,
+  //         area: 0,
+  //         services: [],
+  //       },
+  //     ]);
+  //   }
+  // }, [type_of_room]);
 
   const addNewService = () => {
     if (!type_of_room) {
@@ -207,104 +207,130 @@ export default function Services() {
     setServicesData((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const updateServiceCategory = async (index: number, categoryId: number) => {
-    const services = await getServices(categoryId).then(
-      (res) => res.data.results
-    );
-
-    setServicesData((prev) =>
-      prev.map((item, i) =>
-        i === index
-          ? {
-              ...item,
-              categoryId,
-              serviceId: null,
-              area: 0,
-              services,
-            }
-          : item
-      )
-    );
-  };
-
-  return (
-    <div className="flex flex-col gap-6 w-full pb-28">
-      <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
-        <p className="text-sm font-[#1B1C1F]">{t("step1")}</p>
-        <h2 className="text-2xl text-[#1B1C1F] font-semibold">
-          {t("yourReservationDetails")}
-        </h2>
-      </div>
-      <div className="bg-sky-700 rounded-[16px] p-[32px] mobile:p-4">
-        <form className="flex flex-col gap-5">
-          <DateDetails
-            dateCleaning={dateCleaning}
-            setDateCleaning={setDateCleaning}
-            time={time}
-            setTime={setTime}
-            regularity={regularity || ""}
-            setRegularity={setRegularity}
-            setDateTime={setDate_time_of_cleaning}
-          />
-          <RoomTypeSelector
-            roomTypes={roomTypes.data?.results || []}
-            selectedRoomType={type_of_room}
-            setTypeRoom={setTypeRoom}
-          />
-        </form>
-      </div>
-
-      {servicesData.map((service, index) => (
-        <div
-          key={index}
-          className="bg-sky-700 rounded-[16px] p-[32px] relative"
-        >
-          <form className="flex flex-col gap-5">
-            {type_of_room && (
-              <div className="flex flex-row gap-6 border-b">
-                <div className="w-full">
-                  <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
-                    {t("selectCategory")}
-                  </label>
-                  {categories?.data?.results?.length > 0 ? (
-                    <CategorySelector
-                      categories={categories?.data?.results || []}
-                      selectedCategoryId={service.categoryId}
-                      onSelectCategory={(id) =>
-                        updateServiceCategory(index, id)
-                      }
-                    />
-                  ) : (
-                    <p>{t("loadingCategories")}</p>
-                  )}
-                </div>
-              </div>
-            )}
-            {service.categoryId && service.services && (
-              <ServiceSelector
-                services={service.services}
-                selectedServiceId={service.serviceId}
-                categoryId={service.categoryId}
-                area={service.area}
-                setArea={(val) => {
-                  setServicesData((prev) =>
-                    prev.map((item, i) =>
-                      i === index ? { ...item, area: val ?? 0 } : item
-                    )
-                  );
-                }}
-                onSelectService={(id) => {
-                  setServicesData((prev) =>
-                    prev.map((item, i) =>
-                      i === index
+    const updateServiceCategory = useCallback(
+        async (index: number, categoryId: number | null, typeOfRoom?: number) => {
+    
+        if (categoryId === null) {
+            setServicesData((prev) =>
+                prev.map((item, i) =>
+                    i === index
                         ? {
-                            ...item,
-                            serviceId: id,
-                            area: 0,
+                              ...item,
+                              categoryId: null,
+                              serviceId: null,
+                              area: 0,
+                              services: [],
                           }
                         : item
-                    )
-                  );
+                )
+            );
+            return;
+        }
+    
+        const services = await getServices(categoryId, typeOfRoom).then(
+            (res) => res.data.results
+        );
+    
+        setServicesData((prev) =>
+            prev.map((item, i) =>
+                i === index
+                    ? {
+                          ...item,
+                          categoryId,
+                          serviceId: null,
+                          area: 0,
+                          services,
+                      }
+                    : item
+            )
+        );
+            // Логика обновления категории (если нужно)
+        },
+        [setServicesData] // В зависимости включаем только setServicesData
+    );
+    
+    return (
+        <div className="flex flex-col gap-6 w-full pb-28">
+            <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
+                <p className="text-sm font-[#1B1C1F]">{t("step1")}</p>
+                <h2 className="text-2xl text-[#1B1C1F] font-semibold">
+                    {t("yourReservationDetails")}
+                </h2>
+            </div>
+            <div className="bg-sky-700 rounded-[16px] p-[32px] mobile:p-4">
+                <form className="flex flex-col gap-5">
+                    <DateDetails
+                        dateCleaning={dateCleaning}
+                        setDateCleaning={setDateCleaning}
+                        time={time}
+                        setTime={setTime}
+                        regularity={regularity || ""}
+                        setRegularity={setRegularity}
+                        setDateTime={setDate_time_of_cleaning}
+                    />
+                    <RoomTypeSelector
+                        roomTypes={roomTypes.data?.results || []}
+                        selectedRoomType={type_of_room}
+                        setTypeRoom={setTypeRoom}
+                    />
+                </form>
+            </div>
+
+            {servicesData.map((service, index) => (
+                <div
+                    key={index}
+                    className="bg-sky-700 rounded-[16px] p-[32px] relative"
+                >
+                    <form className="flex flex-col gap-5">
+                        {type_of_room && (
+                            <div className="flex flex-row gap-6 border-b">
+                                <div className="w-full">
+                                    <label className="block mb-2 text-sm font-normal text-[#1B1C1F]">
+                                        {t("selectCategory")}
+                                    </label>
+                                    {categories?.data?.results?.length > 0 ? (
+                                        <CategorySelector
+                                            categories={
+                                                categories?.data?.results || []
+                                            }
+                                            selectedCategoryId={
+                                                service.categoryId
+                                            }
+                                            onSelectCategory={(id) => updateServiceCategory(index, id, type_of_room)}
+                                        />
+                                    ) : (
+                                        <p>{t("loadingCategories")}</p>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                        {service.categoryId && service.services && (
+                            <ServiceSelector
+                                services={service.services}
+                                selectedServiceId={service.serviceId}
+                                categoryId={service.categoryId}
+                                area={service.area}
+                                setArea={(val) => {
+                                    setServicesData((prev) =>
+                                        prev.map((item, i) =>
+                                            i === index
+                                                ? { ...item, area: val ?? 0 }
+                                                : item
+                                        )
+                                    );
+                                }}
+                                onSelectService={(id) => {
+                                    setServicesData((prev) =>
+                                        prev.map((item, i) =>
+                                            i === index
+                                                ? {
+                                                      ...item,
+                                                      serviceId: id,
+                                                      area: 0,
+                                                  }
+                                                : item
+                                        )
+                                    );
 
                   // Если услуга уже существует (имеет `id`), обновляем её
                   if (service.id) {
