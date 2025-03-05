@@ -1,10 +1,11 @@
-import React, { useEffect, useRef } from 'react';
-import { RoomType } from '../../types';
-import { useTranslations } from 'next-intl';
-import { useParams } from 'next/navigation';
-import { Locale } from '@/i18n/routing';
-import { useReservationContext } from '@/Context/ReservationContext';
-import { deleteReservationServiceApi } from '../../api/api';
+import React, { useEffect, useRef } from "react";
+import { RoomType } from "../../types";
+import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
+import { Locale } from "@/i18n/routing";
+import { useReservationContext } from "@/Context/ReservationContext";
+import { deleteReservationServiceApi } from "../../api/api";
+import Cookies from "js-cookie";
 
 interface RoomTypeSelectorProps {
     roomTypes: RoomType[];
@@ -50,8 +51,17 @@ const RoomTypeSelector: React.FC<RoomTypeSelectorProps> = ({
         isResettingRef.current = true;
 
         const resetServices = async () => {
+            const reservationId = Cookies.get("reservationId");
+            if (!reservationId) {
+                console.error("Ошибка: reservationId не найден в Cookies!");
+                isResettingRef.current = false;
+                return;
+            }
+
             setServicesData((prev) => {
-                const hasSelectedServices = prev.some((service) => service.categoryId || service.serviceId);
+                const hasSelectedServices = prev.some(
+                    (service) => service.categoryId || service.serviceId
+                );
                 if (!hasSelectedServices) return prev; // Если нет выбранных услуг, ничего не делаем
 
                 // Удаляем услуги с `id`
@@ -59,7 +69,7 @@ const RoomTypeSelector: React.FC<RoomTypeSelectorProps> = ({
                     if (service.id) {
                         try {
                             await deleteReservationServiceApi(
-                                localStorage.getItem("reservationId")!,
+                                reservationId,
                                 service.id
                             );
                         } catch (error) {
@@ -89,7 +99,7 @@ const RoomTypeSelector: React.FC<RoomTypeSelectorProps> = ({
     return (
         <div className="flex flex-col">
             <h4 className="text-[#1B1C1F] text-sm font-normal">
-                {t('roomType')}
+                {t("roomType")}
             </h4>
             <div className="grid grid-cols-5 tablet:grid-cols-3 mobile:grid-cols-2 pt-3 gap-2">
                 {roomTypes.map((room: RoomType) => (
@@ -98,8 +108,8 @@ const RoomTypeSelector: React.FC<RoomTypeSelectorProps> = ({
                         onClick={() => setTypeRoom(Number(room.id))}
                         className={`flex flex-1 justify-center cursor-pointer ${
                             room.id === selectedRoomType
-                                ? 'bg-[#E9F4FE] border border-[#0162DD]'
-                                : 'bg-white border'
+                                ? "bg-[#E9F4FE] border border-[#0162DD]"
+                                : "bg-white border"
                         } rounded-[100px] border border-[#E0E5ED] py-4 px-[42px]`}
                     >
                         {room[`name_${currentLocale}`] ?? room.name_ru}
@@ -108,7 +118,7 @@ const RoomTypeSelector: React.FC<RoomTypeSelectorProps> = ({
                 <input
                     type="text"
                     className="bg-white border text-base text-[#767E8C] rounded-[10px] px-[18px] py-[14px] w-full"
-                    placeholder={t('other')}
+                    placeholder={t("other")}
                     required
                     onChange={(e) => setTypeRoom(Number(e.target.value))}
                 />
