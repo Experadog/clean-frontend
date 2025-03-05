@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   images: {
     dangerouslyAllowSVG: true,
     remotePatterns: [
-      { protocol: 'https', hostname: 'storage.yandexcloud.net' },
+      { protocol: 'http', hostname: 'storage.yandexcloud.net' },
     ],
   },
 };
