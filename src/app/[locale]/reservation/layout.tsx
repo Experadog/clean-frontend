@@ -92,7 +92,7 @@ export default function ReservationLayout({
         console.log("🗑 Мгновенно очищаем данные по услугам...");
         setServicesData([]); // Очищаем UI сразу, без задержки
 
-        if (data?.reservation_services?.length) {
+        if (data?.reservation_services?.length && data.date_time_of_cleaning === null) {
             console.log("⏳ Начинаем удаление услуг...");
 
             Promise.all(
