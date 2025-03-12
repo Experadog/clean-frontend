@@ -1,4 +1,5 @@
 import { CategoryItemType } from "@/app/types";
+import Cookies from "js-cookie";
 
 const CACHE_EXPIRATION_TIME = 24 * 60 * 60 * 1000; // 24 часа
 
@@ -33,7 +34,9 @@ export async function cacheIcons(categories: CategoryItemType[]): Promise<Catego
         });
 
         localStorage.setItem(cacheKey, iconUrl);
+        Cookies.set(cacheKey, iconUrl);
         localStorage.setItem(`${cacheKey}_timestamp`, Date.now().toString());
+        Cookies.set(`${cacheKey}_timestamp`, Date.now().toString());
 
         return { ...category, icon: iconUrl };
       } catch (error) {

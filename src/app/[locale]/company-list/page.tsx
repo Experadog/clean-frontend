@@ -22,6 +22,9 @@ export default function CompanyList() {
   const [serviceId, setService] = useState<number | null>();
   const [categoryVisible, setCategoryVisible] = useState(false);
 
+  const cookieCategoryId = Cookies.get("categoryId");
+  const lsCategoryId = localStorage.getItem("categoryId");
+
   useEffect(() => {
     setCategory(Number(category));
   }, [category]);
@@ -31,7 +34,7 @@ export default function CompanyList() {
       .get("/companies/", {
         params: {
           services__service_id: serviceId,
-          category_id: serviceId ? null : Cookies.get("categoryId"),
+          category_id: serviceId ? null : cookieCategoryId ?? lsCategoryId,
         },
       })
       .then((res) => {

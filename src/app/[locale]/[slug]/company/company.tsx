@@ -33,7 +33,6 @@ import Gallery from "../galerry/Gallery";
 import Cookies from "js-cookie";
 
 export default function Company({ slug }: { slug: string }) {
-  // const locale = Cookies.get("NEXT_LOCALE");
   const params = useParams();
   const currentLocale = params.locale as string;
   const t = useTranslations();
@@ -106,10 +105,6 @@ export default function Company({ slug }: { slug: string }) {
     mutationKey: ["create-reservation"],
     mutationFn: () => createReservationApi(Number(companyData?.id)),
     onSuccess: (data) => {
-      console.log("Ответ API:", data);
-      console.log("reservationId:", data?.data?.id);
-      console.log("companyId:", data?.data?.company?.id);
-
       if (!data?.data?.id) {
         console.error("Ошибка: отсутствует идентификатор бронирования.");
         return;
@@ -119,7 +114,6 @@ export default function Company({ slug }: { slug: string }) {
       const status = data.data.status;
       const companyId = data?.data?.company?.id;
 
-      // Сохраняем данные в localStorage и Cookies
       localStorage.setItem("reservationId", reservationId);
       localStorage.setItem("status", status);
       localStorage.setItem("companyId", companyId);
@@ -127,20 +121,12 @@ export default function Company({ slug }: { slug: string }) {
       Cookies.set("status", status, { domain: ".clean.kg" });
       Cookies.set("companyId", companyId, { domain: ".clean.kg" });
 
-      console.log("Cookies reservationId:", Cookies.get("reservationId"));
-      console.log(
-        "LocalStorage reservationId:",
-        localStorage.getItem("reservationId")
-      );
-      console.log("Текущая локаль:", currentLocale);
+      router.push(`reservation/service`)
+      // const newUrl = `https://front.clean.kg/${currentLocale}/reservation/service`;
 
-      // Формируем новый URL без поддомена с локалью
-      const newUrl = `https://front.clean.kg/${currentLocale}/reservation/service`;
-
-      // Делаем редирект через `window.location.replace()`
       setTimeout(() => {
-        window.location.replace(newUrl);
-      }, 200); // Даем время браузеру записать данные
+        // window.location.replace(newUrl);
+      }, 200);
     },
     onError: (error: AxiosError) => {
       if (error.response?.status === 401) {
