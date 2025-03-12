@@ -24,22 +24,18 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
         queryKey: ["user-me"],
       });
 
-      const isLocal =
-        window.location.hostname === "localhost" ||
-        window.location.hostname.endsWith("lvh.me");
+      const isLocal = window.location.hostname === "localhost";
 
       const cookieOptions = {
         path: "/",
-        secure: !isLocal, // для локальной разработки можно отключить secure, если не используете HTTPS
+        secure: false,
         sameSite: "lax" as "Lax",
-        ...(isLocal
-          ? { domain: ".lvh.me" } // для локальной разработки
-          : { domain: ".clean.kg" }), // для продакшена
+        ...(isLocal ? {} : { domain: ".clean.kg" }),
       };
 
       Сookies.set("access_token", data.data.access, cookieOptions);
-
       localStorage.setItem("access", data.data.access);
+
       setOtpModal(false);
       setOtp(Array(6).fill(""));
       setError(false);
@@ -116,7 +112,8 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
             {t("enterCode")}
           </h2>
           <p className="text-base text-gray text-center text-[#666666CC]">
-            {t("weSentAnSMS")} {localStorage.getItem("phoneNumber")}
+            {t("weSentAnSMS")}{" "}
+            {localStorage.getItem("phoneNumber") ?? Сookies.get("phoneNumber")}
           </p>
         </div>
         <form
@@ -163,7 +160,8 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
               className="text-base"
               onClick={() =>
                 onResendPhoneNumber(
-                  localStorage.getItem("phoneNumber") as string
+                  (localStorage.getItem("phoneNumber") as string) ??
+                    (Сookies.get("phoneNumber") as string)
                 )
               }
             >

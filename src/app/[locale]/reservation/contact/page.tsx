@@ -25,23 +25,28 @@ export default function Contacts() {
   const t = useTranslations();
   const queryClient = useQueryClient();
   const [reservationId, setReservationId] = useState<string | null>(null);
+  const cookiesReservationId = Cookies.get("reservationId");
+  const lsReservationId = localStorage.getItem("reservationId");
+
   useEffect(() => {
-    const data =
-      Cookies.get("reservationId")!;
+    const data = cookiesReservationId ?? lsReservationId;
     setReservationId(data);
   }, []);
+
   const [contactData, setContactData] = useState<ContactTypeData>({
     first_name: "",
     phone: "+996",
     contact_person: "",
   });
+
   const [originalContactData, setOriginalContactData] =
     useState<ContactTypeData>({
       first_name: "",
       phone: "+996",
       contact_person: "",
     });
-  const [whatsApp, setWhatsApp] = useState<string>("");
+
+  const [whatsApp, setWhatsApp] = useState<string | undefined>("");
   const [usePhoneForWhatsApp, setUsePhoneForWhatsApp] = useState(false);
 
   const { selectedContact, setSelectedContact } = useReservationContext();
@@ -176,8 +181,9 @@ export default function Contacts() {
       setWhatsApp(data.phone); // Инициализируем номер WhatsApp из данных с сервера
     } else {
       const storedPhone = localStorage.getItem("whatsApp");
-      if (storedPhone) {
-        setWhatsApp(storedPhone); // Инициализируем номер WhatsApp из localStorage
+      const cookieStoredPhone = Cookies.get("whatsApp");
+      if (storedPhone || cookieStoredPhone) {
+        setWhatsApp(storedPhone ?? cookieStoredPhone); // Инициализируем номер WhatsApp из localStorage
       }
     }
   }, [data]);

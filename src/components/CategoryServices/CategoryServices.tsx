@@ -1,13 +1,13 @@
 "use client";
 import React, { useState } from "react";
 import Image from "next/image";
+import Cookies from "js-cookie";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import { useRouter } from "@/i18n/routing";
 import { useParams } from "next/navigation";
 import "swiper/css";
 import "swiper/css/navigation";
-// import Cookies from "js-cookie";
 
 type Locale = "ru" | "ky" | "en";
 
@@ -74,6 +74,7 @@ export default function CategoryServices({
 
   const onNavigateCompanyByCategoryId = (categoryId: number) => {
     localStorage.setItem("categoryId", JSON.stringify(categoryId));
+    Cookies.set("categoryId", JSON.stringify(categoryId));
 
     router.push(`/company-list`);
   };
