@@ -1,42 +1,21 @@
+"use client";
+
 import { api } from "@/app/axios";
-import Cookies from 'js-cookie';
+import Cookies from "js-cookie";
 
-const token = localStorage.getItem("access");
-const cookieToken = Cookies.get("access_token");
+const getAuthHeaders = () => {
+  const token = typeof window !== "undefined" ? localStorage.getItem("access") : null;
+  const cookieToken = Cookies.get("access_token");
+  const validToken = token ?? cookieToken
+  return { Authorization: `Bearer ${validToken}` };
+};
 
-export function getUserApi() {
-  return api
-    .get(`/users/me/`, {
-      headers: {
-        Authorization: `Bearer ${token ?? cookieToken}`,
-      },
-    })
-}
+export const getUserApi = () => api.get(`/users/me/`, { headers: getAuthHeaders() });
 
-export function getCityes() {
-  return api.get("/directories/cities/")
-}
+export const getCityes = () => api.get("/directories/cities/");
 
-export function getAddresses() {
-  return api.get("/users/addresses/", {
-    headers: {
-      Authorization: `Bearer ${token ?? cookieToken}`,
-    },
-  })
-}
+export const getAddresses = () => api.get("/users/addresses/", { headers: getAuthHeaders() });
 
-export function deleteAddress(id: number) {
-  return api.delete(`/users/addresses/${id}/`, {
-    headers: {
-      Authorization: `Bearer ${token ?? cookieToken}`,
-    },
-  });
-}
+export const deleteAddress = (id: number) => api.delete(`/users/addresses/${id}/`, { headers: getAuthHeaders() });
 
-export function getAppeals() {
-  return api.get("/reservation/", {
-    headers: {
-      Authorization: `Bearer ${token ?? cookieToken}`
-    }
-  })
-}
+export const getAppeals = () => api.get("/reservation/", { headers: getAuthHeaders() });
