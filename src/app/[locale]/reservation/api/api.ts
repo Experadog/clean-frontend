@@ -1,151 +1,79 @@
 import { api } from "@/app/axios";
-import { AddressData, ContactTypeData, ReservationServiceData, StateAdditionallyData, StatePaymentType, StateService } from "../types";
+import {
+    AddressData,
+    ContactTypeData,
+    ReservationServiceData,
+    StateAdditionallyData,
+    StatePaymentType,
+    StateService
+} from "../types";
 import Cookies from "js-cookie";
 
-const reservationId = localStorage.getItem("reservationId");
-const cookieReservationId = Cookies.get("reservationId")
-const token = localStorage.getItem("access");
-const cookieToken = Cookies.get("access_token");
+// Функции для получения данных из localStorage или Cookies
+const getReservationId = () => {
+    const lsReservation = localStorage.getItem("reservationId")
+    const cookieReservation = Cookies.get("reservationId")
+    const validId = lsReservation ?? cookieReservation ?? null
+    return validId
+};
+const getToken = () => {
+    const lsToken = localStorage.getItem("access")
+    const cookieToken = Cookies.get("access_token")
+    const validToken = lsToken ?? cookieToken ?? null
+    return validToken
+};
 
-export function getReservation() {
-    return api.get(`/reservation/${reservationId ?? cookieReservationId}/`, {
-        headers: { Authorization: `Bearer ${token ?? cookieToken}` },
-    });
-}
+// Функция для заголовков запроса
+const getHeaders = () => ({
+    headers: { Authorization: `Bearer ${getToken()}` }
+});
 
-export function changeStateServiceApi(data: StateService) {
-    return api.patch(`/reservation/${reservationId ?? cookieReservationId}/state-service/`, data, {
-        headers: {
-            "Authorization": `Bearer ${token ?? cookieToken}`
-        }
-    })
-}
+// Универсальная функция API-запросов с типами
+const apiRequest = {
+    get: <T>(url: string) => api.get<T>(url, getHeaders()),
+    post: <T, D>(url: string, data: D) => api.post<T>(url, data, getHeaders()),
+    patch: <T, D>(url: string, data: D) => api.patch<T>(url, data, getHeaders()),
+    delete: <T>(url: string) => api.delete<T>(url, getHeaders())
+};
 
+// API функции
+export const getReservation = () => apiRequest.get(`/reservation/${getReservationId()}/`);
 
-export function createReservationServiceApi(data: ReservationServiceData) {
-    return api.post(`/reservation/${reservationId ?? cookieReservationId}/reservation-services/`, data, {
-        headers: {
-            "Authorization": `Bearer ${token ?? cookieToken}`
-        }
-    })
-}
+export const changeStateServiceApi = (data: StateService) =>
+    apiRequest.patch(`/reservation/${getReservationId()}/state-service/`, data);
 
-export function updateReservationServiceApi(
-    reservationId: string,
-    serviceId: number,
-    data: Partial<ReservationServiceData>
-) {
-    return api.patch(
-        `/reservation/${reservationId ?? cookieReservationId}/reservation-services/${serviceId}/`,
-        data,
-        {
-            headers: {
-                Authorization: `Bearer ${token ?? cookieToken}`,
-            },
-        }
-    );
-}
+export const createReservationServiceApi = (data: ReservationServiceData) =>
+    apiRequest.post(`/reservation/${getReservationId()}/reservation-services/`, data);
 
-export function deleteReservationServiceApi(
-    reservationId: string,
-    serviceId: number
-) {
-    return api.delete(
-        `/reservation/${reservationId ?? cookieReservationId}/reservation-services/${serviceId}/`,
-        {
-            headers: {
-                Authorization: `Bearer ${token ?? cookieToken}`,
-            },
-        }
-    );
-}
+export const updateReservationServiceApi = (reservationId: string, serviceId: number, data: Partial<ReservationServiceData>) =>
+    apiRequest.patch(`/reservation/${reservationId}/reservation-services/${serviceId}/`, data);
 
-export function getContactsApi() {
-    return api.get("/users/contact-persons/", {
-        headers: {
-            "Authorization": `Bearer ${token ?? cookieToken}`
-        }
-    })
-}
+export const deleteReservationServiceApi = (reservationId: string, serviceId: number) =>
+    apiRequest.delete(`/reservation/${reservationId}/reservation-services/${serviceId}/`);
 
-export function createContactsApi(data: ContactTypeData) {
-    return api.post("/users/contact-persons/", data, {
-        headers: {
-            "Authorization": `Bearer ${token ?? cookieToken}`
-        }
-    })
-}
+export const getContactsApi = () => apiRequest.get("/users/contact-persons/");
 
-export function deleteContactApi(id: number) {
-    return api.delete(`/users/contact-persons/${id}/`, {
-        headers: {
-            Authorization: `Bearer ${token ?? cookieToken}`,
-        },
-    });
-}
+export const createContactsApi = (data: ContactTypeData) => apiRequest.post("/users/contact-persons/", data);
 
-export function changeRoute() {
-    return api.patch(`/reservation/${reservationId ?? cookieReservationId}/route-movement/`, { api: 1 }, {
-        headers: {
-            "Authorization": `Bearer ${token ?? cookieToken}`
-        }
-    })
-}
+export const deleteContactApi = (id: number) => apiRequest.delete(`/users/contact-persons/${id}/`);
 
+export const changeRoute = () => apiRequest.patch(`/reservation/${getReservationId()}/route-movement/`, { api: 1 });
 
-export function createAddress(data: AddressData) {
-    return api.post(`/users/addresses/`, data, {
-        headers: {
-            "Authorization": `Bearer ${token ?? cookieToken}`
-        }
-    })
-}
+export const createAddress = (data: AddressData) => apiRequest.post(`/users/addresses/`, data);
 
-export function addAddressApi(data: { address: number | null }) {
-    return api.patch(`/reservation/${reservationId ?? cookieReservationId}/state-address/`, data, {
-        headers: {
-            "Authorization": `Bearer ${token ?? cookieToken}`
-        }
-    })
-}
+export const addAddressApi = (data: { address: number | null }) =>
+    apiRequest.patch(`/reservation/${getReservationId()}/state-address/`, data);
 
-export function addContactPersonApi(id: number, data: { contact_person: number | undefined }) {
-    return api.patch(`/reservation/${id}/state-contact/`, data, {
-        headers: {
-            "Authorization": `Bearer ${token ?? cookieToken}`
-        }
-    })
-}
+export const addContactPersonApi = (id: number, data: { contact_person: number | undefined }) =>
+    apiRequest.patch(`/reservation/${id}/state-contact/`, data);
 
-export function addPaymentApi(data: StatePaymentType) {
-    return api.patch(`/reservation/${reservationId ?? cookieReservationId}/state-payment/`, data, {
-        headers: {
-            "Authorization": `Bearer ${token ?? cookieToken}`
-        }
-    })
-}
+export const addPaymentApi = (data: StatePaymentType) =>
+    apiRequest.patch(`/reservation/${getReservationId()}/state-payment/`, data);
 
-export function getAdditional() {
-    return api.get('/directories/services-additional-details/', {
-        headers: {
-            "Authorization": `Bearer ${token ?? cookieToken}`
-        }
-    })
-}
+export const getAdditional = () => apiRequest.get('/directories/services-additional-details/');
 
-export function addAdditionally(data: StateAdditionallyData) {
-    return api.patch(`/reservation/${reservationId ?? cookieReservationId}/state-additionally/`, data, {
-        headers: {
-            "Authorization": `Bearer ${token ?? cookieToken}`
-        }
-    })
-}
+export const addAdditionally = (data: StateAdditionallyData) =>
+    apiRequest.patch(`/reservation/${getReservationId()}/state-additionally/`, data);
 
-export function updateReservationStep(data: { state: string }) {
-    return api.patch(`/reservation/${reservationId ?? cookieReservationId}/state-changes/`, data, {
-        headers: {
-            "Authorization": `Bearer ${token ?? cookieToken}`
-        }
-    })
-}
-
+export const updateReservationStep = (data: { state: string }) =>
+    apiRequest.patch(`/reservation/${getReservationId()}/state-changes/`, data);
