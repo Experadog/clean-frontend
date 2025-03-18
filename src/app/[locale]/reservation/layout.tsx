@@ -10,7 +10,6 @@ import Header from "./components/Header/Header";
 import { useReservationRoutes } from "@/hooks/useReservationRoutes";
 import RouteList from "./components/Header/RouteList";
 import NextStepButton from "./components/Header/NextStepButton";
-import Cookies from "js-cookie";
 
 export default function ReservationLayout({
   children,
@@ -41,11 +40,8 @@ export default function ReservationLayout({
   const isFirstRender = useRef(true);
   const hasShownAlert = useRef(false); // Флаг, чтобы алерт не повторялся
 
-  const reservationId = localStorage.getItem("reservationId");
-  const cookieReservationId = Cookies.get("reservationId");
-
-  const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["reservationId", reservationId ?? cookieReservationId],
+  const { data, refetch } = useQuery({
+    queryKey: ["reservationId", localStorage.getItem("reservationId")],
     queryFn: getReservation,
     select: (response) => response?.data || null,
     staleTime: 1000 * 60 * 5,
@@ -143,20 +139,6 @@ export default function ReservationLayout({
 
     setTotalCleaningAreaPrice(newTotal);
   }, [data?.reservation_services]);
-
-  if (isLoading) return null;
-
-  if (!reservationId) {
-    return <p>Ошибка: отсутствует идентификатор бронирования.</p>;
-  }
-
-  if (isLoading) {
-    return <p>Загрузка...</p>;
-  }
-
-  if (error) {
-    return <p>Ошибка при загрузке бронирования: {error.message}</p>;
-  }
 
   return (
     <>

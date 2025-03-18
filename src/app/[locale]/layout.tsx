@@ -5,14 +5,20 @@ import ReservationProvide from "@/Context/ReservationContext";
 import { Suspense } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { routing, Locale } from "@/i18n/routing";
 
 const geistSans = localFont({
-  src: "./fonts/Gilroy-Black.ttf",
+  src: "/fonts/Gilroy-Black.ttf",
   variable: "--font-gilroy-sans",
   weight: "100 900",
 });
+
+export const metadata = {
+  title: "Clean",
+  icons: {
+    icon: "/title_logo.svg",
+  },
+};
 
 export default async function RootLayout({
   children,
@@ -21,19 +27,16 @@ export default async function RootLayout({
   children: React.ReactNode;
   params: { locale: string };
 }>) {
-  const { locale } = await params;
+  const { locale } = params;
 
   if (!routing.locales.includes(locale as Locale)) {
-    notFound();
+    console.error("locale not found");
   }
 
   const messages = await getMessages();
 
   return (
     <html lang={locale}>
-      <head>
-        <link rel="icon" href="/title_logo.svg" type="image/svg+xml" />
-      </head>
       <body className={`${geistSans.variable} antialiased bg-white`}>
         <Suspense>
           <ReactQueryProvider>

@@ -12,7 +12,6 @@ import Icon from "@/components/UI/icon/icon";
 import { ContactType, ContactTypeData } from "../types";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { useTranslations } from "next-intl";
-import Cookies from "js-cookie";
 
 interface Contact {
   id: number;
@@ -25,11 +24,9 @@ export default function Contacts() {
   const t = useTranslations();
   const queryClient = useQueryClient();
   const [reservationId, setReservationId] = useState<string | null>(null);
-  const cookiesReservationId = Cookies.get("reservationId");
-  const lsReservationId = localStorage.getItem("reservationId");
 
   useEffect(() => {
-    const data = cookiesReservationId ?? lsReservationId;
+    const data = localStorage.getItem("reservationId");
     setReservationId(data);
   }, []);
 
@@ -181,9 +178,8 @@ export default function Contacts() {
       setWhatsApp(data.phone); // Инициализируем номер WhatsApp из данных с сервера
     } else {
       const storedPhone = localStorage.getItem("whatsApp");
-      const cookieStoredPhone = Cookies.get("whatsApp");
-      if (storedPhone || cookieStoredPhone) {
-        setWhatsApp(storedPhone ?? cookieStoredPhone); // Инициализируем номер WhatsApp из localStorage
+      if (storedPhone) {
+        setWhatsApp(storedPhone); // Инициализируем номер WhatsApp из localStorage
       }
     }
   }, [data]);

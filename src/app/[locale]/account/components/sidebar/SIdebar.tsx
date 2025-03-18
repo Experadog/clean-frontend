@@ -32,7 +32,7 @@ export default function Sidebar({ user }: {user: User}) {
           </p>
           <p className="text-[10px]">+{user?.phone}</p>
         </div>
-        <Icon icon={"/chevron-right.svg"} width={24} height={24} />
+        <Icon icon="/chevron-right.svg" width={24} height={24} />
       </div>
       <div className="border-y py-5 my-5">
         <p className="text-xs text-silver-100">Главные</p>
