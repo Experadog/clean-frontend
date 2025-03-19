@@ -1,31 +1,68 @@
 "use client";
 import React, { useState } from "react";
 import Icon from "@/components/UI/icon/icon";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { deleteAddress } from "../api/api";
 
-type AddressType = {
+export type User = {
+  id: number;
+  first_name: string;
+  last_name: string;
+  avatar: string | null;
+  phone: string;
+  email: string;
+  username: string;
+  role: string;
+  telegram: string | null;
+  company_id: number | null;
+  employee_id: number | null;
+};
+
+export type AddressCard = {
   id: number;
   city: number;
   address: string;
-  house_number: number;
+  house_number: string;
   number_of_apartments: number | null;
   entrance_number: number | null;
   floor: number | null;
   intercom_code: string | null;
-  is_default: boolean;
   additional_information: string;
-  contact_person: string;
+  contact_name: string;
+  contact_relation: string;
+  contact_phone: string;
 };
 
-type AddressCardProps = {
-  addressData: AddressType[];
+type AddressType = {
+  results: AddressCard[];
 };
 
-export const AddressCard: React.FC<AddressCardProps> = ({ addressData }) => {
+export const AddressCard = ({
+  addresses,
+  user,
+}: {
+  addresses: AddressType;
+  user: User;
+}) => {
+  const queryClient = useQueryClient();
   const [selectedAddress, setSelectedAddress] = useState<number | null>(null);
+
+  // Удаление адреса
+  const deleteMutation = useMutation({
+    mutationFn: deleteAddress,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["addresses"] }),
+  });
+
+  // Функция для удаления
+  const handleDelete = (id: number) => {
+    if (window.confirm("Вы уверены, что хотите удалить этот адрес?")) {
+      deleteMutation.mutate(id);
+    }
+  };
 
   return (
     <>
-      {addressData.map((addr) => (
+      {addresses?.results.map((addr: AddressCard) => (
         <div
           key={addr.id}
           className={`border ${
@@ -46,11 +83,22 @@ export const AddressCard: React.FC<AddressCardProps> = ({ addressData }) => {
                 <p>
                   Дом {addr.house_number}, Кв:№{addr.number_of_apartments}
                 </p>
-                <p>Контактное лицо - {addr.contact_person ?? "Нет данных"}</p>
+                {/* <p>Контактное лицо - {addr.contact_person ?? "Нет данных"}</p> */}
                 <p>
-                  Номер телефона -
+                  Контактное лицо -{" "}
+                  {user ? (
+                    <span className="capitalize">
+                      {user?.first_name} {user?.last_name}
+                    </span>
+                  ) : (
+                    <span>Нет данных</span>
+                  )}
+                </p>
+
+                <p>
+                  Номер телефона:
                   <span className="font-semibold">
-                    {addr.entrance_number ? addr.entrance_number : "Нет номера"}
+                    +{user?.phone ? user?.phone : "Нет номера"}
                   </span>
                 </p>
               </div>
@@ -64,7 +112,7 @@ export const AddressCard: React.FC<AddressCardProps> = ({ addressData }) => {
                   height={24}
                 />
               </div>
-              <div>
+              <div onClick={() => handleDelete(addr.id)}>
                 <Icon
                   style="cursor-pointer"
                   icon="/delete_icon_addr.svg"
@@ -78,16 +126,7 @@ export const AddressCard: React.FC<AddressCardProps> = ({ addressData }) => {
             Оформить Заказ
           </button>
         </div>
-      ))} 
-      {/* Модальное окно */}
-      {/* {isModalOpen && (
-        <AddressModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          address={editingAddress}
-          onAddressUpdate={onAddressUpdate}
-        />
-      )} */}
+      ))}
     </>
   );
 };

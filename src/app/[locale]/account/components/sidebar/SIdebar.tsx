@@ -6,7 +6,7 @@ import { Link } from "@/i18n/routing";
 import { usePathname } from "next/navigation";
 import { User } from "../../layout";
 
-export default function Sidebar({ user }: {user: User}) {
+export default function Sidebar({ user }: { user: User }) {
   const pathname = usePathname();
   const [activeTab, setActiveTab] = useState<number>();
 
@@ -36,7 +36,7 @@ export default function Sidebar({ user }: {user: User}) {
       </div>
       <div className="border-y py-5 my-5">
         <p className="text-xs text-silver-100">Главные</p>
-        <ul className="flex flex-col">
+        <ul className="flex flex-col border-b pb-6">
           {nav.map((link, key) => {
             return (
               <Link
@@ -44,8 +44,8 @@ export default function Sidebar({ user }: {user: User}) {
                 href={`/account${link.link}`}
                 className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 ${
                   activeTab === key
-                    ? "bg-sky-400 text-sky-500"
-                    : "bg-white text-silver-100 hover:bg-sky-400 hover:text-sky-500"
+                    ? "bg-sky-400 text-[#2F80ED]"
+                    : "bg-white text-silver-100 hover:bg-sky-400 hover:text-[#2F80ED]"
                 }`}
                 key={key}
               >
@@ -55,32 +55,30 @@ export default function Sidebar({ user }: {user: User}) {
             );
           })}
         </ul>
-        <p className="text-xs text-silver-100">Настройки</p>
-        <Link
-          href={"#"}
-          className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 bg-white text-silver-100 hover:bg-sky-400 hover:text-sky-500`}
+
+        <p className="text-xs text-silver-100 mt-8">Настройки</p>
+        <button
+          className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 bg-white text-silver-100 hover:bg-sky-400 hover:text-[#2F80ED] w-full cursor-not-allowed`}
         >
           <Icon icon="/settings_icon.svg" width={24} height={24} />
           Настройки
-        </Link>
+        </button>
       </div>
       <div className="border-b py-5 my-5">
         <ul>
           <p className="text-xs text-silver-100">Другие</p>
-          <Link
-            href={"#"}
-            className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 bg-white text-silver-100 hover:bg-sky-400 hover:text-sky-500`}
+          <button
+            className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 bg-white text-silver-100 hover:bg-sky-400 hover:text-[#2F80ED] w-full cursor-not-allowed`}
           >
             <Icon icon="/question_icon.svg" width={24} height={24} />
             Помощь
-          </Link>
-          <Link
-            href={"#"}
-            className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 bg-white text-[#D55F5A] hover:bg-sky-400`}
+          </button>
+          <button
+            className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 bg-white text-[#D55F5A] hover:bg-sky-400 w-full cursor-not-allowed`}
           >
             <Icon icon="/quit_icon.svg" width={24} height={24} />
             Выйти
-          </Link>
+          </button>
         </ul>
       </div>
     </div>

@@ -27,10 +27,10 @@ export const nav = [
         indexNumber: 3
 
     },
-    {
-        title: "Отзывы",
-        icon: "/star_in_icon.svg",
-        link: "/feedback",
-        indexNumber: 4
-    },
+    // {
+    //     title: "Отзывы",
+    //     icon: "/star_in_icon.svg",
+    //     link: "/feedback",
+    //     indexNumber: 4
+    // },
 ]

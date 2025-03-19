@@ -3,16 +3,35 @@ import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Tabs from "./Tabs";
 import Table from "./Table";
-import { getAppeals } from "../api/api";
+import { getAppeals, getUserApi } from "../api/api";
 
-const tabs = ["Новые обращения", "В обработке", "Переданы в заказ", "Отказано", "Черновики"];
+const tabs = [
+  "Новые обращения",
+  "В обработке",
+  "Переданы в заказ",
+  "Отказано",
+  "Черновики",
+];
 const statusTabs = [
   "new_appeal",
   "in_processing",
   "transferred_to_order",
   "closed_unsuccessfully",
-  "draft"
+  "draft",
 ];
+export type User = {
+  id: number;
+  first_name: string;
+  last_name: string;
+  avatar: string | null;
+  phone: string;
+  email: string;
+  username: string;
+  role: string;
+  telegram: string | null;
+  company_id: number | null;
+  employee_id: number | null;
+};
 
 export default function Appeal() {
   const { data } = useQuery({
@@ -20,10 +39,15 @@ export default function Appeal() {
     queryFn: () => getAppeals(),
     select: (data) => data.data,
   });
+  const { data: userData } = useQuery({
+    queryKey: ["user-me"],
+    queryFn: () => getUserApi(),
+    select: (data) => data.data,
+  });
 
   const [activeTab, setActiveTab] = useState<number>(0);
   const filterStatus = statusTabs[activeTab];
-  
+
   const filteredData = data?.results.filter(
     (order: { status: string }) => order.status === filterStatus
   );
@@ -31,7 +55,11 @@ export default function Appeal() {
   return (
     <div className="max-w-[1080px] pt-6 h-full">
       <Tabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
-      <Table data={filteredData} activeTab={activeTab} />
+      <Table
+        data={filteredData}
+        activeTab={activeTab}
+        user={userData as User}
+      />
     </div>
   );
 }
