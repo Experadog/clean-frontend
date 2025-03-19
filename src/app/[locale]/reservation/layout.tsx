@@ -10,7 +10,6 @@ import Header from "./components/Header/Header";
 import { useReservationRoutes } from "@/hooks/useReservationRoutes";
 import RouteList from "./components/Header/RouteList";
 import NextStepButton from "./components/Header/NextStepButton";
-import Cookies from "js-cookie";
 
 export default function ReservationLayout({
     children,
@@ -37,20 +36,17 @@ export default function ReservationLayout({
     } = useReservationContext();
 
     const [isVisible, setIsVisible] = useState(false);
-    const { handleNext, isRouteComplete, routes, pathname, currentIndex } =
+    const { handleNext, isRouteComplete, routes, pathname } =
         useReservationRoutes();
     const prevStatus = useRef<string | null>(null);
     const isFirstRender = useRef(true);
 
-    const reservationId = localStorage.getItem("reservationId");
-    const cookieReservationId = Cookies.get("reservationId");
-
-    const { data, isLoading, error, refetch } = useQuery({
-        queryKey: ["reservationId", reservationId ?? cookieReservationId],
-        queryFn: getReservation,
-        select: (response) => response?.data || null,
-        staleTime: 1000 * 60 * 5,
-    });
+  const { data, refetch } = useQuery({
+    queryKey: ["reservationId", localStorage.getItem("reservationId")],
+    queryFn: getReservation,
+    select: (response) => response?.data || null,
+    staleTime: 1000 * 60 * 5,
+  });
 
     console.log("🔥 Данные брони:", data);
 
@@ -152,31 +148,8 @@ export default function ReservationLayout({
             0
         );
 
-        setTotalCleaningAreaPrice(newTotal);
-    }, [data?.reservation_services]);
-
-    useEffect(() => {
-        // Показываем ModalOrder только на последнем шаге и если он завершен
-        if (currentIndex === routes.length - 1 && isRouteComplete) {
-            setIsVisible(true);
-        } else {
-            setIsVisible(false);
-        }
-    }, [currentIndex, isRouteComplete, routes.length]);
-
-    if (isLoading) return null;
-
-    if (!reservationId) {
-        return <p>Ошибка: отсутствует идентификатор бронирования.</p>;
-    }
-
-    if (isLoading) {
-        return <p>Загрузка...</p>;
-    }
-
-    if (error) {
-        return <p>Ошибка при загрузке бронирования: {error.message}</p>;
-    }
+    setTotalCleaningAreaPrice(newTotal);
+  }, [data?.reservation_services]);
 
     return (
         <>

@@ -158,7 +158,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                         <p className="text-[#000000] text-base">
                             {reservation?.date_time_of_cleaning
                                 ? formatToCustomString(
-                                      reservation.date_time_of_cleaning
+                                      reservation?.date_time_of_cleaning
                                   )
                                 : ""}
                         </p>
@@ -240,7 +240,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                                     {reservation?.address?.number_of_apartments}
                                 </p>
                             </span>
-                            {reservation.contact_person && (
+                            {reservation?.contact_person && (
                                 <>
                                     <span className="flex flex-row gap-1">
                                         <p>{t("contactPerson")} - </p>

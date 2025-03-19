@@ -109,11 +109,9 @@ export default function FeedbackAll() {
               }}
               className="flex flex-row justify-between"
             >
-              {DATA.map((item) => {
+              {DATA.map((item, index) => {
                 return (
-                  <SwiperSlide
-                    key={item.comment}
-                  >
+                  <SwiperSlide key={index}>
                     <div className="bg-white rounded-xl p-10 transform transition-transform duration-300 hover:scale-95 hover:cursor-pointer">
                       <span className="flex flex-row items-baseline gap-2">
                         <div>

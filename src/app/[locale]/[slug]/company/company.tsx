@@ -30,7 +30,7 @@ import Footer from "@/components/Footer/Footer";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import Gallery from "../galerry/Gallery";
-import Cookies from "js-cookie";
+// import Cookies from "js-cookie";
 
 export default function Company({ slug }: { slug: string }) {
   const params = useParams();
@@ -117,9 +117,9 @@ export default function Company({ slug }: { slug: string }) {
       localStorage.setItem("reservationId", reservationId);
       localStorage.setItem("status", status);
       localStorage.setItem("companyId", companyId);
-      Cookies.set("reservationId", reservationId, { domain: ".clean.kg" });
-      Cookies.set("status", status, { domain: ".clean.kg" });
-      Cookies.set("companyId", companyId, { domain: ".clean.kg" });
+      // Cookies.set("reservationId", reservationId, { domain: ".clean.kg" });
+      // Cookies.set("status", status, { domain: ".clean.kg" });
+      // Cookies.set("companyId", companyId, { domain: ".clean.kg" });
 
       router.push(`reservation/service`)
       // const newUrl = `https://front.clean.kg/${currentLocale}/reservation/service`;
@@ -165,7 +165,7 @@ export default function Company({ slug }: { slug: string }) {
               className="text-base text-black-400 font-norm flex items-center justify-center"
             >
               <span>{t("home")}</span>
-              <Icon icon={"/chevron-right.svg"} width={12} height={12} />
+              <Icon icon="/chevron-right.svg" width={12} height={12} />
             </button>
             <li>{companyData?.name}</li>
           </ul>

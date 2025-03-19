@@ -1,18 +1,29 @@
+"use client";
 import React from "react";
-import {useTranslations} from 'next-intl';
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/routing";
+import Image from "next/image";
 
 export default function Action() {
+  const router = useRouter();
   const t = useTranslations();
+
   return (
-    <div className="container mx-auto">
-      <div className="rounded-3xl bg-gray-600 pt-[84px] pb-[84px] pl-[84px] tablet:pt-[64px] tablet:pb-[64px] tablet:pl-[64px] mobile:pl-[32px] mobile:pt-[32px] mobile:pb-[32px] mt-[50px]">
-        <div className="w-[40%] tablet:w-[60%] mobile:w-[90%]">
-          <h2 className="text-[48px] mobile:text-[28px] font-normal leading-[64.96px] mobile:leading-[32px] text-black-800  tracking-[-3%]">
-            {t('oneStep')}
+    <div className="container mx-auto px-4">
+      <div className="rounded-3xl bg-gray-600 p-10 tablet:p-8 mobile:p-6 mt-12 grid grid-cols-2 tablet:grid-cols-1 gap-3 tablet:gap-8 mobile:gap-4 items-center justify-center">
+        <div className="flex flex-col items-center justify-center">
+          <h2 className="text-5xl mobile:text-3xl font-normal leading-tight text-black-800 tracking-tight text-center">
+            {t("oneStep")}
           </h2>
-          <button className="bg-blue-300 mt-[24px] rounded-[200px] py-4 px-6 text-xl font-medium text-white hover:cursor-pointer hover:bg-blue-200 transition duration-300">
-            {t('applyNow')}
+          <button
+            onClick={() => router.push(`/company-list`)}
+            className="bg-blue-300 mt-6 rounded-full py-3 px-6 text-lg font-medium text-white hover:bg-blue-200 transition duration-300"
+          >
+            {t("applyNow")}
           </button>
+        </div>
+        <div className="rounded-lg flex items-center justify-center">
+          <Image src="/roomClean.png" alt="room" width={458} height={350} />
         </div>
       </div>
     </div>

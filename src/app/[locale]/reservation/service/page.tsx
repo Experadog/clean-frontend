@@ -19,7 +19,6 @@ import CategorySelector from "../components/Services/CategorySelector";
 import ServiceSelector from "../components/Services/ServicesSelector";
 import AddButtonIcon from "@/app/icons/AddButtonIcon";
 import DeleteIcon from "../../icons/DeleteIcon";
-import Cookies from "js-cookie";
 
 export default function Services() {
     const t = useTranslations();
@@ -36,10 +35,6 @@ export default function Services() {
     } = useReservationContext();
     const [isDeleting, setIsDeleting] = useState(false);
 
-    const cookieCompanyId = Cookies.get("companyId");
-    const cookieReservationId = Cookies.get("reservationId");
-    const lsReservationId = localStorage.getItem("reservationId");
-    const lsCompanyId = localStorage.getItem("companyId");
 
     const [dateCleaning, setDateCleaning] = useState<string>();
     const [time, setTime] = useState<string>();
@@ -52,17 +47,17 @@ export default function Services() {
             api.get("/directories/typs-of-rooms/").then((res) => res.data),
     });
 
-    const categories = useQuery({
-        queryKey: ["categories", type_of_room],
-        queryFn: () =>
-            getCategories(
-                Number(cookieCompanyId ?? lsCompanyId),
-                type_of_room ?? undefined
-            ),
-        select: (data) => {
-            return data.data;
-        },
-    });
+  const categories = useQuery({
+    queryKey: ["categories", type_of_room],
+    queryFn: () =>
+      getCategories(
+        Number(localStorage.getItem("companyId")),
+        type_of_room ?? undefined
+      ),
+    select: (data) => {
+      return data.data;
+    },
+  });
 
     // Мутации
     const createReservationService = useMutation({
@@ -119,6 +114,26 @@ export default function Services() {
         }
     }, [type_of_room, regularity, date_time_of_cleaning, changeState]);
 
+  // Создание или обновление услуги
+  useEffect(() => {
+    servicesData.forEach((service) => {
+      if (service.serviceId && service.area) {
+        if (service.id) {
+          updateReservationService.mutate({
+            reservationId: localStorage.getItem("reservationId")!,
+            serviceId: service.id,
+            data: { cleaning_area: service.area },
+          });
+        } else {
+          createReservationService.mutate({
+            service: service.serviceId,
+            cleaning_area: service.area,
+          });
+        }
+      }
+    });
+  }, [servicesData]);
+
     // Создание или обновление услуги
     useEffect(() => {
         if (isDeleting || isDeletingService) return; // Ждем завершения удаления
@@ -127,7 +142,7 @@ export default function Services() {
             if (service.serviceId && service.area) {
                 if (service.id) {
                     updateReservationService.mutate({
-                        reservationId: cookieReservationId! ?? lsReservationId!,
+                        reservationId: localStorage.getItem("access")!,
                         serviceId: service.id,
                         data: { cleaning_area: service.area },
                     });
@@ -165,10 +180,26 @@ export default function Services() {
         setIsDeleting(true);
         const serviceToRemove = servicesData[index];
 
+    // Проверяем, есть ли у услуги `id`, чтобы определить, создана ли она
+    if (serviceToRemove.id) {
+      try {
+        await deleteReservationServiceApi(
+          localStorage.getItem("reservationId")!,
+          serviceToRemove.id
+        );
+        console.log(
+          `Service with id ${serviceToRemove.id} successfully deleted.`
+        );
+      } catch (error) {
+        console.error("Error deleting the service:", error);
+        alert("Не удалось удалить услугу. Попробуйте снова.");
+        return;
+      }
+    }
         if (serviceToRemove.id) {
             try {
                 await deleteReservationServiceApi(
-                    cookieReservationId! ?? lsReservationId!,
+                    localStorage.getItem("access")!,
                     serviceToRemove.id
                 );
                 console.log(
@@ -323,9 +354,7 @@ export default function Services() {
                                     // Если услуга уже существует (имеет `id`), обновляем её
                                     if (service.id) {
                                         updateReservationService.mutate({
-                                            reservationId:
-                                                cookieReservationId! ??
-                                                lsReservationId!,
+                                            reservationId: localStorage.getItem("access")!,
                                             serviceId: service.id, // Это правильно
                                             data: {
                                                 service: id,
