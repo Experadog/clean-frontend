@@ -78,9 +78,9 @@ export default function ModalInfo({
       case 4:
         return <AditionalDetails data={data} user={user} />;
       case 5:
-        return <Executors data={data} user={user} />;
+        return <Executors />;
       case 6:
-        return <Review data={data} user={user} />;
+        return <Review />;
       default:
         return null;
     }
@@ -95,7 +95,7 @@ export default function ModalInfo({
           setIsVisible(false);
         }}
       >
-        <Image src={"/cancel_gray.svg"} width={32} height={32} alt={"ss"} />
+        <Image src={"/cancel_gray.svg"} width={32} height={32} alt="ss" />
       </button>
       <div>
         <div className="border-b pb-4 pl-6 pt-8 tablet:pt-4 tablet:pl-10">

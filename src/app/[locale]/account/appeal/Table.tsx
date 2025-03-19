@@ -1,20 +1,21 @@
 import React, { useState } from "react";
 import StatusBadge from "./StatusBadge";
 import Image from "next/image";
-import Pagination from "./Pagination";
 import { PeriodKey } from "@/utls";
+import Pagination from "./Pagination";
+import ModalInfo from "./ModalInfo";
 import { useParams } from "next/navigation";
 import { Locale } from "@/i18n/routing";
-import ModalInfo from "./ModalInfo";
+import { User } from "./Appeal";
 
-type ServiceNameType = {
+export type ServiceNameType = {
   id: number;
   name_en: string;
   name_ky: string;
   name_ru: string;
 };
 
-type ServicesType = {
+export type ServicesType = {
   cleaning_area: number;
   service: ServiceNameType;
   id: number;
@@ -22,27 +23,39 @@ type ServicesType = {
   unit: string;
 };
 
-type ReservationItemType = {
+export type ReservationItemType = {
   id: number;
   company: {
     name: string;
+    logo: string;
   };
   reservation_services: ServicesType[];
   date_time_of_cleaning: string;
+  additional_information: string;
   regularity: PeriodKey;
   status: string;
+  type_of_room: number;
 };
 
 type TableProps = {
   data: ReservationItemType[];
   activeTab: number;
+  user: User;
 };
 
-export default function Table({ data, activeTab }: TableProps) {
+export type ModalInfoProps = {
+  isVisible: boolean;
+  setIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
+  data: ReservationItemType | null; // Может быть null, если нет выбранного заказа
+};
+
+export default function Table({ data, activeTab, user }: TableProps) {
   const params = useParams();
   const currentLocale = params.locale as Locale;
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [isVisible, setIsVisible] = useState(false);
+  const [selectedOrder, setSelectedOrder] =
+    useState<ReservationItemType | null>(null);
   const itemsPerPage = 5;
 
   const startIndex = currentPage * itemsPerPage;
@@ -76,21 +89,6 @@ export default function Table({ data, activeTab }: TableProps) {
 
   return (
     <div className="p-4 bg-white rounded-xl shadow-md">
-      {/* Search Bar */}
-      <div className="mb-6 max-w-[420px] relative">
-        <input
-          type="text"
-          placeholder="Поиск"
-          className="w-full pl-[18px] py-[15px] border rounded-[10px] focus:outline-none bg-[#FAFAFA]"
-        />
-        <Image
-          width={24}
-          height={24}
-          src={"/account_search_icon.svg"}
-          alt={"search_icon"}
-          className="absolute right-[13px] top-[15px]"
-        />
-      </div>
       <div className="space-y-5">
         {/* Header */}
         <div className="bg-[#2F80ED1A] rounded-xl py-5 px-3 text-gray-700 font-medium text-sm gap-3 grid grid-cols-7 items-center overflow-x-auto tablet:grid-cols-4">
@@ -111,7 +109,10 @@ export default function Table({ data, activeTab }: TableProps) {
           const firstService = item.reservation_services[0];
           return (
             <div
-              onClick={() => setIsVisible(true)}
+              onClick={() => {
+                setSelectedOrder(item);
+                setIsVisible(true);
+              }}
               key={item.id}
               className="bg-[#FBFBFB] border border-[#EDEDED] rounded-xl p-3 gap-3 grid grid-cols-7 items-center cursor-pointer hover:shadow-md transition overflow-x-auto tablet:grid-cols-4"
             >
@@ -157,12 +158,23 @@ export default function Table({ data, activeTab }: TableProps) {
               <div className="tablet:hidden whitespace-nowrap">
                 <StatusBadge status={item.status} />
               </div>
+
               {firstService ? (
                 <div key={item.id} className="font-medium tablet:hidden">
                   <p>
-                    {firstService.unit === "m2"
-                      ? firstService.price * firstService.cleaning_area
-                      : firstService.price}{" "}
+                    {item.reservation_services.reduce(
+                      (
+                        sum: number,
+                        serviceItem: { cleaning_area?: number; price?: number }
+                      ) => {
+                        if (!serviceItem.cleaning_area || !serviceItem.price)
+                          return sum;
+                        return (
+                          sum + serviceItem.cleaning_area * serviceItem.price
+                        );
+                      },
+                      0
+                    )}{" "}
                     сом
                   </p>
                 </div>
@@ -184,7 +196,12 @@ export default function Table({ data, activeTab }: TableProps) {
         onPageChange={setCurrentPage}
         activeTab={activeTab}
       />
-      <ModalInfo setIsVisible={setIsVisible} isVisible={isVisible} />
+      <ModalInfo
+        setIsVisible={setIsVisible}
+        isVisible={isVisible}
+        data={selectedOrder}
+        user={user}
+      />
     </div>
   );
 }
