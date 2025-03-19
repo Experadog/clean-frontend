@@ -1,16 +1,15 @@
 import React, { useState } from "react";
 import Image from "next/image";
-
-type ModalType = {
-  isVisible: boolean;
-  setIsVisible: (val: boolean) => void;
-};
-
-type TabsProps = {
-  tabs: string[];
-  activeTab: number;
-  setActiveTab: (index: number) => void;
-};
+import { ModalTabs } from "./components/ModalTabs";
+import { Information } from "./components/Information";
+import { ReservationItemType } from "./Table";
+import { ClientInfo } from "./components/ClientInfo";
+import { User } from "./Orders";
+import { OrderInfo } from "./components/OrderInfo";
+import { AditionalDetails } from "./components/AditionalDetails";
+import { Payment } from "./components/Payment";
+import { Executors } from "./components/Executors";
+import { Review } from "./components/Review";
 
 const tabs = [
   "Общая информация",
@@ -22,106 +21,108 @@ const tabs = [
   "Отзыв",
 ];
 
-export default function ModalInfo({ isVisible, setIsVisible }: ModalType) {
+const statusTabs = [
+  {
+    id: 0,
+    text: "В работе",
+    image: "orangeArrowBg.svg",
+    color: "#DB9000",
+  },
+  {
+    id: 1,
+    text: "Передан бригаде",
+    image: "blackArrowBg.svg",
+    color: "#000000",
+  },
+  {
+    id: 2,
+    text: "На исполнении",
+    image: "purpleArrowBg.svg",
+    color: "#9649F4",
+  },
+  {
+    id: 3,
+    text: "Завершен",
+    image: "greenArrowBg.svg",
+    color: "#00974F",
+  },
+];
+
+interface ModalInfoProps {
+  isVisible: boolean;
+  setIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
+  data: ReservationItemType | null; // Данные о заказе
+  user: User;
+}
+
+export default function ModalInfo({
+  isVisible,
+  setIsVisible,
+  data,
+  user,
+}: ModalInfoProps) {
   const [activeTab, setActiveTab] = useState(0);
 
-  if (!isVisible) return null;
+  if (!data || !isVisible) return null;
+
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case 0:
+        return <Information data={data} />;
+      case 1:
+        return <ClientInfo data={data} user={user} />;
+      case 2:
+        return <OrderInfo data={data} user={user} />;
+      case 3:
+        return <Payment />;
+      case 4:
+        return <AditionalDetails data={data} user={user} />;
+      case 5:
+        return <Executors data={data} user={user} />;
+      case 6:
+        return <Review data={data} user={user} />;
+      default:
+        return null;
+    }
+  };
 
   return (
-    <div className="w-full max-w-[1000px] h-screen absolute top-[82px] right-0 bg-white z-20 border border-[#E6E9F2]">
+    <div className="w-full max-w-[1000px] h-screen absolute top-[82px] tablet:top-0 right-0 bg-white z-20 border border-[#E6E9F2]">
       <button
-        className="absolute left-[-16px] top-[30px]"
-        onClick={() => setIsVisible(false)}
+        className="absolute left-[-16px] top-[30px] tablet:left-[5px] tablet:top-[25px]"
+        onClick={() => {
+          setActiveTab(0);
+          setIsVisible(false);
+        }}
       >
         <Image src={"/cancel_gray.svg"} width={32} height={32} alt={"ss"} />
       </button>
-      <div className="border-b pb-4 pl-6 pt-8">
-        <p>Заказ №1231443</p>
-      </div>
-      <Tabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
-      <div className="mt-6 border-b pb-4 flex items-center gap-6 text-[16px] pl-6">
-        <span className="px-4 py-2 border border-[#DB9000] bg-[#FFF1E7] text-[#DB9000] rounded-lg">
-          В работе
-        </span>
-        <span className="text-gray-400">→</span>
-        <span className="text-gray-500">Передан бригаде</span>
-        <span className="text-gray-400">→</span>
-        <span className="text-gray-500">На исполнении</span>
-        <span className="text-gray-400">→</span>
-        <span className="text-gray-500">Завершен</span>
-      </div>
-
-      <div className="px-6 py-8">
-        <div className="flex items-center gap-6 text-[16px] text-gray-700">
-          <div className="flex flex-col gap-[8px] w-[320px]">
-            <p className="text-[#767E8C]">Тип обращения</p>
-            <p className="text-[#000000]">Звонок</p>
-          </div>
-          <div className="flex flex-col gap-[8px] w-[320px]">
-            <p className="text-[#767E8C]">Тип заказа</p>
-            <p className="text-[#000000]">Уборка</p>
+      <div>
+        <div className="border-b pb-4 pl-6 pt-8 tablet:pt-4 tablet:pl-10">
+          <div className="tablet:border-l tablet:pl-2">
+            <p>Заказ №{data.id}</p>
+            <p className="hidden tablet:block text-[#39434F]">Мои заказы</p>
           </div>
         </div>
-        <div className="mt-6 flex items-center gap-6">
-          <div className="flex flex-col gap-[8px] w-[320px]">
-            <p className="text-[#767E8C] text-[16px] font-[500]">Компания</p>
-            <div className="flex items-center gap-4 border p-4 pr-[48px] rounded-lg">
-              <Image
-                width={64}
-                height={64}
-                src={"/clear_icon.svg"}
-                alt="Master cleaning"
-                className="rounded-full"
-              />
-              <div>
-                <p className="font-semibold">Master cleaning</p>
-                <p className="text-yellow-500 text-[16px]">
-                  ★★★★☆ (0 отзывов)
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-col gap-[8px] w-[320px]">
-            <p className="text-[#767E8C] text-[16px] font-[500]">Менеджер</p>
-            <div className="flex items-center gap-4 border p-4 pr-[48px] rounded-lg">
-              <Image
-                width={64}
-                height={64}
-                src={"/clear_icon.svg"}
-                alt="Master cleaning"
-                className="rounded-full"
-              />
-              <p className="text-gray-500 mr-[31px]">Имя менеджера</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
-  return (
-    <div className="flex gap-4 overflow-x-auto py-6 border-b pl-6">
-      <ul className="flex justify-between items center gap-4">
-        {tabs.map((tab, index) => (
-          <li key={index} className="group">
-            <button
-              onClick={() => setActiveTab(index)}
-              className={`relative text-[16px] font-medium transition duration-300 whitespace-nowrap ${
-                activeTab === index ? "text-[#000000]" : "text-[#767E8C]"
-              } group-hover:text-[#000000]`}
+        <ModalTabs
+          tabs={tabs}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+        />
+        <div className="mt-6 border-b pb-4 flex items-center justify-around gap-[1px] text-base overflow-x-auto">
+          {statusTabs.map((item) => (
+            <div
+              key={item.id}
+              style={{ backgroundImage: `url('/${item.image}')` }}
+              className="min-w-[210px] h-[42px] flex items-center justify-center"
             >
-              {tab}
-              <span
-                className={`absolute bottom-[-24px] left-0 w-full h-[4px] bg-[#0162DD] rounded-t-full scale-0 transition-all duration-300 ${
-                  activeTab === index ? "scale-100" : ""
-                } group-hover:scale-100`}
-              ></span>
-            </button>
-          </li>
-        ))}
-      </ul>
+              <span style={{ color: `${item.color}` }}>{item.text}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {renderTabContent()}
     </div>
   );
 }

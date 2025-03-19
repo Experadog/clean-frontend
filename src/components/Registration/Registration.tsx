@@ -1,6 +1,5 @@
 import React, { FormEvent, useState } from "react";
 import Modal from "../UI/Modal/Modal";
-import Cookies from "js-cookie";
 import { api } from "@/app/axios";
 import { useTranslations } from "next-intl";
 
@@ -51,7 +50,7 @@ export default function Registration({
   const onChangePhoneNumber = async (value: string) => {
     await setUserData((prev) => ({ ...prev, phone: value }));
     await localStorage.setItem("phoneNumber", value);
-    await Cookies.set("phoneNumber", value);
+    // await Cookies.set("phoneNumber", value);
   };
 
   return (

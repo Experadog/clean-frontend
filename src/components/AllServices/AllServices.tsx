@@ -4,7 +4,7 @@ import { Raleway } from "next/font/google";
 import { api } from "@/app/axios";
 import { useQuery } from "@tanstack/react-query";
 import { AllServiceType } from "@/app/types";
-import {useTranslations} from 'next-intl';
+import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import Icon from "../UI/icon/icon";
 import Image from "next/image";
@@ -17,7 +17,7 @@ const raleway = Raleway({
 export default function AllServices() {
   const t = useTranslations();
   const params = useParams();
-  const currentLocale = params.locale as string
+  const currentLocale = params.locale as string;
   const { data } = useQuery({
     queryKey: [],
     queryFn: () => api.get("/directories/services-all/"),
@@ -30,22 +30,22 @@ export default function AllServices() {
         <div className="flex flex-row items-center justify-between">
           <div className="flex flex-col gap-[15px]">
             <h2 className="text-[40px] text-[#2C2738] tablet:text-[32px] mobile:text-[24px] font-medium leading-[52px] tablet:leading-[41px] mobile:leading-[32px]">
-            {t('mainPageTitle3')}
+              {t("mainPageTitle3")}
             </h2>
             <p className="text-base text-[#404040] leading-6">
-              {t('ourCompanyProvidesAFullRangeOfCleaningServices')}
+              {t("ourCompanyProvidesAFullRangeOfCleaningServices")}
             </p>
           </div>
           <button className="border flex mobile:hidden justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300">
-            <p className="text-lg  leading-6 text-[#1D1F1E]">{t('seeAll')}</p>
+            <p className="text-lg  leading-6 text-[#1D1F1E]">{t("seeAll")}</p>
             <Icon icon={"/arrow_right.svg"} width={24} height={24}></Icon>
           </button>
         </div>
         <div className="grid grid-cols-6  gap-6 pt-10 tablet:grid-cols-3 mobile:grid-cols-2">
-          {data?.results.map((service: AllServiceType, key: number) => {
+          {data?.results.map((service: AllServiceType) => {
             return (
               <div
-                key={key}
+                key={service.id}
                 className="flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-center rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer"
               >
                 <Image
@@ -58,14 +58,15 @@ export default function AllServices() {
                   loading="lazy"
                 />
                 <h4 className="text-base text-center text-[#404040] font-semibold leading-[20.8px]">
-                  {service[`name_${currentLocale}` as keyof AllServiceType] ?? service.name_ru}
+                  {service[`name_${currentLocale}` as keyof AllServiceType] ??
+                    service.name_ru}
                 </h4>
                 <span
                   className={`flex justify-between text-[#7B7B7B] ${raleway.variable}`}
                 >
-                  <p>{t('from')}</p>
+                  <p>{t("from")}</p>
                   <p className="px-1">{service.min_price}</p>
-                  <p>{t('to')}</p>
+                  <p>{t("to")}</p>
                   <p className="px-1 text-[#7B7B7B]">{service.max_price}</p>
                 </span>
               </div>
@@ -74,7 +75,7 @@ export default function AllServices() {
         </div>
         <div className="flex justify-center">
           <button className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300">
-            <p className="text-lg  leading-6">{t('seeAll')}</p>
+            <p className="text-lg  leading-6">{t("seeAll")}</p>
             <Icon icon={"/arrow_right.svg"} width={24} height={24}></Icon>
           </button>
         </div>

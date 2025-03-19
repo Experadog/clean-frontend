@@ -5,7 +5,6 @@ import OTP from "../OTP";
 import BottomNav from "./BottomNav";
 import Registration from "../Registration/Registration";
 import Icon from "../UI/icon/icon";
-import Logo from "../../../public/logo_main.svg";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter, usePathname, Locale, Link } from "@/i18n/routing";
 import { getUserApi } from "@/app/[locale]/account/api/api";
@@ -99,7 +98,12 @@ export default function Header() {
         <div className="container mx-auto">
           <div className="flex justify-between items-center py-4">
             <button onClick={onNavigateMain}>
-              <Image height={40} width={90} src={Logo} alt={"logo"} />
+              <Image
+                height={40}
+                width={90}
+                src="/logo_main.svg"
+                alt="logo"
+              />
             </button>
 
             {!usePathname().includes("/reservation/") ? (
@@ -217,8 +221,8 @@ export default function Header() {
                         <Image
                           width={24}
                           height={24}
-                          src={"/menu.svg"}
-                          alt={"menu_icon"}
+                          src="/menu.svg"
+                          alt="menu"
                         />
 
                         <Link
@@ -229,7 +233,7 @@ export default function Header() {
                             width={24}
                             height={24}
                             src={user?.data.avatar ?? `/Avatar.png`}
-                            alt={"menu_icon"}
+                            alt="avatar icon"
                           />
                         </Link>
                       </div>
@@ -241,15 +245,15 @@ export default function Header() {
                         <Image
                           width={24}
                           height={24}
-                          src={"/menu.svg"}
-                          alt={"menu_icon"}
+                          src="/menu.svg"
+                          alt="menu"
                         />
 
                         <Image
-                          width={32}
-                          height={32}
-                          src={"/avatar.svg"}
-                          alt={"avatar_icon"}
+                          width={24}
+                          height={24}
+                          src="/avatar.svg"
+                          alt="avatar_icon"
                         />
                       </div>
                     )}

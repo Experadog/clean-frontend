@@ -3,7 +3,6 @@ import React from "react";
 import Som from "../../../../../../public/som_sign_icon.svg.svg";
 import { Link } from "@/i18n/routing";
 import Image from "next/image";
-import Logo from "../../../../../../public/logo_main.svg";
 import { useReservationContext } from "@/Context/ReservationContext";
 
 type HeaderType = {
@@ -19,7 +18,7 @@ export default function Header({
     return (
         <div className="justify-between py-3 px-4 tablet:flex hidden mobile:flex ">
             <Link className="flex-1" href={`/`}>
-                <Image height={40} width={90} src={Logo} alt={"logo"} />
+                <Image height={40} width={90} src="/logo_main.svg" alt="logo" />
             </Link>
             <button
                 onClick={() => setReservationModal(!reservationModalVisible)}

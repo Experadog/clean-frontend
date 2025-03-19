@@ -1,3 +1,4 @@
+"use client";
 import Icon from "@/components/UI/icon/icon";
 import React, { useState } from "react";
 import Image from "next/image";
@@ -7,7 +8,6 @@ import { useTranslations } from "next-intl";
 import default_image from "../../../../../../public/default_background_company.png";
 import DefaultLogo from "../../../../../../public/logo_default.png";
 import { useParams } from "next/navigation";
-import Cookies from "js-cookie";
 
 export default function CompanyCard({
   name,
@@ -18,7 +18,7 @@ export default function CompanyCard({
   services,
 }: CompanyItemType) {
   const params = useParams();
-  const currentLocale = params.locale as Locale;
+  const currentLocale = params.locale as Locale; // Преобразуем в тип Locale
   const t = useTranslations();
   // const navigation = useRouter();
   const [stars] = useState([1, 2, 3, 4, 5]);
@@ -30,7 +30,6 @@ export default function CompanyCard({
       ? `${slug}.localhost:3000`
       : `${slug}.front.clean.kg`;
 
-    Cookies.set("companyId", JSON.stringify(id));
     localStorage.setItem("companyId", JSON.stringify(id));
     window.location.href = `${protocol}//${subdomain}`;
   };
@@ -98,7 +97,7 @@ export default function CompanyCard({
                   service[`name_${currentLocale}` as keyof CategoryChildren] ??
                     (service.name_ru as string)
                 )}
-                key={id}
+                key={service.id}
                 className="rounded-[100px] text-[#000000] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-3"
               >
                 {service[`name_${currentLocale}` as keyof CategoryChildren] ??
