@@ -76,7 +76,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                         </div>
                         <div className="flex flex-col">
                             <h4 className="text-lg text-[#1C1C1C] font-medium">
-                                {reservation.company?.name}
+                                {reservation?.company?.name}
                             </h4>
                             <span className="flex flex-row  items-center">
                                 {stars.map((star) => {
@@ -103,7 +103,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                     {t("service")}:
                 </p>
                 <div className="flex flex-col gap-5 mt-[18px]">
-                    {reservation.reservation_services.map((item) => {
+                    {reservation?.reservation_services.map((item) => {
                         return (
                             <div className="flex flex-col gap-1" key={item.id}>
                                 <span className="flex flex-row justify-between">
@@ -156,7 +156,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                     </div>
                     <div className="flex-1 flex justify-end">
                         <p className="text-[#000000] text-base">
-                            {reservation.date_time_of_cleaning
+                            {reservation?.date_time_of_cleaning
                                 ? formatToCustomString(
                                       reservation.date_time_of_cleaning
                                   )
