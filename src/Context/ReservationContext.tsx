@@ -1,114 +1,120 @@
-"use client"
+"use client";
 import { PaymentEnum } from "@/app/types";
 import React, { createContext, useContext, useState } from "react";
 import { useParams } from "next/navigation";
 
 type ServiceDetails = {
-  company: number;
-  icon: string;
-  id: number;
-  price: number;
-  cleaning_area: number;
-  service: {
-    id: number;
-    name_ru: string;
-    name_ky: string;
-    name_en: string;
+    company: number;
     icon: string;
-  };
-  typeof_rooms: {
     id: number;
-    name: string;
-  }[];
-  unit: string;
+    price: number;
+    cleaning_area: number;
+    service: {
+        id: number;
+        name_ru: string;
+        name_ky: string;
+        name_en: string;
+        icon: string;
+    };
+    typeof_rooms: {
+        id: number;
+        name: string;
+    }[];
+    unit: string;
 };
 
 type ServiceItem = {
-  id: number | null;
-  categoryId: number | null;
-  serviceId: number | null;
-  area: number;
-  services: ServiceDetails[];
+    id: number | null;
+    categoryId: number | null;
+    serviceId: number | null;
+    area: number;
+    services: ServiceDetails[];
+    isDeleting?: boolean;
 };
 
 type ReservationType = {
-  resolvedLocale: string;
-  languageMap: { [key: string]: string | null };
-  language: string | null;
-  setLanguage: React.Dispatch<React.SetStateAction<string>>;
+    resolvedLocale: string;
+    languageMap: { [key: string]: string | null };
+    language: string | null;
+    setLanguage: React.Dispatch<React.SetStateAction<string>>;
 
-  type_of_room: number | null;
-  setTypeRoom: (value: number | null) => void;
+    type_of_room: number | null;
+    setTypeRoom: (value: number | null) => void;
 
-  regularity: string | null;
-  setRegularity: (val: string) => void;
+    regularity: string | null;
+    setRegularity: (val: string) => void;
 
-  date_time_of_cleaning: string | null;
-  setDate_time_of_cleaning: (val: string | null) => void;
+    date_time_of_cleaning: string | null;
+    setDate_time_of_cleaning: (val: string | null) => void;
 
-  servicesData: ServiceItem[];
-  setServicesData: React.Dispatch<React.SetStateAction<ServiceItem[]>>;
+    servicesData: ServiceItem[];
+    setServicesData: React.Dispatch<React.SetStateAction<ServiceItem[]>>;
 
-  totalCleaningAreaPrice: number;
-  setTotalCleaningAreaPrice: (val: number) => void;
+    totalCleaningAreaPrice: number;
+    setTotalCleaningAreaPrice: (val: number) => void;
 
-  selectedContact: number | null;
+    selectedContact: number | null;
 
-  acceptance: boolean;
-  setAcceptance: (val: boolean) => void;
+    acceptance: boolean;
+    setAcceptance: (val: boolean) => void;
 
-  agreement: boolean;
-  setAgreement: (val: boolean) => void;
+    agreement: boolean;
+    setAgreement: (val: boolean) => void;
 
-  additionally: number[];
-  setAdditionally: (val: number[]) => void;
+    additionally: number[];
+    setAdditionally: (val: number[]) => void;
 
-  address: number | null;
-  setAddres: (val: number | null) => void;
+    address: number | null;
+    setAddres: (val: number | null) => void;
 
-  setSelectedContact: (val: number | null) => void;
+    setSelectedContact: (val: number | null) => void;
 
-  payment: PaymentEnum | null;
-  setPayment: (val: PaymentEnum | null) => void;
+    payment: PaymentEnum | null;
+    setPayment: (val: PaymentEnum | null) => void;
 
-  additionalInformation: string;
-  setAdditionalInformation: (val: string) => void;
+    additionalInformation: string;
+    setAdditionalInformation: (val: string) => void;
 
-  reservationModalVisible: boolean;
-  setReservationModal: (val: boolean) => void;
+    reservationModalVisible: boolean;
+    setReservationModal: (val: boolean) => void;
+
+    isDeletingService: boolean;
+    setIsDeletingService: (val: boolean) => void;
 };
 
 const defaultValue: ReservationType = {
-  resolvedLocale: "",
-  languageMap: { key: null },
-  language: null,
-  setLanguage: () => {},
-  type_of_room: null,
-  setTypeRoom: () => {},
-  regularity: null,
-  setRegularity: () => {},
-  date_time_of_cleaning: null,
-  setDate_time_of_cleaning: () => {},
-  servicesData: [],
-  setServicesData: () => {},
-  totalCleaningAreaPrice: 0,
-  setTotalCleaningAreaPrice: () => {},
-  selectedContact: null,
-  setAcceptance: () => {},
-  setAgreement: () => {},
-  agreement: false,
-  additionally: [],
-  address: null,
-  payment: null,
-  acceptance: false,
-  setPayment: () => {},
-  setSelectedContact: () => {},
-  setAddres: () => {},
-  setAdditionally: () => {},
-  additionalInformation: "",
-  setAdditionalInformation: () => {},
-  reservationModalVisible: false,
-  setReservationModal: () => {},
+    resolvedLocale: "",
+    languageMap: { key: null },
+    language: null,
+    setLanguage: () => {},
+    type_of_room: null,
+    setTypeRoom: () => {},
+    regularity: null,
+    setRegularity: () => {},
+    date_time_of_cleaning: null,
+    setDate_time_of_cleaning: () => {},
+    servicesData: [],
+    setServicesData: () => {},
+    totalCleaningAreaPrice: 0,
+    setTotalCleaningAreaPrice: () => {},
+    selectedContact: null,
+    setAcceptance: () => {},
+    setAgreement: () => {},
+    agreement: false,
+    additionally: [],
+    address: null,
+    payment: null,
+    acceptance: false,
+    setPayment: () => {},
+    setSelectedContact: () => {},
+    setAddres: () => {},
+    setAdditionally: () => {},
+    additionalInformation: "",
+    setAdditionalInformation: () => {},
+    reservationModalVisible: false,
+    setReservationModal: () => {},
+    isDeletingService: false,
+    setIsDeletingService: () => {},
 };
 
 const ReservationContext = createContext<ReservationType>(defaultValue);
@@ -116,69 +122,78 @@ const ReservationContext = createContext<ReservationType>(defaultValue);
 export const useReservationContext = () => useContext(ReservationContext);
 
 export default function ReservationProvider({
-  children,
+    children,
 }: {
-  children: React.ReactNode;
+    children: React.ReactNode;
 }) {
-  const languageMap: { [key: string]: string } = {
-    ru: "Рус",
-    en: "Eng",
-    ky: "Кыр",
-  };
-  const params = useParams();
-  const locale: string | string[] = params.locale || "ru";
-  const resolvedLocale = Array.isArray(locale) ? locale[0] : locale;
-  const [language, setLanguage] = useState(languageMap[resolvedLocale]);
-  const [type_of_room, setTypeRoom] = useState<number | null>(null);
-  const [regularity, setRegularity] = useState<string | null>("one_time_cleaning");
-  const [date_time_of_cleaning, setDate_time_of_cleaning] = useState<string | null>(null);
-  const [servicesData, setServicesData] = useState<ServiceItem[]>([]);
-  const [selectedContact, setSelectedContact] = useState<number | null>(null);
-  const [payment, setPayment] = useState<PaymentEnum | null>(null);
-  const [acceptance, setAcceptance] = useState<boolean>(false);
-  const [agreement, setAgreement] = useState<boolean>(false);
-  const [address, setAddres] = useState<number | null>(null);
-  const [additionally, setAdditionally] = useState<number[]>([]);
-  const [additionalInformation, setAdditionalInformation] = useState("");
-  const [reservationModalVisible, setReservationModal] = useState<boolean>(false);
-  const [totalCleaningAreaPrice, setTotalCleaningAreaPrice] = useState<number>(0);
+    const languageMap: { [key: string]: string } = {
+        ru: "Рус",
+        en: "Eng",
+        ky: "Кыр",
+    };
+    const params = useParams();
+    const locale: string | string[] = params.locale || "ru";
+    const resolvedLocale = Array.isArray(locale) ? locale[0] : locale;
+    const [language, setLanguage] = useState(languageMap[resolvedLocale]);
+    const [type_of_room, setTypeRoom] = useState<number | null>(null);
+    const [regularity, setRegularity] = useState<string | null>(
+        "one_time_cleaning"
+    );
+    const [date_time_of_cleaning, setDate_time_of_cleaning] = useState<
+        string | null
+    >(null);
+    const [servicesData, setServicesData] = useState<ServiceItem[]>([]);
+    const [selectedContact, setSelectedContact] = useState<number | null>(null);
+    const [payment, setPayment] = useState<PaymentEnum | null>(null);
+    const [acceptance, setAcceptance] = useState<boolean>(false);
+    const [agreement, setAgreement] = useState<boolean>(false);
+    const [address, setAddres] = useState<number | null>(null);
+    const [additionally, setAdditionally] = useState<number[]>([]);
+    const [additionalInformation, setAdditionalInformation] = useState("");
+    const [reservationModalVisible, setReservationModal] =
+        useState<boolean>(false);
+    const [totalCleaningAreaPrice, setTotalCleaningAreaPrice] =
+        useState<number>(0);
+    const [isDeletingService, setIsDeletingService] = useState(false);
 
-  return (
-    <ReservationContext.Provider
-      value={{
-        resolvedLocale,
-        languageMap,
-        language,
-        setLanguage,
-        type_of_room,
-        setDate_time_of_cleaning,
-        setTypeRoom,
-        regularity,
-        date_time_of_cleaning,
-        setRegularity,
-        servicesData,
-        setServicesData,
-        totalCleaningAreaPrice,
-        setTotalCleaningAreaPrice,
-        selectedContact,
-        setSelectedContact,
-        payment,
-        setPayment,
-        acceptance,
-        agreement,
-        setAcceptance,
-        setAgreement,
-        address,
-        setAddres,
-        additionally,
-        setAdditionally,
-        additionalInformation,
-        setAdditionalInformation,
-        reservationModalVisible,
-        setReservationModal,
-      }}
-    >
-      {children}
-    </ReservationContext.Provider>
-  );
+    return (
+        <ReservationContext.Provider
+            value={{
+                resolvedLocale,
+                languageMap,
+                language,
+                setLanguage,
+                type_of_room,
+                setDate_time_of_cleaning,
+                setTypeRoom,
+                regularity,
+                date_time_of_cleaning,
+                setRegularity,
+                servicesData,
+                setServicesData,
+                totalCleaningAreaPrice,
+                setTotalCleaningAreaPrice,
+                selectedContact,
+                setSelectedContact,
+                payment,
+                setPayment,
+                acceptance,
+                agreement,
+                setAcceptance,
+                setAgreement,
+                address,
+                setAddres,
+                additionally,
+                setAdditionally,
+                additionalInformation,
+                setAdditionalInformation,
+                reservationModalVisible,
+                setReservationModal,
+                isDeletingService,
+                setIsDeletingService,
+            }}
+        >
+            {children}
+        </ReservationContext.Provider>
+    );
 }
