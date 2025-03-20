@@ -6,12 +6,19 @@ import { useParams } from "next/navigation";
 
 export default function CategoryItem({
   onChangeService,
+  onChangeCategory, // Добавляем обработчик для выбора основной категории
   serviceId,
+  categoryId, // Передаем текущую выбранную основную категорию
+  id, // ID основной категории
   name_ru,
   name_ky,
   name_en,
   children,
-}: CategoryType) {
+  icon,
+}: CategoryType & {
+  onChangeCategory: (id: number) => void;
+  categoryId: number | null;
+}) {
   const [categoryChildVisible, setCategoryChildVisible] = useState(false);
   const params = useParams();
   const currentLocale = params.locale || "ru"; // default to 'ru' in case of missing locale
@@ -35,12 +42,34 @@ export default function CategoryItem({
       } hover:cursor-pointer`}
     >
       <span
-        onClick={() => setCategoryChildVisible((prev) => !prev)} // Переключение состояния
-        className="flex flex-row justify-between items-center"
+        className={`flex flex-row justify-between items-center ${
+          categoryId === id ? "font-bold text-blue-500" : ""
+        }`}
+        onClick={() => onChangeCategory(id)} // Фильтрация по основной категории
       >
-        <span>{getCategoryName()}</span>
-        <Icon icon="/chevron-right.svg" width={16} height={16} />
+        <span className="flex items-center gap-1">
+          <Icon icon={icon} width={16} height={16} />
+          {getCategoryName()}
+        </span>
+        {children?.length ? (
+          <div
+            onClick={(e) => {
+              e.stopPropagation(); // Чтобы клик не выбирал основную категорию
+              setCategoryChildVisible((prev) => !prev);
+            }}
+          >
+            <Icon
+              icon="/chevron-right.svg"
+              width={16}
+              height={16}
+              style={`transition-transform ${
+                categoryChildVisible ? "rotate-90" : ""
+              }`}
+            />
+          </div>
+        ) : null}
       </span>
+
       {categoryChildVisible && children?.length ? ( // проверка на наличие дочерних элементов
         <ul className="pl-6">
           {children.map((service: CategoryChildren) => (
@@ -52,8 +81,8 @@ export default function CategoryItem({
                 <input
                   type="radio"
                   value={service.id}
-                  checked={serviceId === service.id}
-                  onChange={(e) => onChangeService(e.target.value)}
+                  checked={Number(serviceId) === service.id}
+                  onChange={(e) => onChangeService(Number(e.target.value))}
                 />
                 <span>
                   {service[`name_${currentLocale}` as keyof CategoryChildren] ??

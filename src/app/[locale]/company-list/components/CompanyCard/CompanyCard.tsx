@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import Icon from "@/components/UI/icon/icon";
 import React, { useState } from "react";
@@ -8,6 +9,21 @@ import { useTranslations } from "next-intl";
 import default_image from "../../../../../../public/default_background_company.png";
 import DefaultLogo from "../../../../../../public/logo_default.png";
 import { useParams } from "next/navigation";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  createFavorites,
+  deleteFavorites,
+} from "@/app/[locale]/account/api/api";
+
+interface FavoriteItem {
+  id: number;
+  company: number; // Referring to the company id
+  // Add any other properties related to favorites here if necessary
+}
+
+interface CompanyCardProps extends CompanyItemType {
+  favoritesData: FavoriteItem[];
+}
 
 export default function CompanyCard({
   name,
@@ -16,12 +32,61 @@ export default function CompanyCard({
   background_photo,
   slug,
   services,
-}: CompanyItemType) {
+  favoritesData,
+}: CompanyCardProps) {
+  const queryClient = useQueryClient();
   const params = useParams();
-  const currentLocale = params.locale as Locale; // Преобразуем в тип Locale
+  const currentLocale = params.locale as Locale;
   const t = useTranslations();
   // const navigation = useRouter();
   const [stars] = useState([1, 2, 3, 4, 5]);
+
+  // Проверяем, находится ли компания в избранном
+  const isFavorite = favoritesData.some((fav: any) => fav.company === id);
+
+  // Мутации
+  const addToFavorites = useMutation({
+    mutationFn: async () => {
+      const response = await createFavorites(id);
+      return response.data;
+    },
+    onSuccess: (newFavorite) => {
+      // Обновляем данные для запроса "favorites" с новым элементом
+      queryClient.setQueryData(["favorites"], (oldData: any = []) => [
+        ...oldData,
+        newFavorite,
+      ]);
+      // Инвалидация запроса после добавления нового избранного
+      queryClient.invalidateQueries({ queryKey: ["favorites"] });
+    },
+  });
+
+  const removeFromFavorites = useMutation({
+    mutationFn: async () => {
+      const favorite = favoritesData.find(
+        (fav: { company: number }) => fav.company === id
+      );
+      if (!favorite) return;
+      await deleteFavorites(favorite.id);
+    },
+    onSuccess: () => {
+      // Обновляем данные для запроса "favorites" после удаления
+      queryClient.setQueryData(["favorites"], (oldData: any = []) =>
+        oldData.filter((fav: any) => fav.company !== id)
+      );
+      // Инвалидация запроса после удаления из избранного
+      queryClient.invalidateQueries({ queryKey: ["favorites"] });
+    },
+  });
+
+  // Тоггл избранного
+  const toggleFavorite = () => {
+    if (isFavorite) {
+      removeFromFavorites.mutate();
+    } else {
+      addToFavorites.mutate();
+    }
+  };
 
   const onNavigate = (slug: string, id: number) => {
     const isLocalhost = window.location.hostname === "localhost";
@@ -36,7 +101,6 @@ export default function CompanyCard({
 
   return (
     <div
-      onClick={() => onNavigate(slug, id)}
       className="min-h-[451px] bg-[#FFFFFF] relative tablet:h[451px] mobile:h-[451px] justify-between table:self-center border border-[#ECECEC] flex mobile:w-full flex-col  rounded-2xl bg-white hover:cursor-pointer transform transition-transform duration-300 hover:scale-105 group"
       key={id}
     >
@@ -50,7 +114,15 @@ export default function CompanyCard({
         }}
       >
         <div className="absolute top-[16px] right-[16px] flex">
-          <Icon icon={"/favorite_icon.svg"} width={24} height={24} />
+          <button onClick={toggleFavorite}>
+            <Icon
+              icon={
+                isFavorite ? "/favorite_icon_active.svg" : "/favorite_icon.svg"
+              }
+              width={24}
+              height={24}
+            />
+          </button>
         </div>
         <div className="flex items-center justify-center w-[84px] rounded-full h-[84px] bg-[#BEAAAA] absolute top-[108px]   tablet:top-[108px] mobile:top-[82px] ">
           <Image
@@ -106,7 +178,10 @@ export default function CompanyCard({
             );
           })}
         </div>
-        <button className="rounded-[188px] py-3  border border-[#00000014] text-base font-medium bg-sky-600 text-blue-200 group-hover:bg-blue-200 group-hover:text-sky-600 transition duration-300">
+        <button
+          onClick={() => onNavigate(slug, id)}
+          className="rounded-[188px] py-3  border border-[#00000014] text-base font-medium bg-sky-600 text-blue-200 group-hover:bg-blue-200 group-hover:text-sky-600 transition duration-300"
+        >
           {t("orderCleaning")}
         </button>
       </div>

@@ -24,7 +24,7 @@ export type CategoryType = {
   icon: string;
   serviceId: number | null | undefined;
   children?: CategoryChildren[];
-  onChangeService: (value: string) => void;
+  onChangeService: (value: number) => void;
   name_ru: string;
   name_ky: string;
   name_en: string
