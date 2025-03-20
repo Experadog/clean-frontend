@@ -133,6 +133,7 @@ export default function MyAddresses() {
           <Icon width={22} height={22} icon="/plusIcon.svg" />
         </button>
       </div>
+      
       {isModalOpen && (
         <AddressModal
           formData={formData}

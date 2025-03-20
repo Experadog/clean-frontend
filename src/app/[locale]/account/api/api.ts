@@ -49,3 +49,23 @@ export const getAppeals = () => api.get("/reservation/", {
     Authorization: `Bearer ${localStorage.getItem("access")}`
   }
 });
+
+export const getFavorites = () => api.get("/favorites/", {
+  headers: {
+    Authorization: `Bearer ${localStorage.getItem("access")}`
+  }
+});
+
+export const deleteFavorites = (id: number) => api.delete(`/favorites/${id}/`, {
+  headers: {
+    Authorization: `Bearer ${localStorage.getItem("access")}`
+  }
+});
+
+export function createFavorites(company: number) {
+  return api.post(`/favorites/`, { company }, {
+    headers: {
+      "Authorization": `Bearer ${localStorage.getItem("access")}`
+    }
+  });
+}
