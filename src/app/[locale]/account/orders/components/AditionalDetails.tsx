@@ -8,9 +8,9 @@ type CompanyType = {
 
 export const AditionalDetails = ({ data }: CompanyType) => {
   return (
-    <div className="px-6 py-8 flex">
-      <div className="flex pb-9">
-        <div className="flex flex-col gap-6 border-r pr-8 pb-8 min-w-[270px]">
+    <div className="px-6 py-8 mobile:pb-3 flex mobile:flex-col">
+      <div className="flex pb-9 mobile:pb-3 mobile:flex-col">
+        <div className="flex flex-col gap-6 border-r mobile:border-r-0 mobile:pb-3 pr-8 pb-8 min-w-[270px]">
           <div>
             <p className="text-xl font-medium text-[#1B1C1F]">
               Инвентарь {data?.id}
@@ -40,7 +40,7 @@ export const AditionalDetails = ({ data }: CompanyType) => {
           </div>
         </div>
 
-        <div className="flex flex-col gap-6 border-r px-8 pb-8">
+        <div className="flex flex-col gap-6 border-r mobile:border-r-0 px-8 mobile:px-0 pb-8 mobile:pb-3 mobile:border-t mobile:pt-3">
           <div>
             <p className="text-base text-[#000000] font-medium">
               Комментарий клиента
@@ -52,7 +52,7 @@ export const AditionalDetails = ({ data }: CompanyType) => {
           </div>
         </div>
 
-        <div className="flex flex-col gap-6 px-8 pb-8">
+        <div className="flex flex-col gap-6 px-8 mobile:px-0 pb-8 mobile:pb-0 mobile:border-t mobile:pt-3">
           <div>
             <p className="text-base text-[#000000] font-medium">
               Комментарий исполнителя

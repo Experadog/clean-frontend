@@ -6,7 +6,13 @@ import { Link } from "@/i18n/routing";
 import { usePathname } from "next/navigation";
 import { User } from "../../layout";
 
-export default function Sidebar({ user }: { user: User }) {
+export default function Sidebar({
+  user,
+  onItemClick,
+}: {
+  user: User;
+  onItemClick: () => void;
+}) {
   const pathname = usePathname();
   const [activeTab, setActiveTab] = useState<number>();
 
@@ -16,31 +22,42 @@ export default function Sidebar({ user }: { user: User }) {
   }, [pathname]);
 
   return (
-    <div className="flex p-7 bg-white h-screen rounded-xl flex-col shadow-md my-6 ">
-      <div className="flex flex-row justify-between">
-        <Image
-          src={user?.avatar ? user?.avatar : `/Avatar.png`}
-          alt={"avatar"}
-          width={44}
-          height={44}
-          unoptimized
-        />
-        <div className="flex flex-col justify-center">
-          <p className="font-bold text-sm">
-            <span className="capitalize">{user?.first_name}</span>{" "}
-            <span className="capitalize">{user?.last_name}</span>
-          </p>
-          <p className="text-[10px]">+{user?.phone}</p>
+    <div className="flex p-7 tablet:p-2 bg-white h-screen rounded-xl mobile:rounded-none flex-col shadow-md tablet:shadow-none my-6 tablet:my-0 ">
+      <Link
+        href={`/account/cabinet`}
+        className="tablet:mt-3"
+        onClick={() => onItemClick()}
+      >
+        <div className="flex flex-row justify-between hover:bg-sky-400 rounded-[100px] p-2">
+          <Image
+            src={user?.avatar ? user?.avatar : `/Avatar.png`}
+            alt={"avatar"}
+            width={44}
+            height={44}
+            className="rounded-full w-11 h-11"
+            unoptimized
+          />
+          <div className="flex flex-col justify-center">
+            <p className="font-bold text-sm">
+              <span className="capitalize">{user?.first_name}</span>{" "}
+              <span className="capitalize">{user?.last_name}</span>
+            </p>
+            <p className="text-[10px]">+{user?.phone}</p>
+          </div>
+          <Icon icon="/chevron-right.svg" width={24} height={24} />
         </div>
-        <Icon icon="/chevron-right.svg" width={24} height={24} />
-      </div>
-      <div className="border-y py-5 my-5">
+      </Link>
+
+      <div className="border-y py-5 my-5 tablet:my-3">
         <p className="text-xs text-silver-100">Главные</p>
         <ul className="flex flex-col border-b pb-6">
           {nav.map((link, key) => {
             return (
               <Link
-                onClick={() => setActiveTab(link.indexNumber)}
+                onClick={() => {
+                  setActiveTab(link.indexNumber);
+                  onItemClick();
+                }}
                 href={`/account${link.link}`}
                 className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 ${
                   activeTab === key
@@ -56,7 +73,7 @@ export default function Sidebar({ user }: { user: User }) {
           })}
         </ul>
 
-        <p className="text-xs text-silver-100 mt-8">Настройки</p>
+        <p className="text-xs text-silver-100 mt-8 tablet:mt-5">Настройки</p>
         <button
           className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 bg-white text-silver-100 hover:bg-sky-400 hover:text-[#2F80ED] w-full cursor-not-allowed`}
         >
@@ -64,7 +81,7 @@ export default function Sidebar({ user }: { user: User }) {
           Настройки
         </button>
       </div>
-      <div className="border-b py-5 my-5">
+      <div className="border-b py-5 my-5 tablet:py-2 tablet:mt-0">
         <ul>
           <p className="text-xs text-silver-100">Другие</p>
           <button

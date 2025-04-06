@@ -6,7 +6,6 @@ type CompanyType = {
 };
 
 export const Information = ({ data }: CompanyType) => {
-  console.log("adsfadsfa", data);
   return (
     <div className="px-6 py-8">
       <div className="flex items-center pb-4 gap-6 text-[16px] border-b text-gray-700 tablet:flex-col tablet:justify-center tablet:items-start">
@@ -27,7 +26,7 @@ export const Information = ({ data }: CompanyType) => {
           )}
         </div>
       </div>
-      <div className="mt-6 flex items-center gap-6">
+      <div className="mt-6 flex mobile:flex-col items-center gap-6">
         <div className="flex flex-col gap-[8px] w-[320px]">
           <p className="text-[#767E8C] text-[16px] font-[500]">Компания</p>
           <div className="flex items-center gap-4 border p-4 pr-[48px] rounded-lg">

@@ -33,23 +33,19 @@ export default function AfterBeforeSlide({
     setIsDragging(false);
   };
   return (
-    <div className="relative aspect-[490/439] w-full max-w-[686px] h-[439px] overflow-hidden" onMouseUp={handleMouseUp}>
+    <div
+      className="relative overflow-hidden w-[501px] h-[439px] mobile:w-[311px] mobile:h-[261px] tablet:w-[487px] table:h-[439px]"
+      onMouseUp={handleMouseUp}
+    >
       <div
         onMouseMove={handleMove}
         onMouseDown={handleMouseDown}
-        className="relative overflow-hidden select-none w-full h-full"
+        className="relative overflow-hidden select-none w-[501px] h-[439px] mobile:w-[311px] mobile:h-[261px] tablet:w-[487px] table:h-[439px]"
       >
-        <div>
-          <Icon 
-            icon="/open_modal_icon.svg" 
-            width={32} height={32} 
-            style="absolute top-[16px] right-[16px] cursor-pointer z-[9] hover:scale-110 transition duration-300"
-          />
-        </div>
         <Image
-          width={490}
+          width={501}
           height={439}
-          src={before_photo}
+          src={before_photo || "/fallback.jpg"}
           alt="foto"
           className="rounded-2xl w-full h-full"
         />
@@ -58,9 +54,9 @@ export default function AfterBeforeSlide({
           style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}
         >
           <Image
-            width={490}
+            width={501}
             height={439}
-            src={after_photo}
+            src={after_photo || "/fallback.jpg"}
             alt="foto"
             className="rounded-2xl w-full h-full"
           />
@@ -73,7 +69,12 @@ export default function AfterBeforeSlide({
           }}
         >
           <div className="bg-[#0162DD] flex items-center justify-center absolute rounded-full h-8 w-8 -left-4 top-1/2 transform -translate-y-1/2">
-            <Icon icon={"/slide_prev_next_icon.svg"} width={20} height={20} style="pointer-events-none"/>
+            <Icon
+              icon={"/slide_prev_next_icon.svg"}
+              width={20}
+              height={20}
+              style="pointer-events-none"
+            />
           </div>
         </div>
       </div>

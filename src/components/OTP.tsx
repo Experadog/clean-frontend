@@ -1,9 +1,9 @@
-import React, { FormEvent, useState } from "react";
+import React, { FormEvent, useEffect, useState } from "react";
 import Image from "next/image";
 import { api } from "@/app/axios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import Сookies from "js-cookie";
+import Cookies from "js-cookie";
 
 type OtpType = {
   otpModal: boolean;
@@ -13,8 +13,33 @@ type OtpType = {
 export default function OTP({ otpModal, setOtpModal }: OtpType) {
   const [otp, setOtp] = useState(Array(6).fill(""));
   const [error, setError] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(20);
+  const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
+
   const queryClient = useQueryClient();
   const t = useTranslations();
+
+  useEffect(() => {
+    if (otpModal) {
+      const storedPhone =
+        localStorage.getItem("phoneNumber") ?? Cookies.get("phoneNumber");
+      if (storedPhone) {
+        setPhoneNumber(storedPhone);
+      }
+
+      setTimeLeft(20); // Запуск таймера при открытии модального окна
+    }
+  }, [otpModal]);
+
+  useEffect(() => {
+    if (timeLeft > 0) {
+      const timer = setInterval(() => {
+        setTimeLeft((prev) => prev - 1);
+      }, 1000);
+
+      return () => clearInterval(timer);
+    }
+  }, [timeLeft]);
 
   const { mutate } = useMutation({
     mutationKey: ["otp"],
@@ -29,16 +54,19 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
       const cookieOptions = {
         path: "/",
         secure: false,
-        sameSite: "lax" as "Lax",
+        sameSite: "Lax" as "lax",
         ...(isLocal ? {} : { domain: ".clean.kg" }),
       };
 
-      Сookies.set("access_token", data.data.access, cookieOptions);
+      Cookies.set("access_token", data.data.access, cookieOptions);
       localStorage.setItem("access", data.data.access);
 
       setOtpModal(false);
       setOtp(Array(6).fill(""));
       setError(false);
+    },
+    onError: () => {
+      setError(true);
     },
   });
 
@@ -47,14 +75,14 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
     mutate();
   };
 
-  const onResendPhoneNumber = (value: string) => {
+  const onResendPhoneNumber = () => {
+    if (timeLeft > 0 || !phoneNumber) return;
+
     api
-      .post("/users/login/", {
-        phone: value.slice(1),
-      })
+      .post("/users/login/", { phone: phoneNumber.slice(1) })
       .then(() => {
         setOtpModal(true);
-        localStorage.removeItem("phoneNumber");
+        setTimeLeft(20);
       })
       .catch((e) => {
         console.log(e);
@@ -77,12 +105,10 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
   };
 
   const handleBackspace = (index: number) => {
-    if (otp[index] === "") {
-      if (index > 0) {
-        (
-          document.getElementById(`otp-input-${index - 1}`) as HTMLElement
-        ).focus();
-      }
+    if (otp[index] === "" && index > 0) {
+      (
+        document.getElementById(`otp-input-${index - 1}`) as HTMLElement
+      ).focus();
     }
   };
 
@@ -112,8 +138,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
             {t("enterCode")}
           </h2>
           <p className="text-base text-gray text-center text-[#666666CC]">
-            {t("weSentAnSMS")}{" "}
-            {localStorage.getItem("phoneNumber") ?? Сookies.get("phoneNumber")}
+            {t("weSentAnSMS")} {phoneNumber}
           </p>
         </div>
         <form
@@ -130,44 +155,42 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
                 value={data}
                 onInput={(e) =>
                   handleChange((e.target as HTMLInputElement).value, index)
-                } // Cast to HTMLInputElement
+                }
                 onKeyDown={(e) => {
                   if (e.key === "Backspace") {
                     handleBackspace(index);
                   }
                 }}
                 inputMode="numeric"
-                className={`w-14 h-14 text-center text-[28px] text-[#000000] outline-none ${
+                className={`numeric w-14 h-14 text-center text-[28px] text-[#000000] outline-none ${
                   error ? "border-red" : "border-border_input"
                 } font-medium rounded-[15px] border focus:border-black active:border-b-gray-200`}
               />
             ))}
           </div>
-          {error ? (
+          {error && (
             <p className="text-red text-base font-normal text-center">
               {t("wrongCode")}
             </p>
-          ) : null}
+          )}
 
           <button
             disabled={isButtonDisabled}
-            className="bg-blue-100 opacity-75 text-white text-lg rounded-[40px] w-full py-3 disabled:bg-disabled hover:bg-sky-hover transition duration-300"
+            className="bg-blue-100 opacity-75 text-white text-lg rounded-[40px] w-full py-3 disabled:bg-disabled disabled:cursor-not-allowed hover:bg-sky-hover transition duration-300"
           >
             {t("signIn")}
           </button>
           <div className="flex justify-center items-center">
             <button
-              className="text-base"
-              onClick={() =>
-                onResendPhoneNumber(
-                  (localStorage.getItem("phoneNumber") as string) ??
-                    (Сookies.get("phoneNumber") as string)
-                )
-              }
+              className="text-base disabled:cursor-not-allowed"
+              onClick={onResendPhoneNumber}
+              disabled={timeLeft > 0}
             >
               {t("sendCodeAgain")}
             </button>
-            <span className="text-blue px-2">00:20</span>
+            <span className="text-[#0162DD] px-2">
+              00:{timeLeft.toString().padStart(2, "0")}
+            </span>
           </div>
         </form>
       </div>

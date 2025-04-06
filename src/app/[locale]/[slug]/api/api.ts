@@ -4,6 +4,10 @@ export async function getServicesCompany(id: number) {
     return await api.get(`/companies/${id}/company-services/`)
 }
 
+export async function getCategoriesCompany(id: number) {
+    return await api.get(`/companies/${id}/categories/`)
+}
+
 export async function getGalleryCompany(id: number) {
     return await api.get(`/companies/${id}/galleries/`)
 }

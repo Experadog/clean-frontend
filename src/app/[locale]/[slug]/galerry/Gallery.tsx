@@ -1,13 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
-import { getGalleryCompany } from "../api/api";
 import Image from "next/image";
 import { GalleryItemType } from "../types";
 import AfterBeforeSlide from "./AfterBeforeSlide";
 import { useTranslations } from "next-intl";
-import Icon from "@/components/UI/icon/icon";
 
-export default function Gallery({ companyId }: { companyId: number }) {
+interface GalleryProps {
+  galleryData: GalleryItemType[];
+}
+
+export default function Gallery({ galleryData }: GalleryProps) {
   const t = useTranslations();
 
   const [slideData, setSlideData] = useState<GalleryItemType>({
@@ -16,17 +17,13 @@ export default function Gallery({ companyId }: { companyId: number }) {
     before_photo: "",
   });
 
-  const { data } = useQuery({
-    queryKey: ["gallery-company"],
-    queryFn: () => getGalleryCompany(companyId),
-    select: (data) => data.data,
-  });
-
   React.useEffect(() => {
-    if (data?.results?.length) {
-      setSlideData(data.results[0]);
+    if (galleryData?.length) {
+      setSlideData(galleryData[0]);
     }
-  }, [data]);
+  }, [galleryData]);
+
+  if (!galleryData) return null;
 
   return (
     <div className="wrapper mx-auto">
@@ -40,31 +37,51 @@ export default function Gallery({ companyId }: { companyId: number }) {
           </button>
         </div>
 
-        <div className="flex mobile:flex-col justify-between mt-6 rounded-2xl gap-4">
-          <div className="flex border rounded-2xl w-full max-w-[686px] h-full">
-            <AfterBeforeSlide
-              after_photo={slideData?.after_photo}
-              before_photo={slideData?.before_photo}
-            />
-          </div>
-          <div className="grid grid-cols-2 justify-center tablet:grid-cols-1 gap-4 mobile:flex mobile:flex-row mobile:overflow-x-auto">
-            {data?.results.map((gallery: GalleryItemType, index: number) => {
-              return (
-                <div key={index} className="w-full max-w-[225px] h-full max-h-[210px] tablet:h-[93px] mobile:w-[127px] mobile:h-[115px] border rounded-2xl group relative">
-                  <Image
-                  onClick={() => setSlideData(gallery)}
-                  src={gallery.before_photo}
-                  width={225}
-                  height={210}
-                  className="rounded-2xl cursor-pointer w-full h-full object-cover"
-                  alt="foto"
+        {galleryData?.length ? (
+          <div className="flex mobile:flex-col justify-center mt-6 rounded-2xl gap-4">
+            <div className="flex border rounded-2xl">
+              {slideData?.before_photo && slideData?.after_photo && (
+                <AfterBeforeSlide
+                  after_photo={slideData.after_photo}
+                  before_photo={slideData.before_photo}
                 />
-                <Icon icon="/eye_icon.svg" width={32} height={32} style="absolute top-[45%] right-[45%] cursor-pointer pointer-events-none opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300"/>
-                </div>
-              );
-            })}
+              )}
+            </div>
+            <div className="grid grid-cols-2 justify-center laptop:grid-cols-1 gap-4 mobile:flex mobile:gap-[22px] overflow-auto w-full">
+              {galleryData?.map((gallery: GalleryItemType, index: number) => {
+                return (
+                  <div
+                    key={index}
+                    className="border rounded-2xl hover:scale-95 active:scale-90 transition duration-200 w-[239px] h-[208px] mobile:w-[126px] mobile:h-[115px] tablet:w-[146px] tablet:h-[93px] min-w-[126px] min-h-[115px]"
+                  >
+                    {gallery.before_photo && (
+                      <Image
+                        onClick={() => setSlideData(gallery)}
+                        src={gallery.before_photo}
+                        width={239}
+                        height={208}
+                        className="rounded-2xl cursor-pointer w-full h-full object-cover"
+                        alt="foto"
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center gap-3 mt-[35px]">
+            <Image
+              src="/noGallary.svg"
+              alt="no gallary"
+              width={132}
+              height={132}
+            />
+            <p className="text-[#767E8C] font-normal text-base">
+              В галерее нет фотографий
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

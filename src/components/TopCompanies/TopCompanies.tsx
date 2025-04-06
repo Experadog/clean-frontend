@@ -4,42 +4,94 @@ import Icon from "../UI/icon/icon";
 import TopCompanyCard from "./TopCompanyCard";
 import { CompanyItemType } from "@/app/[locale]/company-list/types";
 import { useTranslations } from "next-intl";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/app/axios";
+import { useReservationContext } from "@/Context/ReservationContext";
 
 type TopCompaniesProps = {
   topCompanies: { companies: CompanyItemType[] }[];
 };
 
+type FavoriteType = {
+  id: number;
+  company: number;
+};
+
 export default function TopCompanies({ topCompanies }: TopCompaniesProps) {
   const t = useTranslations();
+  const { city } = useReservationContext();
 
-  const allCompanies = topCompanies.flatMap((main) => main.companies);
-  const renderCompanies = (companies: CompanyItemType[], isMobile: boolean) => (
-    <div
-      className={`mt-8 flex flex-wrap gap-4 ${
-        isMobile ? "mobile:flex hidden" : "mobile:hidden"
-      }`}
-    >
-      {companies.map((company) => (
-        <TopCompanyCard key={company.id} {...company} />
-      ))}
-    </div>
-  );
+  const token =
+    typeof window !== "undefined" ? localStorage.getItem("access") : null;
+
+  const { data: favoritesData = [] } = useQuery<FavoriteType[]>({
+    queryKey: ["favorites"],
+    queryFn: async () => {
+      if (!token) return [];
+      const response = await api.get("/favorites/", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return response.data.results;
+    },
+    enabled: Boolean(token), // Безопасная проверка
+  });
 
   return (
-    <div className="container tablet:px-[1rem] mobile:px-[1rem]">
-      <div className="flex justify-center mt-[124px] mobile:mt-12">
+    <div className="container tablet:px-[1rem] mobile:[1rem]">
+      <div className="item-center flex justify-center mt-[124px] mobile:mt-12">
         <h2 className="text-[32px] font-medium text-black-100 text-center mobile:text-2xl">
           {t("mainPageTitle1")}
         </h2>
       </div>
-
-      {renderCompanies(allCompanies, false)}
-      {renderCompanies(allCompanies.slice(0, 4), true)}
-
+      <div className="mt-8 flex flex-wrap gap-4 mobile:hidden">
+        {topCompanies.map((main: { companies: CompanyItemType[] }) =>
+          main.companies
+            .filter((company) => company?.city?.name === city?.name)
+            .map((company: CompanyItemType) => {
+              return (
+                <TopCompanyCard
+                  key={company.id}
+                  id={company.id}
+                  name={company.name}
+                  logo={company.logo}
+                  background_photo={company.background_photo}
+                  services={company.services}
+                  slug={company.slug}
+                  certified_company={company.certified_company}
+                  is_favorite={company.is_favorite}
+                  favoritesData={favoritesData}
+                />
+              );
+            })
+        )}
+      </div>
+      <div className="mt-14 flex-row justify-center flex-wrap gap-5 mobile:flex hidden">
+        {topCompanies.map((main: { companies: CompanyItemType[] }) =>
+          main.companies
+            .filter((company) => company?.city?.name === city?.name)
+            .slice(0, 4)
+            .map((company: CompanyItemType) => {
+              return (
+                <TopCompanyCard
+                  key={company.id}
+                  name={company.name}
+                  id={company.id}
+                  logo={company.logo}
+                  background_photo={company.background_photo}
+                  services={company.services}
+                  certified_company={company.certified_company}
+                  slug={company.slug}
+                  is_favorite={company.is_favorite}
+                  favoritesData={favoritesData}
+                />
+              );
+            })
+        )}
+      </div>
       <div className="flex justify-center">
-        <button className="border hidden w-[65%] mt-5 mb-8 mobile:flex items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300">
-          <p className="text-lg leading-6">{t("seeAll")}</p>
-          <Icon icon="/arrow_right.svg" width={24} height={24} />
+        <button className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300">
+          <p className="text-lg  leading-6">{t("seeAll")}</p>
+          <Icon icon={"/arrow_right.svg"} width={24} height={24}></Icon>
         </button>
       </div>
     </div>

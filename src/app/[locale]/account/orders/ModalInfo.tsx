@@ -10,6 +10,7 @@ import { AditionalDetails } from "./components/AditionalDetails";
 import { Payment } from "./components/Payment";
 import { Executors } from "./components/Executors";
 import { Review } from "./components/Review";
+import { useReservationContext } from "@/Context/ReservationContext";
 
 const tabs = [
   "Общая информация",
@@ -62,6 +63,7 @@ export default function ModalInfo({
   user,
 }: ModalInfoProps) {
   const [activeTab, setActiveTab] = useState(0);
+  const { isMobile } = useReservationContext();
 
   if (!data || !isVisible) return null;
 
@@ -87,9 +89,13 @@ export default function ModalInfo({
   };
 
   return (
-    <div className="w-full max-w-[1000px] h-screen absolute top-[82px] tablet:top-0 right-0 bg-white z-20 border border-[#E6E9F2]">
+    <div
+      className={`w-full max-w-[1000px] absolute top-[78px] tablet:top-0 right-0 bg-white z-20 border border-[#E6E9F2] ${
+        isMobile ? "" : "h-screen"
+      }`}
+    >
       <button
-        className="absolute left-[-16px] top-[30px] tablet:left-[5px] tablet:top-[25px]"
+        className="absolute left-[-16px] top-[30px] tablet:left-[5px] tablet:top-[20px]"
         onClick={() => {
           setActiveTab(0);
           setIsVisible(false);
@@ -100,8 +106,12 @@ export default function ModalInfo({
       <div>
         <div className="border-b pb-4 pl-6 pt-8 tablet:pt-4 tablet:pl-10">
           <div className="tablet:border-l tablet:pl-2">
-            <p>Заказ №{data.id}</p>
-            <p className="hidden tablet:block text-[#39434F]">Мои заказы</p>
+            <p className="text-2xl font-medium tablet:text-xs">
+              Заказ №{data.id}
+            </p>
+            <p className="hidden tablet:block text-[#39434F] text-base font-semibold">
+              Мои заказы
+            </p>
           </div>
         </div>
         <ModalTabs

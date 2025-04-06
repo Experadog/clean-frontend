@@ -26,9 +26,11 @@ type ServicesType = {
 type ReservationType = {
     reservation: {
         company: {
+            id: number;
             logo: string;
             name: string;
             unit: string;
+            slug: string;
         };
         reservation_services: ServicesType[];
         date_time_of_cleaning: string;
@@ -50,6 +52,17 @@ type ReservationType = {
     };
 };
 
+const onNavigate = (slug: string, id: number) => {
+    const isLocalhost = window.location.hostname === "localhost";
+    const protocol = window.location.protocol;
+    const subdomain = isLocalhost
+      ? `${slug}.localhost:3000`
+      : `${slug}.front.clean.kg`;
+
+    localStorage.setItem("companyId", JSON.stringify(id));
+    window.location.href = `${protocol}//${subdomain}`;
+  };
+
 export default function DetailReservation({ reservation }: ReservationType) {
     const [stars] = useState([1, 2, 3, 4, 5]);
     const t = useTranslations();
@@ -65,7 +78,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                 </h2>
                 <div className="py-[27px]">
                     <div className="flex flex-row gap-2">
-                        <div className="flex items-center justify-center border-2 border-[#C9C9C9] h-16 w-16 rounded-full overflow-hidden">
+                        <div onClick={() => onNavigate(reservation?.company.slug, reservation?.company.id)} className="flex items-center justify-center border-2 border-[#C9C9C9] h-16 w-16 rounded-full overflow-hidden cursor-pointer">
                             <Image
                                 src={reservation?.company.logo}
                                 width={64}

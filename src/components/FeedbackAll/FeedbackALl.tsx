@@ -150,19 +150,19 @@ export default function FeedbackAll() {
             <div className="button-swipper flex flex-row justify-between mt-8 mobile:hidden">
               <button
                 ref={prevRef}
-                className="swipper-button-prev text-[#000000] disabled:bg-[#E0E0E0] w-[60px] h-[60px] bg-white rounded-full hover:bg-gray-75 transition duration-300"
+                className="swipper-button-prev flex items-center justify-center text-[#000000] disabled:bg-[#E0E0E0] w-[60px] h-[60px] bg-white rounded-full hover:bg-gray-75 transition duration-300"
               >
-                &larr;
+                <Icon icon="/leftArr.svg" width={15} height={8} />
               </button>
               <div
                 style={{ width: "auto" }}
-                className="swipper-pagination   flex pt-5 flex-row  shrink h-full justify-center gap-3"
+                className="swipper-pagination flex pt-5 flex-row  shrink h-full justify-center gap-3"
               />
               <button
                 ref={nextRef}
-                className="swipper-button-next text-[#000000] disabled:bg-[#E0E0E0] w-[60px] h-[60px] bg-white rounded-full hover:bg-gray-75 transition duration-300"
+                className="swipper-button-next flex items-center justify-center text-[#000000] disabled:bg-[#E0E0E0] w-[60px] h-[60px] bg-white rounded-full hover:bg-gray-75 transition duration-300"
               >
-                &rarr;
+                <Icon icon="/rightArr.svg" width={15} height={8} />
               </button>
             </div>
           </div>

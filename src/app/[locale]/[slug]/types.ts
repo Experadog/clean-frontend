@@ -29,6 +29,25 @@ export type ServiceItemType = {
     unit: string
 }
 
+export type CategoryType = {
+  id: number;
+  icon: string;
+  serviceId: number | null | undefined;
+  children?: CategoryChildren[];
+  onChangeService: (value: number) => void;
+  name_ru: string;
+  name_ky: string;
+  name_en: string
+}
+
+export type CategoryChildren = {
+  name_ru: string;
+  name_ky: string;
+  name_en: string;
+  id: number;
+  icon: string;
+}
+
 export type GalleryItemType = {
     id: number;
     after_photo: string | StaticImport;

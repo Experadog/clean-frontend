@@ -1,8 +1,7 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { api } from "../../axios";
 import { CategoryType, CompanyItemType } from "./types";
-// import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import CompanyCard from "./components/CompanyCard/CompanyCard";
 import Icon from "@/components/UI/icon/icon";
@@ -11,14 +10,16 @@ import CategoryItem from "./components/CategoryItem/CategoryItem";
 import Footer from "@/components/Footer/Footer";
 import { useQuery } from "@tanstack/react-query";
 import Pagination from "../account/appeal/Pagination";
+import { useReservationContext } from "@/Context/ReservationContext";
 
 type FavoriteType = {
   id: number;
-  company: number; // ID компании, которая в избранном
+  company: number;
 };
 
 export default function CompanyList() {
   const t = useTranslations();
+  const { city } = useReservationContext();
   const [companies, setCompanies] = useState<CompanyItemType[]>([]);
   const [categories, setCategories] = useState<CategoryType[]>([]);
   const [categoryId, setCategory] = useState<number | null>(null);
@@ -27,9 +28,32 @@ export default function CompanyList() {
 
   const [currentPage, setCurrentPage] = useState<number>(0);
   const itemsPerPage = 18;
-  const startIndex = currentPage * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedData = companies?.slice(startIndex, endIndex);
+  const cityId = city?.id;
+
+  const { data: companiesData, dataUpdatedAt } = useQuery({
+    queryKey: ["companies", categoryId, serviceId, currentPage, cityId],
+    queryFn: async () => {
+      const res = await api.get("/companies/", {
+        params: {
+          city: cityId,
+          services__service_id: serviceId,
+          category_id: categoryId,
+          limit: itemsPerPage,
+          offset: currentPage * itemsPerPage,
+        },
+      });
+      return res.data;
+    },
+    placeholderData: (previousData) => previousData,
+  });
+
+  useEffect(() => {
+    if (companiesData?.results) {
+      setCompanies(companiesData.results);
+    }
+  }, [companiesData, dataUpdatedAt]);
+
+  const paginatedData = useMemo(() => companies || [], [companies]);
 
   const token =
     typeof window !== "undefined" ? localStorage.getItem("access") : null;
@@ -41,23 +65,6 @@ export default function CompanyList() {
     const category = getLocalStorageItem("categoryId");
     setCategory(category ? Number(category) : null);
   }, []);
-
-  useEffect(() => {
-    const lsCategoryId = getLocalStorageItem("categoryId");
-
-    api
-      .get("/companies/", {
-        params: {
-          services__service_id: serviceId,
-          category_id: serviceId ? null : categoryId ?? lsCategoryId,
-        },
-      })
-      .then((res) => {
-        console.log("АЙДИ СЕРВИСА",serviceId,"АЙДИ КАТЕГОРИИ",categoryId)
-        setCompanies(res.data.results);
-      })
-      .catch(console.error);
-  }, [serviceId, categoryId]);
 
   useEffect(() => {
     api
@@ -75,7 +82,7 @@ export default function CompanyList() {
       });
       return response.data.results;
     },
-    enabled: Boolean(token), // Безопасная проверка
+    enabled: Boolean(token),
   });
 
   const onChangeService = (value: number) => {
@@ -93,9 +100,14 @@ export default function CompanyList() {
   const onResetFilter = () => {
     setService(null);
     setCategory(null);
-    setCurrentPage(0)
+    setCurrentPage(0);
     if (typeof window !== "undefined") localStorage.removeItem("categoryId");
   };
+
+  const totalPages = useMemo(
+    () => Math.ceil((companiesData?.count || 0) / itemsPerPage),
+    [companiesData]
+  );
 
   return (
     <>
@@ -121,7 +133,7 @@ export default function CompanyList() {
                   onChangeCategory={onChangeCategory}
                   onChangeService={onChangeService}
                   serviceId={serviceId}
-                  id={category.id} // Передаем ID основной категории
+                  id={category.id}
                   name_ru={category.name_ru}
                   name_ky={category.name_ky}
                   name_en={category.name_en}
@@ -143,7 +155,14 @@ export default function CompanyList() {
               {paginatedData?.map((company) => (
                 <CompanyCard
                   key={company.id}
-                  {...company}
+                  id={company.id}
+                  name={company.name}
+                  logo={company.logo}
+                  background_photo={company.background_photo}
+                  services={company.services}
+                  slug={company.slug}
+                  certified_company={company.certified_company}
+                  is_favorite={company.is_favorite}
                   favoritesData={favoritesData}
                 />
               ))}
@@ -152,7 +171,7 @@ export default function CompanyList() {
         </div>
         <div className="flex items-center justify-center">
           <Pagination
-            totalPages={Math.ceil(companies?.length / itemsPerPage)}
+            totalPages={totalPages}
             currentPage={currentPage}
             onPageChange={setCurrentPage}
             activeTab={0}

@@ -1,37 +1,58 @@
-import React from "react";
+import React, { useState } from "react";
 import FaqsItem from "./faqsItem/FaqsItem";
-import { useQuery } from "@tanstack/react-query";
-import { getFaqsCompany } from "../api/api";
 import { FaqsType } from "../types";
-import {useTranslations} from 'next-intl';
+import { useTranslations } from "next-intl";
+import Image from "next/image";
 
-export default function Faqs({ companyId }: { companyId: number }) {
+interface FaqsProps {
+  faqsData: FaqsType[];
+}
+
+export default function Faqs({ faqsData }: FaqsProps) {
   const t = useTranslations();
-  const { data } = useQuery({
-    queryKey: ["fags"],
-    queryFn: () => getFaqsCompany(companyId),
-    select: (data) => data.data,
-  });
+
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  const toggleOpen = (index: number) => {
+    setOpenIndex(openIndex === index ? null : index);
+  };
 
   return (
     <div className="wrapper mx-auto">
       <div className="border rounded-2xl p-6" id="questions">
         <div className="flex justify-between items-center">
           <h2 className="text-2xl text-[#101828] mobile:text-xl font-semibold leading-[44px]">
-            {t('frequentlyAskedQuestions')}
+            {t("frequentlyAskedQuestions")}
           </h2>
         </div>
-        <div className="flex flex-col gap-4 mt-6">
-          {data?.results.map((item: FaqsType, key: number) => {
-            return (
-              <FaqsItem
-                key={key}
-                question={item.question}
-                answer={item.answer}
-              />
-            );
-          })}
-        </div>
+        {faqsData?.length ? (
+          <div className="flex flex-col gap-4 mt-6">
+            {faqsData?.map((item: FaqsType, key: number) => {
+              return (
+                <FaqsItem
+                  key={key}
+                  question={item.question}
+                  answer={item.answer}
+                  shadow={true}
+                  isOpen={openIndex === key}
+                  onToggle={() => toggleOpen(key)}
+                />
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center gap-3 mt-[35px]">
+            <Image
+              src="/noFaqs.svg"
+              alt="no faqs"
+              width={132}
+              height={116}
+            />
+            <p className="text-[#767E8C] font-normal text-base">
+              Вопросы отсутствуют
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

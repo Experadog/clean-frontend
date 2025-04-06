@@ -20,6 +20,7 @@ body {
   background: var(--background);
   scrollbar-width: none;
   -ms-overflow-style: none;
+  font-family: var(--font-raleway), sans-serif;
 }
 
 body::-webkit-scrollbar {
@@ -57,18 +58,28 @@ body::-webkit-scrollbar {
 
 #nav-button {
   position: absolute;
-  top: 50%;
+  top: 40%;
   transform: translateY(-50%);
   z-index: 3;
 }
 
 .leftButton {
-  left: -3px;
+  left: -30px;
 }
 
 .rightButton {
-  right: -3px;
+  right: -30px;
 }
+
+/* @media screen and (max-width: 1024px) {
+  .leftButton {
+    left: -5px;
+  }
+
+  .rightButton {
+    right: -5px;
+  }
+} */
 
 @media screen and (max-width: 769px) {
   #nav-button {
@@ -97,18 +108,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   display: none;
 }
 
-/* Кастомный плейсхолдер */
-/* input[type="date"]::before {
-  content: attr(placeholder);
-  color: #999;
-  position: absolute;
-  left: 18px; 
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-} */
-
-/* input[type="date"]:focus::before,
-input[type="date"]:valid::before {
-  content: '';
-} */
+.numeric {
+  font-variant-numeric: lining-nums proportional-nums;
+}

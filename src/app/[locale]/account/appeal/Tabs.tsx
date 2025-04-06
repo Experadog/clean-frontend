@@ -1,3 +1,6 @@
+import { useReservationContext } from "@/Context/ReservationContext";
+import { Link } from "@/i18n/routing";
+import Image from "next/image";
 import React from "react";
 
 type TabsProps = {
@@ -7,31 +10,61 @@ type TabsProps = {
 };
 
 export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
+  const { isMobile, isSidebarOpen, setIsSidebarOpen } = useReservationContext();
   return (
-    <div className="flex justify-between py-3 px-[16px] bg-white mb-[24px] gap-5 rounded-xl overflow-x-auto w-full">
-      <ul className="flex justify-between items-center gap-10">
-        {tabs.map((tab, index) => (
-          <li key={index} className="group">
-            <button
-              onClick={() => setActiveTab(index)}
-              className={`relative transition duration-300 whitespace-nowrap text-[15px] ${
-                activeTab === index
-                ? "text-[#000000]"
-                : "text-[#767E8C]"
-              } group-hover:text-[#000000]`}
-            >
-              {tab}
-            <span className={`absolute bottom-[-24px] left-0 w-full h-[4px] bg-[#0162DD] rounded-t-full scale-0 transition-all duration-300 ${
-              activeTab === index ? "scale-100" : ""
-            } group-hover:scale-100`}>
-            </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <button className="text-[#0162DD] border border-[#0162DD] hover:text-white hover:bg-[#0162DD] px-[30px] py-[12px] rounded-full transition duration-300 min-w-[190px] whitespace-nowrap text-[14px] font-semibold">
-        Оформить Заказ
-      </button>
-    </div>
+    <>
+      {isMobile && !isSidebarOpen && (
+        <div className="bg-white flex items-center justify-between pt-3 px-3">
+          <div className="flex items-center gap-[10px]">
+            <div className="border-r pr-[10px]">
+              <button
+                className="items-center gap-2 p-2 text-gray-700 mobile:flex hidden"
+                onClick={() => setIsSidebarOpen(true)}
+              >
+                <Image src="/arrowBack.svg" width={24} height={24} alt="ss" />
+              </button>
+            </div>
+            <div>
+              <p className="text-base font-semibold text-[#39434F]">
+                Мои обращения
+              </p>
+            </div>
+          </div>
+          <div>
+            <Link href={`/company-list`}>
+              <button className="text-[#0162DD] border border-[#0162DD] hover:text-white hover:bg-[#0162DD] px-3 py-[10px] rounded-full transition duration-300 min-w-[89px] whitespace-nowrap text-xs font-semibold hidden mobile:block">
+                Оформить Заказ
+              </button>
+            </Link>
+          </div>
+        </div>
+      )}
+      <div className="flex justify-between mobile:w-full py-3 px-[16px] bg-white mb-[24px] mobile:mb-0 gap-5 rounded-xl mobile:rounded-none overflow-x-auto w-full">
+        <ul className="flex justify-between mobile:w-full items-center gap-10">
+          {tabs.map((tab, index) => (
+            <li key={index} className="group">
+              <button
+                onClick={() => setActiveTab(index)}
+                className={`relative transition duration-300 whitespace-nowrap text-[15px] ${
+                  activeTab === index ? "text-[#000000]" : "text-[#767E8C]"
+                } group-hover:text-[#000000]`}
+              >
+                {tab}
+                <span
+                  className={`absolute bottom-[-24px] mobile:bottom-[-12px] left-0 w-full h-[4px] bg-[#0162DD] rounded-t-full scale-0 transition-all duration-300 ${
+                    activeTab === index ? "scale-100" : ""
+                  } group-hover:scale-100`}
+                ></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <Link href={`/company-list`}>
+          <button className="text-[#0162DD] border border-[#0162DD] hover:text-white hover:bg-[#0162DD] px-[30px] py-[12px] rounded-full transition duration-300 min-w-[190px] whitespace-nowrap text-[14px] font-semibold mobile:hidden">
+            Оформить Заказ
+          </button>
+        </Link>
+      </div>
+    </>
   );
 }

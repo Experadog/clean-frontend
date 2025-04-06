@@ -38,7 +38,7 @@ export default function Pagination({
   }, [activeTab, onPageChange]);
 
   return (
-    <div className="flex justify-end space-x-2 pt-4">
+    <div className="flex justify-end mobile:justify-center space-x-2 pt-4 mobile:mt-5 mobile:border-t mobile:border-[#C9C9C9]">
       {[...pages].map((page, index) =>
         page === "..." ? (
           <span key={`ellipsis-${index}`} className="px-3 py-1 text-gray-500">
@@ -48,10 +48,10 @@ export default function Pagination({
           <button
             key={page}
             onClick={() => onPageChange(Number(page))}
-            className={`px-3 py-1 rounded-[130px] text-black-100 hover:bg-[#E9F3FF] hover:text-[#2F80ED] hover:border hover:border-[#2F80ED] transition duration-300 ${
+            className={`numeric px-3 py-1 rounded-[130px] text-black-100 hover:bg-[#E9F3FF] hover:text-[#2F80ED] hover:border hover:border-[#2F80ED] transition duration-300 ${
               currentPage === page
                 ? "bg-[#E9F3FF] text-[#2F80ED] border-[#2F80ED] border"
-                : "border border-[#EDEDED]"
+                : "border border-[#C9C9C9]"
             }`}
           >
             {Number(page) + 1}

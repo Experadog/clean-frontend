@@ -4,6 +4,7 @@ import { Input } from "./components/Input";
 import { TextArea } from "./components/TextArea";
 import { getCityes } from "../api/api";
 import { CityItemType } from "../../reservation/types";
+import { useReservationContext } from "@/Context/ReservationContext";
 
 export interface AddressFormData {
   city: number;
@@ -52,6 +53,8 @@ export default function AddressModal({
     select: (data) => data.data,
   });
 
+  const { isMobile } = useReservationContext();
+
   if (!isOpen) return null;
 
   const handleClose = () => {
@@ -72,7 +75,11 @@ export default function AddressModal({
   };
 
   return (
-    <div className="w-full h-screen fixed top-0 flex justify-start items-center z-20 py-5">
+    <div
+      className={`w-full absolute top-0 flex justify-start items-center z-20 py-5 mobile:p-0 mobile:m-0 ${
+        isMobile ? "" : "h-screen"
+      }`}
+    >
       <div className="bg-white p-6 rounded-xl w-[500px] border shadow-lg">
         <h2 className="text-xl font-semibold mb-4">Добавить новый адрес</h2>
 
@@ -97,7 +104,7 @@ export default function AddressModal({
           onChange={onChange}
         />
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 mobile:grid-cols-1">
           <Input
             type="number"
             label="Номер дома"
@@ -116,7 +123,7 @@ export default function AddressModal({
           />
         </div>
 
-        <div className="grid grid-cols-3 gap-2 mt-2">
+        <div className="grid grid-cols-3 gap-2 mt-2 mobile:grid-cols-1">
           <Input
             type="number"
             label="Подъезд"
@@ -149,7 +156,7 @@ export default function AddressModal({
           парковке
         </p>
 
-        <div className="grid grid-cols-3 gap-2 mt-2">
+        <div className="grid grid-cols-3 gap-2 mt-2 mobile:grid-cols-1">
           <Input
             label="Имя"
             placeholder="Имя"

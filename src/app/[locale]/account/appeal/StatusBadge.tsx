@@ -15,8 +15,8 @@ const statusClasses: Record<string, string> = {
 const statusTranslations: Record<string, string> = {
   "new_appeal": "Новое обр.",
   "in_processing": "В обработке",
-  "transferred_to_order": "Передано в заказ",
-  "closed_unsuccessfully": "Отказан",
+  "transferred_to_order": "В заказах",
+  "closed_unsuccessfully": "Отказано",
   "draft": "Черновики",
 };
 
