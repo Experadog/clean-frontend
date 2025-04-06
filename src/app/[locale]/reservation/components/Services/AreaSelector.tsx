@@ -29,13 +29,17 @@ const AreaSelector: React.FC<AreaSelectorProps> = ({
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
-
+    
         if (/^\d*$/.test(value)) {
-            setInputValue(value);
+            setInputValue(value); // UI обновляется мгновенно
+    
             const numericValue = value === "" ? null : parseInt(value, 10);
-            debouncedSetArea(numericValue);
+    
+            setArea(numericValue); // Ставим значение сразу, без задержек
+            debouncedSetArea(numericValue); // Debounce только для API-запросов или тяжелых операций
         }
     };
+    
 
     const increment = () => {
         setInputValue((prev) => {
