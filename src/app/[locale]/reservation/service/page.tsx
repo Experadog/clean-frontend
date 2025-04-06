@@ -31,10 +31,9 @@ export default function Services() {
         setDate_time_of_cleaning,
         servicesData,
         setServicesData,
-        isDeletingService
+        isDeletingService,
     } = useReservationContext();
     const [isDeleting, setIsDeleting] = useState(false);
-
 
     const [dateCleaning, setDateCleaning] = useState<string>();
     const [time, setTime] = useState<string>();
@@ -47,17 +46,17 @@ export default function Services() {
             api.get("/directories/typs-of-rooms/").then((res) => res.data),
     });
 
-  const categories = useQuery({
-    queryKey: ["categories", type_of_room],
-    queryFn: () =>
-      getCategories(
-        Number(localStorage.getItem("companyId")),
-        type_of_room ?? undefined
-      ),
-    select: (data) => {
-      return data.data;
-    },
-  });
+    const categories = useQuery({
+        queryKey: ["categories", type_of_room],
+        queryFn: () =>
+            getCategories(
+                Number(localStorage.getItem("companyId")),
+                type_of_room ?? undefined
+            ),
+        select: (data) => {
+            return data.data;
+        },
+    });
 
     // Мутации
     const createReservationService = useMutation({
@@ -114,25 +113,25 @@ export default function Services() {
         }
     }, [type_of_room, regularity, date_time_of_cleaning, changeState]);
 
-  // Создание или обновление услуги
-  useEffect(() => {
-    servicesData.forEach((service) => {
-      if (service.serviceId && service.area) {
-        if (service.id) {
-          updateReservationService.mutate({
-            reservationId: localStorage.getItem("reservationId")!,
-            serviceId: service.id,
-            data: { cleaning_area: service.area },
-          });
-        } else {
-          createReservationService.mutate({
-            service: service.serviceId,
-            cleaning_area: service.area,
-          });
-        }
-      }
-    });
-  }, [servicesData]);
+    // Создание или обновление услуги
+    useEffect(() => {
+        servicesData.forEach((service) => {
+            if (service.serviceId && service.area) {
+                if (service.id) {
+                    updateReservationService.mutate({
+                        reservationId: localStorage.getItem("reservationId")!,
+                        serviceId: service.id,
+                        data: { cleaning_area: service.area },
+                    });
+                } else {
+                    createReservationService.mutate({
+                        service: service.serviceId,
+                        cleaning_area: service.area,
+                    });
+                }
+            }
+        });
+    }, [servicesData]);
 
     // Создание или обновление услуги
     useEffect(() => {
@@ -180,22 +179,22 @@ export default function Services() {
         setIsDeleting(true);
         const serviceToRemove = servicesData[index];
 
-    // Проверяем, есть ли у услуги `id`, чтобы определить, создана ли она
-    if (serviceToRemove.id) {
-      try {
-        await deleteReservationServiceApi(
-          localStorage.getItem("reservationId")!,
-          serviceToRemove.id
-        );
-        console.log(
-          `Service with id ${serviceToRemove.id} successfully deleted.`
-        );
-      } catch (error) {
-        console.error("Error deleting the service:", error);
-        alert("Не удалось удалить услугу. Попробуйте снова.");
-        return;
-      }
-    }
+        // Проверяем, есть ли у услуги `id`, чтобы определить, создана ли она
+        if (serviceToRemove.id) {
+            try {
+                await deleteReservationServiceApi(
+                    localStorage.getItem("reservationId")!,
+                    serviceToRemove.id
+                );
+                console.log(
+                    `Service with id ${serviceToRemove.id} successfully deleted.`
+                );
+            } catch (error) {
+                console.error("Error deleting the service:", error);
+                alert("Не удалось удалить услугу. Попробуйте снова.");
+                return;
+            }
+        }
         if (serviceToRemove.id) {
             try {
                 await deleteReservationServiceApi(
@@ -261,6 +260,11 @@ export default function Services() {
         },
         [setServicesData] // В зависимости включаем только setServicesData
     );
+
+    //переменная которая блокирует уже выбранную услугу
+    const selectedServiceIds = servicesData
+        .map((s) => s.serviceId)
+        .filter((id): id is number => id !== null);
 
     return (
         <div className="flex flex-col gap-6 w-full pb-28">
@@ -351,24 +355,24 @@ export default function Services() {
                                         )
                                     );
 
-                                    // Если услуга уже существует (имеет `id`), обновляем её
                                     if (service.id) {
                                         updateReservationService.mutate({
-                                            reservationId: localStorage.getItem("access")!,
-                                            serviceId: service.id, // Это правильно
+                                            reservationId:
+                                                localStorage.getItem("access")!,
+                                            serviceId: service.id,
                                             data: {
                                                 service: id,
                                                 cleaning_area: 0,
-                                            }, // Используем "service" вместо "serviceId"
+                                            },
                                         });
                                     } else {
-                                        // Если услуги ещё нет, создаём новую
                                         createReservationService.mutate({
                                             service: id,
-                                            cleaning_area: 0, // Устанавливаем `area` в 0
+                                            cleaning_area: 0,
                                         });
                                     }
                                 }}
+                                disabledServices={selectedServiceIds} // ⬅️ Передаем заблокированные услуги
                             />
                         )}
                         {service.serviceId && service.categoryId === 1 && (

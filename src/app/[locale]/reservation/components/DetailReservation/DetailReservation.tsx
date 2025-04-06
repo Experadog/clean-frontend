@@ -194,7 +194,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                     </div>
                 </div>
             </div>
-            <div className="flex flex-row justify-between gap-6 py-6">
+            <div className="flex flex-row justify-between gap-6 py-6 border-b">
                 <div className="flex flex-row  pb-3 gap-1 flex-1">
                     <Icon icon={"/payment_icon.svg"} width={24} height={24} />
                     <p className="text-[#767E8C] font-medium text-sm">
@@ -218,8 +218,8 @@ export default function DetailReservation({ reservation }: ReservationType) {
                     <div className="flex flex-row  pb-3 gap-1 items-end">
                         <Icon
                             icon={"/location_reservation_icon.svg"}
-                            width={24}
-                            height={24}
+                            width={42}
+                            height={42}
                         />
                         <p className="text-[#767E8C] font-medium text-sm">
                             {t("address")}
@@ -264,7 +264,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                                                 reservation?.contact_person
                                                     ?.contact_person
                                             }{" "}
-                                            <b className="text-[#17183B]">
+                                            <b className="text-[#17183B]">+
                                                 {
                                                     reservation?.contact_person
                                                         ?.phone
