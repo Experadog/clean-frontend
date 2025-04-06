@@ -11,7 +11,7 @@ import { Locale } from "../types";
 export default function Payment() {
   const t = useTranslations();
   const params = useParams();
-  const currentLocale = params.locale as Locale
+  const currentLocale = params.locale as Locale;
   const {
     payment,
     setPayment,
@@ -36,6 +36,12 @@ export default function Payment() {
     },
   ];
 
+  useEffect(() => {
+    if (!payment) {
+      setPayment(PAYMENT_LIST[0]?.payment);
+    }
+  }, [payment]);
+
   const { mutate } = useMutation({
     mutationFn: () =>
       addPaymentApi({
@@ -58,42 +64,44 @@ export default function Payment() {
   return (
     <div className="flex flex-col gap-6 pb-[80px]">
       <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
-        <p className="text-sm font-[#1B1C1F]">{t('step4')}</p>
+        <p className="text-sm font-[#1B1C1F]">{t("step4")}</p>
         <h2 className="text-2xl text-[#1B1C1F] font-semibold">
-          {t('selectPaymentMethod')}
+          {t("selectPaymentMethod")}
         </h2>
       </div>
       <div className="bg-sky-700 rounded-[16px] p-[32px]">
         <p className="font-normal text-[#767E8C] leading-[18px]">
-          {t('youCanFillIn')}
+          {t("youCanFillIn")}
         </p>
       </div>
       <div className="flex flex-row mobile:flex-col gap-6">
-      {PAYMENT_LIST.map((item, key) => {
-        const isDisabled = item.payment === PaymentEnum.bank_card;
-        return (
-          <div
-            key={key}
-            onClick={() => !isDisabled && onHandlerPayment(item.payment)}
-            className={`border ${
-              payment === item.payment
-                ? "border-[#0056CD] text-[#0056CD]"
-                : "border-[#9A9A9A] text-[#000000]"
-            }  relative cursor-pointer rounded-2xl basis-1/2 py-[60px] ${
-              isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
-            }`}
-          >
-            <input
-              className="absolute top-[15.5px] left-[15.5px]"
-              type="radio"
-              onChange={() => onHandlerPayment(item.payment)}
-              checked={payment === item.payment}
-              disabled={isDisabled}
-            />
-            <p className="text-center">{item[`name_${currentLocale}`] ?? item.name_ru}</p>
-          </div>
-        );
-      })}
+        {PAYMENT_LIST.map((item, key) => {
+          const isDisabled = item.payment === PaymentEnum.bank_card;
+          return (
+            <div
+              key={key}
+              onClick={() => !isDisabled && onHandlerPayment(item.payment)}
+              className={`border ${
+                payment === item.payment
+                  ? "border-[#0056CD] text-[#0056CD]"
+                  : "border-[#9A9A9A] text-[#000000]"
+              }  relative cursor-pointer rounded-2xl basis-1/2 py-[60px] ${
+                isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+              }`}
+            >
+              <input
+                className="absolute top-[15.5px] left-[15.5px]"
+                type="radio"
+                onChange={() => onHandlerPayment(item.payment)}
+                checked={payment === item.payment}
+                disabled={isDisabled}
+              />
+              <p className="text-center">
+                {item[`name_${currentLocale}`] ?? item.name_ru}
+              </p>
+            </div>
+          );
+        })}
       </div>
       <div className="flex flex-col gap-4">
         <div className="flex flew-row gap-2">
@@ -104,7 +112,7 @@ export default function Payment() {
             checked={acceptance}
           />
           <p className="text-[#767E8C] text-base text-normal">
-            {t('byPlacingAnOrder')}{" "}
+            {t("byPlacingAnOrder")} {" "}
           </p>
         </div>
         <div className="flex flew-row gap-2">
@@ -115,7 +123,7 @@ export default function Payment() {
             checked={agreement}
           />
           <p className="text-[#767E8C] text-base text-normal">
-            {t('iAgreeTo')}{" "}
+            {t("iAgreeTo")} {" "}
           </p>
         </div>
       </div>
