@@ -1,29 +1,38 @@
 "use client";
 import Icon from "@/components/UI/icon/icon";
-import React, { useState } from "react";
+import React from "react";
 import { FaqsType } from "../../types";
 
-export default function FaqsItem({ answer, question, shadow }: FaqsType) {
-  const [isOpen, setIsOpen] = useState(false);
+interface FaqsItemProps extends FaqsType {
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+export default function FaqsItem({
+  answer,
+  question,
+  shadow,
+  isOpen,
+  onToggle,
+}: FaqsItemProps) {
   return (
     <div
       className={`flex flex-col border border-b-[#E0DFDC] rounded-2xl py-6 px-8 ${
         shadow ? "shadow" : "shadow-none"
       }`}
     >
-      <div className="flex flex-row justify-between">
+      <div className="flex justify-between">
         <h4 className="text-xl font-medium text-[#1D1F1E]">{question}</h4>
-        {isOpen ? (
-          <button onClick={() => setIsOpen(false)}>
-            <Icon icon="/minus_icon.svg" width={24} height={24} />
-          </button>
-        ) : (
-          <button onClick={() => setIsOpen(true)}>
-            <Icon icon="/add_icon.svg" width={24} height={24} />
-          </button>
-        )}
+        <button onClick={onToggle}>
+          <Icon
+            icon={isOpen ? "/minus_icon.svg" : "/add_icon.svg"}
+            width={24}
+            height={24}
+            style="min-w-[24px] min-h-[24px]"
+          />
+        </button>
       </div>
-      {isOpen ? <p className={`pb-4 pt-8 text-[#646A69]`}>{answer}</p> : null}
+      {isOpen && <p className="pb-4 pt-8 text-[#646A69]">{answer}</p>}
     </div>
   );
 }

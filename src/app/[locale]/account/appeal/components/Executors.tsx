@@ -1,8 +1,10 @@
 export const Executors = () => {
   return (
-    <div className="flex justify-center items-center flex-col gap-6 p-[200px]">
-      <h3 className="text-3xl font-medium">Исполнители еще не назначены</h3>
-      <p className="text-xl font-normal text-center">
+    <div className="flex justify-center mobile:justify-start items-center flex-col gap-6 p-[200px] mobile:p-3 mobile:pt-[100px] mobile:pb-[100px] mobile:gap-3">
+      <h3 className="text-3xl mobile:text-2xl font-medium text-center">
+        Исполнители еще не назначены
+      </h3>
+      <p className="text-xl mobile:text-base font-normal text-center">
         Пожалуйста подождите пока менеджер компании назначит исполнителей на
         заказ! Если у вас есть вопросы свяжитесь с нами
       </p>

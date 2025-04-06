@@ -40,9 +40,11 @@ type AddressType = {
 export const AddressCard = ({
   addresses,
   user,
+  onEdit,
 }: {
   addresses: AddressType;
   user: User;
+  onEdit: (addressId: number) => void;
 }) => {
   const queryClient = useQueryClient();
   const [selectedAddress, setSelectedAddress] = useState<number | null>(null);
@@ -67,7 +69,7 @@ export const AddressCard = ({
           key={addr.id}
           className={`border ${
             selectedAddress === addr.id ? "border-[#0162DD]" : "border-gray-300"
-          } p-4 rounded-xl bg-white flex flex-col items-end gap-5 w-full tablet:w-[350px]`}
+          } p-4 rounded-xl bg-white flex flex-col items-start gap-5 max-w-[330px] min-w-[290px]`}
         >
           <div className="flex items-start gap-4 border-b border-1 pb-4">
             <label className="flex items-start gap-3 cursor-pointer">
@@ -79,7 +81,27 @@ export const AddressCard = ({
                 className="mt-1 h-5 w-5 text-[#0162DD] focus:ring-[#0162DD]"
               />
               <div className="flex flex-col gap-3">
-                <p className="font-medium">{addr.address}</p>
+                <div className="flex items-center justify-between">
+                  <p className="font-medium">{addr.address}</p>
+                  <div className="flex gap-3">
+                    <div onClick={() => onEdit(addr.id)}>
+                      <Icon
+                        style="cursor-pointer min-w-[24px] min-h-[24px]"
+                        icon="/edit_icon.svg"
+                        width={24}
+                        height={24}
+                      />
+                    </div>
+                    <div onClick={() => handleDelete(addr.id)}>
+                      <Icon
+                        style="cursor-pointer min-w-[24px] min-h-[24px]"
+                        icon="/delete_icon_addr.svg"
+                        width={24}
+                        height={24}
+                      />
+                    </div>
+                  </div>
+                </div>
                 <p>
                   Дом {addr.house_number}, Кв:№{addr.number_of_apartments}
                 </p>
@@ -103,28 +125,10 @@ export const AddressCard = ({
                 </p>
               </div>
             </label>
-            <div className="flex gap-3">
-              <div>
-                <Icon
-                  style="cursor-pointer"
-                  icon="/edit_icon.svg"
-                  width={24}
-                  height={24}
-                />
-              </div>
-              <div onClick={() => handleDelete(addr.id)}>
-                <Icon
-                  style="cursor-pointer"
-                  icon="/delete_icon_addr.svg"
-                  width={24}
-                  height={24}
-                />
-              </div>
-            </div>
           </div>
-          <button className="text-[#0162DD] border border-[#0162DD] hover:text-white hover:bg-[#0162DD] px-[30px] py-[12px] rounded-full transition duration-300 min-w-[190px] whitespace-nowrap text-[14px] font-semibold max-w-[230px]">
+          {/* <button className="text-[#0162DD] border border-[#0162DD] hover:text-white hover:bg-[#0162DD] px-[30px] py-[12px] rounded-full transition duration-300 min-w-[190px] whitespace-nowrap text-[14px] font-semibold max-w-[230px]">
             Оформить Заказ
-          </button>
+          </button> */}
         </div>
       ))}
     </>

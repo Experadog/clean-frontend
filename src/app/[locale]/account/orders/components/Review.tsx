@@ -10,7 +10,7 @@ const categories = [
 ];
 
 export const Review = () => {
-  const [rating, setRating] = useState(3);
+  const [rating, setRating] = useState(1);
   const [categoryRatings, setCategoryRatings] = useState(
     Array(categories.length).fill(1)
   );
@@ -28,14 +28,19 @@ export const Review = () => {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 max-w-[950px] w-full border mt-8 ml-6">
-      <h2 className="text-[28px] font-semibold">Отставить отзыв</h2>
+    <div className="bg-white rounded-2xl p-6 max-w-[950px] w-full border mt-8 ml-6 mobile:m-0 mobile:border-none">
+      <h2
+        className="text-[28px] font-semibold mobile:text-lg
+      "
+      >
+        Отставить отзыв
+      </h2>
       <p className="text-[#767E8C] text-sm mt-2">
         Пожалуйста оцените уборку компании по следующим категориям и оставьте
         отзыв
       </p>
 
-      <div className="mt-4 flex items-center gap-3">
+      <div className="mt-4 flex items-center gap-3 mobile:flex-col mobile:items-start">
         <p className="text-sm font-normal">Единая оценка для всех</p>
         <div className="flex gap-1 mt-1">
           {[1, 2, 3, 4, 5].map((i) => (
@@ -64,7 +69,7 @@ export const Review = () => {
         </div>
       </div>
 
-      <div className="mt-[40px] flex items-center gap-[20px]">
+      <div className="mt-[40px] flex items-center gap-[20px] mobile:flex-col mobile:items-start">
         {categories.map((category, idx) => (
           <div key={idx} className="flex flex-col gap-2">
             <div className="flex items-center gap-1">
@@ -122,10 +127,10 @@ export const Review = () => {
         />
       </div>
 
-      <div className="mt-6 flex justify-end gap-3">
+      <div className="mt-6 flex justify-end gap-3 mobile:flex-col mobile:justify-center mobile:items-center">
         <button
           onClick={() => setComment("")}
-          className="border border-[#000000] px-[62px] py-[19px] rounded-[188px] hover:bg-[#4F4F4F] hover:text-white transition duration-200"
+          className="border border-[#000000] px-[62px] py-[19px] rounded-[188px] hover:bg-[#4F4F4F] hover:text-white transition duration-200 mobile:[px-42px] mobile:py-[10px]"
         >
           Отменить
         </button>
@@ -134,7 +139,7 @@ export const Review = () => {
             console.log(comment);
             setComment("");
           }}
-          className="border border-[#000000] px-[62px] py-[19px] rounded-[188px] hover:bg-[#4F4F4F] hover:text-white transition duration-200"
+          className="border border-[#000000] px-[62px] py-[19px] rounded-[188px] hover:bg-[#4F4F4F] hover:text-white transition duration-200 mobile:[px-42px] mobile:py-[10px]"
         >
           Опубликовать
         </button>

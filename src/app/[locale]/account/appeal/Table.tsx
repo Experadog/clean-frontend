@@ -88,16 +88,16 @@ export default function Table({ data, activeTab, user }: TableProps) {
   }
 
   return (
-    <div className="p-4 bg-white rounded-xl shadow-md">
+    <div className="p-4 mobile:pt-0 bg-white mobile:bg-[#F5F5F5] rounded-xl shadow-md mobile:shadow-none">
       <div className="space-y-5">
         {/* Header */}
-        <div className="bg-[#2F80ED1A] rounded-xl py-5 px-3 text-gray-700 font-medium text-sm gap-3 grid grid-cols-7 items-center overflow-x-auto tablet:grid-cols-4">
-          <p className="text-[#000000] tablet:hidden">Номер обр.</p>
+        <div className="bg-[#2F80ED1A] rounded-xl py-5 px-3 text-gray-700 font-medium text-sm gap-3 grid grid-cols-7 items-center overflow-x-auto laptop:grid-cols-3 laptop:hidden">
+          <p className="text-[#000000]">Номер обр.</p>
           <p className="text-[#000000]">Дата / Время</p>
           <p className="text-[#000000]">Услуга</p>
-          <p className="text-[#000000] tablet:hidden">Компания</p>
-          <p className="text-[#000000] tablet:hidden">Статус</p>
-          <p className="text-[#000000] tablet:hidden">Цена</p>
+          <p className="text-[#000000]">Компания</p>
+          <p className="text-[#000000]">Статус</p>
+          <p className="text-[#000000] text-center">Цена</p>
           <p className="text-[#000000] text-center">Действие</p>
         </div>
 
@@ -114,9 +114,9 @@ export default function Table({ data, activeTab, user }: TableProps) {
                 setIsVisible(true);
               }}
               key={item.id}
-              className="bg-[#FBFBFB] border border-[#EDEDED] rounded-xl p-3 gap-3 grid grid-cols-7 items-center cursor-pointer hover:shadow-md transition overflow-x-auto tablet:grid-cols-4"
+              className="bg-[#FBFBFB] mobile:bg-white border border-[#EDEDED] rounded-xl p-3 gap-3 grid grid-cols-7 items-center cursor-pointer hover:shadow-md transition overflow-x-auto laptop:grid-cols-3"
             >
-              <div className="flex items-center gap-1 tablet:hidden text-sm">
+              <div className="flex items-center gap-1 laptop:hidden text-sm">
                 <Image
                   src="/chevron-left.svg"
                   alt="chevron-left"
@@ -126,15 +126,24 @@ export default function Table({ data, activeTab, user }: TableProps) {
                 <p>№{item.id}</p>
               </div>
 
-              <div className="flex flex-col items-center">
-                <p className="text-sm">{formattedDate}</p>
-                <p className="text-sm">{timeBlock}</p>
+              <div className="flex items-center gap-3 laptop:justify-center">
+                <Image
+                  src="/chevron-left.svg"
+                  alt="chevron-left"
+                  width={24}
+                  height={24}
+                  className="hidden laptop:block"
+                />
+                <div className="flex flex-col items-center">
+                  <p className="text-sm">{formattedDate}</p>
+                  <p className="text-sm">{timeBlock}</p>
+                </div>
               </div>
 
-              <div className="flex flex-col gap-[6px]">
+              <div className="flex flex-col gap-[6px] laptop:justify-center laptop:items-center">
                 <p className="block text-sm text-[#7D7D7D]">Продолжит... ~3ч</p>
                 {firstService && (
-                  <p key={item.id} className="block text-sm">
+                  <p key={item.id} className="block text-sm laptop:text-center">
                     {(firstService.service[
                       `name_${currentLocale}`
                     ] as keyof ServiceNameType) ?? firstService.service.name_ru}
@@ -142,7 +151,7 @@ export default function Table({ data, activeTab, user }: TableProps) {
                 )}
               </div>
 
-              <div className="flex flex-col gap-1 tablet:hidden">
+              <div className="flex flex-col gap-1 laptop:hidden">
                 <p>{item.company.name}</p>
                 <div className="flex items center gap-1">
                   <Image
@@ -155,12 +164,15 @@ export default function Table({ data, activeTab, user }: TableProps) {
                 </div>
               </div>
 
-              <div className="tablet:hidden whitespace-nowrap">
+              <div className="laptop:hidden whitespace-nowrap">
                 <StatusBadge status={item.status} />
               </div>
 
               {firstService ? (
-                <div key={item.id} className="font-medium tablet:hidden">
+                <div
+                  key={item.id}
+                  className="font-medium laptop:hidden flex justify-end"
+                >
                   <p>
                     {item.reservation_services.reduce(
                       (
@@ -179,11 +191,14 @@ export default function Table({ data, activeTab, user }: TableProps) {
                   </p>
                 </div>
               ) : (
-                <div key={item.id} className="font-medium tablet:hidden">
+                <div
+                  key={item.id}
+                  className="font-medium laptop:hidden flex justify-end"
+                >
                   <p>0 сом</p>
                 </div>
               )}
-              <div className="text-center">
+              <div className="flex items-center justify-center">
                 <button className="font-extrabold text-[#757575]">...</button>
               </div>
             </div>

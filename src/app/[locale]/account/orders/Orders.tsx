@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getAppeals, getUserApi } from "../api/api";
 import Tabs from "./Tabs";
 import Table from "./Table";
+import { useReservationContext } from "@/Context/ReservationContext";
 
 const tabs = ["Все", "В работе", "Завершенные", "Отказано", "Черновики"];
 const statusTabs = [
@@ -40,6 +41,9 @@ export default function Orders() {
     select: (data) => data.data,
   });
 
+  const { isMobile, isSidebarOpen } =
+    useReservationContext();
+
   const [activeTab, setActiveTab] = useState<number>(0);
   const filterStatus = statusTabs[activeTab - 1];
 
@@ -51,7 +55,11 @@ export default function Orders() {
         );
 
   return (
-    <div className="max-w-[1080px] pt-6 h-full">
+    <div
+      className={`max-w-[1080px] pt-6 mobile:p-0 h-screen mobile:mb-[140px] ${
+        isMobile && isSidebarOpen ? "hidden" : "block"
+      }`}
+    >
       <Tabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
       <Table
         data={filteredData}

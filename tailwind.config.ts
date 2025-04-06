@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  
+
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,11 +9,12 @@ const config: Config = {
   ],
   theme: {
     screens: {
-      'desktop': {'max': '1440px'},
-      'tablet': {'max': '900px'},
-      'mobile': {'max': '769px'},
-      'min-mobile': {'max': '375px'},
-      'container':'1312px',
+      'desktop': { 'max': '1440px' },
+      'laptop': { 'max': '1026px' },
+      'tablet': { 'max': '900px' },
+      'mobile': { 'max': '769px' },
+      'min-mobile': { 'max': '375px' },
+      'container': '1312px',
     },
     extend: {
       colors: {
@@ -26,7 +27,7 @@ const config: Config = {
           100: "rgba(0, 86, 205, 1)",
           200: "rgba(1, 98, 221, 1)",
           300: "rgba(26, 120, 242, 1)"
-        }, 
+        },
         modal_bg: "rgba(31, 31, 31, 0.7)",
         gray: {
           75: "#F7F7F7",
@@ -56,7 +57,7 @@ const config: Config = {
         disabled: "rgba(17, 17, 17, 1)",
         red: "rgba(245, 65, 53, 1)",
         sky: {
-          100:  "rgba(26, 120, 242, 1)",
+          100: "rgba(26, 120, 242, 1)",
           200: "rgba(248, 251, 254, 1)",
           300: "rgba(29, 161, 242, 1)",
           400: "rgba(47, 128, 237, 0.1)",
@@ -74,15 +75,15 @@ const config: Config = {
         rose: {
           100: "rgba(255, 88, 118, 1)"
         }
-        
-      
+
+
       },
       dropShadow: {
         "1xl": "0 18px 18px rgba(72, 101, 128, 0.18)",
         "bottom-nav": "0px -4px 20px 0px rgba(0, 0, 0, 0.1)"
       },
       container: {
-        center:true,
+        center: true,
         padding: '1rem'
       },
       maxWidth: {

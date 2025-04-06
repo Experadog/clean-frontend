@@ -40,7 +40,7 @@ export default function BottomNav() {
       name_en: "Account",
       icon: "/user_icon.svg",
       active_icon: "/user_active_icon.svg",
-      path: `/account/orders`,
+      path: `/account/cabinet`,
     },
   ];
 
@@ -64,7 +64,7 @@ export default function BottomNav() {
   };
 
   return (
-    <div className=" border px-4 tablet:flex hidden z-10 bg-white drop-shadow-bottom-nav fixed w-full bottom-0 flex-row rounded-t-[26px]  items-center justify-between h-[74px]">
+    <div className="min-w-80 border px-4 tablet:flex hidden z-10 bg-white drop-shadow-bottom-nav fixed w-full bottom-0 flex-row rounded-t-[26px]  items-center justify-between h-[74px]">
       {navArray.map((item, key) => (
         <button
           onClick={(e) => {

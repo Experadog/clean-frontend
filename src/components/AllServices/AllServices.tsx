@@ -37,7 +37,7 @@ export default function AllServices() {
             </p>
           </div>
           <button className="border flex mobile:hidden justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300">
-            <p className="text-lg  leading-6 text-[#1D1F1E]">{t("seeAll")}</p>
+            <p className="text-lg text-[#1D1F1E]">{t("seeAll")}</p>
             <Icon icon={"/arrow_right.svg"} width={24} height={24}></Icon>
           </button>
         </div>
@@ -46,10 +46,10 @@ export default function AllServices() {
             return (
               <div
                 key={service.id}
-                className="flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-center rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer"
+                className="flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer"
               >
                 <Image
-                  src={service.icon}
+                  src={service.icon ? service.icon : "/defaultServiceIcon.svg"}
                   alt="icon"
                   width={56}
                   height={56}
@@ -57,7 +57,7 @@ export default function AllServices() {
                   unoptimized
                   loading="lazy"
                 />
-                <h4 className="text-base text-center text-[#404040] font-semibold leading-[20.8px]">
+                <h4 className="text-base text-center text-[#404040] font-semibold">
                   {service[`name_${currentLocale}` as keyof AllServiceType] ??
                     service.name_ru}
                 </h4>

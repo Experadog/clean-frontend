@@ -6,12 +6,14 @@ import BottomNav from "./BottomNav";
 import Registration from "../Registration/Registration";
 import Icon from "../UI/icon/icon";
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useRouter, usePathname, Locale, Link } from "@/i18n/routing";
+import { usePathname, Locale } from "@/i18n/routing";
 import { getUserApi } from "@/app/[locale]/account/api/api";
 import { useQuery } from "@tanstack/react-query";
 
 import { useReservationContext } from "@/Context/ReservationContext";
 import HeaderRoutes from "@/app/[locale]/reservation/components/Header/HeaderRoutes";
+import { useParams, useRouter } from "next/navigation";
+import { Cities } from "../Cities/Cities";
 
 export default function Header() {
   const { resolvedLocale, languageMap, language, setLanguage } =
@@ -19,15 +21,18 @@ export default function Header() {
 
   const router = useRouter();
   const pathname = usePathname();
+  const params = useParams();
+  const currentLocale = params.locale as Locale;
   const [loginModal, setLoginModal] = useState(false);
   const [registrationModal, setRegistrationModal] = useState(false);
   const [otpModal, setOtpModal] = useState(false);
   const [languageIsOpen, setLanguageOpen] = useState(false);
   const [cityIsOpen, setCityIsOpen] = useState(false);
-  const [city, setCity] = useState("Бишкек");
+  const [isDropdownOpen, setDropdownOpen] = useState(false);
 
   const languageRef = useRef<HTMLLIElement | null>(null);
   const cityRef = useRef<HTMLLIElement | null>(null);
+  const accountRef = useRef<HTMLLIElement | null>(null);
 
   const handleClickOutside = useCallback((e: MouseEvent) => {
     if (
@@ -44,6 +49,13 @@ export default function Header() {
     ) {
       setCityIsOpen(false);
     }
+    if (
+      accountRef.current &&
+      e.target instanceof Node &&
+      !accountRef.current.contains(e.target)
+    ) {
+      setDropdownOpen(false);
+    }
   }, []);
 
   const changeLanguage = (locale: string) => {
@@ -51,7 +63,7 @@ export default function Header() {
     setLanguage(languageLabel);
     setLanguageOpen(false);
 
-    router.replace({ pathname }, { locale: locale as Locale });
+    router.replace(`/${locale}${pathname}`);
   };
 
   const user = useQuery({
@@ -63,6 +75,11 @@ export default function Header() {
   const onRegistrationUser = () => {
     setLoginModal(false);
     setRegistrationModal(true);
+  };
+
+  const logOut = () => {
+    localStorage.removeItem("access");
+    window.location.reload();
   };
 
   useEffect(() => {
@@ -92,26 +109,40 @@ export default function Header() {
     }
   };
 
+  const handleNavigation = (path: string) => {
+    const isLocalhost = window.location.hostname.includes("localhost");
+    const protocol = window.location.protocol;
+    const port = window.location.port ? `:${window.location.port}` : "";
+
+    const hostParts = window.location.hostname.split(".");
+    const hasSubdomain = isLocalhost
+      ? hostParts.length > 1
+      : hostParts.length > 2;
+    const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+
+    if (hasSubdomain) {
+      // Если есть поддомен, удаляем его и редиректим
+      window.location.href = `${protocol}//${baseDomain}/${currentLocale}${path}`;
+    } else {
+      router.push(`/${currentLocale}${path}`);
+    }
+  };
+
   return (
     <>
       <header className="border-b border-b-border_gray  bg-white tablet:hidden mobile:hidden">
         <div className="container mx-auto">
           <div className="flex justify-between items-center py-4">
             <button onClick={onNavigateMain}>
-              <Image
-                height={40}
-                width={90}
-                src="/logo_main.svg"
-                alt="logo"
-              />
+              <Image height={40} width={90} src="/logo_main.svg" alt="logo" />
             </button>
 
             {!usePathname().includes("/reservation/") ? (
               <nav className="text-base gap-5">
-                <ul className="flex align-center flex-1">
+                <ul className="flex items-center flex-1">
                   <li
                     ref={languageRef}
-                    onClick={() => setLanguageOpen(!languageIsOpen)}
+                    // onClick={() => setLanguageOpen(!languageIsOpen)}
                     className="flex items-center w-[130px] relative px-8 cursor-pointer z-20"
                   >
                     <Image
@@ -173,88 +204,114 @@ export default function Header() {
                       </ul>
                     ) : null}
                   </li>
+
+                  <Cities
+                    cityIsOpen={cityIsOpen}
+                    setCityIsOpen={setCityIsOpen}
+                    cityRef={cityRef}
+                  />
+
                   <li
-                    ref={cityRef}
-                    className="flex align-center relative px-2 flex-1 basis-6"
+                    ref={accountRef}
+                    className="relative flex items-center justify-end ml-6 px-2"
                   >
-                    <button
-                      onClick={() => {
-                        setCityIsOpen(!cityIsOpen);
-                      }}
-                      className="flex w-[80px] gap-2 flex-row items-center text-[#000000]"
+                    <div
+                      className="border hover:cursor-pointer border-[#E5E7EB] rounded-[100px] flex justify-center pl-4 pr-2 py-2 gap-2"
+                      onClick={() => setDropdownOpen(!isDropdownOpen)}
                     >
-                      <span className="flex-1">{city}</span>
-                      <Icon icon={"/bottom_icon.svg"} width={10} height={6} />
-                    </button>
-                    {cityIsOpen ? (
-                      <ul className="flex flex-col border bg-white absolute rounded-[10px] top-11 w-full">
-                        <li
-                          onClick={() => {
-                            setCity("Бишкек");
-                            setCityIsOpen(false);
-                          }}
-                          className={`flex-row  rounded-[10px] flex gap-[6px] ${
-                            language ? "bg-[#F3F3F3]" : "bg-[#FFF]"
-                          } hover:bg-[#F3F3F3] cursor-pointer`}
-                        >
-                          <div className="flex justify-between px-3 py-3 gap-[6px]">
-                            <p className="text-[#6B6B6B] text-sm">Бишкек</p>
-                          </div>
-                        </li>
-                        <li
-                          onClick={() => {
-                            setCity("Ош");
-                            setCityIsOpen(false);
-                          }}
-                          className="flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer"
-                        >
-                          <div className="flex justify-between px-3 py-3 gap-[6px]">
-                            <p className="text-[#6B6B6B] text-sm">Ош</p>
-                          </div>
-                        </li>
-                      </ul>
-                    ) : null}
-                  </li>
-                  <li className="flex items-center  justify-end ml-6 px-2">
-                    {user?.data ? (
-                      <div className="border hover:cursor-pointer border-border-[#E5E7EB] rounded-[100px] flex justify-center pl-4 pr-2 py-2  gap-2">
+                      <Image
+                        width={24}
+                        height={24}
+                        className="w-6 h-6"
+                        src="/menu.svg"
+                        alt="menu"
+                      />
+
+                      {user?.data ? (
                         <Image
                           width={24}
                           height={24}
-                          src="/menu.svg"
-                          alt="menu"
+                          src={user?.data.avatar ?? `/Avatar.png`}
+                          alt="avatar icon"
+                          className="rounded-full w-7 h-7"
                         />
-
-                        <Link
-                          href={`/account/appeal`}
-                          className="w-[32px] h-[32px] rounded-[100px] justify-center items-center flex overflow-hidden"
-                        >
-                          <Image
-                            width={24}
-                            height={24}
-                            src={user?.data.avatar ?? `/Avatar.png`}
-                            alt="avatar icon"
-                          />
-                        </Link>
-                      </div>
-                    ) : (
-                      <div
-                        onClick={() => setLoginModal(true)}
-                        className="border border-border-[#E5E7EB] rounded-[100px] flex justify-center pl-4 pr-2 py-2  gap-2"
-                      >
-                        <Image
-                          width={24}
-                          height={24}
-                          src="/menu.svg"
-                          alt="menu"
-                        />
-
+                      ) : (
                         <Image
                           width={24}
                           height={24}
                           src="/avatar.svg"
                           alt="avatar_icon"
+                          className="rounded-full w-7 h-7"
                         />
+                      )}
+                    </div>
+
+                    {isDropdownOpen && (
+                      <div className="absolute top-full right-0 mt-2 w-52 bg-white border border-gray-200 rounded-xl shadow-lg flex flex-col gap-1 p-2 z-40">
+                        {user?.data ? (
+                          <>
+                            <button
+                              onClick={(e) => {
+                                e.preventDefault();
+                                handleNavigation("/account/cabinet");
+                                setDropdownOpen(false);
+                              }}
+                              className="w-full px-4 py-2 rounded-xl hover:bg-sky-400"
+                            >
+                              Аккаунт
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.preventDefault();
+                                handleNavigation("/account/orders");
+                                setDropdownOpen(false);
+                              }}
+                              className="w-full px-4 py-2 rounded-xl hover:bg-sky-400"
+                            >
+                              Мои заказы
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.preventDefault();
+                                handleNavigation("/account/favorites");
+                                setDropdownOpen(false);
+                              }}
+                              className="w-full px-4 py-2 rounded-xl hover:bg-sky-400"
+                            >
+                              Избранные
+                            </button>
+
+                            <div className="border-t pt-1">
+                              <button
+                                onClick={logOut}
+                                className="w-full px-4 py-2 rounded-xl hover:bg-[#D91A1A] hover:text-white"
+                              >
+                                Выйти
+                              </button>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => {
+                                setLoginModal(true);
+                                setDropdownOpen(false);
+                              }}
+                              className="w-full text-left px-4 py-2 rounded-xl hover:bg-sky-400"
+                            >
+                              Войти
+                            </button>
+                            <button
+                              onClick={() => {
+                                setRegistrationModal(true);
+                                setDropdownOpen(false);
+                              }}
+                              className="w-full px-4 py-2 rounded-xl hover:bg-sky-400"
+                            >
+                              Зарегистрироваться
+                            </button>
+                          </>
+                        )}
                       </div>
                     )}
                   </li>

@@ -25,25 +25,31 @@ export default function SearchCompanyModalForm({
         <div className="flex flex-col gap-3">
           <input
             type="text"
-            placeholder={t('enterYourAddress')}
+            placeholder={t("enterYourAddress")}
             className="border px-4 py-4 rounded-[16px] text-lg border-border_input"
           />
           <input
             type="text"
-            placeholder={t('selectAService')}
+            placeholder={t("selectAService")}
             className="border px-4 py-4 rounded-[16px] text-lg border-border_input"
           />
           <input
             type="text"
-            placeholder={t('selectCleaningDate')}
+            placeholder={t("selectCleaningDate")}
             className="border px-4 py-4 rounded-[16px] text-lg border-border_input"
           />
         </div>
         <div className="flex justify-between items-center my-3 text-xl">
-          <button className="text-lg text-gray-400">{t('clearAll')}</button>
+          <button className="text-lg text-gray-400">{t("clearAll")}</button>
           <button className="flex items-center bg-blue text-white rounded-[40px] px-8 py-3 hover:bg-blue-300 transition duration-300">
-            <Image src={"/search_icon.svg"} width={24} height={24} alt="icon" />
-            <span>{t('search')}</span>
+            <Image
+              src={"/search_icon.svg"}
+              width={24}
+              height={24}
+              alt="icon"
+              className="w-5 h-5"
+            />
+            <span>{t("search")}</span>
           </button>
         </div>
       </form>

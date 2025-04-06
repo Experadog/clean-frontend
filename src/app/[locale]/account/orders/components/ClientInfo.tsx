@@ -9,11 +9,10 @@ type CompanyType = {
 
 export const ClientInfo = ({ data, user }: CompanyType) => {
   const { address } = useReservationContext();
-  console.log("Адресс куда заказана уборка", address);
 
   return (
-    <div className="px-6 py-8 flex">
-      <div className="flex flex-col gap-6 border-r pr-8 pb-8">
+    <div className="px-6 py-8 flex mobile:flex-col">
+      <div className="flex flex-col gap-6 border-r mobile:border-none pr-8 pb-8">
         <div>
           <p className="text-base text-[#767E8C]">ФИО</p>
           <p className="text-[#535353] text-base capitalize">
@@ -36,7 +35,7 @@ export const ClientInfo = ({ data, user }: CompanyType) => {
         </div>
       </div>
 
-      <div className="flex flex-col gap-6 border-r px-8 pb-8">
+      <div className="flex flex-col gap-6 border-r px-8 mobile:px-0 pb-8 mobile:pt-3 mobile:border-r-0 mobile:border-t">
         <div>
           <p className="text-base text-[#767E8C]">Адрес</p>
           <p>{address ?? "Адрес не найден"}</p>

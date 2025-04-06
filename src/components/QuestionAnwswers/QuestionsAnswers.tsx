@@ -1,4 +1,5 @@
-import React from "react";
+"use client";
+import React, { useState } from "react";
 import Icon from "../UI/icon/icon";
 import { Link } from "@/i18n/routing";
 import FaqsItem from "@/app/[locale]/[slug]/faqs/faqsItem/FaqsItem";
@@ -6,28 +7,35 @@ import { useTranslations } from "next-intl";
 
 const DATA = [
   {
-    queston: "What is green energy?",
+    question: "What is green energy?",
     answer:
       "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
   },
   {
-    queston: "What is green energy?",
+    question: "What is green energy?",
     answer:
       "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
   },
   {
-    queston: "What is green energy?",
+    question: "What is green energy?",
     answer:
       "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
   },
   {
-    queston: "What is green energy?",
+    question: "What is green energy?",
     answer:
       "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
   },
 ];
+
 export default function QuestionsAnswers() {
   const t = useTranslations();
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  const toggleOpen = (index: number) => {
+    setOpenIndex(openIndex === index ? null : index);
+  };
+
   return (
     <div className="container">
       <div className="flex flex-row py-[100px] tablet:py-16 items-start tablet:flex-col">
@@ -53,13 +61,15 @@ export default function QuestionsAnswers() {
         </div>
         <div className="w-1/2 tablet:w-full tablet:pt-8">
           <div className="flex flex-col gap-4 pt-2">
-            {DATA.map((item, key) => {
+            {DATA.map((faq, index) => {
               return (
                 <FaqsItem
-                  key={key}
-                  answer={item.answer}
-                  question={item.queston}
+                  key={index}
+                  question={faq.question}
+                  answer={faq.answer}
                   shadow={true}
+                  isOpen={openIndex === index}
+                  onToggle={() => toggleOpen(index)}
                 />
               );
             })}

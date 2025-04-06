@@ -20,8 +20,8 @@ const objectTypes: Record<number, string> = {
 export const OrderInfo = ({ data }: CompanyType) => {
   return (
     <div className="px-6 py-8 flex flex-col">
-      <div className="flex border-b pb-8">
-        <div className="flex flex-col gap-6 border-r pr-8 pb-8">
+      <div className="flex mobile:flex-col border-b pb-8 mobile:pb-3">
+        <div className="flex flex-col gap-6 border-r mobile:border-r-0 pr-8 pb-8 mobile:pb-3">
           <div>
             <p className="text-base text-[#767E8C]">Промокод</p>
             <p className="text-[#535353] text-base capitalize">
@@ -53,7 +53,7 @@ export const OrderInfo = ({ data }: CompanyType) => {
           </div>
         </div>
 
-        <div className="flex flex-col gap-6 border-r px-8 pb-8">
+        <div className="flex flex-col gap-6 border-r mobile:border-r-0 mobile:border-t mobile:px-0 mobile:pt-3 px-8 pb-8">
           <div>
             <p className="text-base text-[#767E8C]">Объем работы</p>
             <p className="flex gap-[150px]">
@@ -99,7 +99,7 @@ export const OrderInfo = ({ data }: CompanyType) => {
           </div>
         </div>
 
-        <div className="flex flex-col gap-6 px-8 pb-8">
+        <div className="flex flex-col gap-6 mobile:border-t mobile:px-0 mobile:pt-3 px-8 pb-8 mobile:pb-3">
           <div>
             <p className="text-base text-[#767E8C]">
               Дополнительная информация
@@ -112,7 +112,7 @@ export const OrderInfo = ({ data }: CompanyType) => {
           </div>
         </div>
       </div>
-      <div className="pt-8">
+      <div className="pt-8 mobile:pt-3">
         <p className="text-base text-[#767E8C]">Исполнители</p>
         <p>Еще не назначены</p>
       </div>

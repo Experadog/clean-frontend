@@ -91,14 +91,16 @@ export default function CategoryServices({
               nextEl: ".rightButton",
             }}
             breakpoints={{
+              0: {
+                slidesPerView: 4,
+              },
               375: {
                 slidesPerView: 4,
-                spaceBetween: 10,
               },
               768: {
                 slidesPerView: 4,
               },
-              900: { slidesPerView: 6 },
+              1380: { slidesPerView: 6 },
               1440: {
                 slidesPerView: 12,
               },
@@ -122,7 +124,7 @@ export default function CategoryServices({
                   onClick={() => onNavigateCompanyByCategoryId(item.id)}
                 >
                   <Image
-                    src={item.icon}
+                    src={item.icon ? item.icon : "/defaultServiceIcon.svg"}
                     alt="icon"
                     width={44}
                     height={44}

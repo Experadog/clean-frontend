@@ -1,21 +1,25 @@
 import React from "react";
-import { useQuery } from "@tanstack/react-query";
-import { getServicesCompany } from "../api/api";
-import { ServiceItemType } from "../types";
+import { CategoryType, ServiceItemType } from "../types";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
-// import Image from "next/image";
 import Icon from "@/components/UI/icon/icon";
+import Image from "next/image";
 
-export default function Services({ companyId }: { companyId: number }) {
+interface ServicesProps {
+  servicesData: ServiceItemType[];
+  categoriesData: CategoryType[];
+}
+
+export default function Services({
+  servicesData,
+  categoriesData,
+}: ServicesProps) {
   const params = useParams();
   const currentLocale = params.locale as string;
   const t = useTranslations();
-  const { data } = useQuery({
-    queryKey: ["services-company"],
-    queryFn: () => getServicesCompany(companyId),
-    select: (data) => data.data,
-  });
+
+  if (!servicesData) return null;
+  if (!categoriesData) return null;
 
   return (
     <div className="wrapper mx-auto">
@@ -24,82 +28,90 @@ export default function Services({ companyId }: { companyId: number }) {
           <h2 className="text-2xl mobile:text-xl font-semibold leading-[32px] text-[#1C1C1C]">
             {t("services")}
           </h2>
-          <div className="min-w-[315px] mobile:w-full mobile:min-w-[10px] mobile:mt-[10px] relative">
-            <input
-              type="text"
-              placeholder="Поиск"
-              className="w-full pl-[18px] py-[15px] border rounded-[10px] focus:outline-none bg-[#FAFAFA]"
+          {categoriesData?.length && servicesData?.length ? (
+            <div className="min-w-[315px] mobile:w-full mobile:min-w-[10px] mobile:mt-[10px] relative">
+              <input
+                type="text"
+                placeholder="Поиск"
+                className="w-full pl-[18px] py-[15px] border rounded-[10px] focus:outline-none bg-[#FAFAFA]"
+              />
+              <Icon
+                width={24}
+                height={24}
+                icon="/account_search_icon.svg"
+                style="absolute right-[13px] top-[15px]"
+              />
+            </div>
+          ) : (
+            <></>
+          )}
+        </div>
+        {categoriesData?.length && servicesData?.length ? (
+          <>
+            {categoriesData.map((cat) => (
+              <div key={cat.id}>
+                <div className="flex gap-2 items-center mt-6">
+                  <Icon width={32} height={32} icon={cat.icon} />
+                  <h3 className="text-xl">{cat.name_ru}</h3>
+                </div>
+                <div className="flex gap-4 text-[#000000] overflow-x-auto">
+                  {servicesData.map((item: ServiceItemType) => (
+                    <div
+                      className="flex flex-col items-center justify-between w-[194px] min-w-[194px] h-[122px] min-h-[122px] rounded-[7px] px-5 py-[14px] hover:cursor-pointer bg-[#F1F1F1] transition duration-300 hover:scale-95 mt-6 relative"
+                      key={item.id}
+                    >
+                      <div
+                        className="text-center line-clamp-2 max-w-[26ch]"
+                        title={
+                          item.service[
+                            `name_${currentLocale}` as keyof typeof item.service
+                          ] ?? item.service.name_ru
+                        }
+                      >
+                        {item.service[
+                          `name_${currentLocale}` as keyof typeof item.service
+                        ] ?? item.service.name_ru}
+                      </div>
+
+                      <div className="bg-[#ABABAB] min-w-[100px] min-h-[1px] absolute top-[55%] left-[48px]"></div>
+
+                      <div className="text-center font-bold">
+                        {item.unit !== "m2" ? (
+                          <p className="text-xs text-[#000000] p-0 m-0">
+                            {item.price} сом
+                          </p>
+                        ) : (
+                          <p className="text-xs text-[#000000] p-0 m-0">
+                            {item.price} сом/{item.unit}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </>
+        ) : (
+          <div className="flex flex-col items-center justify-center gap-3 mt-[35px]">
+            <Image
+              src="/noServices.svg"
+              alt="no services"
+              width={132}
+              height={132}
             />
-            <Icon
-              width={24}
-              height={24}
-              icon="/account_search_icon.svg"
-              style="absolute right-[13px] top-[15px]"
-            />
+            <p className="text-[#767E8C] font-normal text-base">
+              Услуги отсутствуют
+            </p>
           </div>
-          {/* <button className="border text-sm text-[#767E8C] flex rounded-[100px] px-3 py-2 border-black-600 mobile:hidden hover:bg-gray-75 transition duration-300">
-            {t('seeAll')}
-          </button> */}
-        </div>
-        <div className="flex gap-2 items-center pt-8">
-          <Icon width={32} height={32} icon="/leaf_icon.svg" />
-          <h3 className="text-xl">Уборка</h3>
-        </div>
-        <div className="flex py-4 gap-4 text-[#000000] overflow-x-auto">
-          {data?.results.map((item: ServiceItemType) => {
-            return (
-              <div
-                className="flex flex-col items-center justify-center w-[194px] min-w-[194px] h-[122px] min-h-[122px] rounded-[7px] px-5 py-[14px] hover:cursor-pointer bg-[#F1F1F1] transition duration-300 hover:scale-105"
-                key={item.id}
-              >
-                <div className="border-b-[1px] border-[#ABABAB] text-center">
-                  {/* <Icon icon={item.icon} width={32} height={32} /> */}
-                  {item.service[
-                    `name_${currentLocale}` as keyof typeof item.service
-                  ] ?? item.service.name_ru}
-                </div>
-
-                <div className="text-center font-bold">
-                  <p className="text-xs leading-[24px] text-[#000000] p-0 m-0">
-                    {item.price} сом/{item.unit}
-                  </p>
-                  <p className="text-xs leading-[24px] text-[#767E8C] p-0 m-0">4 дня</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <div className="flex gap-2 items-center pt-2">
-          <Icon width={32} height={32} icon="/leaf_icon.svg" />
-          <h3 className="text-xl">Химчистка</h3>
-        </div>
-        <div className="flex py-4 gap-4 text-[#000000] overflow-x-auto">
-          {data?.results.map((item: ServiceItemType) => {
-            return (
-              <div
-                className="flex flex-col items-center justify-center w-[194px] min-w-[194px] h-[122px] min-h-[122px] rounded-[7px] px-5 py-[14px] hover:cursor-pointer bg-[#F1F1F1] transition duration-300 hover:scale-105"
-                key={item.id}
-              >
-                <div className="border-b-[1px] border-[#ABABAB] text-center">
-                  {/* <Icon icon={item.icon} width={32} height={32} /> */}
-                  {item.service[
-                    `name_${currentLocale}` as keyof typeof item.service
-                  ] ?? item.service.name_ru}
-                </div>
-
-                <div className="text-center font-bold">
-                  <p className="text-xs leading-[24px] text-[#000000]">
-                    {item.price} сом/{item.unit}
-                  </p>
-                  <p className="text-xs leading-[24px] text-[#767E8C]">4 дня</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <button className="hidden text-base  border w-full text-[#222222] justify-center rounded-[100px] py-3 border-black-600 mobile:flex hover:bg-gray-75 transition duration-300">
-          {t("seeAll")}
-        </button>
+        )}
+        {categoriesData?.length && servicesData?.length ? (
+          <button className="hidden text-base  border w-full text-[#222222] justify-center rounded-[100px] py-3 border-black-600 mobile:flex hover:bg-gray-75 transition duration-300">
+            {t("seeAll")}
+          </button>
+        ) : (
+          <></>
+        )}
       </div>
     </div>
   );

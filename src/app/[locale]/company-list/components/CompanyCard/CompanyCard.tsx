@@ -6,8 +6,6 @@ import Image from "next/image";
 import { CategoryChildren, CompanyItemType } from "../../types";
 import { Locale } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
-import default_image from "../../../../../../public/default_background_company.png";
-import DefaultLogo from "../../../../../../public/logo_default.png";
 import { useParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -17,8 +15,7 @@ import {
 
 interface FavoriteItem {
   id: number;
-  company: number; // Referring to the company id
-  // Add any other properties related to favorites here if necessary
+  company: number;
 }
 
 interface CompanyCardProps extends CompanyItemType {
@@ -100,16 +97,13 @@ export default function CompanyCard({
   };
 
   return (
-    <div
-      className="min-h-[451px] bg-[#FFFFFF] relative tablet:h[451px] mobile:h-[451px] justify-between table:self-center border border-[#ECECEC] flex mobile:w-full flex-col  rounded-2xl bg-white hover:cursor-pointer transform transition-transform duration-300 hover:scale-105 group"
-      key={id}
-    >
+    <div className="rounded-2xl mobile:w-full border hover:cursor-pointer transform transition-transform duration-300 hover:scale-105 group">
       <div
-        className="flex border justify-center items-center bg-[length:100%_100%]  rounded-xl h-[152px] tablet:h-[158px] mobile:h-[158px] bg-center bg-no-repeat"
+        className="relative flex justify-center flex-1 pb-16 bg-cover  bg-center bg-no-repeat rounded-xl w-full h-[158px]"
         style={{
           backgroundImage: background_photo
             ? `url(${background_photo}) `
-            : `url(${default_image})`,
+            : "url('/default_background_company.png')",
           borderRadius: 12,
         }}
       >
@@ -124,10 +118,10 @@ export default function CompanyCard({
             />
           </button>
         </div>
-        <div className="flex items-center justify-center w-[84px] rounded-full h-[84px] bg-[#BEAAAA] absolute top-[108px]   tablet:top-[108px] mobile:top-[82px] ">
+        <div className="flex items-center justify-center w-[84px] rounded-full h-[84px] bg-[#BEAAAA] absolute top-[108px]   tablet:top-[108px] mobile:bottom-[42px] ">
           <Image
             className="w-[84px] rounded-full h-auto object-cover"
-            src={logo || DefaultLogo}
+            src={logo || "/logo_default.png"}
             alt={"logo"}
             width={84}
             height={84}
@@ -144,7 +138,7 @@ export default function CompanyCard({
           </span>
           <p className="text-xs text-gray-500 font-normal">
             {t("completedOrders")}:
-            <span className="text-base text-black-100 px-2">22</span>
+            <span className="text-xs text-black-100 px-1">0</span>
           </p>
           <span className="text-base opacity-55 flex flex-row font-normal text-[#3B3F5C]">
             {stars.map((star) => {
@@ -157,30 +151,32 @@ export default function CompanyCard({
                 />
               );
             })}
-            0 {t("reviews")}
+            <span className="ml-[7px]">0 {t("reviews")}</span>
           </span>
         </div>
 
-        <div className="gap-2 grid grid-cols-2 flex-1  scroll-smooth mb-6 mt-4">
-          {services.slice(0, 4).map((service: CategoryChildren) => {
-            return (
-              <button
-                title={String(
-                  service[`name_${currentLocale}` as keyof CategoryChildren] ??
-                    (service.name_ru as string)
-                )}
-                key={service.id}
-                className="rounded-[100px] text-[#000000] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-3"
-              >
-                {service[`name_${currentLocale}` as keyof CategoryChildren] ??
-                  service.name_ru}
-              </button>
-            );
-          })}
+        <div className="gap-2 flex flex-wrap py-3 justify-center">
+          {services?.length > 0 &&
+            services.slice(0, 4).map((service) => {
+              return (
+                <button
+                  title={String(
+                    service[
+                      `name_${currentLocale}` as keyof CategoryChildren
+                    ] ?? (service.name_ru as string)
+                  )}
+                  key={service.id}
+                  className="rounded-[100px] text-[#000000] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-3"
+                >
+                  {service[`name_${currentLocale}` as keyof CategoryChildren] ??
+                    service.name_ru}
+                </button>
+              );
+            })}
         </div>
         <button
           onClick={() => onNavigate(slug, id)}
-          className="rounded-[188px] py-3  border border-[#00000014] text-base font-medium bg-sky-600 text-blue-200 group-hover:bg-blue-200 group-hover:text-sky-600 transition duration-300"
+          className="rounded-[188px] py-3 border border-[#00000014] text-base font-medium bg-sky-600 text-blue-200 group-hover:bg-blue-200 group-hover:text-sky-600 transition duration-300"
         >
           {t("orderCleaning")}
         </button>
