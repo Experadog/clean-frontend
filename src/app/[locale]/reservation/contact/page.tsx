@@ -63,10 +63,10 @@ export default function Contacts() {
         select: (data) => data.data,
     });
 
-    const cleanedContactData = {
-        ...contactData,
-        phone: contactData.phone.replace(/\D/g, ""), // удалит все НЕ-цифры
-    };
+    // const cleanedContactData = {
+    //     ...contactData,
+    //     phone: contactData.phone.replace(/\D/g, ""), // удалит все НЕ-цифры
+    // };
 
     const { mutate } = useMutation({
         mutationKey: ["create-contact"],
