@@ -50,6 +50,7 @@ export type ReservationServiceData ={
 }
 
 export type AddressData = {
+  id: number;
   city: number,
   address: string,
   house_number: string,
@@ -59,6 +60,7 @@ export type AddressData = {
   intercom_code: string | null,
   is_default: boolean,
   additional_information: string
+  contact_persons?: ContactType[];
 }
 
 export type StatePaymentType =  {
@@ -115,7 +117,13 @@ export type AddresItemType = {
       floor: number,
       intercom_code: string,
       is_default: boolean,
-      additional_information: string
+      additional_information: string,
+      contact_persons: {
+        id: number;
+        first_name: string;
+        phone: string;
+        contact_person: string;
+      }[];
 }
 
 
