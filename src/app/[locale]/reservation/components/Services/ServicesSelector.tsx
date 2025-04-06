@@ -12,6 +12,7 @@ interface ServiceSelectorProps {
     categoryId: number | null;
     area: number | null;
     setArea: (val: number | null) => void;
+    disabledServices: number[]; // ⬅️ Добавляем список заблокированных услуг
 }
 
 const ServiceSelector: React.FC<ServiceSelectorProps> = ({
@@ -21,6 +22,7 @@ const ServiceSelector: React.FC<ServiceSelectorProps> = ({
     categoryId,
     area,
     setArea,
+    disabledServices, // ⬅️ Получаем список заблокированных услуг
 }) => {
     const params = useParams();
     const currentLocale = params.locale as string;
@@ -40,39 +42,42 @@ const ServiceSelector: React.FC<ServiceSelectorProps> = ({
                 }}
                 className="flex flex-row mt-4 gap-2 snap-x"
             >
-                {services.map((service: ServiceType) => (
-                    <div
-                        key={service.id}
-                        onClick={() => onSelectService(service.id)}
-                        className={`${
-                            selectedServiceId === service.id
-                                ? "border border-[#0162DD]"
-                                : "bg-[#FFFFFF] border border-white"
-                        } cursor-pointer w-1/5 tablet:w-[20%] mobile:w-[121px] rounded-[7px] flex flex-col justify-center items-center px-8 py-3`}
-                    >
-                        <Icon icon={service.icon} width={44} height={44} />
-                        <h4 className="text-[#000000] font-medium text-center py-3">
-                            {service.service[
-                                `name_${currentLocale}` as keyof CategoryChildren
-                            ] ?? service.service.name_ru}
-                        </h4>
-                        <p className="text-xs font-semibold text-[#000000] border-t border-[#ABABAB] py-3">
-                            {service.price}/{service.unit}
-                        </p>
-                        {categoryId !== 1 && (
-                            <AreaSelector
-                                area={area}
-                                setArea={setArea}
-                                isFirstCategory={
-                                    categoryId === 1
+                {services.map((service: ServiceType) => {
+                    const isDisabled = disabledServices.includes(service.id);
+                    return (
+                        <div
+                            key={service.id}
+                            onClick={() => {
+                                if (!isDisabled) {
+                                    onSelectService(service.id);
                                 }
-                            />
-                        )}
-                    </div>
-                ))}
+                            }}
+                            className={`cursor-pointer w-1/5 tablet:w-[20%] mobile:w-[121px] rounded-[7px] flex flex-col justify-center items-center px-8 py-3
+                                ${selectedServiceId === service.id ? "border border-[#0162DD]" : "bg-[#FFFFFF] border border-white"}
+                                ${isDisabled ? "opacity-50 cursor-not-allowed" : ""} // ⬅️ Делаем неактивным
+                            `}
+                        >
+                            <Icon icon={service.icon} width={44} height={44} />
+                            <h4 className="text-[#000000] font-medium text-center py-3">
+                                {service.service[`name_${currentLocale}` as keyof CategoryChildren] ?? service.service.name_ru}
+                            </h4>
+                            <p className="text-xs font-semibold text-[#000000] border-t border-[#ABABAB] py-3">
+                                {service.price}/{service.unit}
+                            </p>
+                            {categoryId !== 1 && (
+                                <AreaSelector
+                                    area={area}
+                                    setArea={setArea}
+                                    isFirstCategory={categoryId === 1}
+                                />
+                            )}
+                        </div>
+                    );
+                })}
             </div>
         </div>
     );
 };
+
 
 export default ServiceSelector;
