@@ -9,6 +9,9 @@ export type DetailCompany = {
     social_network: [];
     background_photo: string | StaticImageData;
     equipment: []
+    company_numbers: CompanyNumbersType[];
+    certified_company: boolean;
+    phone: string;
 }
 
 export type SocialNetwork = {
@@ -30,22 +33,22 @@ export type ServiceItemType = {
 }
 
 export type CategoryType = {
-  id: number;
-  icon: string;
-  serviceId: number | null | undefined;
-  children?: CategoryChildren[];
-  onChangeService: (value: number) => void;
-  name_ru: string;
-  name_ky: string;
-  name_en: string
+    id: number;
+    icon: string;
+    serviceId: number | null | undefined;
+    children?: CategoryChildren[];
+    onChangeService: (value: number) => void;
+    name_ru: string;
+    name_ky: string;
+    name_en: string
 }
 
 export type CategoryChildren = {
-  name_ru: string;
-  name_ky: string;
-  name_en: string;
-  id: number;
-  icon: string;
+    name_ru: string;
+    name_ky: string;
+    name_en: string;
+    id: number;
+    icon: string;
 }
 
 export type GalleryItemType = {
@@ -62,7 +65,7 @@ export type WorkTimesItemType = {
     end_time: string
 }
 
-export type EmployersType= {
+export type EmployersType = {
     id: number,
     first_name: string,
 }
@@ -71,4 +74,9 @@ export type FaqsType = {
     answer: string,
     question: string,
     shadow?: boolean
+}
+
+export type CompanyNumbersType = {
+    id: number,
+    phone_number: string
 }

@@ -96,7 +96,10 @@ export default function TopCompanyCard({
   };
 
   return (
-    <div className="rounded-2xl w-[23%] tablet:w-[47%] mobile:w-full border hover:cursor-pointer transform transition-transform duration-300 hover:scale-105">
+    <div
+      onClick={onNavigateCompany}
+      className="z-[11] rounded-2xl w-[23%] tablet:w-[47%] mobile:w-full border hover:cursor-pointer transform transition-transform duration-300 hover:scale-105"
+    >
       <div
         className="relative flex justify-center flex-1 pb-16 bg-cover bg-no-repeat bg-center rounded-xl w-full h-[158px]"
         style={{
@@ -105,7 +108,13 @@ export default function TopCompanyCard({
             : "url('/default_background_company.png')",
         }}
       >
-        <button onClick={toggleFavorite} className="absolute top-4 right-4">
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleFavorite();
+          }}
+          className="absolute top-4 right-4 z-[12]"
+        >
           <Icon
             icon={
               isFavorite ? "/favorite_icon_active.svg" : "/favorite_icon.svg"
@@ -137,10 +146,7 @@ export default function TopCompanyCard({
         </div>
       </div>
 
-      <div
-        onClick={onNavigateCompany}
-        className="flex flex-col items-center justify-center mt-12"
-      >
+      <div className="flex flex-col items-center justify-center mt-12">
         <h2 className="text-base px-3 text-center font-medium">{name}</h2>
         <p className="text-xs text-gray-500 font-normal">
           {t("completedOrders")}:{" "}

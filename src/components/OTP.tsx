@@ -162,7 +162,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
                   }
                 }}
                 inputMode="numeric"
-                className={`numeric w-14 h-14 text-center text-[28px] text-[#000000] outline-none ${
+                className={`w-14 h-14 text-center text-[28px] text-[#000000] outline-none ${
                   error ? "border-red" : "border-border_input"
                 } font-medium rounded-[15px] border focus:border-black active:border-b-gray-200`}
               />

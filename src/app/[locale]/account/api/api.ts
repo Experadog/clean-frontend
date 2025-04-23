@@ -1,6 +1,6 @@
 "use client";
 import { api } from "@/app/axios";
-import { AddressFormData } from "../addresses/AddressModal";
+import { AddressFormData } from "../types";
 
 export const getUserApi = () => api.get(`/users/me/`, {
   headers: {

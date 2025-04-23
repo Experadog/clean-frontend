@@ -2,6 +2,7 @@ import React, { FormEvent, useState } from "react";
 import Modal from "../UI/Modal/Modal";
 import { api } from "@/app/axios";
 import { useTranslations } from "next-intl";
+import { formatPhoneNumberLive } from "@/utls";
 
 type RegistrationType = {
   isVisible: boolean;
@@ -47,15 +48,9 @@ export default function Registration({
       });
   };
 
-  const onChangePhoneNumber = async (value: string) => {
-    await setUserData((prev) => ({ ...prev, phone: value }));
-    await localStorage.setItem("phoneNumber", value);
-    // await Cookies.set("phoneNumber", value);
-  };
-
   return (
     <Modal isVisible={isVisible} setIsVisible={setIsVisible}>
-      <div className="max-w-[406px] numeric">
+      <div className="max-w-[406px]">
         <div className="flex flex-col gap-4 my-5">
           <div className="py-3">
             <h2 className="text-2xl text-center text-[#333333]">
@@ -72,7 +67,7 @@ export default function Registration({
             <input
               type="text"
               value={userData.first_name}
-              className="numeric border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black-100 text-base"
+              className="border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black-100 text-base"
               placeholder={t("name")}
               required
               onChange={(e) =>
@@ -82,7 +77,7 @@ export default function Registration({
             <input
               type="text"
               value={userData.last_name}
-              className="numeric border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black-100 text-base"
+              className="border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black-100 text-base"
               placeholder={t("surname")}
               required
               onChange={(e) =>
@@ -91,16 +86,23 @@ export default function Registration({
             />
             <input
               type="tel"
-              value={userData.phone}
-              className="numeric border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black-100 text-base"
+              value={formatPhoneNumberLive(userData.phone)}
+              className="border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black-100 text-base"
               placeholder="+996"
               required
-              onChange={async (event) => {
-                let inputValue = event.target.value;
-                if (!inputValue.startsWith("+996")) {
-                  inputValue = "+996" + inputValue.replace(/^\+?996?/, "");
+              onChange={(event) => {
+                const input = event.target.value;
+                const digits = input.replace(/\D/g, "");
+
+                let formatted = digits;
+                if (!formatted.startsWith("996")) {
+                  formatted = "996" + formatted.replace(/^996/, "");
                 }
-                onChangePhoneNumber(inputValue);
+
+                const finalValue = "+" + formatted;
+
+                setUserData((prev) => ({ ...prev, phone: finalValue }));
+                localStorage.setItem("phoneNumber", finalValue);
               }}
             />
             <button

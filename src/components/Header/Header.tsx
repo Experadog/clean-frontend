@@ -143,7 +143,7 @@ export default function Header() {
                   <li
                     ref={languageRef}
                     // onClick={() => setLanguageOpen(!languageIsOpen)}
-                    className="flex items-center w-[130px] relative px-8 cursor-pointer z-20"
+                    className="flex items-center w-[130px] relative pl-8 cursor-not-allowed z-20"
                   >
                     <Image
                       width={24}
@@ -233,7 +233,7 @@ export default function Header() {
                           height={24}
                           src={user?.data.avatar ?? `/Avatar.png`}
                           alt="avatar icon"
-                          className="rounded-full w-7 h-7"
+                          className="rounded-full w-7 h-7 object-cover"
                         />
                       ) : (
                         <Image

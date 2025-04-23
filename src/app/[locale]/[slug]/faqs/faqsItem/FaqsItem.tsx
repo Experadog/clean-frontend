@@ -17,13 +17,14 @@ export default function FaqsItem({
 }: FaqsItemProps) {
   return (
     <div
-      className={`flex flex-col border border-b-[#E0DFDC] rounded-2xl py-6 px-8 ${
+      onClick={onToggle}
+      className={`flex flex-col border border-b-[#E0DFDC] rounded-2xl py-6 px-8 cursor-pointer ${
         shadow ? "shadow" : "shadow-none"
       }`}
     >
       <div className="flex justify-between">
         <h4 className="text-xl font-medium text-[#1D1F1E]">{question}</h4>
-        <button onClick={onToggle}>
+        <button>
           <Icon
             icon={isOpen ? "/minus_icon.svg" : "/add_icon.svg"}
             width={24}

@@ -7,6 +7,7 @@ import { getUserApi } from "../api/api";
 import { api } from "@/app/axios";
 import { AxiosError } from "axios";
 import { useReservationContext } from "@/Context/ReservationContext";
+import { formatPhoneNumber, formatPhoneNumberLive } from "@/utls";
 
 export type UserType = {
   first_name: string;
@@ -87,9 +88,15 @@ export default function Cabinet() {
   };
 
   const handleWhatsappChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const whatsappValue = e.target.value;
+    // Убираем "+" только если он стоит в начале номера
+    const formattedWhatsapp = whatsappValue.startsWith("+")
+      ? whatsappValue.replace(/^\+/, "")
+      : whatsappValue;
+
     setUserFormData((prev) => ({
       ...prev,
-      whatsapp: e.target.value,
+      whatsapp: formattedWhatsapp,
     }));
   };
 
@@ -102,6 +109,11 @@ export default function Cabinet() {
       setUserFormData((prev) => ({
         ...prev,
         whatsapp: prev.phone, // Если чекбокс выбран, синхронизируем whatsapp с phone
+      }));
+    } else {
+      setUserFormData((prev) => ({
+        ...prev,
+        whatsapp: "",
       }));
     }
   };
@@ -139,8 +151,6 @@ export default function Cabinet() {
     },
     [userFormData]
   );
-
-  console.log("user data", userData);
 
   if (!userData) return null;
 
@@ -194,18 +204,15 @@ export default function Cabinet() {
               {userFormData.first_name} {userFormData.last_name}
             </h2>
             <div className="flex items-center gap-2">
-              <span>+{userFormData.phone}</span>
-              {/* <Icon
-                style="cursor-pointer"
-                icon="/edit_icon.svg"
-                width={24}
-                height={24}
-              /> */}
+              <span>{formatPhoneNumber(userFormData.phone)}</span>
             </div>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="border-b pb-6 mobile:pb-0 mobile:border-none">
+        <form
+          onSubmit={handleSubmit}
+          className="border-b pb-6 mobile:pb-0 mobile:border-none"
+        >
           <h3 className="text-md font-medium mb-2">Персональные данные</h3>
           <div className="grid grid-cols-3 gap-4 mobile:grid-cols-1">
             <div className="flex flex-col gap-2">
@@ -220,7 +227,7 @@ export default function Cabinet() {
                     last_name: e.target.value,
                   }))
                 }
-                className="border rounded-[12px] py-2 pr-2 w-full pl-5 numeric"
+                className="border rounded-[12px] py-2 pr-2 w-full pl-5"
               />
             </div>
             <div className="flex flex-col gap-2">
@@ -236,7 +243,7 @@ export default function Cabinet() {
                     first_name: e.target.value,
                   }))
                 }
-                className="border rounded-[12px] py-2 pr-2 w-full pl-5 numeric"
+                className="border rounded-[12px] py-2 pr-2 w-full pl-5"
               />
             </div>
             <div className="flex flex-col gap-2">
@@ -251,7 +258,7 @@ export default function Cabinet() {
                     email: e.target.value,
                   }))
                 }
-                className="border rounded-[12px] py-2 pr-2 w-full pl-5 numeric"
+                className="border rounded-[12px] py-2 pr-2 w-full pl-5"
               />
             </div>
           </div>
@@ -266,10 +273,10 @@ export default function Cabinet() {
                 <input
                   type="tel"
                   name="phone"
-                  value={userFormData.phone || ""}
+                  value={formatPhoneNumberLive(userFormData.phone) || ""}
                   required
                   onChange={handlePhoneChange}
-                  className="border rounded-[12px] py-2 pr-2 w-full pl-5 numeric"
+                  className="border rounded-[12px] py-2 pr-2 w-full pl-5"
                 />
               </div>
               <div className="flex flex-col gap-2">
@@ -284,7 +291,7 @@ export default function Cabinet() {
                       telegram: e.target.value,
                     }))
                   }
-                  className="border rounded-[12px] py-2 pr-2 w-full pl-5 numeric"
+                  className="border rounded-[12px] py-2 pr-2 w-full pl-5"
                 />
               </div>
               <div className="flex flex-col gap-2">
@@ -302,9 +309,9 @@ export default function Cabinet() {
                 <input
                   type="tel"
                   name="whatsapp"
-                  value={userFormData.whatsapp || ""}
+                  value={formatPhoneNumberLive(userFormData.whatsapp) || ""}
                   onChange={handleWhatsappChange}
-                  className="border rounded-[12px] py-2 pr-2 w-full pl-5 numeric"
+                  className="border rounded-[12px] py-2 pr-2 w-full pl-5"
                 />
               </div>
             </div>

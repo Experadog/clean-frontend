@@ -37,6 +37,8 @@ import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import Gallery from "../galerry/Gallery";
 import { createFavorites, deleteFavorites } from "../../account/api/api";
+import { PhoneNumbers } from "../components/PhoneNumbers";
+import { PhoneNumbersMobile } from "../components/PhoneNumbersMobile";
 // import Cookies from "js-cookie";
 
 type FavoriteType = {
@@ -55,7 +57,9 @@ export default function Company({ slug }: { slug: string }) {
   const [isVisibleOpt, setIsVisibleOpt] = useState(false);
   const [activeTab, setActiveTab] = useState<number>(-1);
   const [stars] = useState([1, 2, 3, 4, 5]);
-  const [showNumber, setShowNumber] = useState(false);
+  const [servicesByCategory, setServicesByCategory] = useState<{
+    [key: number]: any[];
+  }>({});
 
   const token =
     typeof window !== "undefined" ? localStorage.getItem("access") : null;
@@ -108,12 +112,36 @@ export default function Company({ slug }: { slug: string }) {
     enabled: !!companyData?.id,
   });
 
-  const { data: servicesData } = useQuery({
-    queryKey: ["services-company", companyData?.id],
-    queryFn: () => getServicesCompany(companyData?.id),
-    select: (data) => data.data,
-    enabled: !!companyData?.id,
-  });
+  useEffect(() => {
+    const fetchAllServices = async () => {
+      if (!companyData?.id || !categoriesData?.results?.length) return;
+
+      const servicesMap: { [key: number]: any[] } = {};
+
+      await Promise.all(
+        categoriesData.results.map(async (category: any) => {
+          try {
+            const response = await getServicesCompany(
+              companyData.id,
+              category.id
+            );
+            servicesMap[category.id] = response.data.results;
+          } catch (err) {
+            console.error(
+              "Ошибка при получении услуг для категории",
+              category.id,
+              err
+            );
+            servicesMap[category.id] = [];
+          }
+        })
+      );
+
+      setServicesByCategory(servicesMap);
+    };
+
+    fetchAllServices();
+  }, [companyData?.id, categoriesData]);
 
   const { data: galleryData } = useQuery({
     queryKey: ["gallery-company", companyData?.id],
@@ -255,12 +283,6 @@ export default function Company({ slug }: { slug: string }) {
     },
   });
 
-  const handleClick = () => {
-    if (companyData?.certified_company) {
-      setShowNumber((prev) => !prev);
-    }
-  };
-
   const onNavigateMain = () => {
     const isLocalhost = window.location.hostname.includes("localhost");
     const protocol = window.location.protocol;
@@ -333,7 +355,10 @@ export default function Company({ slug }: { slug: string }) {
               backgroundColor: "#F2F2F2",
             }}
           >
-            <button onClick={toggleFavorite} className="flex absolute top-6 right-6 mobile:hidden">
+            <button
+              onClick={toggleFavorite}
+              className="flex absolute top-6 right-6 mobile:hidden"
+            >
               <Icon
                 icon={
                   isFavorite
@@ -375,20 +400,7 @@ export default function Company({ slug }: { slug: string }) {
                   </p>
                 </div>
               )}
-
-              <button
-                onClick={handleClick}
-                className="border ml-[60px] text-base px-5 py-4 tablet:py-[18x] mobile:py-[18px] border-gray-900 rounded-[188px] bg-white text-gray-800 hover:bg-gray-75 transition duration-300 numeric"
-              >
-                {showNumber ? (
-                  <span className="flex items-center gap-2">
-                    +{companyData?.phone}
-                    <Icon icon="/phoneCompanyIcon.svg" width={24} height={24} />
-                  </span>
-                ) : (
-                  <span>{t("showNumber")}</span>
-                )}
-              </button>
+              <PhoneNumbers companyData={companyData} />
               <button
                 disabled={isPending}
                 onClick={() => mutate()}
@@ -473,23 +485,7 @@ export default function Company({ slug }: { slug: string }) {
                     })}
                   </div>
                 </div>
-                <button
-                  onClick={handleClick}
-                  className="w-full hidden mobile:flex justify-center rounded-[188px] border py-3 text-base text-gray-800 leading-[18px] hover:bg-gray-75 transition duration-300 numeric"
-                >
-                  {showNumber ? (
-                    <span className="flex items-center gap-2">
-                      +{companyData?.phone}
-                      <Icon
-                        icon="/phoneCompanyIcon.svg"
-                        width={24}
-                        height={24}
-                      />
-                    </span>
-                  ) : (
-                    <span>{t("showNumber")}</span>
-                  )}
-                </button>
+                <PhoneNumbersMobile companyData={companyData} />
               </div>
             </div>
           </div>
@@ -547,7 +543,7 @@ export default function Company({ slug }: { slug: string }) {
       </div>
 
       <Services
-        servicesData={servicesData?.results}
+        servicesData={servicesByCategory}
         categoriesData={categoriesData?.results}
       />
       <Gallery galleryData={galleryData?.results} />

@@ -20,7 +20,7 @@ body {
   background: var(--background);
   scrollbar-width: none;
   -ms-overflow-style: none;
-  font-family: var(--font-raleway), sans-serif;
+  font-family: var(--font-gilroy), sans-serif;
 }
 
 body::-webkit-scrollbar {
@@ -106,8 +106,4 @@ body::-webkit-scrollbar {
 
 input[type="date"]::-webkit-calendar-picker-indicator {
   display: none;
-}
-
-.numeric {
-  font-variant-numeric: lining-nums proportional-nums;
 }

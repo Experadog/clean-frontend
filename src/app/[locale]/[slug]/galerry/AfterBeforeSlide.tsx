@@ -7,11 +7,13 @@ import { StaticImport } from "next/dist/shared/lib/get-img-props";
 type AfterBeforeSlideType = {
   before_photo: string | StaticImport;
   after_photo: string | StaticImport;
+  setIsModalOpen: (e: boolean) => void;
 };
 
 export default function AfterBeforeSlide({
   after_photo,
   before_photo,
+  setIsModalOpen,
 }: AfterBeforeSlideType) {
   const [sliderPosition, setSliderPosition] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
@@ -34,31 +36,39 @@ export default function AfterBeforeSlide({
   };
   return (
     <div
-      className="relative overflow-hidden w-[501px] h-[439px] mobile:w-[311px] mobile:h-[261px] tablet:w-[487px] table:h-[439px]"
+      className="relative overflow-hidden w-[501px] h-[439px] min-w-[311px] min-h-[261px] tablet:w-full table:h-full rounded-2xl"
       onMouseUp={handleMouseUp}
     >
       <div
         onMouseMove={handleMove}
         onMouseDown={handleMouseDown}
-        className="relative overflow-hidden select-none w-[501px] h-[439px] mobile:w-[311px] mobile:h-[261px] tablet:w-[487px] table:h-[439px]"
+        className="relative w-full h-full select-none rounded-2xl bg"
       >
-        <Image
-          width={501}
-          height={439}
-          src={before_photo || "/fallback.jpg"}
-          alt="foto"
-          className="rounded-2xl w-full h-full"
-        />
         <div
-          className="absolute inset-0 overflow-hidden w-full h-full"
+          onClick={() => setIsModalOpen(true)}
+          className="absolute top-4 right-4 z-20 cursor-pointer"
+        >
+          <Image src="/zoomOut.svg" alt="zoom" width={32} height={32} />
+        </div>
+        <div className="absolute inset-0 rounded-2xl overflow-hidden">
+          <Image
+            src={before_photo || "/fallback.jpg"}
+            alt="before"
+            width={1000}
+            height={1000}
+            className="w-full h-full object-cover rounded-2xl"
+          />
+        </div>
+        <div
+          className="absolute inset-0 overflow-hidden rounded-2xl"
           style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}
         >
           <Image
-            width={501}
-            height={439}
+            width={1000}
+            height={1000}
             src={after_photo || "/fallback.jpg"}
             alt="foto"
-            className="rounded-2xl w-full h-full"
+            className="w-full h-full object-cover rounded-2xl"
           />
         </div>
 
