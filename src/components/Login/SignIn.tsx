@@ -2,6 +2,7 @@
 import { api } from "@/app/axios";
 import React, { FormEvent, useState } from "react";
 import { useTranslations } from "next-intl";
+import { formatPhoneNumberLive } from "@/utls";
 
 type SignInType = {
   setOtpModal: (val: boolean) => void;
@@ -29,9 +30,9 @@ export default function SignIn({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (e: any) {
       if (e.response?.status === 400) {
-        setError("Пользователь не найден"); // Добавь перевод "Пользователь не найден"
+        setError("Пользователь не найден");
       } else {
-        setError("Что то пошло не так"); // Добавь перевод "Что-то пошло не так"
+        setError("Что то пошло не так");
       }
     }
   };
@@ -43,7 +44,7 @@ export default function SignIn({
   };
 
   return (
-    <div className="flex flex-col gap-4 my-5 numeric">
+    <div className="flex flex-col gap-4 my-5">
       <div className="py-3">
         <h2 className="text-2xl text-center text-[#333333]">{t("signIn")}</h2>
         <p className="text-base text-[#666666CC] text-center font-medium">
@@ -53,24 +54,20 @@ export default function SignIn({
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <input
           type="tel"
-          value={userNumber || "+996"} // Устанавливаем дефолтное значение
+          value={formatPhoneNumberLive(userNumber)}
           onChange={(event) => {
-            let inputValue = event.target.value;
+            const input = event.target.value;
+            const digits = input.replace(/\D/g, ""); // убираем всё, кроме цифр
 
-            // Гарантируем, что всегда начинается с +996
-            if (!inputValue.startsWith("+996")) {
-              inputValue = "+996" + inputValue.replace(/^\+?996?/, "");
+            // Сохраняем в стейт +996555715122 (неформатированный)
+            let finalDigits = digits;
+            if (!finalDigits.startsWith("996")) {
+              finalDigits = "996" + finalDigits.replace(/^996/, "");
             }
 
-            // Обновляем значение
-            onChangeUserNumber(inputValue);
-
-            // Устанавливаем курсор после +996
-            const inputElement = event.target;
-            const cursorPosition = inputValue.length;
-            inputElement.setSelectionRange(cursorPosition, cursorPosition);
+            onChangeUserNumber("+" + finalDigits); // сохраняем как "+996555715122"
           }}
-          className="border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black-100 text-base numeric"
+          className="border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black-100 text-base"
           placeholder="+996"
           required
         />
@@ -85,15 +82,13 @@ export default function SignIn({
           {t("continue")}
         </button>
 
-        {error === "Пользователь не найден" && (
-          <button
-            type="button"
-            onClick={() => setRegistrationModal(true)} // Открытие модального окна регистрации
-            className="text-blue-500 text-sm text-center underline"
-          >
-            Зарегистрироваться
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setRegistrationModal(true)} // Открытие модального окна регистрации
+          className="text-blue-500 text-sm text-center underline"
+        >
+          У вас еще нет аккаунта? - Зарегистрироваться
+        </button>
       </form>
     </div>
   );

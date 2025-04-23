@@ -9,8 +9,8 @@ import CategoryModal from "./components/CategoryModal/CategoryModal";
 import CategoryItem from "./components/CategoryItem/CategoryItem";
 import Footer from "@/components/Footer/Footer";
 import { useQuery } from "@tanstack/react-query";
-import Pagination from "../account/appeal/Pagination";
 import { useReservationContext } from "@/Context/ReservationContext";
+import Pagination from "./components/Pagination/Pagination";
 
 type FavoriteType = {
   id: number;
@@ -36,8 +36,7 @@ export default function CompanyList() {
       const res = await api.get("/companies/", {
         params: {
           city: cityId,
-          services__service_id: serviceId,
-          category_id: categoryId,
+          category_id: categoryId || serviceId,
           limit: itemsPerPage,
           offset: currentPage * itemsPerPage,
         },
@@ -87,6 +86,7 @@ export default function CompanyList() {
 
   const onChangeService = (value: number) => {
     setService(Number(value));
+    setCurrentPage(0);
     if (typeof window !== "undefined")
       localStorage.setItem("categoryId", String(value));
     setCategory(null);
@@ -95,6 +95,7 @@ export default function CompanyList() {
   const onChangeCategory = (id: number) => {
     setCategory(id);
     setService(null);
+    setCurrentPage(0);
   };
 
   const onResetFilter = () => {
@@ -115,6 +116,20 @@ export default function CompanyList() {
         <h3 className="text-base text-black-300 py-5 font-normal">
           {t("searchResults")} {companies.length}+
         </h3>
+        <div className="hidden flex-row justify-between tablet:flex gap-3">
+          <button
+            onClick={() => setCategoryVisible(true)}
+            className="flex flex-row items-center justify-between border px-4 py-2 w-6/12 rounded-[20px] hover:bg-gray-75 transition duration-300"
+          >
+            <p className="text-[20px] mobile:text-base">{t("categories")}</p>
+            <span className="border rounded-full p-2 bg-white items-center">
+              <Icon icon="/setting_icon.svg" width={20} height={20} />
+            </span>
+          </button>
+          <button className="border px-2 py-4 w-6/12 rounded-[20px] hover:bg-gray-75 transition duration-300">
+            <p className="text-[20px] mobile:text-base">{t("sorting")}</p>
+          </button>
+        </div>
         <div className="flex flex-row tablet:flex-col gap-6">
           <div className="w-1/4 border border-[#0000001A] rounded-2xl p-6 tablet:hidden h-screen">
             <span className="flex flex-row justify-between py-5">
@@ -178,26 +193,16 @@ export default function CompanyList() {
           />
         </div>
       </div>
-      <div className="hidden flex-row justify-between tablet:flex gap-3">
-        <button
-          onClick={() => setCategoryVisible(true)}
-          className="flex flex-row items-center justify-between border px-4 py-2 w-6/12 rounded-[20px] hover:bg-gray-75 transition duration-300"
-        >
-          <p className="text-[20px] mobile:text-base">{t("categories")}</p>
-          <span className="border rounded-full p-2 bg-white items-center">
-            <Icon icon="/setting_icon.svg" width={20} height={20} />
-          </span>
-        </button>
-        <button className="border px-2 py-4 w-6/12 rounded-[20px] hover:bg-gray-75 transition duration-300">
-          <p className="text-[20px] mobile:text-base">{t("sorting")}</p>
-        </button>
-      </div>
+
       <Footer />
       <CategoryModal
         categories={categories}
         categoryVisible={categoryVisible}
-        setCompanies={setCompanies}
         setCategoryVisible={setCategoryVisible}
+        categoryId={categoryId}
+        serviceId={serviceId}
+        onChangeCategory={onChangeCategory}
+        onChangeService={onChangeService}
       />
     </>
   );

@@ -97,86 +97,106 @@ export default function CompanyCard({
   };
 
   return (
-    <div className="rounded-2xl mobile:w-full border hover:cursor-pointer transform transition-transform duration-300 hover:scale-105 group">
-      <div
-        className="relative flex justify-center flex-1 pb-16 bg-cover  bg-center bg-no-repeat rounded-xl w-full h-[158px]"
-        style={{
-          backgroundImage: background_photo
-            ? `url(${background_photo}) `
-            : "url('/default_background_company.png')",
-          borderRadius: 12,
-        }}
-      >
-        <div className="absolute top-[16px] right-[16px] flex">
-          <button onClick={toggleFavorite}>
-            <Icon
-              icon={
-                isFavorite ? "/favorite_icon_active.svg" : "/favorite_icon.svg"
-              }
-              width={24}
-              height={24}
+    <div className="rounded-2xl mobile:w-full border hover:cursor-pointer transform transition-transform duration-300 hover:scale-105 group flex flex-col justify-between">
+      <div>
+        <div
+          className="relative flex justify-center flex-1 pb-16 bg-cover  bg-center bg-no-repeat rounded-xl w-full min-h-[158px] max-h-[158px]"
+          style={{
+            backgroundImage: background_photo
+              ? `url(${background_photo}) `
+              : "url('/default_background_company.png')",
+            borderRadius: 12,
+          }}
+        >
+          <div className="absolute top-[16px] right-[16px] flex">
+            <button onClick={toggleFavorite}>
+              <Icon
+                icon={
+                  isFavorite
+                    ? "/favorite_icon_active.svg"
+                    : "/favorite_icon.svg"
+                }
+                width={24}
+                height={24}
+              />
+            </button>
+          </div>
+          <div className="flex items-center justify-center w-[84px] rounded-full h-[84px] bg-[#BEAAAA] absolute top-[108px]   tablet:top-[108px] mobile:bottom-[42px] ">
+            <Image
+              className="w-[84px] rounded-full h-auto object-cover"
+              src={logo || "/logo_default.png"}
+              alt={"logo"}
+              width={84}
+              height={84}
             />
-          </button>
-        </div>
-        <div className="flex items-center justify-center w-[84px] rounded-full h-[84px] bg-[#BEAAAA] absolute top-[108px]   tablet:top-[108px] mobile:bottom-[42px] ">
-          <Image
-            className="w-[84px] rounded-full h-auto object-cover"
-            src={logo || "/logo_default.png"}
-            alt={"logo"}
-            width={84}
-            height={84}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col px-[18px] py-4 mt-8">
-        <div className="flex flex-col justify-center items-center gap-1">
-          <span className="flex flex-row">
-            <h2 className="text-base font-medium text-black-200 text-center">
-              {name}
-            </h2>
-          </span>
-          <p className="text-xs text-gray-500 font-normal">
-            {t("completedOrders")}:
-            <span className="text-xs text-black-100 px-1">0</span>
-          </p>
-          <span className="text-base opacity-55 flex flex-row font-normal text-[#3B3F5C]">
-            {stars.map((star) => {
-              return (
-                <Icon
-                  key={star}
-                  icon={"/star_feedback_in.svg"}
-                  width={16}
-                  height={16}
-                />
-              );
-            })}
-            <span className="ml-[7px]">0 {t("reviews")}</span>
-          </span>
+          </div>
         </div>
 
-        <div className="gap-2 flex flex-wrap py-3 justify-center">
-          {services?.length > 0 &&
-            services.slice(0, 4).map((service) => {
+        <div className="flex flex-col px-[18px] py-4 mt-8">
+          <div className="flex flex-col justify-center items-center gap-1">
+            <span className="flex flex-row">
+              <h2 className="text-base font-medium text-black-200 text-center">
+                {name}
+              </h2>
+            </span>
+            <p className="text-xs text-gray-500 font-normal">
+              {t("completedOrders")}:
+              <span className="text-xs text-black-100 px-1">0</span>
+            </p>
+            <span className="text-base opacity-55 flex flex-row font-normal text-[#3B3F5C]">
+              {stars.map((star) => {
+                return (
+                  <Icon
+                    key={star}
+                    icon={"/star_feedback_in.svg"}
+                    width={16}
+                    height={16}
+                  />
+                );
+              })}
+              <span className="ml-[7px]">0 {t("reviews")}</span>
+            </span>
+          </div>
+
+          <div className="gap-2 flex flex-wrap pt-3 justify-center">
+            {[0, 1, 2, 3].map((index) => {
+              const service = services?.[index];
+
+              if (service) {
+                return (
+                  <button
+                    title={String(
+                      service[
+                        `name_${currentLocale}` as keyof CategoryChildren
+                      ] ?? (service.name_ru as string)
+                    )}
+                    key={service.id}
+                    className="rounded-[100px] text-[#000000] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-3 max-w-[129px]"
+                  >
+                    {service[
+                      `name_${currentLocale}` as keyof CategoryChildren
+                    ] ?? service.name_ru}
+                  </button>
+                );
+              }
+
               return (
                 <button
-                  title={String(
-                    service[
-                      `name_${currentLocale}` as keyof CategoryChildren
-                    ] ?? (service.name_ru as string)
-                  )}
-                  key={service.id}
-                  className="rounded-[100px] text-[#000000] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-3"
+                  key={`empty-${index}`}
+                  className="rounded-[100px] bg-gray-600 px-3 py-5 cursor-default min-w-[129px]"
+                  disabled
                 >
-                  {service[`name_${currentLocale}` as keyof CategoryChildren] ??
-                    service.name_ru}
+                  {/* Пустая кнопка */}
                 </button>
               );
             })}
+          </div>
         </div>
+      </div>
+      <div className="px-[18px] pb-4 flex items-center justify-center">
         <button
           onClick={() => onNavigate(slug, id)}
-          className="rounded-[188px] py-3 border border-[#00000014] text-base font-medium bg-sky-600 text-blue-200 group-hover:bg-blue-200 group-hover:text-sky-600 transition duration-300"
+          className="rounded-[188px] w-full py-3 border border-[#00000014] text-base font-medium bg-sky-600 text-blue-200 group-hover:bg-blue-200 group-hover:text-sky-600 transition duration-300"
         >
           {t("orderCleaning")}
         </button>

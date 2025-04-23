@@ -58,9 +58,18 @@ export default function Table({ data, activeTab, user }: TableProps) {
     useState<ReservationItemType | null>(null);
   const itemsPerPage = 5;
 
+  const sortedData = Array.isArray(data)
+    ? [...data].sort((a, b) => {
+        return (
+          new Date(b.date_time_of_cleaning).getTime() -
+          new Date(a.date_time_of_cleaning).getTime()
+        );
+      })
+    : [];
+
   const startIndex = currentPage * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const paginatedData = data?.slice(startIndex, endIndex);
+  const paginatedData = sortedData.slice(startIndex, endIndex);
 
   if (!data || data.length === 0) {
     return <p className="text-center text-gray-500">Загрузка...</p>;
@@ -92,7 +101,7 @@ export default function Table({ data, activeTab, user }: TableProps) {
       <div className="space-y-5">
         {/* Header */}
         <div className="bg-[#2F80ED1A] rounded-xl py-5 px-3 text-gray-700 font-medium text-sm gap-3 grid grid-cols-7 items-center overflow-x-auto laptop:grid-cols-3 laptop:hidden">
-          <p className="text-[#000000]">Номер обр.</p>
+          <p className="text-[#000000]">№ обр.</p>
           <p className="text-[#000000]">Дата / Время</p>
           <p className="text-[#000000]">Услуга</p>
           <p className="text-[#000000]">Компания</p>
@@ -134,7 +143,7 @@ export default function Table({ data, activeTab, user }: TableProps) {
                   height={24}
                   className="hidden laptop:block"
                 />
-                <div className="flex flex-col items-center">
+                <div className="flex flex-col items-start">
                   <p className="text-sm">{formattedDate}</p>
                   <p className="text-sm">{timeBlock}</p>
                 </div>

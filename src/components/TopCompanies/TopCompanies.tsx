@@ -24,6 +24,8 @@ export default function TopCompanies({ topCompanies }: TopCompaniesProps) {
   const token =
     typeof window !== "undefined" ? localStorage.getItem("access") : null;
 
+  const isAuthenticated = Boolean(token);
+
   const { data: favoritesData = [] } = useQuery<FavoriteType[]>({
     queryKey: ["favorites"],
     queryFn: async () => {
@@ -33,7 +35,7 @@ export default function TopCompanies({ topCompanies }: TopCompaniesProps) {
       });
       return response.data.results;
     },
-    enabled: Boolean(token), // Безопасная проверка
+    enabled: isAuthenticated,
   });
 
   return (

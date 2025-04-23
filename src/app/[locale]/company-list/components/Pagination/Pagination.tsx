@@ -13,6 +13,14 @@ export default function Pagination({
   onPageChange,
   activeTab,
 }: PaginationProps) {
+  useEffect(() => {
+    onPageChange(0);
+  }, [activeTab, onPageChange]);
+
+  if (totalPages === 0) {
+    return <></>;
+  }
+
   const maxButtons = 5;
   let startPage = Math.max(0, currentPage - 2);
   const endPage = Math.min(totalPages - 1, startPage + maxButtons - 1);
@@ -33,12 +41,8 @@ export default function Pagination({
   if (endPage < totalPages - 2) pages.add("...");
   pages.add(totalPages - 1); // Последняя страница
 
-  useEffect(() => {
-    onPageChange(0);
-  }, [activeTab, onPageChange]);
-
   return (
-    <div className="flex justify-end mobile:justify-center space-x-2 pt-4 mobile:mt-5 mobile:border-t mobile:border-[#C9C9C9]">
+    <div className="flex justify-end mobile:justify-center space-x-2 pt-4 mobile:mt-5">
       {[...pages].map((page, index) =>
         page === "..." ? (
           <span key={`ellipsis-${index}`} className="px-3 py-1 text-gray-500">
@@ -48,7 +52,7 @@ export default function Pagination({
           <button
             key={page}
             onClick={() => onPageChange(Number(page))}
-            className={`numeric px-3 py-1 rounded-[130px] text-black-100 hover:bg-[#E9F3FF] hover:text-[#2F80ED] hover:border hover:border-[#2F80ED] transition duration-300 ${
+            className={`px-3 py-1 rounded-[130px] text-black-100 hover:bg-[#E9F3FF] hover:text-[#2F80ED] hover:border hover:border-[#2F80ED] transition duration-300 ${
               currentPage === page
                 ? "bg-[#E9F3FF] text-[#2F80ED] border-[#2F80ED] border"
                 : "border border-[#C9C9C9]"

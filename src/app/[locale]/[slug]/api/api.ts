@@ -1,7 +1,11 @@
 import { api } from "@/app/axios";
 
-export async function getServicesCompany(id: number) {
-    return await api.get(`/companies/${id}/company-services/`)
+export async function getServicesCompany(id: number, categoryId: number) {
+    return await api.get(`/companies/${id}/company-services/`, {
+        params: {
+            category_id: categoryId,
+        },
+    });
 }
 
 export async function getCategoriesCompany(id: number) {

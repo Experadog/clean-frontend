@@ -8,6 +8,9 @@ const config: Config = {
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
+    fontFamily: {
+      gilroy: ['Gilroy', 'sans-serif'],
+    },
     screens: {
       'desktop': { 'max': '1440px' },
       'laptop': { 'max': '1026px' },

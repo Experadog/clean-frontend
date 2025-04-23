@@ -97,3 +97,38 @@ export function convertToISO(date: string, time: string) {
 
   return isoString;
 }
+
+export const formatPhoneNumber = (phone: string) => {
+  if (!phone) return "";
+  const cleaned = phone.replace(/\D/g, ""); // убираем все нецифры
+  const match = cleaned.match(/^(\d{3})(\d{3})(\d{3})(\d{3})?$/);
+
+  if (match) {
+    const parts = [match[1], match[2], match[3]];
+    if (match[4]) parts.push(match[4]);
+    return `+${parts.join(" ")}`;
+  }
+
+  return `+${cleaned}`;
+};
+
+export const formatPhoneNumberLive = (input: string) => {
+  const digits = input.replace(/\D/g, "");
+
+  // Убедимся, что префикс есть
+  let raw = digits;
+  if (!raw.startsWith("996")) {
+    raw = "996" + raw.replace(/^996/, "");
+  }
+
+  const part1 = raw.slice(3, 6);
+  const part2 = raw.slice(6, 9);
+  const part3 = raw.slice(9, 12);
+
+  let result = "+996";
+  if (part1) result += ` ${part1}`;
+  if (part2) result += ` ${part2}`;
+  if (part3) result += ` ${part3}`;
+
+  return result;
+};

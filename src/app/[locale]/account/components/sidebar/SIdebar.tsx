@@ -5,6 +5,7 @@ import { nav } from "./utils";
 import { Link } from "@/i18n/routing";
 import { usePathname } from "next/navigation";
 import { User } from "../../layout";
+import { formatPhoneNumber } from "@/utls";
 
 export default function Sidebar({
   user,
@@ -34,7 +35,7 @@ export default function Sidebar({
             alt={"avatar"}
             width={44}
             height={44}
-            className="rounded-full w-11 h-11"
+            className="rounded-full w-11 h-11 object-cover"
             unoptimized
           />
           <div className="flex flex-col justify-center">
@@ -42,7 +43,7 @@ export default function Sidebar({
               <span className="capitalize">{user?.first_name}</span>{" "}
               <span className="capitalize">{user?.last_name}</span>
             </p>
-            <p className="text-[10px]">+{user?.phone}</p>
+            <p className="text-[10px]">{formatPhoneNumber(user?.phone)}</p>
           </div>
           <Icon icon="/chevron-right.svg" width={24} height={24} />
         </div>

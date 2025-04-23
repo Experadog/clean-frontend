@@ -11,13 +11,13 @@ export default function WorkTimes({ workTimesData }: WorkTimesProps) {
   const t = useTranslations();
 
   const daysMap: Record<string, string> = {
-    monday: "Пнд",
-    tuesday: "Втр",
-    wednesday: "Срд",
-    thursday: "Чтр",
-    friday: "Пят",
-    saturday: "Сбт",
-    sunday: "Вск",
+    monday: "Пн",
+    tuesday: "Вт",
+    wednesday: "Ср",
+    thursday: "Чт",
+    friday: "Пт",
+    saturday: "Сб",
+    sunday: "Вс",
   };
 
   const translateDay = (day: string) => daysMap[day] || day;

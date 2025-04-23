@@ -55,7 +55,7 @@ export default function Login({
 
   return (
     <div className="w-full z-20 h-full fixed top-0 backdrop-brightness-75 backdrop-blur-md flex justify-center items-center">
-      <div className="relative min-w-[406px] mobile:min-w-0 bg-white rounded-[24px] flex flex-col justify-center tablet:w-full tablet:h-full tablet:rounded-none items-center shadow px-8 py-6 numeric">
+      <div className="relative min-w-[406px] mobile:min-w-0 bg-white rounded-[24px] flex flex-col justify-center tablet:w-full tablet:h-full tablet:rounded-none items-center shadow px-8 py-6">
         <button
           className="absolute right-5 top-5"
           onClick={() => setLoginModal(false)}
