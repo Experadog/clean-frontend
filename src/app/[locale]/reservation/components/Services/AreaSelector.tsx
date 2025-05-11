@@ -29,17 +29,14 @@ const AreaSelector: React.FC<AreaSelectorProps> = ({
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
-    
+
         if (/^\d*$/.test(value)) {
-            setInputValue(value); // UI обновляется мгновенно
-    
+            setInputValue(value); // UI мгновенно обновляется
+
             const numericValue = value === "" ? null : parseInt(value, 10);
-    
-            setArea(numericValue); // Ставим значение сразу, без задержек
-            debouncedSetArea(numericValue); // Debounce только для API-запросов или тяжелых операций
+            debouncedSetArea(numericValue); // только debounced вызов
         }
     };
-    
 
     const increment = () => {
         setInputValue((prev) => {
@@ -99,11 +96,19 @@ const AreaSelector: React.FC<AreaSelectorProps> = ({
                     type="number"
                     className={`w-[60px] h-[50px] bg-${
                         isFirstCategory ? "white" : "transparent"
-                    } border-[#E0E5ED] text-base text-[${isFirstCategory ? "#767E8C" : "#000"}] text-center outline-none rounded-[10px]`}
+                    } border-[#E0E5ED] text-base text-[${
+                        isFirstCategory ? "#767E8C" : "#000"
+                    }] text-center outline-none rounded-[10px]`}
                     placeholder={`${isFirstCategory ? "Введите площадь" : " "}`}
                     value={inputValue}
                     onChange={handleInputChange}
+                    onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                            e.preventDefault();
+                        }
+                    }}
                 />
+
                 {!isFirstCategory && (
                     <button type="button" onClick={increment}>
                         <Increment />

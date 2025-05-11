@@ -7,9 +7,9 @@ import DetailReservation from "./components/DetailReservation/DetailReservation"
 import { useReservationContext } from "@/Context/ReservationContext";
 import ModalReservation from "./components/ModalReservation/ModalReservation";
 import Header from "./components/Header/Header";
-import { useReservationRoutes } from "@/hooks/useReservationRoutes";
 import RouteList from "./components/Header/RouteList";
 import NextStepButton from "./components/Header/NextStepButton";
+import { useReservationRoutes } from "@/hooks/useReservationRoutes";
 
 export default function ReservationLayout({
     children,
