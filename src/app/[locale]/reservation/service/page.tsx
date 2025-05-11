@@ -19,6 +19,7 @@ import CategorySelector from "../components/Services/CategorySelector";
 import ServiceSelector from "../components/Services/ServicesSelector";
 import AddButtonIcon from "@/app/icons/AddButtonIcon";
 import DeleteIcon from "../../icons/DeleteIcon";
+import { debounce } from "lodash";
 
 export default function Services() {
     const t = useTranslations();
@@ -53,9 +54,8 @@ export default function Services() {
                 Number(localStorage.getItem("companyId")),
                 type_of_room ?? undefined
             ),
-        select: (data) => {
-            return data.data;
-        },
+        staleTime: 1000 * 60 * 5,
+        select: (data) => data.data,
     });
 
     // Мутации
@@ -107,14 +107,23 @@ export default function Services() {
     });
 
     // Триггер изменения состояния услуги
+    const debouncedChangeState = useCallback(
+        debounce(() => {
+            changeState();
+        }, 300),
+        [type_of_room, regularity, date_time_of_cleaning]
+    );
+
     useEffect(() => {
         if (type_of_room || regularity || date_time_of_cleaning) {
-            changeState();
+            debouncedChangeState();
         }
-    }, [type_of_room, regularity, date_time_of_cleaning, changeState]);
+    }, [debouncedChangeState]);
 
     // Создание или обновление услуги
     useEffect(() => {
+        if (isDeleting || isDeletingService) return;
+
         servicesData.forEach((service) => {
             if (service.serviceId && service.area) {
                 if (service.id) {
@@ -131,30 +140,6 @@ export default function Services() {
                 }
             }
         });
-    }, [servicesData]);
-
-    // Создание или обновление услуги
-    useEffect(() => {
-        if (isDeleting || isDeletingService) return; // Ждем завершения удаления
-
-        servicesData.forEach((service) => {
-            if (service.serviceId && service.area) {
-                if (service.id) {
-                    updateReservationService.mutate({
-                        reservationId: localStorage.getItem("access")!,
-                        serviceId: service.id,
-                        data: { cleaning_area: service.area },
-                    });
-                } else {
-                    createReservationService.mutate({
-                        service: service.serviceId,
-                        cleaning_area: service.area,
-                    });
-                }
-            }
-        });
-
-        console.log("action!");
     }, [servicesData, isDeleting, isDeletingService]);
 
     const addNewService = () => {
@@ -179,26 +164,10 @@ export default function Services() {
         setIsDeleting(true);
         const serviceToRemove = servicesData[index];
 
-        // Проверяем, есть ли у услуги `id`, чтобы определить, создана ли она
         if (serviceToRemove.id) {
             try {
                 await deleteReservationServiceApi(
                     localStorage.getItem("reservationId")!,
-                    serviceToRemove.id
-                );
-                console.log(
-                    `Service with id ${serviceToRemove.id} successfully deleted.`
-                );
-            } catch (error) {
-                console.error("Error deleting the service:", error);
-                alert("Не удалось удалить услугу. Попробуйте снова.");
-                return;
-            }
-        }
-        if (serviceToRemove.id) {
-            try {
-                await deleteReservationServiceApi(
-                    localStorage.getItem("access")!,
                     serviceToRemove.id
                 );
                 console.log(
@@ -344,21 +313,25 @@ export default function Services() {
                                 }}
                                 onSelectService={(id) => {
                                     setServicesData((prev) =>
-                                        prev.map((item, i) =>
-                                            i === index
-                                                ? {
-                                                      ...item,
-                                                      serviceId: id,
-                                                      area: 0,
-                                                  }
-                                                : item
-                                        )
+                                        prev.map((item, i) => {
+                                            if (i === index) {
+                                                return {
+                                                    ...item,
+                                                    serviceId: id,
+                                                    area: 0,
+                                                };
+                                            }
+                                            return item;
+                                        })
                                     );
 
+                                    // Создание или обновление
                                     if (service.id) {
                                         updateReservationService.mutate({
                                             reservationId:
-                                                localStorage.getItem("access")!,
+                                                localStorage.getItem(
+                                                    "reservationId"
+                                                )!,
                                             serviceId: service.id,
                                             data: {
                                                 service: id,
