@@ -46,6 +46,7 @@ type ReservationType = {
         };
         contact_person: {
             contact_person: string;
+            first_name: string;
             middle_name: string;
             phone: string;
         };
@@ -187,11 +188,11 @@ export default function DetailReservation({ reservation }: ReservationType) {
                     <p className="text-[#000000] text-base">5 {t("hours")}</p>
                 </div>
                 <div className="flex flex-row justify-between items-center gap-6 mb-[10px]">
-                    <div className="flex flex-row items-center gap-1 flex-1">
+                    <div className="flex flex-row items-center gap-1 flex">
                         <Icon
-                            icon={"/regularyty_icon.svg"}
-                            width={24}
-                            height={24}
+                            icon={"/regularity_icon.svg"}
+                            width={20}
+                            height={20}
                         />
                         <p className="text-[#767E8C] font-medium text-sm">
                             {t("regularity")}
@@ -231,8 +232,8 @@ export default function DetailReservation({ reservation }: ReservationType) {
                     <div className="flex flex-row  pb-3 gap-1 items-end">
                         <Icon
                             icon={"/location_reservation_icon.svg"}
-                            width={42}
-                            height={42}
+                            width={24}
+                            height={24}
                         />
                         <p className="text-[#767E8C] font-medium text-sm">
                             {t("address")}
@@ -261,11 +262,11 @@ export default function DetailReservation({ reservation }: ReservationType) {
                                             {
                                                 reservation?.contact_person
                                                     ?.contact_person
-                                            }{" "}
+                                            },{" "}
                                             <b className="text-[#17183B]">
                                                 {
                                                     reservation?.contact_person
-                                                        ?.middle_name
+                                                        ?.first_name
                                                 }
                                             </b>
                                         </p>
@@ -273,10 +274,6 @@ export default function DetailReservation({ reservation }: ReservationType) {
                                     <span className="flex flex-row gap-1">
                                         <p>{t("phoneNumber")} - </p>
                                         <p>
-                                            {
-                                                reservation?.contact_person
-                                                    ?.contact_person
-                                            }{" "}
                                             <b className="text-[#17183B]">+
                                                 {
                                                     reservation?.contact_person

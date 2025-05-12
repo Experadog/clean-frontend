@@ -16,53 +16,48 @@ const AreaSelector: React.FC<AreaSelectorProps> = ({
     setArea,
     isFirstCategory,
 }) => {
-    const [inputValue, setInputValue] = useState(
-        area !== null ? area.toString() : ""
-    );
+    const [inputValue, setInputValue] = useState(area?.toString() ?? "");
 
     const debouncedSetArea = useCallback(
-        debounce((value: number | null) => {
-            setArea(value);
+        debounce((val: number | null) => {
+            setArea(val);
         }, 500),
         [setArea]
     );
 
+    useEffect(() => {
+        // только если новое значение area !== текущему inputValue
+        const parsedInput = parseInt(inputValue, 10);
+        if (
+            (area === null && inputValue !== "") ||
+            (area !== null && parsedInput !== area)
+        ) {
+            setInputValue(area?.toString() ?? "");
+        }
+    }, [area]);
+
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
-
         if (/^\d*$/.test(value)) {
-            setInputValue(value); // UI мгновенно обновляется
-
-            const numericValue = value === "" ? null : parseInt(value, 10);
-            debouncedSetArea(numericValue); // только debounced вызов
+            setInputValue(value);
+            const numeric = value === "" ? null : parseInt(value, 10);
+            debouncedSetArea(numeric);
         }
     };
 
     const increment = () => {
-        setInputValue((prev) => {
-            const newValue = (parseInt(prev, 10) || 0) + 1;
-            debouncedSetArea(newValue);
-            return newValue.toString();
-        });
+        const current = parseInt(inputValue, 10) || 0;
+        const newValue = current + 1;
+        setInputValue(newValue.toString());
+        debouncedSetArea(newValue);
     };
 
     const decrement = () => {
-        setInputValue((prev) => {
-            const newValue = Math.max((parseInt(prev, 10) || 0) - 1, 0);
-            debouncedSetArea(newValue);
-            return newValue.toString();
-        });
+        const current = parseInt(inputValue, 10) || 0;
+        const newValue = Math.max(current - 1, 0);
+        setInputValue(newValue.toString());
+        debouncedSetArea(newValue);
     };
-
-    useEffect(() => {
-        // Изменяем inputValue, только если area изменилось и оно не равно текущему значению inputValue
-        if (area !== null && area.toString() !== inputValue) {
-            // Убедимся, что новое значение area не является 0
-            if (area > 0) {
-                setInputValue(area.toString());
-            }
-        }
-    }, [area, inputValue]);
 
     return (
         <div className="flex flex-row tablet:flex-wrap mobile:flex-wrap gap-2 items-center">
@@ -99,16 +94,13 @@ const AreaSelector: React.FC<AreaSelectorProps> = ({
                     } border-[#E0E5ED] text-base text-[${
                         isFirstCategory ? "#767E8C" : "#000"
                     }] text-center outline-none rounded-[10px]`}
-                    placeholder={`${isFirstCategory ? "Введите площадь" : " "}`}
+                    placeholder={isFirstCategory ? "Введите площадь" : ""}
                     value={inputValue}
                     onChange={handleInputChange}
                     onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                            e.preventDefault();
-                        }
+                        if (e.key === "Enter") e.preventDefault();
                     }}
                 />
-
                 {!isFirstCategory && (
                     <button type="button" onClick={increment}>
                         <Increment />

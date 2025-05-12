@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { Locale } from "@/i18n/routing";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { deleteReservationServiceApi } from "../../api/api";
+import Cookies from "js-cookie";
 
 interface RoomTypeSelectorProps {
   roomTypes: RoomType[];
@@ -50,7 +51,7 @@ const RoomTypeSelector: React.FC<RoomTypeSelectorProps> = ({
     isResettingRef.current = true;
 
     const resetServices = async () => {
-      const reservationId = localStorage.getItem("reservationId");
+      const reservationId = Cookies.get("reservationId");
       if (!reservationId) {
         console.error("Ошибка: reservationId не найден в localStorage!");
         isResettingRef.current = false;
