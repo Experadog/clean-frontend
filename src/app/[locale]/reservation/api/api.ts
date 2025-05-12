@@ -8,31 +8,36 @@ import {
     StateService,
 } from "../types";
 import { Contact } from "../contact/page";
+import Cookies from "js-cookie";
+
+// Вспомогательная функция для получения reservationId из cookies
+function getReservationIdOrThrow(): string {
+    const id = Cookies.get("reservationId");
+    if (!id) throw new Error("Нет reservationId в cookie");
+    return id;
+}
 
 // API функции
 export function getReservation() {
-    return api.get(`/reservation/${localStorage.getItem("reservationId")}/`, {
+    const reservationId = getReservationIdOrThrow();
+    return api.get(`/reservation/${reservationId}/`, {
         headers: { Authorization: `Bearer ${localStorage.getItem("access")}` },
     });
 }
 
 export function changeStateServiceApi(data: StateService) {
-    return api.patch(
-        `/reservation/${localStorage.getItem("reservationId")}/state-service/`,
-        data,
-        {
-            headers: {
-                Authorization: `Bearer ${localStorage.getItem("access")}`,
-            },
-        }
-    );
+    const reservationId = getReservationIdOrThrow();
+    return api.patch(`/reservation/${reservationId}/state-service/`, data, {
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem("access")}`,
+        },
+    });
 }
 
 export function createReservationServiceApi(data: ReservationServiceData) {
+    const reservationId = getReservationIdOrThrow();
     return api.post(
-        `/reservation/${localStorage.getItem(
-            "reservationId"
-        )}/reservation-services/`,
+        `/reservation/${reservationId}/reservation-services/`,
         data,
         {
             headers: {
@@ -105,8 +110,9 @@ export function editContactApi(id: number, contactData: Contact) {
 }
 
 export function changeRoute() {
+    const reservationId = getReservationIdOrThrow();
     return api.patch(
-        `/reservation/${localStorage.getItem("reservationId")}/route-movement/`,
+        `/reservation/${reservationId}/route-movement/`,
         { api: 1 },
         {
             headers: {
@@ -126,22 +132,19 @@ export function createAddress(data: AddressData) {
 
 export function editAddress(id: number, data: AddressData) {
     return api.patch(`/users/addresses/${id}/`, data, {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("access")}`,
-      },
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem("access")}`,
+        },
     });
-  }
+}
 
 export function addAddressApi(data: { address: number | null }) {
-    return api.patch(
-        `/reservation/${localStorage.getItem("reservationId")}/state-address/`,
-        data,
-        {
-            headers: {
-                Authorization: `Bearer ${localStorage.getItem("access")}`,
-            },
-        }
-    );
+    const reservationId = getReservationIdOrThrow();
+    return api.patch(`/reservation/${reservationId}/state-address/`, data, {
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem("access")}`,
+        },
+    });
 }
 
 export function addContactPersonApi(
@@ -156,15 +159,12 @@ export function addContactPersonApi(
 }
 
 export function addPaymentApi(data: StatePaymentType) {
-    return api.patch(
-        `/reservation/${localStorage.getItem("reservationId")}/state-payment/`,
-        data,
-        {
-            headers: {
-                Authorization: `Bearer ${localStorage.getItem("access")}`,
-            },
-        }
-    );
+    const reservationId = getReservationIdOrThrow();
+    return api.patch(`/reservation/${reservationId}/state-payment/`, data, {
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem("access")}`,
+        },
+    });
 }
 
 export function getAdditional() {
@@ -176,10 +176,9 @@ export function getAdditional() {
 }
 
 export function addAdditionally(data: StateAdditionallyData) {
+    const reservationId = getReservationIdOrThrow();
     return api.patch(
-        `/reservation/${localStorage.getItem(
-            "reservationId"
-        )}/state-additionally/`,
+        `/reservation/${reservationId}/state-additionally/`,
         data,
         {
             headers: {
@@ -190,13 +189,10 @@ export function addAdditionally(data: StateAdditionallyData) {
 }
 
 export function updateReservationStep(data: { state: string }) {
-    return api.patch(
-        `/reservation/${localStorage.getItem("reservationId")}/state-changes/`,
-        data,
-        {
-            headers: {
-                Authorization: `Bearer ${localStorage.getItem("access")}`,
-            },
-        }
-    );
+    const reservationId = getReservationIdOrThrow();
+    return api.patch(`/reservation/${reservationId}/state-changes/`, data, {
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem("access")}`,
+        },
+    });
 }

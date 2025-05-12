@@ -13,6 +13,7 @@ import { ContactType, ContactTypeData } from "../types";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { useTranslations } from "next-intl";
 import EditContactPopup from "../components/ModalReservation/EditContactModal";
+import Cookies from "js-cookie";
 
 export interface Contact {
     id: number;
@@ -29,8 +30,8 @@ export default function Contacts() {
     const [editingContact, setEditingContact] = useState<Contact | null>(null);
 
     useEffect(() => {
-        const data = localStorage.getItem("reservationId");
-        setReservationId(data);
+        const data = Cookies.get("reservationId");
+        setReservationId(data ?? null);
     }, []);
 
     const [contactData, setContactData] = useState<ContactTypeData>({

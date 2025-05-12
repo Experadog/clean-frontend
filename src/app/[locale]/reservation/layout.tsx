@@ -10,6 +10,7 @@ import Header from "./components/Header/Header";
 import RouteList from "./components/Header/RouteList";
 import NextStepButton from "./components/Header/NextStepButton";
 import { useReservationRoutes } from "@/hooks/useReservationRoutes";
+import Cookies from "js-cookie";
 
 export default function ReservationLayout({
     children,
@@ -41,16 +42,19 @@ export default function ReservationLayout({
     const prevStatus = useRef<string | null>(null);
     const isFirstRender = useRef(true);
 
-  const { data, refetch } = useQuery({
-    queryKey: ["reservationId", localStorage.getItem("reservationId")],
-    queryFn: getReservation,
-    select: (response) => response?.data || null,
-    staleTime: 1000 * 60 * 5,
-  });
+    const reservationId = Cookies.get("reservationId");
+
+    const { data, refetch } = useQuery({
+        queryKey: ["reservation", reservationId],
+        queryFn: getReservation,
+        enabled: !!reservationId,
+        refetchOnWindowFocus: true,
+        select: (res) => res?.data || null,
+        refetchInterval: 5000,
+    });
 
     console.log("🔥 Данные брони:", data);
 
-    // 🔹 Следим за изменением статуса брони
     useEffect(() => {
         if (!data?.status) return;
 
@@ -80,7 +84,7 @@ export default function ReservationLayout({
                 try {
                     // Отфильтровываем только те услуги, у которых есть ID (исключаем возможные баги с пустыми значениями)
                     const servicesToDelete = data.reservation_services.filter(
-                      (service: { id: number }) => service.id
+                        (service: { id: number }) => service.id
                     );
 
                     await Promise.all(
@@ -148,8 +152,8 @@ export default function ReservationLayout({
             0
         );
 
-    setTotalCleaningAreaPrice(newTotal);
-  }, [data?.reservation_services]);
+        setTotalCleaningAreaPrice(newTotal);
+    }, [data?.reservation_services]);
 
     return (
         <>

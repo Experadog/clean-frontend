@@ -39,7 +39,7 @@ import Gallery from "../galerry/Gallery";
 import { createFavorites, deleteFavorites } from "../../account/api/api";
 import { PhoneNumbers } from "../components/PhoneNumbers";
 import { PhoneNumbersMobile } from "../components/PhoneNumbersMobile";
-// import Cookies from "js-cookie";
+import Cookies from "js-cookie";
 
 type FavoriteType = {
   id: number;
@@ -261,7 +261,10 @@ export default function Company({ slug }: { slug: string }) {
       const status = data.data.status;
       const companyId = data?.data?.company?.id;
 
-      localStorage.setItem("reservationId", reservationId);
+      Cookies.set("reservationId", String(reservationId), {
+        path: "/",
+        expires: 7,
+      });      
       localStorage.setItem("status", status);
       localStorage.setItem("companyId", companyId);
       // Cookies.set("reservationId", reservationId, { domain: ".clean.kg" });
