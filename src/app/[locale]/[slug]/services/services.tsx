@@ -1,9 +1,8 @@
-import React from "react";
-import { CategoryType, ServiceItemType } from "../types";
-import { useTranslations } from "next-intl";
-import { useParams } from "next/navigation";
 import Icon from "@/components/UI/icon/icon";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useParams } from "next/navigation";
+import { CategoryType, ServiceItemType } from "../types";
 
 interface ServicesProps {
   servicesData: Record<number, ServiceItemType[]>;
@@ -52,7 +51,9 @@ export default function Services({
               <div key={cat.id}>
                 <div className="flex gap-2 items-center mt-6">
                   <Icon width={32} height={32} icon={cat.icon} />
-                  <h3 className="text-xl">{cat.name_ru}</h3>
+                  <h3 className="text-xl">
+                  {(cat[`name_${currentLocale}` as keyof typeof cat] as string) ?? cat.name_ru}
+                  </h3>
                 </div>
                 <div className="flex gap-4 text-[#000000] overflow-x-auto">
                   {servicesData[cat.id]?.length ? (
@@ -65,7 +66,7 @@ export default function Services({
                           className="text-center line-clamp-2 max-w-[26ch]"
                           title={
                             item.service[
-                              `name_${currentLocale}` as keyof typeof item.service
+                            `name_${currentLocale}` as keyof typeof item.service
                             ] ?? item.service.name_ru
                           }
                         >
