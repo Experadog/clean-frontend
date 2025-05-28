@@ -34,7 +34,8 @@ export default function TopCompanyCard({
 }: CompanyCardProps) {
   const queryClient = useQueryClient();
   const t = useTranslations();
-  const { currentLocale } = useParams();
+  const params = useParams();
+  const currentLocale = params.locale as string;
   const locale = useLocale(); // Надежный способ получения языка
   const stars = Array(5).fill(0);
 
@@ -94,7 +95,6 @@ export default function TopCompanyCard({
     localStorage.setItem("companyId", JSON.stringify(id));
     window.location.href = url;
   };
-
 
   return (
     <div

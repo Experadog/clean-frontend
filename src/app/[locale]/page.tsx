@@ -2,15 +2,15 @@ import Action from "@/components/Action/Action";
 import AllServices from "@/components/AllServices/AllServices";
 import CategoryServices from "@/components/CategoryServices/CategoryServices";
 import FeedbackAll from "@/components/FeedbackAll/FeedbackALl";
+import Footer from "@/components/Footer/Footer";
 import HowItIsWork from "@/components/HowItsWork/HowItIsWork";
 import Progress from "@/components/Progress/Progress";
 import QuestionsAnswers from "@/components/QuestionAnwswers/QuestionsAnswers";
 import SearchCompanyForm from "@/components/SearchCompanyForm/SearchCompanyForm";
 import TopCompanies from "@/components/TopCompanies/TopCompanies";
-import Footer from "@/components/Footer/Footer";
+import { cacheIcons } from "@/utls/cacheIcons";
 import { api } from "../axios";
 import { CategoryItemType } from "../types";
-import { cacheIcons } from "@/utls/cacheIcons";
 
 export default async function Page() {
   const categoriesData = await api.get<{ results: CategoryItemType[] }>(

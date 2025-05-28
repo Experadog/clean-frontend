@@ -1,39 +1,38 @@
 import createMiddleware from 'next-intl/middleware';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { routing } from './i18n/routing';
 
-// const SUPPORTED_LOCALES = ['ru', 'en', 'ky'];
-
-// ✅ Создаём middleware от next-intl
 const intlMiddleware = createMiddleware(routing);
 
-// ✅ Экспортируем одну общую middleware
 export function middleware(req: NextRequest) {
-  // 👉 Сначала даём отработать next-intl middleware
-  const response = intlMiddleware(req);
-
-  // 👉 Обрабатываем поддомены
   const host = req.headers.get('host') || '';
   const subdomainMatch = host.match(/^([^\.]+)\.(localhost|front\.clean\.kg)(:\d+)?$/);
-  const url = req.nextUrl.clone(); // безопасная копия URL
-  const pathname = url.pathname;
 
-  const locale = url.pathname.split('/')[1]; // локаль уже есть в пути благодаря next-intl
+  const url = req.nextUrl.clone();
+  const pathname = url.pathname;
+  const locale = pathname.split('/')[1];
 
   if (subdomainMatch) {
     const companySlug = subdomainMatch[1];
-
     const expectedPrefix = `/${locale}/${companySlug}`;
+    const strippedPath = pathname.replace(new RegExp(`^/${locale}`), '');
+
     if (!pathname.startsWith(expectedPrefix)) {
-      // 👉 Если путь не начинается с /locale/companySlug — переписываем
-      url.pathname = `${expectedPrefix}${pathname.replace(`/${locale}`, '') || '/'}`;
-      return NextResponse.rewrite(url);
+      url.pathname = `${expectedPrefix}${strippedPath || '/'}`;
+      // 👇 создаем новый запрос с обновленным URL
+      const rewrittenReq = new NextRequest(url, req);
+      return intlMiddleware(rewrittenReq);
     }
   }
 
-  return response;
+  // 👇 вызываем intlMiddleware в конце, после всех проверок
+  return intlMiddleware(req);
 }
 
 export const config = {
-  matcher: ['/', '/(ru|en|ky)/:path*'],
+  matcher: [
+    '/',
+    '/(ru|en|ky)/:path*',
+    '/:companySlug/(ru|en|ky)/:path*',
+  ],
 };

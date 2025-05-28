@@ -1,7 +1,6 @@
-import React from "react";
-import { WorkTimesItemType } from "../types";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { WorkTimesItemType } from "../types";
 
 interface WorkTimesProps {
   workTimesData: WorkTimesItemType[];
@@ -52,7 +51,7 @@ export default function WorkTimes({ workTimesData }: WorkTimesProps) {
                     {translateDay(item.day)}
                   </p>
                   <div
-                    className={`flex w-[80%]justify-center px-2 flex-row font-normal text-lg py-3 text-black-200 leading-7
+                    className={`flex w-[80%]justify-center px-2 flex-row font-normal text-base py-3 text-black-200 leading-7
                        ${
                          item.day === currentDay.toLowerCase()
                            ? "border-none"

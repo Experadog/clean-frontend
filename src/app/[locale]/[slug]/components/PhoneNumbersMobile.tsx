@@ -41,7 +41,7 @@ export const PhoneNumbersMobile = ({
   return (
     <div
       ref={dropdownRef}
-      className="relative text-base border border-gray-900 rounded-[188px] bg-white text-gray-800 hover:bg-gray-75 transition duration-300 w-full hidden laptop:flex justify-center"
+      className="relative text-base border border-gray-900 rounded-[188px] bg-white text-gray-800 hover:bg-gray-75 transition duration-300 w-full h-[54px] hidden laptop:flex justify-center"
     >
       {companyData?.certified_company ? (
         <div className="flex items-center justify-center gap-2 px-5 py-3 laptop:py-[18px] cursor-pointer w-full">

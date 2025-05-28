@@ -119,10 +119,14 @@ export default function Header() {
 
     const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
 
+    // 👉 Получаем текущий язык из URL
+    const currentLocale = window.location.pathname.split("/")[1] || "ru"; // fallback на ru
+  
     if (hasSubdomain) {
-      window.location.href = `${protocol}//${baseDomain}/ru`;
+      // 👇 Указываем текущий язык при возврате
+      window.location.href = `${protocol}//${baseDomain}/${currentLocale}`;
     } else {
-      window.location.href = "/ru";
+      window.location.href = `/${currentLocale}`;
     }
   };
 

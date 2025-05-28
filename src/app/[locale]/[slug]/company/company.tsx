@@ -292,20 +292,25 @@ export default function Company({ slug }: { slug: string }) {
     const isLocalhost = window.location.hostname.includes("localhost");
     const protocol = window.location.protocol;
     const port = window.location.port ? `:${window.location.port}` : "";
-
+  
     const hostParts = window.location.hostname.split(".");
     const hasSubdomain = isLocalhost
       ? hostParts.length > 1
       : hostParts.length > 2;
-
+  
     const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
-
+  
+    // 👉 Получаем текущий язык из URL
+    const currentLocale = window.location.pathname.split("/")[1] || "ru"; // fallback на ru
+  
     if (hasSubdomain) {
-      window.location.href = `${protocol}//${baseDomain}/ru`;
+      // 👇 Указываем текущий язык при возврате
+      window.location.href = `${protocol}//${baseDomain}/${currentLocale}`;
     } else {
-      window.location.href = "/ru";
+      window.location.href = `/${currentLocale}`;
     }
   };
+  
 
   const closeTimerMobile = useRef<number | null>(null);
   const closeTimerDesktop = useRef<number | null>(null);
