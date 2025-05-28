@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
+import React, { useState } from "react";
+import { GalleryModal } from "../components/GalleryModal";
 import { GalleryItemType } from "../types";
 import AfterBeforeSlide from "./AfterBeforeSlide";
-import { useTranslations } from "next-intl";
-import { GalleryModal } from "../components/GalleryModal";
 
 interface GalleryProps {
   galleryData: GalleryItemType[];
@@ -35,7 +35,7 @@ export default function Gallery({ galleryData }: GalleryProps) {
             <h2 className="text-2xl font-semibold leading-[32px] text-[#1C1C1C]">
               {t("gallery")}
             </h2>
-            <button className="border text-sm text-[#767E8C] flex rounded-[100px] px-3 py-2 border-black-600 mobile:hidden hover:bg-gray-75 transition duration-300">
+            <button onClick={() => setIsModalOpen(true)} className="border text-sm text-[#767E8C] flex rounded-[100px] px-3 py-2 border-black-600 mobile:hidden hover:bg-gray-75 transition duration-300">
               {t("seeAll")}
             </button>
           </div>

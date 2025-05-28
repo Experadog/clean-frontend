@@ -1,18 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React from "react";
-import Icon from "../UI/icon/icon";
-import Image from "next/image";
-import {
-  CategoryChildren,
-  CompanyItemType,
-} from "@/app/[locale]/company-list/types";
-import { useTranslations } from "next-intl";
-import { useParams } from "next/navigation";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createFavorites,
   deleteFavorites,
 } from "@/app/[locale]/account/api/api";
+import {
+  CategoryChildren,
+  CompanyItemType,
+} from "@/app/[locale]/company-list/types";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
+import { useParams } from "next/navigation";
+import Icon from "../UI/icon/icon";
 
 interface FavoriteItem {
   id: number;
@@ -35,7 +34,8 @@ export default function TopCompanyCard({
 }: CompanyCardProps) {
   const queryClient = useQueryClient();
   const t = useTranslations();
-  const { locale } = useParams();
+  const { currentLocale } = useParams();
+  const locale = useLocale(); // Надежный способ получения языка
   const stars = Array(5).fill(0);
 
   const isFavorite = favoritesData.some((fav: any) => fav.company === id);
@@ -88,12 +88,13 @@ export default function TopCompanyCard({
     const domain = window.location.hostname.includes("localhost")
       ? `${slug}.localhost:3000`
       : `${slug}.front.clean.kg`;
-    const url = `${window.location.protocol}//${domain}`;
 
-    // Cookies.set("companyId", JSON.stringify(id));
+    const url = `${window.location.protocol}//${domain}/${locale}`;
+
     localStorage.setItem("companyId", JSON.stringify(id));
     window.location.href = url;
   };
+
 
   return (
     <div
@@ -128,7 +129,7 @@ export default function TopCompanyCard({
         <div className="absolute top-[73%]">
           <div className="border-2 h-20 w-20 flex justify-center rounded-full bg-white">
             <Image
-              className="rounded-full object-fill"
+              className="rounded-full object-fill w-20 max-h-20"
               src={logo ? logo : "/logo_default.png"}
               alt="logo"
               width={84}
@@ -161,20 +162,37 @@ export default function TopCompanyCard({
       </div>
 
       <div className="gap-2 flex flex-wrap p-3 justify-center">
-        {services?.slice(0, 4).map((service) => {
-          const serviceName =
-            service[`name_${locale}` as keyof CategoryChildren] ||
-            service.name_ru;
-          return (
-            <button
-              key={service.id}
-              title={String(serviceName)}
-              className="rounded-[100px] bg-gray-600 text-xs px-3 py-2 truncate"
-            >
-              {serviceName}
-            </button>
-          );
-        })}
+      {[0, 1, 2, 3].map((index) => {
+              const service = services?.[index];
+
+              if (service) {
+                return (
+                  <button
+                    title={String(
+                      service[
+                        `name_${currentLocale}` as keyof CategoryChildren
+                      ] ?? (service.name_ru as string)
+                    )}
+                    key={service.id}
+                    className="rounded-[100px] text-[#000000] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-3 max-w-[129px]"
+                  >
+                    {service[
+                      `name_${currentLocale}` as keyof CategoryChildren
+                    ] ?? service.name_ru}
+                  </button>
+                );
+              }
+
+              return (
+                <button
+                  key={`empty-${index}`}
+                  className="rounded-[100px] bg-gray-600 px-3 py-5 cursor-default min-w-[116px]"
+                  disabled
+                >
+                  {/* Пустая кнопка */}
+                </button>
+              );
+            })}
       </div>
     </div>
   );

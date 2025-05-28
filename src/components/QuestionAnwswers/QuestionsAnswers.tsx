@@ -1,29 +1,65 @@
 "use client";
-import React, { useState } from "react";
-import Icon from "../UI/icon/icon";
-import { Link } from "@/i18n/routing";
 import FaqsItem from "@/app/[locale]/[slug]/faqs/faqsItem/FaqsItem";
+import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import Icon from "../UI/icon/icon";
 
 const DATA = [
   {
-    question: "What is green energy?",
-    answer:
+    id: 0,
+    question_ru: "Что такое зеленая энергия?",
+    question_en: "What is green energy?",
+    question_ky: "Жашыл энергия деген эмне?",
+    answer_ru:
+      "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
+
+    answer_en:
+      "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
+
+    answer_ky:
       "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
   },
   {
-    question: "What is green energy?",
-    answer:
+    id: 1,
+    question_ru: "What is green energy?",
+    question_en: "What is green energy?",
+    question_ky: "What is green energy?",
+    answer_ru:
+      "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
+
+    answer_en:
+      "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
+
+    answer_ky:
       "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
   },
   {
-    question: "What is green energy?",
-    answer:
+    id: 2,
+    question_ru: "What is green energy?",
+    question_en: "What is green energy?",
+    question_ky: "What is green energy?",
+    answer_ru:
+      "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
+
+    answer_en:
+      "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
+
+    answer_ky:
       "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
   },
   {
-    question: "What is green energy?",
-    answer:
+    id: 3,
+    question_ru: "What is green energy?",
+    question_en: "What is green energy?",
+    question_ky: "What is green energy?",
+    answer_ru:
+      "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
+
+    answer_en:
+      "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
+
+    answer_ky:
       "We provide a range of green energy solutions, including solar power systems, wind turbines, energy-efficient appliances, and smart home technologies to enhance energy sustainability.",
   },
 ];
@@ -65,9 +101,7 @@ export default function QuestionsAnswers() {
               return (
                 <FaqsItem
                   key={index}
-                  question={faq.question}
-                  answer={faq.answer}
-                  shadow={true}
+                  {...faq}
                   isOpen={openIndex === index}
                   onToggle={() => toggleOpen(index)}
                 />

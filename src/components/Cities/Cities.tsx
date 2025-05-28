@@ -1,9 +1,9 @@
 "use client";
 import { getCityes } from "@/app/[locale]/account/api/api";
-import { useQuery } from "@tanstack/react-query";
-import Icon from "../UI/icon/icon";
-import { RefObject } from "react";
 import { useReservationContext } from "@/Context/ReservationContext";
+import { useQuery } from "@tanstack/react-query";
+import { RefObject } from "react";
+import Icon from "../UI/icon/icon";
 
 interface IProps {
   cityIsOpen: boolean;
@@ -36,7 +36,7 @@ export const Cities = ({ cityIsOpen, setCityIsOpen, cityRef }: IProps) => {
       </div>
 
       {cityIsOpen && (
-        <ul className="absolute z-50 mt-1 w-[150px] max-h-[200px] overflow-y-auto border rounded-[10px] bg-white shadow-md">
+        <ul className="absolute z-50 mt-1 w-[150px] overflow-y-auto border rounded-[10px] bg-white shadow-md">
           {cities?.data?.results?.map((item: CityProps) => (
             <li
               key={item.id}

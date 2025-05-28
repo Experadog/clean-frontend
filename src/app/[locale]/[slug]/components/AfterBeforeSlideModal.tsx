@@ -1,8 +1,8 @@
 "use client";
-import React, { useState } from "react";
-import Image from "next/image";
 import Icon from "@/components/UI/icon/icon";
 import { StaticImport } from "next/dist/shared/lib/get-img-props";
+import Image from "next/image";
+import React, { useState } from "react";
 
 type AfterBeforeSlideType = {
   before_photo: string | StaticImport;
@@ -38,7 +38,7 @@ export default function AfterBeforeSlideModal({
   };
   return (
     <div
-      className="relative overflow-hidden w-[1090px] h-[561px] rounded-2xl"
+      className="relative overflow-hidden w-[1090px] h-[561px] rounded-2xl min-w-[238px] min-h-[261px] laptop:w-full"
       onMouseUp={handleMouseUp}
     >
       <div
