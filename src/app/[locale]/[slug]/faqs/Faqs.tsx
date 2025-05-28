@@ -1,8 +1,8 @@
-import React, { useState } from "react";
-import FaqsItem from "./faqsItem/FaqsItem";
-import { FaqsType } from "../types";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useState } from "react";
+import { FaqsType } from "../types";
+import FaqsItem from "./faqsItem/FaqsItem";
 
 interface FaqsProps {
   faqsData: FaqsType[];
@@ -31,9 +31,7 @@ export default function Faqs({ faqsData }: FaqsProps) {
               return (
                 <FaqsItem
                   key={key}
-                  question={item.question}
-                  answer={item.answer}
-                  shadow={true}
+                  {...item}
                   isOpen={openIndex === key}
                   onToggle={() => toggleOpen(key)}
                 />

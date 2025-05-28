@@ -36,7 +36,7 @@ export default function AfterBeforeSlide({
   };
   return (
     <div
-      className="relative overflow-hidden w-[501px] h-[439px] min-w-[311px] min-h-[261px] tablet:w-full table:h-full rounded-2xl"
+      className="relative overflow-hidden w-[501px] h-[439px] min-w-[238px] min-h-[261px] laptop:w-full rounded-2xl"
       onMouseUp={handleMouseUp}
     >
       <div

@@ -1,15 +1,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useState, useMemo, useEffect } from "react";
-import Image from "next/image";
-import Icon from "@/components/UI/icon/icon";
-import { useRouter } from "@/i18n/routing";
-import Registration from "@/components/Registration/Registration";
+import { api } from "@/app/axios";
+import Footer from "@/components/Footer/Footer";
 import Login from "@/components/Login/Login";
 import OTP from "@/components/OTP";
-import { AxiosError } from "axios";
+import Registration from "@/components/Registration/Registration";
+import Icon from "@/components/UI/icon/icon";
+import { useRouter } from "@/i18n/routing";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/app/axios";
+import { AxiosError } from "axios";
+import Cookies from "js-cookie";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { useParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
+import { createFavorites, deleteFavorites } from "../../account/api/api";
 import {
   createReservationApi,
   getCategoriesCompany,
@@ -19,31 +26,24 @@ import {
   getServicesCompany,
   getWorkTimesCompany,
 } from "../api/api";
+import { PhoneNumbers } from "../components/PhoneNumbers";
+import { PhoneNumbersMobile } from "../components/PhoneNumbersMobile";
+import Employers from "../employers/employers";
+import Faqs from "../faqs/Faqs";
+import Gallery from "../galerry/Gallery";
+import Services from "../services/services";
+import Tools from "../tools/tools";
 import {
   NAVIGATION_COMPANY,
   NavigationItem,
   SOCIAL_NETWORK_ALL,
   SocialData,
 } from "../utils";
-import { useTranslations } from "next-intl";
-import { useParams } from "next/navigation";
-import Services from "../services/services";
-import Tools from "../tools/tools";
 import WorkTimes from "../work-times/work-times";
-import Employers from "../employers/employers";
-import Faqs from "../faqs/Faqs";
-import Footer from "@/components/Footer/Footer";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
-import Gallery from "../galerry/Gallery";
-import { createFavorites, deleteFavorites } from "../../account/api/api";
-import { PhoneNumbers } from "../components/PhoneNumbers";
-import { PhoneNumbersMobile } from "../components/PhoneNumbersMobile";
-import Cookies from "js-cookie";
 
 type FavoriteType = {
   id: number;
-  company: number; // ID компании, которая в избранном
+  company: number;
 };
 
 export default function Company({ slug }: { slug: string }) {
@@ -60,6 +60,8 @@ export default function Company({ slug }: { slug: string }) {
   const [servicesByCategory, setServicesByCategory] = useState<{
     [key: number]: any[];
   }>({});
+  const [isSertifyModalOpenMobile, setIsSertifyModalOpenMobile] = useState(false);
+  const [isSertifyModalOpenDesktop, setIsSertifyModalOpenDesktop] = useState(false);
 
   const token =
     typeof window !== "undefined" ? localStorage.getItem("access") : null;
@@ -264,7 +266,7 @@ export default function Company({ slug }: { slug: string }) {
       Cookies.set("reservationId", String(reservationId), {
         path: "/",
         expires: 7,
-      });      
+      });
       localStorage.setItem("status", status);
       localStorage.setItem("companyId", companyId);
       // Cookies.set("reservationId", reservationId, { domain: ".clean.kg" });
@@ -305,11 +307,25 @@ export default function Company({ slug }: { slug: string }) {
     }
   };
 
+  const closeTimerMobile = useRef<number | null>(null);
+  const closeTimerDesktop = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerMobile.current !== null) {
+        clearTimeout(closeTimerMobile.current);
+      }
+      if (closeTimerDesktop.current !== null) {
+        clearTimeout(closeTimerDesktop.current);
+      }
+    };
+  }, []);
+
   return (
     <>
       <nav className="mt-5 mb-3 flex justify-between container">
         {!companyData?.certified_company ? (
-          <ul className="flex flex-row gap-3 mobile:hidden text-[#121212]">
+          <ul className="flex flex-row gap-3 laptop:hidden text-[#121212]">
             <button
               onClick={onNavigateMain}
               className="text-base text-black-400 font-norm flex items-center justify-center"
@@ -324,11 +340,11 @@ export default function Company({ slug }: { slug: string }) {
         )}
         <button
           onClick={onNavigateMain}
-          className="text-base text-black-400 font-norm hidden mobile:flex"
+          className="text-base text-black-400 font-norm hidden laptop:flex"
         >
           <Icon icon={"/left_icon.svg"} width={24} height={24} />
         </button>
-        <button onClick={toggleFavorite} className="hidden mobile:flex">
+        <button onClick={toggleFavorite} className="hidden laptop:flex">
           <Icon
             icon={
               isFavorite ? "/favorite_icon_active.svg" : "/favorite_icon.svg"
@@ -338,29 +354,27 @@ export default function Company({ slug }: { slug: string }) {
           />
         </button>
       </nav>
-      <div className="wrapper mx-auto mobile:px-0 mt-5 mobile:mt-0">
-        <div className="rounded-t-[16px] mobile:rounded-none bg-white border border-[#E0DFDC] border-b-0 mobile:border-none">
+      <div className="wrapper mx-auto laptop:px-0 mt-5 laptop:mt-0">
+        <div className="rounded-t-[16px] laptop:rounded-none bg-white border border-[#E0DFDC] border-b-0 laptop:border-none">
           <div
-            className={`relative bg-cover bg-center flex items-center justify-start h-64 rounded-t-[16px] mobile:rounded-none ${
-              isCompanyLoading ? "bg-gray-200 animate-pulse" : ""
-            }`}
+            className={`relative bg-cover bg-center flex items-center justify-start h-64 rounded-t-[16px] laptop:rounded-none ${isCompanyLoading ? "bg-gray-200 animate-pulse" : ""
+              }`}
             style={{
               backgroundImage: isCompanyLoading
                 ? "none"
-                : `url(${
-                    companyData?.background_photo ||
-                    "/preview_background_image.svg"
-                  })`,
+                : `url(${companyData?.background_photo ||
+                "/preview_background_image.svg"
+                })`,
               backgroundSize: companyData?.background_photo
                 ? "cover"
-                : "63px 63px", // Или 'cover', 'auto', '100% 100%', '50%'
+                : "63px 63px",
               backgroundRepeat: "no-repeat",
               backgroundColor: "#F2F2F2",
             }}
           >
             <button
               onClick={toggleFavorite}
-              className="flex absolute top-6 right-6 mobile:hidden"
+              className="flex absolute top-6 right-6 laptop:hidden"
             >
               <Icon
                 icon={
@@ -382,54 +396,146 @@ export default function Company({ slug }: { slug: string }) {
                   src={companyData?.logo || "/preview_logo_image.png"}
                   alt="logo"
                   unoptimized
-                  className="rounded-full object-fill"
+                  className="rounded-full object-cover max-w-[156px] max-h-[156px]"
                   loading="lazy"
                 />
               )}
             </div>
           </div>
-          <div className="py-6 px-8 mobile:mt-14">
-            <div className="gap-6 flex-row flex justify-end mobile:hidden">
-              {companyData?.certified_company && (
-                <div className="flex items-center gap-2 laptop:hidden">
+          <div className="py-6 px-8 laptop:mt-14">
+            <div className="gap-6 flex-row flex justify-between laptop:hidden relative">
+              <div className="ml-[170px]">
+                <div
+                  onMouseEnter={() => {
+                    setIsSertifyModalOpenDesktop(true);
+                    if (closeTimerDesktop.current !== null) {
+                      clearTimeout(closeTimerDesktop.current);
+                      closeTimerDesktop.current = null;
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    closeTimerDesktop.current = window.setTimeout(() => setIsSertifyModalOpenDesktop(false), 300);
+                  }}
+                >
                   <Image
                     src="/sertify.svg"
                     alt="certify"
                     width={32}
                     height={32}
+                    className={companyData?.certified_company ? "" : "grayscale opacity-70"}
                   />
-                  <p className="text-sm font-normal">
-                    Сертифицированная компания
-                  </p>
                 </div>
-              )}
-              <PhoneNumbers companyData={companyData} />
-              <button
-                disabled={isPending}
-                onClick={() => mutate()}
-                className="bg-sky-100 hover:bg-sky-hover transition duration-300 text-base px-11 py-4 leading-[18px] text-white border rounded-[188px] flex items-center gap-2"
-              >
-                <p>{t("orderCleaning")}</p>
-                <Icon icon={"/order_clear_icon.svg"} width={24} height={24} />
-              </button>
+
+                <div
+                  className={`absolute z-50 max-w-[300px] bg-white border border-gray-200 rounded-[10px] shadow-md overflow-y-auto p-3 transition-opacity duration-500 ${isSertifyModalOpenDesktop ? "opacity-100" : "opacity-0 pointer-events-none"
+                    } ${companyData?.certified_company ? "top-[-8px] left-[209px]" : "top-4 left-[216px]"
+                    }`}
+                  onMouseEnter={() => {
+                    setIsSertifyModalOpenDesktop(true);
+                    if (closeTimerDesktop.current !== null) {
+                      clearTimeout(closeTimerDesktop.current);
+                      closeTimerDesktop.current = null;
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    closeTimerDesktop.current = window.setTimeout(() => setIsSertifyModalOpenDesktop(false), 300);
+                  }}
+                >
+                  {companyData?.certified_company ? (
+                    <p>Компания сертифицирована</p>
+                  ) : (
+                    <p>
+                      Для прохождения Сертификации и использования портала в полном объеме - свяжитесь с администратором
+                      <span className="block">
+                        Telegram:
+                        <a
+                          href="https://t.me/enercokg"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-100 ml-[5px]"
+                        >
+                          @enercokg
+                        </a>
+                      </span>
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center gap-5">
+                <PhoneNumbers companyData={companyData} />
+                <button
+                  disabled={isPending}
+                  onClick={() => mutate()}
+                  className="bg-sky-100 hover:bg-sky-hover transition duration-300 text-base px-11 py-4 leading-[18px] text-white border rounded-[188px] flex items-center gap-2"
+                >
+                  <p>{t("orderCleaning")}</p>
+                  <Icon icon={"/order_clear_icon.svg"} width={24} height={24} />
+                </button>
+              </div>
             </div>
             <div className="flex flex-col gap-2">
-              <h2 className="text-[32px] text-black-200 leading-[45px] font-medium">
-                {companyData?.name}
-              </h2>
-              {companyData?.certified_company && (
-                <div className="hidden items-center gap-2 laptop:flex">
-                  <Image
-                    src="/sertify.svg"
-                    alt="certify"
-                    width={32}
-                    height={32}
-                  />
-                  <p className="text-sm font-normal">
-                    Сертифицированная компания
-                  </p>
+              <div className="flex items-center gap-2 relative">
+                <h2 className="text-[32px] text-black-200 leading-[45px] font-medium">
+                  {companyData?.name}
+                </h2>
+
+                {companyData?.certified_company && (
+                  <div
+                    onMouseEnter={() => {
+                      setIsSertifyModalOpenMobile(true);
+                      if (closeTimerMobile.current !== null) {
+                        clearTimeout(closeTimerMobile.current);
+                        closeTimerMobile.current = null;
+                      }
+                    }}
+                    onMouseLeave={() => {
+                      closeTimerMobile.current = window.setTimeout(() => setIsSertifyModalOpenMobile(false), 300);
+                    }}
+                    className="hidden items-center gap-2 laptop:flex">
+                    <Image
+                      src="/sertify.svg"
+                      alt="certify"
+                      width={32}
+                      height={32}
+                      className={companyData?.certified_company ? "" : "grayscale opacity-70"}
+                    />
+                  </div>
+                )}
+                <div
+                  className={`absolute z-50 max-w-[300px] bg-white border border-gray-200 rounded-[10px] shadow-md overflow-y-auto p-3 transition-opacity duration-500 top-[46px] left-0 ${isSertifyModalOpenMobile ? "opacity-100" : "opacity-0 pointer-events-none"
+                    }`}
+                  onMouseEnter={() => {
+                    setIsSertifyModalOpenMobile(true);
+                    if (closeTimerMobile.current !== null) {
+                      clearTimeout(closeTimerMobile.current);
+                      closeTimerMobile.current = null;
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    closeTimerMobile.current = window.setTimeout(() => setIsSertifyModalOpenMobile(false), 300);
+                  }}
+                >
+                  {companyData?.certified_company ? (
+                    <p>Компания сертифицирована</p>
+                  ) : (
+                    <p>
+                      Для прохождения Сертификации и использования портала в полном объеме - свяжитесь с администратором
+                      <span className="block">
+                        Telegram:
+                        <a
+                          href="https://t.me/enercokg"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-100 ml-[5px]"
+                        >
+                          @enercokg
+                        </a>
+                      </span>
+                    </p>
+                  )}
                 </div>
-              )}
+              </div>
+              <h4 className="text-lg laptop:text-base text-black-200 font-normal max-w-[350px] line-clamp-2">{companyData?.description}</h4>
               <p className="text-base text-gray-500 font-normal leading-[25px] opacity-30">
                 {t("completedOrders")}:
                 <span className="text-base text-black-100 px-2">0</span>
@@ -449,11 +555,11 @@ export default function Company({ slug }: { slug: string }) {
                   0 {t("reviews")}
                 </p>
               </span>
-              <div className="flex flex-row justify-between items-center  mobile:flex-col mobile:justify-start mobile:items-start">
-                <div className="flex justify-between flex-row mobile:flex-col w-full">
+              <div className="flex flex-row justify-between items-center  laptop:flex-col laptop:justify-start laptop:items-start">
+                <div className="flex justify-between flex-row laptop:flex-col w-full">
                   <div
                     className="text-base  
-                 text-gray-700 font-normal flex items-center p-0 mobile: flex-row"
+                 text-gray-700 font-normal flex items-center p-0 laptop: flex-row"
                   >
                     <Icon icon={"/location_icon.svg"} width={24} height={24} />
                     <p className="pl-2 pr-3 text-[#566470]">
@@ -463,7 +569,7 @@ export default function Company({ slug }: { slug: string }) {
                       {t("onTheMap")}
                     </p>
                   </div>
-                  <div className="flex flex-row items-center justify-between gap-2 mobile:py-5 mobile:justify-start">
+                  <div className="flex flex-row items-center justify-between gap-2 laptop:py-5 laptop:justify-start">
                     {updatedIcons.map((social, key) => {
                       return (
                         <button
@@ -471,11 +577,10 @@ export default function Company({ slug }: { slug: string }) {
                           disabled={
                             !social.active || !companyData?.certified_company
                           }
-                          className={`rounded-full w-9 h-9  ${
-                            social.active && companyData?.certified_company
-                              ? "bg-blue-300 hover:bg-sky-hover transition duration-300"
-                              : "bg-black-100 opacity-50"
-                          }  flex  items-center justify-center`}
+                          className={`rounded-full w-9 h-9  ${social.active && companyData?.certified_company
+                            ? "bg-blue-300 hover:bg-sky-hover transition duration-300"
+                            : "bg-black-100 opacity-50"
+                            }  flex  items-center justify-center`}
                           key={key}
                         >
                           <Icon
@@ -493,9 +598,9 @@ export default function Company({ slug }: { slug: string }) {
             </div>
           </div>
         </div>
-      </div>
-      <div className="wrapper mx-auto mobile:px-0 sticky top-0 z-10 mb-8">
-        <nav className="py-6 px-8 border border-[#E0DFDC] mobile:rounded-none rounded-b-[16px] overflow-y-auto bg-white">
+      </div >
+      <div className="wrapper mx-auto laptop:px-0 sticky top-0 z-10 mb-8">
+        <nav className="py-6 px-8 border border-[#E0DFDC] laptop:rounded-none rounded-b-[16px] overflow-y-auto bg-white">
           <ul className="flex flex-row gap-3 justify-between snap-proximity snap-x">
             {NAVIGATION_COMPANY.map((nav, index) => (
               <li
@@ -515,17 +620,15 @@ export default function Company({ slug }: { slug: string }) {
                 }}
               >
                 <a
-                  className={`inline-block leading-[21px] transition duration-300 relative ${
-                    activeTab === index ? "font-semibold" : "font-normal"
-                  } group-hover:font-semibold`}
+                  className={`inline-block leading-[21px] transition duration-300 relative ${activeTab === index ? "font-semibold" : "font-normal"
+                    } group-hover:font-semibold`}
                   href={"#" + nav.link}
                 >
                   {nav[`name_${currentLocale}` as keyof NavigationItem] ??
                     nav.name_ru}
                   <span
-                    className={`absolute tablet:bottom-[-30px] left-0 w-full tablet:h-[6px] bg-sky-300 rounded-full scale-0 transition-all duration-300 bottom-[-16px] h-[5px] ${
-                      activeTab === index ? "scale-100" : ""
-                    } group-hover:scale-100`}
+                    className={`absolute laptop:bottom-[-30px] left-0 w-full laptop:h-[6px] bg-sky-300 rounded-full scale-0 transition-all duration-300 bottom-[-16px] h-[5px] ${activeTab === index ? "scale-100" : ""
+                      } group-hover:scale-100`}
                   ></span>
                 </a>
               </li>
@@ -533,8 +636,8 @@ export default function Company({ slug }: { slug: string }) {
           </ul>
         </nav>
       </div>
-      <div className="wrapper mx-auto mobile:px-0">
-        <div className="hidden p-4 mobile:flex bottom-0 z-10 fixed bg-white w-full items-center content-center">
+      <div className="wrapper mx-auto laptop:px-0">
+        <div className="hidden p-4 laptop:flex bottom-0 z-[31] fixed bg-white w-full items-center content-center">
           <button
             onClick={() => mutate()}
             className="bg-sky-100 w-full text-base leading-[18px] text-white border justify-center rounded-[188px] py-[19px] flex items-center gap-2 hover:bg-sky-hover transition duration-300"

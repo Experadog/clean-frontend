@@ -1,7 +1,7 @@
-import { getRequestConfig } from 'next-intl/server';
-import { Locale, routing } from './routing';
 import { api } from '@/app/axios';
 import { AxiosRequestConfig } from 'axios';
+import { getRequestConfig } from 'next-intl/server';
+import { Locale, routing } from './routing';
 
 interface KeyValues {
   [key: string]: string;
@@ -16,6 +16,9 @@ interface TranslationItem {
 export default getRequestConfig(async ({ requestLocale }) => {
   let locale = await requestLocale;
 
+  console.log('requestLocale',requestLocale)
+  console.log('locale', locale)
+
   if (!locale || !routing.locales.includes(locale as Locale)) {
     locale = routing.defaultLocale;
   }
@@ -26,7 +29,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
         locale,
         limit: 1000,
       },
-      
+
     } as AxiosRequestConfig);
 
     const messages = response.data.results.reduce((acc: Record<string, string>, item: TranslationItem) => {
