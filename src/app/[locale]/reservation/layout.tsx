@@ -34,6 +34,8 @@ export default function ReservationLayout({
         setTotalCleaningAreaPrice,
         isDeletingService,
         setIsDeletingService,
+        isOrderPending,
+        setIsOrderPending,
     } = useReservationContext();
 
     const [isVisible, setIsVisible] = useState(false);
@@ -54,7 +56,7 @@ export default function ReservationLayout({
     });
 
     console.log("🔥 Данные брони:", data);
-
+    console.log("stat", isOrderPending);
     useEffect(() => {
         if (!data?.status) return;
 
@@ -65,8 +67,13 @@ export default function ReservationLayout({
             data.status
         );
 
-        if (!isFirstRender.current && prevStatus.current !== data.status) {
+        if (
+            !isFirstRender.current &&
+            prevStatus.current !== data.status &&
+            data.status === "new_appeal"
+        ) {
             setIsVisible(true);
+            setIsOrderPending(false);
         }
 
         prevStatus.current = data.status;
@@ -175,7 +182,7 @@ export default function ReservationLayout({
                         <div className="w-2/3 flex tablet:w-full mobile:w-full">
                             {children}
                         </div>
-                        <div className="flex flex-col w-1/3 tablet:hidden mobile:hidden mt-[155px]">
+                        <div className="flex flex-col w-1/3 tablet:hidden mobile:hidden mt-[154px]">
                             <DetailReservation reservation={data} />
                         </div>
                     </div>
@@ -195,6 +202,14 @@ export default function ReservationLayout({
                 isVisible={isVisible}
                 setIsVisible={setIsVisible}
             />
+
+            {/* {isOrderPending && !isVisible && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-white bg-opacity-90">
+                    <div className="text-xl font-medium text-center text-[#0162DD] animate-pulse">
+                        Ваш заказ оформляется...
+                    </div>
+                </div>
+            )} */}
         </>
     );
 }

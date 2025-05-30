@@ -100,17 +100,27 @@ export function convertToISO(date: string, time: string) {
 
 export const formatPhoneNumber = (phone: string) => {
   if (!phone) return "";
-  const cleaned = phone.replace(/\D/g, ""); // убираем все нецифры
-  const match = cleaned.match(/^(\d{3})(\d{3})(\d{3})(\d{3})?$/);
+
+  const cleaned = phone.replace(/\D/g, "");
+
+  const withoutCountryCode = cleaned.startsWith("996")
+    ? cleaned.slice(3)
+    : cleaned;
+
+  const number = withoutCountryCode.slice(0, 9);
+
+  // Форматируем в стиле +996 XXX XXX XXX
+  const match = number.match(/^(\d{3})(\d{3})(\d{0,3})$/);
 
   if (match) {
-    const parts = [match[1], match[2], match[3]];
-    if (match[4]) parts.push(match[4]);
-    return `+${parts.join(" ")}`;
+    const parts = [match[1], match[2]];
+    if (match[3]) parts.push(match[3]);
+    return `+996 ${parts.join(" ")}`;
   }
 
-  return `+${cleaned}`;
+  return `+996 ${number}`;
 };
+
 
 export const formatPhoneNumberLive = (input: string) => {
   const digits = input.replace(/\D/g, "");

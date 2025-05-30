@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { AddressData, CityItemType, ContactType } from "../../types";
+import Image from "next/image";
+import {
+    createContactPerson,
+    deleteContactPerson,
+    getContactPersons,
+    updateContactPerson,
+} from "../../api/api";
+import { useTranslations } from "next-intl";
+import debounce from "lodash/debounce";
+import { formatPhoneNumber } from "@/utls";
 
 type EditAddressModalProps = {
     isOpen: boolean;
@@ -7,7 +17,6 @@ type EditAddressModalProps = {
     addressData: AddressData;
     onUpdate: (updatedData: AddressData) => void;
     cityes: CityItemType[];
-    allContacts: ContactType[];
 };
 
 export default function EditAddressModal({
@@ -16,30 +25,20 @@ export default function EditAddressModal({
     addressData,
     onUpdate,
     cityes,
-    allContacts,
 }: EditAddressModalProps) {
     const [formData, setFormData] = useState<AddressData>(addressData);
-    const [dropdownOpen, setDropdownOpen] = useState(false);
-    const dropdownRef = useRef<HTMLDivElement>(null);
+    const [contacts, setContacts] = useState<ContactType[]>([]);
+    const t = useTranslations();
 
     useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (
-                dropdownRef.current &&
-                !dropdownRef.current.contains(event.target as Node)
-            ) {
-                setDropdownOpen(false);
-            }
-        };
-
-        if (dropdownOpen) {
-            document.addEventListener("mousedown", handleClickOutside);
+        if (isOpen && addressData.id) {
+            getContactPersons(addressData.id)
+                .then((res) => setContacts(res.data.results))
+                .catch((err) =>
+                    console.error("Ошибка при получении контактов:", err)
+                );
         }
-
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        };
-    }, [dropdownOpen]);
+    }, [isOpen, addressData.id]);
 
     useEffect(() => {
         if (addressData) {
@@ -47,17 +46,78 @@ export default function EditAddressModal({
         }
     }, [addressData]);
 
-    const toggleContactLocal = (contact: ContactType) => {
-        setFormData((prev) => {
-            const current = prev.contact_persons || [];
-            const exists = current.some((c) => c.id === contact.id);
-            return {
-                ...prev,
-                contact_persons: exists
-                    ? current.filter((c) => c.id !== contact.id)
-                    : [...current, contact],
+    const createContactDebounced = useRef(
+        debounce((contact, addressId, index, updatedContacts, setContacts) => {
+            createContactPerson(addressId, contact)
+                .then((res) => {
+                    updatedContacts[index] = { ...res.data, isNew: false };
+                    setContacts([...updatedContacts]);
+                })
+                .catch((err) =>
+                    console.error("Ошибка при создании контакта:", err)
+                );
+        }, 600)
+    ).current;
+
+    const handleAddContact = () => {
+        setContacts((prev) => [
+            ...prev,
+            { first_name: "", phone: "", contact_person: "", isNew: true },
+        ]);
+    };
+
+    const handleContactChange = (
+        index: number,
+        field: keyof ContactType,
+        value: string
+    ) => {
+        const updatedContacts = [...contacts];
+        updatedContacts[index] = { ...updatedContacts[index], [field]: value };
+        setContacts(updatedContacts);
+
+        const contact = updatedContacts[index];
+        const allFieldsFilled =
+            contact.first_name.trim() &&
+            contact.phone.trim() &&
+            contact.contact_person.trim();
+
+        if (contact.id) {
+            updateContactPerson(addressData.id, contact.id, {
+                [field]: value,
+            }).catch((err) =>
+                console.error("Ошибка при обновлении контакта:", err)
+            );
+        } else if (allFieldsFilled && contact.isNew) {
+            const contactToSend = {
+                first_name: contact.first_name.trim(),
+                phone: contact.phone.trim(),
+                contact_person: contact.contact_person.trim(),
             };
-        });
+
+            createContactDebounced(
+                contactToSend,
+                addressData.id,
+                index,
+                updatedContacts,
+                setContacts
+            );
+        }
+    };
+
+    const handleRemoveContact = (index: number) => {
+        const contactId = contacts[index].id;
+        if (contactId) {
+            deleteContactPerson(addressData.id, contactId)
+                .then(() => {
+                    setContacts((prev) => prev.filter((_, i) => i !== index));
+                })
+                .catch((err) =>
+                    console.error("Ошибка при удалении контакта:", err)
+                );
+        } else {
+            // Удаляем временный контакт без id
+            setContacts((prev) => prev.filter((_, i) => i !== index));
+        }
     };
 
     const handleChange = (
@@ -71,7 +131,6 @@ export default function EditAddressModal({
             [name]: value,
         }));
     };
-
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
@@ -93,8 +152,8 @@ export default function EditAddressModal({
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-            <div className="bg-white p-6 rounded-lg shadow-lg max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[1000]">
+            <div className="bg-white p-6 rounded-lg shadow-lg max-h-[100vh] overflow-y-auto">
                 <h2 className="text-xl font-semibold mb-4">
                     Редактировать адрес
                 </h2>
@@ -205,6 +264,126 @@ export default function EditAddressModal({
                         </div>
                     </div>
 
+                    <div className="relative mb-4">
+                        <div className="flex flex-col gap-1 mb-5">
+                            <h3 className="text-[#000000] font-medium text-xl">
+                                {t("contactPerson")}
+                            </h3>
+                            <p className="text-[#767E8C] font-base font-normal">
+                                {t("canYouProvideAdditional")}
+                            </p>
+                        </div>
+                        {contacts.map((contact, index) => (
+                            <div
+                                key={contact.id || index}
+                                className="flex flex-row flex-wrap justify-between gap-3 mb-4"
+                            >
+                                <div className="flex flex-col gap-2 flex-1">
+                                    <label className="text-sm font-normal">
+                                        {t("name")}
+                                    </label>
+                                    <input
+                                        placeholder="Имя"
+                                        className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
+                                        value={contact.first_name}
+                                        onChange={(e) =>
+                                            handleContactChange(
+                                                index,
+                                                "first_name",
+                                                e.target.value
+                                            )
+                                        }
+                                    />
+                                </div>
+                                <div className="flex flex-col gap-2 flex-1">
+                                    <label className="text-sm font-normal">
+                                        {t("phoneNumber")}
+                                    </label>
+                                    <input
+                                        placeholder="Номер телефона"
+                                        className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
+                                        value={formatPhoneNumber(
+                                            contact.phone.startsWith("996")
+                                                ? `+${contact.phone}`
+                                                : contact.phone.startsWith(
+                                                      "+996"
+                                                  )
+                                                ? contact.phone
+                                                : `+996${contact.phone}`
+                                        )}
+                                        onChange={(e) => {
+                                            const input = e.target.value;
+
+                                            const cleaned = input.replace(
+                                                /\D/g,
+                                                ""
+                                            );
+
+                                            const localNumber =
+                                                cleaned.startsWith("996")
+                                                    ? cleaned.slice(3, 12)
+                                                    : cleaned.slice(0, 9);
+
+                                            const newValue =
+                                                "+996" + localNumber;
+
+                                            handleContactChange(
+                                                index,
+                                                "phone",
+                                                newValue
+                                            );
+                                        }}
+                                    />
+                                </div>
+                                <div className="flex flex-col gap-2 flex-1">
+                                    <label className="text-sm font-normal">
+                                        {t("contactPerson")}
+                                    </label>
+                                    <div className="flex items-center gap-2">
+                                        <input
+                                            placeholder="Контактное лицо"
+                                            className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px] flex-1"
+                                            value={contact.contact_person}
+                                            onChange={(e) =>
+                                                handleContactChange(
+                                                    index,
+                                                    "contact_person",
+                                                    e.target.value
+                                                )
+                                            }
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                handleRemoveContact(index)
+                                            }
+                                            className="text-red-500 hover:text-red-700 transition z-10"
+                                        >
+                                            <div className="w-8 h-8 flex items-center justify-center">
+                                                <Image
+                                                    src="/delete-red.svg"
+                                                    alt="delete"
+                                                    width={20}
+                                                    height={20}
+                                                />
+                                            </div>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+
+                        <button
+                            type="button"
+                            onClick={handleAddContact}
+                            className="bg-[#DBE8FF] border px-4 py-2 rounded-full text-sm text-[#4182F9] mt-5"
+                        >
+                            {contacts.length > 0
+                                ? "+ Добавить еще контактное лицо"
+                                : "+ Привязать контактное лицо"}
+                        </button>
+                    </div>
+
                     <div className="flex flex-row flex-wrap justify-between gap-3">
                         <div className="flex flex-col gap-2 flex-1">
                             <label className="text-sm font-normal">
@@ -219,45 +398,6 @@ export default function EditAddressModal({
                                 rows={4}
                             />
                         </div>
-                    </div>
-
-                    <div className="relative">
-                        <button
-                            type="button"
-                            onClick={() => setDropdownOpen(!dropdownOpen)}
-                            className="bg-[#DBE8FF] border px-4 py-2 rounded-full text-sm text-[#4182F9]"
-                        >
-                            + Добавить еще контактное лицо
-                        </button>
-
-                        {dropdownOpen && (
-                            <div
-                                className="absolute mt-2 max-w-md w-full bg-white border rounded-lg shadow-lg z-10 p-4"
-                                ref={dropdownRef}
-                            >
-                                {allContacts.map((contact) => (
-                                    <label
-                                        key={contact.id}
-                                        className="flex items-center gap-2 py-1"
-                                    >
-                                        <input
-                                            type="checkbox"
-                                            checked={
-                                                formData.contact_persons?.some(
-                                                    (c) => c.id === contact.id
-                                                ) || false
-                                            }
-                                            onChange={() =>
-                                                toggleContactLocal(contact)
-                                            }
-                                        />
-                                        <span>{contact.first_name},</span>
-                                        <span>{contact.contact_person},</span>
-                                        <span>+{contact.phone}</span>
-                                    </label>
-                                ))}
-                            </div>
-                        )}
                     </div>
 
                     <div className="flex justify-between mt-4">

@@ -94,6 +94,9 @@ type ReservationType = {
 
   city: FilterCity | null;
   setCity: (value: FilterCity | null) => void;
+
+  isOrderPending: boolean;
+  setIsOrderPending: (val: boolean) => void;
 };
 
 const defaultValue: ReservationType = {
@@ -135,6 +138,8 @@ const defaultValue: ReservationType = {
   setIsSidebarOpen: () => {},
   city: { id: 2, name: "Бишкек" },
   setCity: () => {},
+  isOrderPending: false,
+  setIsOrderPending: () => {},
 };
 
 const ReservationContext = createContext<ReservationType>(defaultValue);
@@ -182,6 +187,7 @@ export default function ReservationProvider({
     id: 2,
     name: "Бишкек",
   });
+  const [isOrderPending, setIsOrderPending] = useState(false);
 
   return (
     <ReservationContext.Provider
@@ -224,6 +230,8 @@ export default function ReservationProvider({
         setIsSidebarOpen,
         city,
         setCity,
+        isOrderPending,
+        setIsOrderPending
       }}
     >
       {children}

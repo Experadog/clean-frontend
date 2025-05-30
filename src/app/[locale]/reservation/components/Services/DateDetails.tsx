@@ -132,6 +132,7 @@ const DateDetails: React.FC<DateDetailsProps> = ({
             const formattedDate = format(date, "yyyy-MM-dd");
             setDateCleaning(formattedDate);
         }
+        setOpen(false);
     };
 
     return (
