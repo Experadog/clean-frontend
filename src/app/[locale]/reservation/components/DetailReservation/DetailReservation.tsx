@@ -2,12 +2,18 @@ import Icon from "@/components/UI/icon/icon";
 import React, { useState } from "react";
 import Image from "next/image";
 import { PaymentEnum } from "@/app/types";
-import { formatPeriod, formatToCustomString, PeriodKey } from "@/utls";
-import Som from "../../../../../../public/som_sign_icon.svg.svg";
+import {
+    formatPeriod,
+    formatPhoneNumber,
+    formatToCustomString,
+    PeriodKey,
+} from "@/utls";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { Locale } from "@/i18n/routing";
 import { useReservationContext } from "@/Context/ReservationContext";
+import { ContactType } from "../../types";
+import SomCurrencyIcon from "@/app/[locale]/icons/SomCurrencyIcon";
 
 type ServiceNameType = {
     name_en: string;
@@ -43,12 +49,7 @@ type ReservationType = {
             city: {
                 name: string;
             };
-        };
-        contact_person: {
-            contact_person: string;
-            first_name: string;
-            middle_name: string;
-            phone: string;
+            address_contact_persons: ContactType[];
         };
     };
 };
@@ -57,12 +58,12 @@ const onNavigate = (slug: string, id: number) => {
     const isLocalhost = window.location.hostname === "localhost";
     const protocol = window.location.protocol;
     const subdomain = isLocalhost
-      ? `${slug}.localhost:3000`
-      : `${slug}.front.clean.kg`;
+        ? `${slug}.localhost:3000`
+        : `${slug}.front.clean.kg`;
 
     localStorage.setItem("companyId", JSON.stringify(id));
     window.location.href = `${protocol}//${subdomain}`;
-  };
+};
 
 export default function DetailReservation({ reservation }: ReservationType) {
     const [stars] = useState([1, 2, 3, 4, 5]);
@@ -72,14 +73,22 @@ export default function DetailReservation({ reservation }: ReservationType) {
     const { totalCleaningAreaPrice } = useReservationContext();
 
     return (
-        <div className="flex flex-col justify-between bg-[#F3F6FB] tablet:w-full mobile:w-full rounded-[16px] tablet:rounded-t-none mobile:h-[84vh] tablet:h-[84vh] mobile:rounded-t-none p-6 overflow-y-auto">
+        <div className="flex flex-col justify-between bg-[#F3F6FB] tablet:w-full mobile:w-full rounded-[16px] tablet:rounded-t-none mobile:h-[90vh] tablet:h-[90vh] mobile:rounded-t-none p-6 overflow-y-auto">
             <div>
                 <h2 className="text-xl text-[#000000] font-medium">
                     {t("reservationDetails")}
                 </h2>
                 <div className="py-[27px]">
                     <div className="flex flex-row gap-2">
-                        <div onClick={() => onNavigate(reservation?.company.slug, reservation?.company.id)} className="flex items-center justify-center border-2 border-[#C9C9C9] h-16 w-16 rounded-full overflow-hidden cursor-pointer">
+                        <div
+                            onClick={() =>
+                                onNavigate(
+                                    reservation?.company.slug,
+                                    reservation?.company.id
+                                )
+                            }
+                            className="flex items-center justify-center border-2 border-[#C9C9C9] h-16 w-16 rounded-full overflow-hidden cursor-pointer"
+                        >
                             <Image
                                 src={reservation?.company.logo}
                                 width={64}
@@ -116,11 +125,11 @@ export default function DetailReservation({ reservation }: ReservationType) {
                 <p className="text-[#767E8C] text-sm font-medium">
                     {t("service")}:
                 </p>
-                <div className="flex flex-col gap-5 mt-[18px]">
+                <div className="flex flex-col gap-5 mt-2">
                     {reservation?.reservation_services.map((item) => {
                         return (
                             <div className="flex flex-col gap-1" key={item.id}>
-                                <span className="flex flex-row justify-between">
+                                <div className="flex flex-row justify-between">
                                     <p
                                         key={item.id}
                                         className="text-base font-normal text-[#1B1C1F]"
@@ -129,28 +138,27 @@ export default function DetailReservation({ reservation }: ReservationType) {
                                             `name_${currentLocale}`
                                         ] || item.service.name_ru}
                                     </p>
-                                    {/* <p
-                    key={item.id}
-                    className="text-sm font-normal text-[#767E8C]"
-                  >
-                    4 дня
-                  </p> */}
-                                </span>
-                                <span className="flex flex-row justify-between">
-                                    <p className="text-[#1B1C1F] text-base font-bold left-5">
+                                </div>
+                                <div className="flex flex-row justify-between">
+                                    <p className="text-[#1B1C1F] text-base font-semibold left-5">
                                         {item.price}сом/{item.unit}
                                     </p>
-                                    <p className="text-[#1B1C1F] text-base font-medium leading-5">
-                                        {item.cleaning_area}
-                                        {item.unit}
-                                    </p>
-                                    <div className="flex flex-row items-center gap-[6px]">
-                                        <p className="text-[#1B1C1F] text-base font-semibold leading-6">
-                                            {item.price * item.cleaning_area}
+                                    <div className="flex justify-between w-[39%] items-center">
+                                        <p className="text-[#1B1C1F] text-base font-medium leading-5">
+                                            {item.cleaning_area}
+                                            {item.unit}
                                         </p>
-                                        <Image src={Som} alt={"som"} />
+                                        <div className="flex-grow border-t border-dashed border-[#C0C0C0] mx-2"></div>
+
+                                        <div className="flex flex-row items-center gap-[6px]">
+                                            <p className="text-[#1B1C1F] text-base font-semibold leading-6">
+                                                {item.price *
+                                                    item.cleaning_area}
+                                            </p>
+                                            <SomCurrencyIcon />
+                                        </div>
                                     </div>
-                                </span>
+                                </div>
                             </div>
                         );
                     })}
@@ -180,7 +188,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                 </div>
                 <div className="flex flex-row justify-between items-center gap-6 mb-[10px]">
                     <div className="flex flex-row items-center gap-1 flex-1">
-                        <Icon icon={"/time_icon.svg"} width={24} height={24} />
+                        <Icon icon={"/time_icon.svg"} width={23} height={23} />
                         <p className="text-[#767E8C] font-medium text-sm">
                             {t("cleaningTime")}
                         </p>
@@ -188,11 +196,11 @@ export default function DetailReservation({ reservation }: ReservationType) {
                     <p className="text-[#000000] text-base">5 {t("hours")}</p>
                 </div>
                 <div className="flex flex-row justify-between items-center gap-6 mb-[10px]">
-                    <div className="flex flex-row items-center gap-1 flex">
+                    <div className="flex flex-row items-center gap-1 flex-1 pl-0.5">
                         <Icon
                             icon={"/regularity_icon.svg"}
-                            width={20}
-                            height={20}
+                            width={19}
+                            height={19}
                         />
                         <p className="text-[#767E8C] font-medium text-sm">
                             {t("regularity")}
@@ -209,31 +217,35 @@ export default function DetailReservation({ reservation }: ReservationType) {
                 </div>
             </div>
             <div className="flex flex-row justify-between gap-6 py-6 border-b">
-                <div className="flex flex-row  pb-3 gap-1 flex-1">
-                    <Icon icon={"/payment_icon.svg"} width={24} height={24} />
+                <div className="flex flex-row pb-3 gap-1 flex-1 items-center">
+                    <Icon
+                        icon={"/payment_icon.svg"}
+                        width={22}
+                        height={22}
+                        style="shrink-0"
+                    />
                     <p className="text-[#767E8C] font-medium text-sm">
                         {t("paymentMethod")}
                     </p>
                 </div>
                 <div>
-                    <div>
-                        {reservation?.payment_method === null ? null : (
-                            <p className="text-[#000000] text-base font-normal leading-[21px]">
-                                {reservation?.payment_method === "in_cash"
-                                    ? t("cash")
-                                    : t("byCardOnline")}
-                            </p>
-                        )}
-                    </div>
+                    {reservation?.payment_method === null ? null : (
+                        <p className="text-[#000000] text-base font-normal leading-[21px]">
+                            {reservation?.payment_method === "in_cash"
+                                ? t("cash")
+                                : t("byCardOnline")}
+                        </p>
+                    )}
                 </div>
             </div>
             {reservation?.address ? (
                 <div className="flex flex-row justify-between items-start gap-6 py-6">
-                    <div className="flex flex-row  pb-3 gap-1 items-end">
+                    <div className="flex flex-row gap-1 items-center">
                         <Icon
                             icon={"/location_reservation_icon.svg"}
                             width={24}
                             height={24}
+                            style="shrink-0"
                         />
                         <p className="text-[#767E8C] font-medium text-sm">
                             {t("address")}
@@ -241,50 +253,72 @@ export default function DetailReservation({ reservation }: ReservationType) {
                     </div>
 
                     <div className="text-[#000000] text-base font-normal leading-[21px]">
-                        <span className="flex flex-col gap-[6px] text-base text-[#000000]">
+                        <div className="flex flex-col items-end gap-[6px] text-base text-[#000000] text-right">
                             <p>
-                                {reservation?.address?.city.name},{" "}
+                                {reservation?.address?.city.name}, ул.{" "}
                                 {reservation?.address?.address}
                             </p>
-                            <span className="flex flex-row gap-1">
+
+                            <span className="flex flex-row gap-1 justify-end">
                                 <p>{t("house")}:</p>
-                                <p>{reservation?.address?.house_number}</p>
+                                <p>№{reservation?.address?.house_number},</p>
                                 <p>{t("apt")}:</p>
                                 <p>
+                                    №
                                     {reservation?.address?.number_of_apartments}
                                 </p>
                             </span>
-                            {reservation?.contact_person && (
-                                <>
-                                    <span className="flex flex-row gap-1">
-                                        <p>{t("contactPerson")} - </p>
-                                        <p>
-                                            {
-                                                reservation?.contact_person
-                                                    ?.contact_person
-                                            },{" "}
-                                            <b className="text-[#17183B]">
-                                                {
-                                                    reservation?.contact_person
-                                                        ?.first_name
-                                                }
-                                            </b>
+
+                            <div className="flex flex-col gap-[6px] text-base text-[#000000] items-end text-right">
+                                <span className="font-normal flex justify-end flex-wrap">
+                                    <p>{t("contactPerson")} - </p>
+                                    {reservation.address
+                                        ?.address_contact_persons?.length >
+                                    0 ? (
+                                        <ul className="list-none ml-2">
+                                            {reservation.address.address_contact_persons.map(
+                                                (person, idx) => (
+                                                    <li key={idx}>
+                                                        {person.contact_person},{" "}
+                                                        <span className="font-medium">
+                                                            {person.first_name}
+                                                        </span>
+                                                    </li>
+                                                )
+                                            )}
+                                        </ul>
+                                    ) : (
+                                        <span className="ml-1 text-gray-500">
+                                            не указано
+                                        </span>
+                                    )}
+                                </span>
+                            </div>
+
+                            <div className="flex flex-col gap-[6px] text-base text-[#000000] items-end text-right">
+                                {reservation.address?.address_contact_persons
+                                    ?.length > 0 ? (
+                                    <div className="text-right">
+                                        <p className="font-normal">
+                                            {t("phoneNumber")} -{" "}
+                                            <span className="font-medium">
+                                                {reservation.address.address_contact_persons
+                                                    .map((person) =>
+                                                        formatPhoneNumber(
+                                                            person.phone
+                                                        )
+                                                    )
+                                                    .join(", ")}
+                                            </span>
                                         </p>
-                                    </span>
-                                    <span className="flex flex-row gap-1">
-                                        <p>{t("phoneNumber")} - </p>
-                                        <p>
-                                            <b className="text-[#17183B]">+
-                                                {
-                                                    reservation?.contact_person
-                                                        ?.phone
-                                                }
-                                            </b>
-                                        </p>
-                                    </span>
-                                </>
-                            )}
-                        </span>
+                                    </div>
+                                ) : (
+                                    <p className="font-normal text-gray-500">
+                                        {t("phoneNumber")} - не указано
+                                    </p>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </div>
             ) : null}
@@ -301,18 +335,16 @@ export default function DetailReservation({ reservation }: ReservationType) {
                 </div>
             </div>
             <div className="flex flex-row justify-between mt-5 items-center">
-                <h3 className="text-[#000000] text-2xl leading-9 font-bold">
+                <h3 className="text-[#000000] text-2xl leading-9 font-semibold">
                     {t("forPayment")}
                 </h3>
                 <div className="flex flex-row gap-[6px]">
-                    <p className="text-[#000000] text-xl leading-5 font-semibold">
-                        <p>
-                            {totalCleaningAreaPrice > 0
-                                ? totalCleaningAreaPrice
-                                : "0"}
-                        </p>
+                    <p className="text-[#000000] text-xl leading-5 font-medium">
+                        {totalCleaningAreaPrice > 0
+                            ? totalCleaningAreaPrice
+                            : "0"}
                     </p>
-                    <Image src={Som} alt={"som"} />
+                    <SomCurrencyIcon />
                 </div>
             </div>
         </div>

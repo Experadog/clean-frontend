@@ -1,13 +1,13 @@
 import { api } from "@/app/axios";
 import {
     AddressData,
+    ContactType,
     ContactTypeData,
     ReservationServiceData,
     StateAdditionallyData,
     StatePaymentType,
     StateService,
 } from "../types";
-import { Contact } from "../contact/page";
 import Cookies from "js-cookie";
 
 // Вспомогательная функция для получения reservationId из cookies
@@ -101,7 +101,7 @@ export function deleteContactApi(id: number) {
     });
 }
 
-export function editContactApi(id: number, contactData: Contact) {
+export function editContactApi(id: number, contactData: ContactType) {
     return api.patch(`/users/contact-persons/${id}/`, contactData, {
         headers: {
             Authorization: `Bearer ${localStorage.getItem("access")}`,
@@ -191,6 +191,50 @@ export function addAdditionally(data: StateAdditionallyData) {
 export function updateReservationStep(data: { state: string }) {
     const reservationId = getReservationIdOrThrow();
     return api.patch(`/reservation/${reservationId}/state-changes/`, data, {
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem("access")}`,
+        },
+    });
+}
+
+// Получение контактов
+export function getContactPersons(addressId: number) {
+    return api.get(`/users/${addressId}/contact-persons/`, {
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem("access")}`,
+        },
+    });
+}
+
+// Создание контакта
+export function createContactPerson(addressId: number, data: ContactType) {
+    return api.post(`/users/${addressId}/contact-persons/`, data, {
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem("access")}`,
+        },
+    });
+}
+
+// Обновление контакта
+export function updateContactPerson(
+    addressId: number,
+    contactId: number,
+    data: Partial<ContactType>
+) {
+    return api.patch(
+        `/users/${addressId}/contact-persons/${contactId}/`,
+        data,
+        {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("access")}`,
+            },
+        }
+    );
+}
+
+// Удаление контакта
+export function deleteContactPerson(addressId: number, contactId: number) {
+    return api.delete(`/users/${addressId}/contact-persons/${contactId}/`, {
         headers: {
             Authorization: `Bearer ${localStorage.getItem("access")}`,
         },

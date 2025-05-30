@@ -25,10 +25,11 @@ export type RoomType = {
 }
 
 export type ContactType = {
-    id: number
+    id?: number
     first_name: string
     contact_person: string
     phone: string
+    isNew?: boolean;
 }
 
 export type ContactTypeData = {
@@ -60,7 +61,7 @@ export type AddressData = {
   intercom_code: string | null,
   is_default: boolean,
   additional_information: string
-  contact_persons?: ContactType[];
+  address_contact_persons?: ContactType[];
 }
 
 export type StatePaymentType =  {
@@ -118,12 +119,7 @@ export type AddresItemType = {
       intercom_code: string,
       is_default: boolean,
       additional_information: string,
-      contact_persons: {
-        id: number;
-        first_name: string;
-        phone: string;
-        contact_person: string;
-      }[];
+      address_contact_persons: ContactTypeData[]
 }
 
 

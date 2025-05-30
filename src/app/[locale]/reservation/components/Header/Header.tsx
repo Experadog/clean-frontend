@@ -1,9 +1,9 @@
 import Icon from "@/components/UI/icon/icon";
 import React from "react";
-import Som from "../../../../../../public/som_sign_icon.svg.svg";
 import { Link } from "@/i18n/routing";
 import Image from "next/image";
 import { useReservationContext } from "@/Context/ReservationContext";
+import SomCurrencyIcon from "@/app/[locale]/icons/SomCurrencyIcon";
 
 type HeaderType = {
     setReservationModal: (val: boolean) => void;
@@ -27,7 +27,7 @@ export default function Header({
                 <p>
                     {totalCleaningAreaPrice > 0 ? totalCleaningAreaPrice : "0"}
                 </p>
-                <Icon icon={Som} width={13} height={19} />
+                <SomCurrencyIcon/>
                 <Icon
                     icon={
                         !reservationModalVisible

@@ -7,6 +7,7 @@ import { useReservationContext } from "@/Context/ReservationContext";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import debounce from "lodash.debounce";
+import Payment from "../components/Payment/Payment";
 
 export default function Other() {
     const queryClient = useQueryClient();
@@ -128,17 +129,8 @@ export default function Other() {
                         )}
                     </div>
 
-                    <div className="mt-[63px]">
-                        <label className="text-sm text-[#1B1C1F] font-normal my-2">
-                            {t("additionalInformation")}
-                        </label>
-                        <textarea
-                            onChange={(e) =>
-                                handlerAdditionalInformation(e.target.value)
-                            }
-                            className="w-full rounded-[10px] text-base h-[239px] py-4 px-[18px] text-[#767E8C]"
-                            placeholder={t("includeNotesHere")}
-                        />
+                    <div className="mt-[40px]">
+                        <Payment/>
                     </div>
                 </form>
             </div>

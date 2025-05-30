@@ -2,11 +2,12 @@
 import React, { useEffect } from "react";
 import { PaymentEnum } from "@/app/types";
 import { useMutation } from "@tanstack/react-query";
-import { addPaymentApi } from "../api/api";
+// import { addPaymentApi } from "../api/api";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
-import { Locale } from "../types";
+import { Locale } from "../../types";
+import { addPaymentApi } from "../../api/api";
 
 export default function Payment() {
   const t = useTranslations();
@@ -63,13 +64,12 @@ export default function Payment() {
 
   return (
     <div className="flex flex-col gap-6 pb-[80px]">
-      <div className="flex flex-col pt-[43px] pb-[24px] gap-3">
-        <p className="text-sm font-[#1B1C1F]">{t("step4")}</p>
+      <div className="flex flex-col gap-3">
         <h2 className="text-2xl text-[#1B1C1F] font-semibold">
           {t("selectPaymentMethod")}
         </h2>
       </div>
-      <div className="bg-sky-700 rounded-[16px] p-[32px]">
+      <div className="bg-sky-700 rounded-[16px]">
         <p className="font-normal text-[#767E8C] leading-[18px]">
           {t("youCanFillIn")}
         </p>
@@ -108,7 +108,6 @@ export default function Payment() {
           <input
             onChange={(e) => setAcceptance(e.target.checked)}
             type="checkbox"
-            className="p-[1px] h-[18px] w-[18px]"
             checked={acceptance}
           />
           <p className="text-[#767E8C] text-base text-normal">
@@ -119,7 +118,6 @@ export default function Payment() {
           <input
             onChange={(e) => setAgreement(e.target.checked)}
             type="checkbox"
-            className="p-[1px] h-[18px] w-[18px]"
             checked={agreement}
           />
           <p className="text-[#767E8C] text-base text-normal">
