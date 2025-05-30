@@ -1,9 +1,9 @@
 "use client";
 import Icon from "@/components/UI/icon/icon";
-import { CompanyNumbersType, DetailCompany } from "../types";
+import { formatPhoneNumber } from "@/utls";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { formatPhoneNumber } from "@/utls";
+import { CompanyNumbersType, DetailCompany } from "../types";
 
 export const PhoneNumbers = ({
   companyData,
@@ -40,13 +40,13 @@ export const PhoneNumbers = ({
   return (
     <div
       ref={dropdownRef}
-      className="relative ml-[50px] text-base border border-gray-900 rounded-[188px] bg-white text-gray-800 hover:bg-gray-75 transition duration-300 w-[240px]"
+      className="relative text-base border border-gray-900 rounded-[188px] bg-white text-gray-800 hover:bg-gray-75 transition duration-300 flex justify-center items-center h-14"
     >
       {companyData?.certified_company ? (
-        <div className="flex items-center gap-2 px-5 py-4 tablet:py-[18px] mobile:py-[18px] cursor-pointer w-full">
+        <div className="flex items-center gap-2 px-5 py-4 laptop:py-[18px] cursor-pointer w-full">
           <div
             onClick={() => setOpen(!open)}
-            className="flex items-center gap-2"
+            className="flex items-center gap-1"
           >
             <Icon icon="/phone_down.svg" width={24} height={24} />
             <span className="text-base font-medium">
@@ -63,7 +63,7 @@ export const PhoneNumbers = ({
       )}
 
       {open && companyData?.company_numbers?.length > 1 && (
-        <ul className="absolute z-50 left-0 w-full mt-1 bg-white border border-gray-200 rounded-[10px] shadow-md overflow-y-auto">
+        <ul className="absolute z-50 top-[54px] left-0 w-full mt-1 bg-white border border-gray-200 rounded-[10px] shadow-md overflow-y-auto">
           {companyData.company_numbers.map((item) => (
             <li
               key={item.id}

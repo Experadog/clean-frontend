@@ -1,12 +1,12 @@
 "use client";
-import React, { useState } from "react";
-import Image from "next/image";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation } from "swiper/modules";
 import { useRouter } from "@/i18n/routing";
+import Image from "next/image";
 import { useParams } from "next/navigation";
+import { useState } from "react";
 import "swiper/css";
 import "swiper/css/navigation";
+import { Navigation } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
 
 type Locale = "ru" | "ky" | "en";
 
@@ -111,7 +111,7 @@ export default function CategoryServices({
             }}
             onSwiper={(swiper) => {
               setTimeout(() => {
-                swiper.navigation.update();
+                swiper?.navigation?.update();
               });
             }}
           >

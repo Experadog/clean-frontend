@@ -1,11 +1,11 @@
 import Icon from "@/components/UI/icon/icon";
-import Image from "next/image";
-import React, { useEffect, useState } from "react";
-import { nav } from "./utils";
 import { Link } from "@/i18n/routing";
-import { usePathname } from "next/navigation";
-import { User } from "../../layout";
 import { formatPhoneNumber } from "@/utls";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { User } from "../../layout";
+import { nav } from "./utils";
 
 export default function Sidebar({
   user,
@@ -15,11 +15,15 @@ export default function Sidebar({
   onItemClick: () => void;
 }) {
   const pathname = usePathname();
-  const [activeTab, setActiveTab] = useState<number>();
+  const [activeTab, setActiveTab] = useState<number>(-1);
 
   useEffect(() => {
-    const currentTab = nav.find((link) => pathname.includes(link.link));
-    setActiveTab(currentTab ? currentTab.indexNumber : 0);
+    if (pathname === "/account/cabinet") {
+      setActiveTab(-1);
+    } else {
+      const currentTab = nav.find((link) => pathname.includes(link.link));
+      setActiveTab(currentTab ? currentTab.indexNumber : -1);
+    }
   }, [pathname]);
 
   return (
@@ -27,9 +31,15 @@ export default function Sidebar({
       <Link
         href={`/account/cabinet`}
         className="tablet:mt-3"
-        onClick={() => onItemClick()}
+        onClick={() => {
+          setActiveTab(-1);
+          onItemClick();
+        }}
       >
-        <div className="flex flex-row justify-between hover:bg-sky-400 rounded-[100px] p-2">
+        <div className={`flex flex-row justify-between rounded-[100px] p-2 transition duration-300 ${activeTab === -1
+          ? "bg-sky-400"
+          : "hover:bg-sky-400"
+          }`}>
           <Image
             src={user?.avatar ? user?.avatar : `/Avatar.png`}
             alt={"avatar"}
@@ -60,11 +70,10 @@ export default function Sidebar({
                   onItemClick();
                 }}
                 href={`/account${link.link}`}
-                className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 ${
-                  activeTab === key
-                    ? "bg-sky-400 text-[#2F80ED]"
-                    : "bg-white text-silver-100 hover:bg-sky-400 hover:text-[#2F80ED]"
-                }`}
+                className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 ${activeTab === link.indexNumber
+                  ? "bg-sky-400 text-[#2F80ED]"
+                  : "bg-white text-silver-100 hover:bg-sky-400 hover:text-[#2F80ED]"
+                  }`}
                 key={key}
               >
                 <Icon icon={link.icon} width={24} height={24} />

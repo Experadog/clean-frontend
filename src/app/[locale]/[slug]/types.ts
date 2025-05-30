@@ -68,12 +68,19 @@ export type WorkTimesItemType = {
 export type EmployersType = {
     id: number,
     first_name: string,
+    last_name: string,
+    avatar: string,
+    is_favorite: string,
 }
 
 export type FaqsType = {
-    answer: string,
-    question: string,
-    shadow?: boolean
+    id: number,
+    question_ru: string,
+    question_ky: string,
+    question_en: string,
+    answer_ru: string,
+    answer_ky: string,
+    answer_en: string
 }
 
 export type CompanyNumbersType = {

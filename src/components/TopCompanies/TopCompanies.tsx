@@ -1,12 +1,11 @@
 "use client";
-import React from "react";
-import Icon from "../UI/icon/icon";
-import TopCompanyCard from "./TopCompanyCard";
 import { CompanyItemType } from "@/app/[locale]/company-list/types";
-import { useTranslations } from "next-intl";
-import { useQuery } from "@tanstack/react-query";
 import { api } from "@/app/axios";
 import { useReservationContext } from "@/Context/ReservationContext";
+import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import Icon from "../UI/icon/icon";
+import TopCompanyCard from "./TopCompanyCard";
 
 type TopCompaniesProps = {
   topCompanies: { companies: CompanyItemType[] }[];

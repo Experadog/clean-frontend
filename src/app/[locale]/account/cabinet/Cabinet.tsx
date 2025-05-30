@@ -1,13 +1,13 @@
 "use client";
-import Icon from "@/components/UI/icon/icon";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import Image from "next/image";
-import { FormEvent, useEffect, useState, useCallback } from "react";
-import { getUserApi } from "../api/api";
 import { api } from "@/app/axios";
-import { AxiosError } from "axios";
+import Icon from "@/components/UI/icon/icon";
 import { useReservationContext } from "@/Context/ReservationContext";
-import { formatPhoneNumber, formatPhoneNumberLive } from "@/utls";
+import { formatPhoneNumber } from "@/utls";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { AxiosError } from "axios";
+import Image from "next/image";
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import { getUserApi } from "../api/api";
 
 export type UserType = {
   first_name: string;
@@ -121,7 +121,6 @@ export default function Cabinet() {
   const handleSubmit = useCallback(
     async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
-      console.log("Submitting user data", userFormData);
       try {
         await api.patch(
           `/users/me/update/`,
@@ -131,6 +130,7 @@ export default function Cabinet() {
             phone: userFormData.phone.replace(/^\+/, ""),
             telegram: userFormData.telegram,
             email: userFormData.email,
+            whatsapp: userFormData.whatsapp.replace(/^\+/, ""),
           },
           {
             headers: {
@@ -138,7 +138,6 @@ export default function Cabinet() {
             },
           }
         );
-        alert("Данные успешно обновлены!");
       } catch (e: unknown) {
         if (e instanceof AxiosError) {
           setError(e.response?.data || "Ошибка обновления данных");
@@ -174,9 +173,8 @@ export default function Cabinet() {
         </div>
       )}
       <div
-        className={`mt-6 mobile:mx-4 mobile:mt-5 mobile:px-4 p-6 mobile:pt-[100px] bg-white rounded-xl shadow-md relative mobile:mb-[90px] ${
-          isMobile && isSidebarOpen ? "hidden" : "block"
-        } ${isMobile ? "" : "h-screen"}`}
+        className={`mt-6 mobile:mx-4 mobile:mt-5 mobile:px-4 p-6 mobile:pt-[100px] bg-white rounded-xl shadow-md relative mobile:mb-[90px] ${isMobile && isSidebarOpen ? "hidden" : "block"
+          } ${isMobile ? "" : "h-screen"}`}
       >
         <div className="hidden mobile:block bg-[url('/cabinetBg.svg')] bg-center bg-cover w-full h-[100px] rounded-t-xl absolute top-0 left-0"></div>
         <div className="flex items-center gap-5 border-b pb-4 mb-4 mobile:pt-3">
@@ -273,7 +271,7 @@ export default function Cabinet() {
                 <input
                   type="tel"
                   name="phone"
-                  value={formatPhoneNumberLive(userFormData.phone) || ""}
+                  value={formatPhoneNumber(userFormData?.phone) || ""}
                   required
                   onChange={handlePhoneChange}
                   className="border rounded-[12px] py-2 pr-2 w-full pl-5"
@@ -309,7 +307,7 @@ export default function Cabinet() {
                 <input
                   type="tel"
                   name="whatsapp"
-                  value={formatPhoneNumberLive(userFormData.whatsapp) || ""}
+                  value={formatPhoneNumber(userFormData?.whatsapp) || ""}
                   onChange={handleWhatsappChange}
                   className="border rounded-[12px] py-2 pr-2 w-full pl-5"
                 />

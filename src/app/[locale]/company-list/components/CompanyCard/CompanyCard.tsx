@@ -1,17 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import Icon from "@/components/UI/icon/icon";
-import React, { useState } from "react";
-import Image from "next/image";
-import { CategoryChildren, CompanyItemType } from "../../types";
-import { Locale } from "@/i18n/routing";
-import { useTranslations } from "next-intl";
-import { useParams } from "next/navigation";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createFavorites,
   deleteFavorites,
 } from "@/app/[locale]/account/api/api";
+import Icon from "@/components/UI/icon/icon";
+import { Locale } from "@/i18n/routing";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { useParams } from "next/navigation";
+import { useState } from "react";
+import { CategoryChildren, CompanyItemType } from "../../types";
 
 interface FavoriteItem {
   id: number;
@@ -123,7 +123,7 @@ export default function CompanyCard({
           </div>
           <div className="flex items-center justify-center w-[84px] rounded-full h-[84px] bg-[#BEAAAA] absolute top-[108px]   tablet:top-[108px] mobile:bottom-[42px] ">
             <Image
-              className="w-[84px] rounded-full h-auto object-cover"
+              className="w-[84px] rounded-full max-h-[84px] object-cover"
               src={logo || "/logo_default.png"}
               alt={"logo"}
               width={84}

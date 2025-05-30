@@ -1,9 +1,9 @@
 "use client";
 import Icon from "@/components/UI/icon/icon";
-import { CompanyNumbersType, DetailCompany } from "../types";
+import { formatPhoneNumber } from "@/utls";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { formatPhoneNumber } from "@/utls";
+import { CompanyNumbersType, DetailCompany } from "../types";
 
 export const PhoneNumbersMobile = ({
   companyData,
@@ -37,13 +37,14 @@ export const PhoneNumbersMobile = ({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
   return (
     <div
       ref={dropdownRef}
-      className="relative text-base border border-gray-900 rounded-[188px] bg-white text-gray-800 hover:bg-gray-75 transition duration-300 w-full hidden mobile:flex justify-center"
+      className="relative text-base border border-gray-900 rounded-[188px] bg-white text-gray-800 hover:bg-gray-75 transition duration-300 w-full h-[54px] hidden laptop:flex justify-center"
     >
       {companyData?.certified_company ? (
-        <div className="flex items-center justify-center gap-2 px-5 py-3 tablet:py-[18px] mobile:py-[18px] cursor-pointer w-full">
+        <div className="flex items-center justify-center gap-2 px-5 py-3 laptop:py-[18px] cursor-pointer w-full">
         <div
           onClick={() => setOpen(!open)}
           className="flex items-center gap-2"

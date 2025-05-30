@@ -30,13 +30,15 @@ export const Information = ({ data }: CompanyType) => {
         <div className="flex flex-col gap-[8px] w-[320px]">
           <p className="text-[#767E8C] text-[16px] font-[500]">Компания</p>
           <div className="flex items-center gap-4 border p-4 pr-[48px] rounded-lg">
+            <div className="max-w-16 max-h-16">
             <Image
               width={64}
               height={64}
               src={data?.company.logo ?? "/Avatar.svg"}
               alt="Master cleaning"
-              className="rounded-full"
+              className="rounded-full w-16 h-16 object-cover"
             />
+            </div>
             <div>
               <p className="font-semibold">{data?.company.name}</p>
               <p className="text-yellow-500 text-[16px]">★★★★☆ (0 отзывов)</p>

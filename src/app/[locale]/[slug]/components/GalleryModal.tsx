@@ -1,7 +1,7 @@
-import Image from "next/image";
-import { GalleryItemType } from "../types";
-import { Dispatch, SetStateAction } from "react";
 import Icon from "@/components/UI/icon/icon";
+import Image from "next/image";
+import { Dispatch, SetStateAction } from "react";
+import { GalleryItemType } from "../types";
 import AfterBeforeSlideModal from "./AfterBeforeSlideModal";
 
 interface GalleryModalTypes {
@@ -25,7 +25,7 @@ export const GalleryModal = ({
       <div className="relative bg-[#1F1F1F] rounded-2xl max-w-[1090px] w-full max-h-[561px] mt-[30px]">
         <button
           onClick={() => setIsModalOpen(false)}
-          className="absolute top-1 right-[-30px] z-10 text-white hover:text-gray-300"
+          className="absolute top-1 right-1 z-10 text-white hover:text-gray-300"
         >
           <Icon icon="/cancel_gray.svg" width={24} height={24} />
         </button>
@@ -45,7 +45,7 @@ export const GalleryModal = ({
               return (
                 <div
                   key={index}
-                  className="w-[145px] h-[140px] rounded-2xl min-w-[145px] min-h-[140px]"
+                  className="w-[239px] h-[208px] rounded-2xl min-w-[127px] min-h-[115px] laptop:w-[127px] laptop:h-[115px] laptop:mx-5"
                 >
                   {gallery.before_photo && (
                     <Image
