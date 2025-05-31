@@ -2,12 +2,11 @@
 import React, { useEffect } from "react";
 import { PaymentEnum } from "@/app/types";
 import { useMutation } from "@tanstack/react-query";
-// import { addPaymentApi } from "../api/api";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { Locale } from "../../types";
-import { addAdditionally, addPaymentApi } from "../../api/api";
+import { addAdditionally } from "../../api/api";
 
 export default function Payment() {
     const t = useTranslations();

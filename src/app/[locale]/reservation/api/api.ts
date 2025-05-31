@@ -158,15 +158,6 @@ export function addContactPersonApi(
     });
 }
 
-export function addPaymentApi(data: StatePaymentType) {
-    const reservationId = getReservationIdOrThrow();
-    return api.patch(`/reservation/${reservationId}/state-additionally/`, data, {
-        headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
-        },
-    });
-}
-
 export function getAdditional() {
     return api.get("/directories/services-additional-details/", {
         headers: {
