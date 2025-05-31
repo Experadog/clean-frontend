@@ -18,7 +18,6 @@ export default function Other() {
     const {
         additionally,
         setAdditionally,
-        setAdditionalInformation,
         payment,
         acceptance,
         agreement,

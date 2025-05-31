@@ -5,7 +5,6 @@ import {
     ContactTypeData,
     ReservationServiceData,
     StateAdditionallyData,
-    StatePaymentType,
     StateService,
 } from "../types";
 import Cookies from "js-cookie";

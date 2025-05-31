@@ -18,8 +18,8 @@ import {
 } from "../../reservation/api/api";
 import { useTranslations } from "next-intl";
 import AddAddressModal from "./AddAddressModal";
-import ChangeAddressModal from "./ChangeAddressModal";
 import { formatPhoneNumber } from "@/utls";
+import EditAddressModal from "../../reservation/components/ModalReservation/EditAddressModal";
 
 export default function MyAddresses() {
   const t = useTranslations();
@@ -41,7 +41,7 @@ export default function MyAddresses() {
     intercom_code: null,
     is_default: true,
     additional_information: "",
-    contact_persons: [],
+    address_contact_persons: [],
   });
 
   const addresses = useQuery({
@@ -263,7 +263,8 @@ export default function MyAddresses() {
                     </button> */}
             </div>
           ))}
-          {selectedAddress && (
+
+          {/* {selectedAddress && (
             <ChangeAddressModal
               isOpen={isEditModalOpen}
               onClose={() => setIsEditModalOpen(false)}
@@ -280,7 +281,26 @@ export default function MyAddresses() {
                 })
               }
             />
-          )}
+          )} */}
+
+          {selectedAddress && (
+                          <EditAddressModal
+                              isOpen={isEditModalOpen}
+                              onClose={() => setIsEditModalOpen(false)}
+                              addressData={{
+                                  ...selectedAddress,
+                                  city: selectedAddress.city?.id || 0,
+                                  house_number: String(selectedAddress.house_number),
+                              }}
+                              onUpdate={(updatedData) =>
+                                  updateAddressMutation.mutate({
+                                      id: updatedData.id,
+                                      data: updatedData,
+                                  })
+                              }
+                              cityes={cityes.data?.results || []}
+                          />
+                      )}
           <button
             onClick={() => setSsAddModalOpen(true)}
             className="border border-gray-300 p-4 rounded-xl bg-white flex items-center gap-2 justify-center cursor-pointer hover:border-[#0162DD]"

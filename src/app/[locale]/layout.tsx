@@ -1,11 +1,12 @@
+import { ReactNode } from "react";
+import { getMessages } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { routing, Locale } from "@/i18n/routing";
 import localFont from "next/font/local";
-import Header from "@/components/Header/Header";
 import ReactQueryProvider from "../ReactQueryProvider";
 import ReservationProvide from "@/Context/ReservationContext";
+import Header from "@/components/Header/Header";
 import { Suspense } from "react";
-import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
-import { routing, Locale } from "@/i18n/routing";
 
 const gilroy = localFont({
   src: [
@@ -36,26 +37,25 @@ export const metadata = {
   },
 };
 
+// ✅ Правильная сигнатура
 export default async function RootLayout({
   children,
   params,
-}: Readonly<{
-  children: React.ReactNode;
-  params: { locale: string };
-}>) {
-  const { locale } = await params;
+}: {
+  children: ReactNode;
+  params: { locale: Locale };
+}) {
+  const { locale } = params;
 
-  if (!routing.locales.includes(locale as Locale)) {
+  if (!routing.locales.includes(locale)) {
     console.error("locale not found");
   }
 
-  const messages = await getMessages();
+  const messages = await getMessages({ locale });
 
   return (
     <html lang={locale}>
-      <body
-        className={`${gilroy.variable} antialiased bg-white min-w-80`}
-      >
+      <body className={`${gilroy.variable} antialiased bg-white min-w-80`}>
         <Suspense>
           <ReactQueryProvider>
             <ReservationProvide>
