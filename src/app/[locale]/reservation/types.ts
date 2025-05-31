@@ -71,8 +71,10 @@ export type StatePaymentType =  {
 }
 
 export type StateAdditionallyData = {
-  additional_information: string,
   additionally: number[]
+  payment_method: PaymentEnum | null,
+  acceptance: boolean,
+  agreement: boolean
 }
 
 export type CityItemType = {

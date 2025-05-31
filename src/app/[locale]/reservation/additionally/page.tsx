@@ -18,8 +18,10 @@ export default function Other() {
     const {
         additionally,
         setAdditionally,
-        additionalInformation,
         setAdditionalInformation,
+        payment,
+        acceptance,
+        agreement,
     } = useReservationContext();
 
     const { data } = useQuery({
@@ -33,7 +35,9 @@ export default function Other() {
         mutationFn: () =>
             addAdditionally({
                 additionally: additionally,
-                additional_information: additionalInformation,
+                payment_method: payment,
+                acceptance: acceptance,
+                agreement: agreement,
             }),
         onSuccess: () => {
             queryClient.invalidateQueries({
@@ -130,7 +134,7 @@ export default function Other() {
                     </div>
 
                     <div className="mt-[40px]">
-                        <Payment/>
+                        <Payment />
                     </div>
                 </form>
             </div>

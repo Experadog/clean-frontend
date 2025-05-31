@@ -203,13 +203,13 @@ export default function ReservationLayout({
                 setIsVisible={setIsVisible}
             />
 
-            {/* {isOrderPending && !isVisible && (
+            {isOrderPending && !isVisible && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-white bg-opacity-90">
                     <div className="text-xl font-medium text-center text-[#0162DD] animate-pulse">
-                        Ваш заказ оформляется...
+                        Ваше заказ оформляется...
                     </div>
                 </div>
-            )} */}
+            )}
         </>
     );
 }
