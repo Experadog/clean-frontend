@@ -63,11 +63,6 @@ export default function Other() {
 
     const debouncedMutate = useMemo(() => debounce(mutate, 500), [mutate]);
 
-    const handlerAdditionalInformation = (value: string) => {
-        setAdditionalInformation(value);
-        debouncedMutate();
-    };
-
     useEffect(() => {
         return () => {
             debouncedMutate.cancel();
