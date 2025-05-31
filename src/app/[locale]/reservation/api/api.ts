@@ -160,7 +160,7 @@ export function addContactPersonApi(
 
 export function addPaymentApi(data: StatePaymentType) {
     const reservationId = getReservationIdOrThrow();
-    return api.patch(`/reservation/${reservationId}/state-payment/`, data, {
+    return api.patch(`/reservation/${reservationId}/state-additionally/`, data, {
         headers: {
             Authorization: `Bearer ${localStorage.getItem("access")}`,
         },

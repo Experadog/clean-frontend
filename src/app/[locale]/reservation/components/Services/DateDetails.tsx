@@ -128,11 +128,11 @@ const DateDetails: React.FC<DateDetailsProps> = ({
     }, []);
 
     const handleDateChange = (date: Date | null) => {
+        setOpen(false);
         if (date) {
             const formattedDate = format(date, "yyyy-MM-dd");
             setDateCleaning(formattedDate);
         }
-        setOpen(false);
     };
 
     return (

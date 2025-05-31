@@ -347,7 +347,12 @@ export default function Header() {
         setRegistrationModal={onRegistrationUser}
       />
       <OTP otpModal={otpModal} setOtpModal={setOtpModal} />
-      <BottomNav />
+      {
+        !usePathname().includes("/reservation/") && (
+          <BottomNav />
+
+        )
+      }
       <Registration
         isVisible={registrationModal}
         setIsVisible={setRegistrationModal}
