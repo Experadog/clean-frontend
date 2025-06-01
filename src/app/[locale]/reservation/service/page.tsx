@@ -190,7 +190,6 @@ export default function Services() {
         async (
             index: number,
             categoryId: number | null,
-            typeOfRoom?: number
         ) => {
             if (categoryId === null) {
                 setServicesData((prev) =>
@@ -287,7 +286,6 @@ export default function Services() {
                                                 updateServiceCategory(
                                                     index,
                                                     id,
-                                                    type_of_room
                                                 )
                                             }
                                         />
