@@ -8,13 +8,12 @@ export const getCategories = (companyId: number, typeofRooms?: number) => {
   });
 };
 
-export function getServices(categoryId: number, typeOfRoom?: number) {
-  console.log("getServices ->", { categoryId, typeOfRoom });
+export function getServices(categoryId: number) {
+  console.log("getServices ->", { categoryId });
 
   return api.get(`/companies/${localStorage.getItem("companyId")}/company-services/`, {
     params: {
       category_id: categoryId,
-      ...(typeOfRoom !== undefined ? { typeof_rooms: typeOfRoom } : {}), // Исправил название параметра
     },
   });
 }

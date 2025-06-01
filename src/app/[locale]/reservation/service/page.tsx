@@ -53,7 +53,7 @@ export default function Services() {
         queryFn: () =>
             getCategories(
                 Number(localStorage.getItem("companyId")),
-                type_of_room ?? undefined
+                // type_of_room ?? undefined
             ),
         staleTime: 1000 * 60 * 5,
         select: (data) => data.data,
@@ -209,7 +209,7 @@ export default function Services() {
                 return;
             }
 
-            const services = await getServices(categoryId, typeOfRoom).then(
+            const services = await getServices(categoryId).then(
                 (res) => res.data.results
             );
 
