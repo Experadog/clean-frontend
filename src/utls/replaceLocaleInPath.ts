@@ -1,9 +1,15 @@
-export function replaceLocaleInPath(path: string, newLocale: string) {
+const SUPPORTED_LOCALES = ['ru', 'en', 'ky'];
+
+export function replaceLocaleInPath(path: string, newLocale: string): string {
   const parts = path.split("/");
-  if (parts[1].length === 2) {
+
+  // Если первый сегмент локали (например, /ru/...), заменяем его
+  if (SUPPORTED_LOCALES.includes(parts[1])) {
     parts[1] = newLocale;
   } else {
-    parts.unshift(newLocale);
+    // Иначе добавляем локаль после "/"
+    parts.splice(1, 0, newLocale);
   }
+
   return parts.join("/") || "/";
 }

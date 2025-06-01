@@ -22,7 +22,7 @@ export const GalleryModal = ({
   if (!isModalOpen) return null;
   return (
     <div className="fixed inset-0 z-50 bg-opacity-50 backdrop-brightness-50 backdrop-blur-md flex justify-center items-start">
-      <div className="relative bg-[#1F1F1F] rounded-2xl max-w-[1090px] w-full max-h-[561px] mt-[30px]">
+      <div className="relative bg-none laptop:p-5 rounded-2xl max-w-[1090px] w-full max-h-[561px] mt-[30px] tablet:mt-0">
         <button
           onClick={() => setIsModalOpen(false)}
           className="absolute top-1 right-1 z-10 text-white hover:text-gray-300"
