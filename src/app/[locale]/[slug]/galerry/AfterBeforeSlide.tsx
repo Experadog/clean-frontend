@@ -1,8 +1,8 @@
 "use client";
-import React, { useState } from "react";
-import Image from "next/image";
 import Icon from "@/components/UI/icon/icon";
 import { StaticImport } from "next/dist/shared/lib/get-img-props";
+import Image from "next/image";
+import React, { useState } from "react";
 
 type AfterBeforeSlideType = {
   before_photo: string | StaticImport;
@@ -18,35 +18,49 @@ export default function AfterBeforeSlide({
   const [sliderPosition, setSliderPosition] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
 
-  const handleMove = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-    if (!isDragging) return;
-
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = Math.max(0, Math.min(event.clientX - rect.left, rect.width));
-    const percent = Math.max(0, Math.min((x / rect.width) * 100, 100));
-
+  const updateSliderPosition = (
+    clientX: number,
+    boundingRect: DOMRect
+  ) => {
+    const x = Math.max(0, Math.min(clientX - boundingRect.left, boundingRect.width));
+    const percent = Math.max(0, Math.min((x / boundingRect.width) * 100, 100));
     setSliderPosition(percent);
   };
-  const handleMouseDown = () => {
-    setIsDragging(true);
+
+  const handleMouseMove = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+    if (!isDragging) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    updateSliderPosition(event.clientX, rect);
   };
 
-  const handleMouseUp = () => {
-    setIsDragging(false);
+  const handleTouchMove = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (!isDragging) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const touch = event.touches[0];
+    updateSliderPosition(touch.clientX, rect);
   };
+
+  const handleMouseDown = () => setIsDragging(true);
+  const handleMouseUp = () => setIsDragging(false);
+  const handleTouchStart = () => setIsDragging(true);
+  const handleTouchEnd = () => setIsDragging(false);
+
   return (
     <div
       className="relative overflow-hidden w-[501px] h-[439px] min-w-[238px] min-h-[261px] laptop:w-full rounded-2xl"
       onMouseUp={handleMouseUp}
+      onTouchEnd={handleTouchEnd}
     >
       <div
-        onMouseMove={handleMove}
+        onMouseMove={handleMouseMove}
         onMouseDown={handleMouseDown}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
         className="relative w-full h-full select-none rounded-2xl bg"
       >
         <div
           onClick={() => setIsModalOpen(true)}
-          className="absolute top-4 right-4 z-20 cursor-pointer"
+          className="absolute top-4 right-4 z-10 cursor-pointer"
         >
           <Image src="/zoomOut.svg" alt="zoom" width={32} height={32} />
         </div>

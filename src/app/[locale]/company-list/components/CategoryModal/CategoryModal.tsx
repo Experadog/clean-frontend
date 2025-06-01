@@ -1,9 +1,9 @@
 "use client";
-import React, { useState, useEffect } from "react";
-import { CategoryType, CategoryChildren } from "../../types";
 import Icon from "@/components/UI/icon/icon";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { CategoryChildren, CategoryType } from "../../types";
 
 type OpenItems = { [key: number]: boolean };
 
@@ -56,7 +56,7 @@ export default function CategoryModal({
   if (!categoryVisible) return null;
 
   return (
-    <div className="w-full h-full z-10 fixed top-0 bg-white">
+    <div className="w-full h-full z-40 fixed top-0 bg-white">
       <div className="flex flex-col h-screen px-6 pb-6 border-2">
         {/* Header */}
         <div className="border-b flex items-center py-5">

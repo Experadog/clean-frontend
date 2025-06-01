@@ -1,12 +1,11 @@
-import { ReactNode } from "react";
-import { getMessages } from "next-intl/server";
-import { NextIntlClientProvider } from "next-intl";
-import { routing, Locale } from "@/i18n/routing";
-import localFont from "next/font/local";
-import ReactQueryProvider from "../ReactQueryProvider";
 import ReservationProvide from "@/Context/ReservationContext";
 import Header from "@/components/Header/Header";
-import { Suspense } from "react";
+import { Locale, routing } from "@/i18n/routing";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
+import localFont from "next/font/local";
+import { ReactNode, Suspense } from "react";
+import ReactQueryProvider from "../ReactQueryProvider";
 
 const gilroy = localFont({
   src: [
@@ -37,7 +36,6 @@ export const metadata = {
   },
 };
 
-// ✅ Правильная сигнатура
 export default async function RootLayout({
   children,
   params,
@@ -45,7 +43,15 @@ export default async function RootLayout({
   children: ReactNode;
   params: { locale: Locale };
 }) {
-  const { locale } = params;
+
+  // пока оставить на случай если вдруг возникнут проблемы с локалями
+  // const { locale } = params;
+
+  // if (!routing.locales.includes(locale)) {
+  //   console.error("locale not found");
+  // }
+
+  const locale = await Promise.resolve(params.locale); // обходим ошибку
 
   if (!routing.locales.includes(locale)) {
     console.error("locale not found");

@@ -216,16 +216,13 @@ export default function Company({ slug }: { slug: string }) {
       await deleteFavorites(favorite.id);
     },
     onSuccess: () => {
-      // Обновляем данные для запроса "favorites" после удаления
       queryClient.setQueryData(["favorites"], (oldData: any = []) =>
         oldData.filter((fav: any) => fav.company !== companyData?.id)
       );
-      // Инвалидация запроса после удаления из избранного
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },
   });
 
-  // Тоггл избранного
   const toggleFavorite = () => {
     if (isFavorite) {
       removeFromFavorites.mutate();
@@ -300,11 +297,9 @@ export default function Company({ slug }: { slug: string }) {
   
     const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
   
-    // 👉 Получаем текущий язык из URL
-    const currentLocale = window.location.pathname.split("/")[1] || "ru"; // fallback на ru
+    const currentLocale = window.location.pathname.split("/")[1] || "ru";
   
     if (hasSubdomain) {
-      // 👇 Указываем текущий язык при возврате
       window.location.href = `${protocol}//${baseDomain}/${currentLocale}`;
     } else {
       window.location.href = `/${currentLocale}`;
@@ -604,7 +599,7 @@ export default function Company({ slug }: { slug: string }) {
           </div>
         </div>
       </div >
-      <div className="wrapper mx-auto laptop:px-0 sticky top-0 z-10 mb-8">
+      <div className="wrapper mx-auto laptop:px-0 sticky top-0 z-[15] mb-8">
         <nav className="py-6 px-8 border border-[#E0DFDC] laptop:rounded-none rounded-b-[16px] overflow-y-auto bg-white">
           <ul className="flex flex-row gap-3 justify-between snap-proximity snap-x">
             {NAVIGATION_COMPANY.map((nav, index) => (

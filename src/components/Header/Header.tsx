@@ -59,14 +59,6 @@ export default function Header() {
     }
   }, []);
 
-  // const changeLanguage = (locale: string) => {
-  //   const languageLabel = languageMap[locale] || "Рус";
-  //   setLanguage(languageLabel);
-  //   setLanguageOpen(false);
-
-  //   router.replace(`/${locale}${pathname}`);
-  // };
-
   const changeLanguage = (locale: string) => {
     const languageLabel = languageMap[locale] || "Рус";
     setLanguage(languageLabel);
@@ -119,11 +111,9 @@ export default function Header() {
 
     const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
 
-    // 👉 Получаем текущий язык из URL
-    const currentLocale = window.location.pathname.split("/")[1] || "ru"; // fallback на ru
+    const currentLocale = window.location.pathname.split("/")[1] || "ru";
   
     if (hasSubdomain) {
-      // 👇 Указываем текущий язык при возврате
       window.location.href = `${protocol}//${baseDomain}/${currentLocale}`;
     } else {
       window.location.href = `/${currentLocale}`;
@@ -173,7 +163,7 @@ export default function Header() {
                     />
                     <p className="px-2 text-[#000000] w-full">{language}</p>
                     {languageIsOpen ? (
-                      <ul className="flex flex-col bg-white absolute rounded-[10px] top-11 w-full">
+                      <ul className="flex flex-col bg-white absolute border rounded-[10px] top-11 w-full">
                         <li
                           onClick={() => changeLanguage("ru")}
                           className={`${language === "Рус" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
@@ -349,7 +339,7 @@ export default function Header() {
       <OTP otpModal={otpModal} setOtpModal={setOtpModal} />
       {
         !usePathname().includes("/reservation/") && (
-          <BottomNav />
+          <BottomNav user={user?.data} setLoginModal={setLoginModal} />
 
         )
       }
