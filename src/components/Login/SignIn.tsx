@@ -1,8 +1,9 @@
 "use client";
 import { api } from "@/app/axios";
-import React, { FormEvent, useState } from "react";
-import { useTranslations } from "next-intl";
 import { formatPhoneNumberLive } from "@/utls";
+import Cookies from "js-cookie";
+import { useTranslations } from "next-intl";
+import { FormEvent, useState } from "react";
 
 type SignInType = {
   setOtpModal: (val: boolean) => void;
@@ -40,7 +41,7 @@ export default function SignIn({
   const onChangeUserNumber = async (value: string) => {
     await setUserNumber(value);
     localStorage.setItem("phoneNumber", value);
-    // Cookies.set("phoneNumber", value);
+    Cookies.set("phoneNumber", value);
   };
 
   return (

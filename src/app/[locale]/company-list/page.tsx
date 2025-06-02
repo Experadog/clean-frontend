@@ -1,16 +1,17 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
-import { api } from "../../axios";
-import { CategoryType, CompanyItemType } from "./types";
-import { useTranslations } from "next-intl";
-import CompanyCard from "./components/CompanyCard/CompanyCard";
-import Icon from "@/components/UI/icon/icon";
-import CategoryModal from "./components/CategoryModal/CategoryModal";
-import CategoryItem from "./components/CategoryItem/CategoryItem";
 import Footer from "@/components/Footer/Footer";
-import { useQuery } from "@tanstack/react-query";
+import Icon from "@/components/UI/icon/icon";
 import { useReservationContext } from "@/Context/ReservationContext";
+import { useQuery } from "@tanstack/react-query";
+import Cookies from 'js-cookie';
+import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
+import { api } from "../../axios";
+import CategoryItem from "./components/CategoryItem/CategoryItem";
+import CategoryModal from "./components/CategoryModal/CategoryModal";
+import CompanyCard from "./components/CompanyCard/CompanyCard";
 import Pagination from "./components/Pagination/Pagination";
+import { CategoryType, CompanyItemType } from "./types";
 
 type FavoriteType = {
   id: number;
@@ -55,10 +56,12 @@ export default function CompanyList() {
   const paginatedData = useMemo(() => companies || [], [companies]);
 
   const token =
-    typeof window !== "undefined" ? localStorage.getItem("access") : null;
+    // typeof window !== "undefined" ? localStorage.getItem("access") : null;
+    typeof window !== "undefined" ? Cookies.get("access_token") : null;
 
   const getLocalStorageItem = (key: string) =>
-    typeof window !== "undefined" ? localStorage.getItem(key) : null;
+    // typeof window !== "undefined" ? localStorage.getItem(key) : null;
+    typeof window !== "undefined" ? Cookies.get(key) : null;
 
   useEffect(() => {
     const category = getLocalStorageItem("categoryId");
@@ -88,7 +91,8 @@ export default function CompanyList() {
     setService(Number(value));
     setCurrentPage(0);
     if (typeof window !== "undefined")
-      localStorage.setItem("categoryId", String(value));
+      // localStorage.setItem("categoryId", String(value));
+    Cookies.set("categoryId", String(value));
     setCategory(null);
   };
 
@@ -102,7 +106,8 @@ export default function CompanyList() {
     setService(null);
     setCategory(null);
     setCurrentPage(0);
-    if (typeof window !== "undefined") localStorage.removeItem("categoryId");
+    // if (typeof window !== "undefined") localStorage.removeItem("categoryId");
+    if (typeof window !== "undefined") Cookies.remove("categoryId");
   };
 
   const totalPages = useMemo(

@@ -7,6 +7,7 @@ import {
 import Icon from "@/components/UI/icon/icon";
 import { Locale } from "@/i18n/routing";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import Cookies from 'js-cookie';
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
@@ -92,7 +93,8 @@ export default function CompanyCard({
       ? `${slug}.localhost:3000`
       : `${slug}.front.clean.kg`;
 
-    localStorage.setItem("companyId", JSON.stringify(id));
+    // localStorage.setItem("companyId", JSON.stringify(id));
+    Cookies.set("companyId", JSON.stringify(id));
     window.location.href = `${protocol}//${subdomain}`;
   };
 
@@ -168,14 +170,14 @@ export default function CompanyCard({
                     title={String(
                       service[
                         `name_${currentLocale}` as keyof CategoryChildren
-                      ] ?? (service.name_ru as string)
+                      ] ?? (service.name_ky as string)
                     )}
                     key={service.id}
                     className="rounded-[100px] text-[#000000] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-3 max-w-[129px]"
                   >
                     {service[
                       `name_${currentLocale}` as keyof CategoryChildren
-                    ] ?? service.name_ru}
+                    ] ?? service.name_ky}
                   </button>
                 );
               }

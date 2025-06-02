@@ -1,3 +1,4 @@
+import Cookies from "js-cookie";
 import { api } from "./app/axios";
 
 export const getCategories = (companyId: number, typeofRooms?: number) => {
@@ -11,9 +12,12 @@ export const getCategories = (companyId: number, typeofRooms?: number) => {
 export function getServices(categoryId: number) {
   console.log("getServices ->", { categoryId });
 
-  return api.get(`/companies/${localStorage.getItem("companyId")}/company-services/`, {
-    params: {
-      category_id: categoryId,
-    },
-  });
+  return api.get(
+    // `/companies/${localStorage.getItem("companyId")}/company-services/`,
+    `/companies/${Cookies.get("companyId")}/company-services/`,
+    {
+      params: {
+        category_id: categoryId,
+      },
+    });
 }

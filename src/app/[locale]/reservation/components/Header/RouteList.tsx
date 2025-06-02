@@ -1,5 +1,4 @@
 import { Locale } from "@/i18n/routing";
-import React from "react";
 import { useParams } from "next/navigation";
 import { updateReservationStep } from "../../api/api";
 
@@ -65,7 +64,7 @@ export default function RouteList({ routes, pathname, isCompact = false, refetch
                 {isCompleted ? "✓" : key + 1}
               </div>
               <p className={`text-sm font-semibold ${isCompleted || isCurrent ? "text-[#0162DD]" : "text-[#ABABAB]"}`}>
-                {nav.link[`name_${currentLocale}`] ?? nav.link.name_ru}
+                {nav.link[`name_${currentLocale}`] ?? nav.link.name_ky}
               </p>
             </li>
           );

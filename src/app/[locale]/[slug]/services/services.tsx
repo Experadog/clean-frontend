@@ -52,7 +52,7 @@ export default function Services({
                 <div className="flex gap-2 items-center mt-6">
                   <Icon width={32} height={32} icon={cat.icon} />
                   <h3 className="text-xl">
-                  {(cat[`name_${currentLocale}` as keyof typeof cat] as string) ?? cat.name_ru}
+                  {(cat[`name_${currentLocale}` as keyof typeof cat] as string) ?? cat.name_ky}
                   </h3>
                 </div>
                 <div className="flex gap-4 text-[#000000] overflow-x-auto">
@@ -67,12 +67,12 @@ export default function Services({
                           title={
                             item.service[
                             `name_${currentLocale}` as keyof typeof item.service
-                            ] ?? item.service.name_ru
+                            ] ?? item.service.name_ky
                           }
                         >
                           {item.service[
                             `name_${currentLocale}` as keyof typeof item.service
-                          ] ?? item.service.name_ru}
+                          ] ?? item.service.name_ky}
                         </div>
 
                         <div className="bg-[#ABABAB] min-w-[100px] min-h-[1px] absolute top-[55%] left-[48px]"></div>

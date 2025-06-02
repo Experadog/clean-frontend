@@ -1,20 +1,20 @@
 "use client";
+import { useReservationContext } from "@/Context/ReservationContext";
 import { getUserApi } from "@/app/[locale]/account/api/api";
+import HeaderRoutes from "@/app/[locale]/reservation/components/Header/HeaderRoutes";
 import { Locale, usePathname } from "@/i18n/routing";
+import { replaceLocaleInPath } from "@/utls/replaceLocaleInPath";
 import { useQuery } from "@tanstack/react-query";
+import Cookies from "js-cookie";
 import Image from "next/image";
+import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Cities } from "../Cities/Cities";
 import Login from "../Login/Login";
 import OTP from "../OTP";
 import Registration from "../Registration/Registration";
 import Icon from "../UI/icon/icon";
 import BottomNav from "./BottomNav";
-
-import { useReservationContext } from "@/Context/ReservationContext";
-import HeaderRoutes from "@/app/[locale]/reservation/components/Header/HeaderRoutes";
-import { replaceLocaleInPath } from "@/utls/replaceLocaleInPath";
-import { useParams, useRouter } from "next/navigation";
-import { Cities } from "../Cities/Cities";
 
 export default function Header() {
   const { resolvedLocale, languageMap, language, setLanguage } =
@@ -60,20 +60,20 @@ export default function Header() {
   }, []);
 
   const changeLanguage = (locale: string) => {
-    const languageLabel = languageMap[locale] || "Рус";
+    const languageLabel = languageMap[locale] || "Кыр";
     setLanguage(languageLabel);
     setLanguageOpen(false);
-  
+
     // Установим куку NEXT_LOCALE (жизнь 1 год)
     document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=${60 * 60 * 24 * 365}`;
-  
+
     // Заменим локаль в пути
     const newPath = replaceLocaleInPath(pathname, locale);
-  
+
     // Навигация без перезагрузки
     router.replace(newPath);
   };
-  
+
 
   const user = useQuery({
     queryKey: ["user-me"],
@@ -88,6 +88,7 @@ export default function Header() {
 
   const logOut = () => {
     localStorage.removeItem("access");
+    Cookies.remove("access");
     window.location.reload();
   };
 
@@ -111,8 +112,8 @@ export default function Header() {
 
     const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
 
-    const currentLocale = window.location.pathname.split("/")[1] || "ru";
-  
+    const currentLocale = window.location.pathname.split("/")[1] || "ky";
+
     if (hasSubdomain) {
       window.location.href = `${protocol}//${baseDomain}/${currentLocale}`;
     } else {
@@ -165,6 +166,20 @@ export default function Header() {
                     {languageIsOpen ? (
                       <ul className="flex flex-col bg-white absolute border rounded-[10px] top-11 w-full">
                         <li
+                          onClick={() => changeLanguage("ky")}
+                          className={`${language === "Кыр" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
+                            } flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
+                        >
+                          <div className="flex justify-between px-3 py-3 gap-[6px]">
+                            <Icon
+                              width={22}
+                              height={16}
+                              icon="/kyrgyz_language_icon.svg"
+                            />
+                            <p className="text-[#6B6B6B] text-sm">Кыргызский</p>
+                          </div>
+                        </li>
+                        <li
                           onClick={() => changeLanguage("ru")}
                           className={`${language === "Рус" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
                             } flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
@@ -191,21 +206,6 @@ export default function Header() {
                               icon="/english_language_icon.svg"
                             />
                             <p className="text-[#6B6B6B] text-sm">English</p>
-                          </div>
-                        </li>
-
-                        <li
-                          onClick={() => changeLanguage("ky")}
-                          className={`${language === "Кыр" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
-                            } flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
-                        >
-                          <div className="flex justify-between px-3 py-3 gap-[6px]">
-                            <Icon
-                              width={22}
-                              height={16}
-                              icon="/kyrgyz_language_icon.svg"
-                            />
-                            <p className="text-[#6B6B6B] text-sm">Кыргызский</p>
                           </div>
                         </li>
                       </ul>

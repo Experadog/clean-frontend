@@ -1,12 +1,12 @@
-import React, { useState } from "react";
-import StatusBadge from "./StatusBadge";
-import Image from "next/image";
-import { PeriodKey } from "@/utls";
-import Pagination from "./Pagination";
-import ModalInfo from "./ModalInfo";
-import { useParams } from "next/navigation";
 import { Locale } from "@/i18n/routing";
+import { PeriodKey } from "@/utls";
+import Image from "next/image";
+import { useParams } from "next/navigation";
+import React, { useState } from "react";
 import { User } from "./Appeal";
+import ModalInfo from "./ModalInfo";
+import Pagination from "./Pagination";
+import StatusBadge from "./StatusBadge";
 
 export type ServiceNameType = {
   id: number;
@@ -155,7 +155,7 @@ export default function Table({ data, activeTab, user }: TableProps) {
                   <p key={item.id} className="block text-sm laptop:text-center">
                     {(firstService.service[
                       `name_${currentLocale}`
-                    ] as keyof ServiceNameType) ?? firstService.service.name_ru}
+                    ] as keyof ServiceNameType) ?? firstService.service.name_ky}
                   </p>
                 )}
               </div>

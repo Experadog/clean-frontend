@@ -1,8 +1,8 @@
+import Icon from "@/components/UI/icon/icon";
+import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 import React from "react";
 import { CategoryChildren, ServiceType } from "../../types";
-import Icon from "@/components/UI/icon/icon";
-import { useParams } from "next/navigation";
-import { useTranslations } from "next-intl";
 import AreaSelector from "./AreaSelector";
 
 interface ServiceSelectorProps {
@@ -69,7 +69,7 @@ const ServiceSelector: React.FC<ServiceSelectorProps> = ({
                             <h4 className="text-[#000000] font-medium text-center py-3">
                                 {service.service[
                                     `name_${currentLocale}` as keyof CategoryChildren
-                                ] ?? service.service.name_ru}
+                                ] ?? service.service.name_ky}
                             </h4>
                             <p className="text-xs font-semibold text-[#000000] border-t border-[#ABABAB] py-3">
                                 {service.price}/{service.unit}

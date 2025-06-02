@@ -1,13 +1,12 @@
 "use client";
-import React from "react";
-import { Raleway } from "next/font/google";
 import { api } from "@/app/axios";
-import { useQuery } from "@tanstack/react-query";
 import { AllServiceType } from "@/app/types";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { Raleway } from "next/font/google";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import Icon from "../UI/icon/icon";
-import Image from "next/image";
 
 const raleway = Raleway({
   variable: "--font-raleway",
@@ -59,7 +58,7 @@ export default function AllServices() {
                 />
                 <h4 className="text-base text-center text-[#404040] font-semibold">
                   {service[`name_${currentLocale}` as keyof AllServiceType] ??
-                    service.name_ru}
+                    service.name_ky}
                 </h4>
                 <span
                   className={`flex justify-between text-[#7B7B7B] ${raleway.variable}`}

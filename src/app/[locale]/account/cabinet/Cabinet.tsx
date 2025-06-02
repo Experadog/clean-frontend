@@ -5,6 +5,7 @@ import { useReservationContext } from "@/Context/ReservationContext";
 import { formatPhoneNumber } from "@/utls";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AxiosError } from "axios";
+import Cookies from "js-cookie";
 import Image from "next/image";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { getUserApi } from "../api/api";
@@ -58,7 +59,8 @@ export default function Cabinet() {
 
       return api.patch("/users/me/update/", formData, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("access")}`,
+          // Authorization: `Bearer ${localStorage.getItem("access")}`,
+          Authorization: `Bearer ${Cookies.get("access_token")}`,
           "Content-Type": "multipart/form-data",
         },
       });
@@ -134,7 +136,8 @@ export default function Cabinet() {
           },
           {
             headers: {
-              Authorization: `Bearer ${localStorage.getItem("access")}`,
+              // Authorization: `Bearer ${localStorage.getItem("access")}`,
+              Authorization: `Bearer ${Cookies.get("access_token")}`,
             },
           }
         );

@@ -1,9 +1,9 @@
-import React, { FormEvent, useEffect, useState } from "react";
-import Image from "next/image";
 import { api } from "@/app/axios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
 import Cookies from "js-cookie";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { FormEvent, useEffect, useState } from "react";
 
 type OtpType = {
   otpModal: boolean;
@@ -22,7 +22,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
   useEffect(() => {
     if (otpModal) {
       const storedPhone =
-        localStorage.getItem("phoneNumber") ?? Cookies.get("phoneNumber");
+        Cookies.get("phoneNumber") ?? localStorage.getItem("phoneNumber");
       if (storedPhone) {
         setPhoneNumber(storedPhone);
       }

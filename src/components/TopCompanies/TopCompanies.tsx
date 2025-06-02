@@ -3,6 +3,7 @@ import { CompanyItemType } from "@/app/[locale]/company-list/types";
 import { api } from "@/app/axios";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { useQuery } from "@tanstack/react-query";
+import Cookies from "js-cookie";
 import { useTranslations } from "next-intl";
 import Icon from "../UI/icon/icon";
 import TopCompanyCard from "./TopCompanyCard";
@@ -21,7 +22,8 @@ export default function TopCompanies({ topCompanies }: TopCompaniesProps) {
   const { city } = useReservationContext();
 
   const token =
-    typeof window !== "undefined" ? localStorage.getItem("access") : null;
+    // typeof window !== "undefined" ? localStorage.getItem("access") : null;
+    typeof window !== "undefined" ? Cookies.get("access") : null;
 
   const isAuthenticated = Boolean(token);
 

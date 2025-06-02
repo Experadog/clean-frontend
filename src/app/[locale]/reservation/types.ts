@@ -1,6 +1,6 @@
-import { PaymentEnum, RegularityEnums } from "../../types"
+import { PaymentEnum, RegularityEnums } from "../../types";
 
-export type Locale = "ru" | "ky" | "en";
+export type Locale = "ky" | "ru" | "en";
 
 export type CategoryChildren = {
   name_ru: string;
