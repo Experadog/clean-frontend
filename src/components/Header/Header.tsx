@@ -87,7 +87,7 @@ export default function Header() {
   };
 
   const logOut = () => {
-    localStorage.removeItem("access");
+    // localStorage.removeItem("access");
     Cookies.remove("access");
     window.location.reload();
   };

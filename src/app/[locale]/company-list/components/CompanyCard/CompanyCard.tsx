@@ -92,11 +92,18 @@ export default function CompanyCard({
     const subdomain = isLocalhost
       ? `${slug}.localhost:3000`
       : `${slug}.front.clean.kg`;
-
-    // localStorage.setItem("companyId", JSON.stringify(id));
-    Cookies.set("companyId", JSON.stringify(id));
+  
+    const cookieOptions = {
+      path: "/",
+      expires: 7,
+      domain: isLocalhost ? undefined : ".clean.kg",
+    };
+  
+    Cookies.set("companyId", String(id), cookieOptions);
+  
     window.location.href = `${protocol}//${subdomain}`;
   };
+  
 
   return (
     <div className="rounded-2xl mobile:w-full border hover:cursor-pointer transform transition-transform duration-300 hover:scale-105 group flex flex-col justify-between">

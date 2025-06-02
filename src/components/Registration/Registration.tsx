@@ -103,7 +103,7 @@ export default function Registration({
                 const finalValue = "+" + formatted;
 
                 setUserData((prev) => ({ ...prev, phone: finalValue }));
-                localStorage.setItem("phoneNumber", finalValue);
+                // localStorage.setItem("phoneNumber", finalValue);
                 Cookies.set("phoneNumber", finalValue);
               }}
             />

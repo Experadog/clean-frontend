@@ -22,7 +22,8 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
   useEffect(() => {
     if (otpModal) {
       const storedPhone =
-        Cookies.get("phoneNumber") ?? localStorage.getItem("phoneNumber");
+        // localStorage.getItem("phoneNumber")
+        Cookies.get("phoneNumber");
       if (storedPhone) {
         setPhoneNumber(storedPhone);
       }
@@ -58,8 +59,8 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
         ...(isLocal ? {} : { domain: ".clean.kg" }),
       };
 
+      // localStorage.setItem("access", data.data.access);
       Cookies.set("access_token", data.data.access, cookieOptions);
-      localStorage.setItem("access", data.data.access);
 
       setOtpModal(false);
       setOtp(Array(6).fill(""));
@@ -162,9 +163,8 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
                   }
                 }}
                 inputMode="numeric"
-                className={`w-14 h-14 text-center text-[28px] text-[#000000] outline-none ${
-                  error ? "border-red" : "border-border_input"
-                } font-medium rounded-[15px] border focus:border-black active:border-b-gray-200`}
+                className={`w-14 h-14 text-center text-[28px] text-[#000000] outline-none ${error ? "border-red" : "border-border_input"
+                  } font-medium rounded-[15px] border focus:border-black active:border-b-gray-200`}
               />
             ))}
           </div>

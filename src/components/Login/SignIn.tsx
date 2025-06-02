@@ -40,7 +40,7 @@ export default function SignIn({
 
   const onChangeUserNumber = async (value: string) => {
     await setUserNumber(value);
-    localStorage.setItem("phoneNumber", value);
+    // localStorage.setItem("phoneNumber", value);
     Cookies.set("phoneNumber", value);
   };
 

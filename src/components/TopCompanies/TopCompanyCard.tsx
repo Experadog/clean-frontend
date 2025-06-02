@@ -90,13 +90,20 @@ export default function TopCompanyCard({
     const domain = window.location.hostname.includes("localhost")
       ? `${slug}.localhost:3000`
       : `${slug}.front.clean.kg`;
-
+  
     const url = `${window.location.protocol}//${domain}/${locale}`;
-
-    // localStorage.setItem("companyId", JSON.stringify(id));
-    Cookies.set("companyId", JSON.stringify(id));
+  
+    const cookieOptions = {
+      path: "/",
+      expires: 7,
+      domain: window.location.hostname.includes("localhost") ? undefined : ".clean.kg",
+    };
+  
+    Cookies.set("companyId", String(id), cookieOptions);
+  
     window.location.href = url;
   };
+  
 
   return (
     <div
