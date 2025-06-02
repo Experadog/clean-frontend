@@ -2,9 +2,9 @@ import { createNavigation } from 'next-intl/navigation';
 import { defineRouting } from 'next-intl/routing';
 
 export const routing = defineRouting({
-  locales: ['ru', 'en', 'ky'],
-
+  locales: ['ky', 'en', 'ru'],
   defaultLocale: 'ky',
+  localeDetection: false,
 });
 
 export type Locale = (typeof routing.locales)[number]

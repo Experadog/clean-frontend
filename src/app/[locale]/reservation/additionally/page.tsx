@@ -1,13 +1,13 @@
 "use client";
-import React, { useEffect, useMemo } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { addAdditionally, getAdditional } from "../api/api";
-import { AdditionalType, Locale } from "../types";
 import { useReservationContext } from "@/Context/ReservationContext";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import debounce from "lodash.debounce";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
-import debounce from "lodash.debounce";
+import { useEffect, useMemo } from "react";
+import { addAdditionally, getAdditional } from "../api/api";
 import Payment from "../components/Payment/Payment";
+import { AdditionalType, Locale } from "../types";
 
 export default function Other() {
     const queryClient = useQueryClient();
@@ -92,7 +92,7 @@ export default function Other() {
                                         <label className="text-[#1B1C1F] font-medium">
                                             {additional[
                                                 `name_${currentLocale}`
-                                            ] ?? additional.name_ru}
+                                            ] ?? additional.name_ky}
                                         </label>
                                         <div className="flex flex-col gap-2">
                                             {additional.selections.map(
@@ -114,7 +114,7 @@ export default function Other() {
                                                                 {child[
                                                                     `name_${currentLocale}`
                                                                 ] ??
-                                                                    child.name_ru}
+                                                                    child.name_ky}
                                                             </p>
                                                         </div>
                                                     );

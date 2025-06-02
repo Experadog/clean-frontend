@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "@/i18n/routing";
+import Cookies from "js-cookie";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -8,7 +9,7 @@ import "swiper/css/navigation";
 import { Navigation } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
-type Locale = "ru" | "ky" | "en";
+type Locale = "ky" | "ru" | "en";
 
 export interface CategoryItemType {
   id: number;
@@ -27,14 +28,14 @@ export default function CategoryServices({
 }) {
   const router = useRouter();
   const params = useParams();
-  const currentLocale: Locale = (params.locale as Locale) || "ru";
+  const currentLocale: Locale = (params.locale as Locale) || "ky";
   const [isBeginning, setIsBeginning] = useState(true);
   const [isEnd, setIsEnd] = useState(false);
 
   const getCategoryName = (category: CategoryItemType): string => {
     const name = category[`name_${currentLocale}` as keyof CategoryItemType];
     return (
-      (typeof name === "string" ? name : category.name_ru) || category.name_ru
+      (typeof name === "string" ? name : category.name_ky) || category.name_ky
     );
   };
 
@@ -72,8 +73,8 @@ export default function CategoryServices({
   );
 
   const onNavigateCompanyByCategoryId = (categoryId: number) => {
-    localStorage.setItem("categoryId", JSON.stringify(categoryId));
-    // Cookies.set("categoryId", JSON.stringify(categoryId));
+    // localStorage.setItem("categoryId", JSON.stringify(categoryId));
+    Cookies.set("categoryId", JSON.stringify(categoryId));
 
     router.push(`/company-list`);
   };

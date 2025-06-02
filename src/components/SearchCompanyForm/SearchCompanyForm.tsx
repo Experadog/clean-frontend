@@ -90,6 +90,19 @@ export default function SearchCompanyForm() {
         {languageIsOpen ? (
           <ul className="flex items-center flex-col bg-white absolute rounded-[10px] top-7 right-0 w-full border shadow-md">
             <li
+              onClick={() => changeLanguage("ky")}
+              className={`${language === "Кыр" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
+                } rounded-[10px] flex items-center justify-center hover:bg-[#F3F3F3] cursor-pointer w-full`}
+            >
+              <div className="px-3 py-3">
+                <Icon
+                  width={22}
+                  height={16}
+                  icon="/kyrgyz_language_icon.svg"
+                />
+              </div>
+            </li>
+            <li
               onClick={() => changeLanguage("ru")}
               className={`${language === "Рус" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
                 } rounded-[10px] flex items-center justify-center hover:bg-[#F3F3F3] cursor-pointer w-full`}
@@ -113,20 +126,6 @@ export default function SearchCompanyForm() {
                   width={22}
                   height={16}
                   icon="/english_language_icon.svg"
-                />
-              </div>
-            </li>
-
-            <li
-              onClick={() => changeLanguage("ky")}
-              className={`${language === "Кыр" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
-                } rounded-[10px] flex items-center justify-center hover:bg-[#F3F3F3] cursor-pointer w-full`}
-            >
-              <div className="px-3 py-3">
-                <Icon
-                  width={22}
-                  height={16}
-                  icon="/kyrgyz_language_icon.svg"
                 />
               </div>
             </li>

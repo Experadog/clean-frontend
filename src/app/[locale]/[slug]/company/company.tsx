@@ -64,7 +64,8 @@ export default function Company({ slug }: { slug: string }) {
   const [isSertifyModalOpenDesktop, setIsSertifyModalOpenDesktop] = useState(false);
 
   const token =
-    typeof window !== "undefined" ? localStorage.getItem("access") : null;
+    // typeof window !== "undefined" ? localStorage.getItem("access") : null;
+    typeof window !== "undefined" ? Cookies.get("access_token") : null;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -251,31 +252,56 @@ export default function Company({ slug }: { slug: string }) {
     mutationKey: ["create-reservation"],
     mutationFn: () => createReservationApi(Number(companyData?.id)),
     onSuccess: (data) => {
-      if (!data?.data?.id) {
+      const reservationId = data?.data?.id;
+      const status = data?.data?.status;
+      const companyId = data?.data?.company?.id;
+
+      if (!reservationId) {
         console.error("Ошибка: отсутствует идентификатор бронирования.");
         return;
       }
 
-      const reservationId = data.data.id;
-      const status = data.data.status;
-      const companyId = data?.data?.company?.id;
+      // Сохраняем в localStorage
+      localStorage.setItem("status", status);
+      localStorage.setItem("companyId", String(companyId));
 
-      Cookies.set("reservationId", String(reservationId), {
+      // Устанавливаем куки
+      const cookieOptions = {
         path: "/",
         expires: 7,
-      });
-      localStorage.setItem("status", status);
-      localStorage.setItem("companyId", companyId);
-      // Cookies.set("reservationId", reservationId, { domain: ".clean.kg" });
-      // Cookies.set("status", status, { domain: ".clean.kg" });
-      // Cookies.set("companyId", companyId, { domain: ".clean.kg" });
+      };
+      Cookies.set("reservationId", String(reservationId), cookieOptions);
+      Cookies.set("status", status, cookieOptions);
+      Cookies.set("companyId", String(companyId), cookieOptions);
 
-      router.push(`reservation/service`);
-      // const newUrl = `https://front.clean.kg/${currentLocale}/reservation/service`;
+      // Устанавливаем доменные куки (если не localhost)
+      const isLocalhost = window.location.hostname.includes("localhost");
+      if (!isLocalhost) {
+        const domainOptions = {
+          ...cookieOptions,
+          domain: ".clean.kg",
+        };
+        Cookies.set("reservationId", String(reservationId), domainOptions);
+        Cookies.set("status", status, domainOptions);
+        Cookies.set("companyId", String(companyId), domainOptions);
+      }
 
-      setTimeout(() => {
-        // window.location.replace(newUrl);
-      }, 200);
+      // Навигация (по примеру handleNavigation)
+      const protocol = window.location.protocol;
+      const port = window.location.port ? `:${window.location.port}` : "";
+      const hostParts = window.location.hostname.split(".");
+      const hasSubdomain = isLocalhost ? hostParts.length > 1 : hostParts.length > 2;
+      const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+      const newUrl = hasSubdomain
+        ? `${protocol}//${baseDomain}/${currentLocale}/reservation/service`
+        : `/${currentLocale}/reservation/service`;
+
+      // Переход
+      if (hasSubdomain) {
+        window.location.href = newUrl;
+      } else {
+        router.push(newUrl);
+      }
     },
     onError: (error: AxiosError) => {
       if (error.response?.status === 401) {
@@ -285,27 +311,28 @@ export default function Company({ slug }: { slug: string }) {
     },
   });
 
+
   const onNavigateMain = () => {
     const isLocalhost = window.location.hostname.includes("localhost");
     const protocol = window.location.protocol;
     const port = window.location.port ? `:${window.location.port}` : "";
-  
+
     const hostParts = window.location.hostname.split(".");
     const hasSubdomain = isLocalhost
       ? hostParts.length > 1
       : hostParts.length > 2;
-  
+
     const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
-  
-    const currentLocale = window.location.pathname.split("/")[1] || "ru";
-  
+
+    const currentLocale = window.location.pathname.split("/")[1] || "ky";
+
     if (hasSubdomain) {
       window.location.href = `${protocol}//${baseDomain}/${currentLocale}`;
     } else {
       window.location.href = `/${currentLocale}`;
     }
   };
-  
+
 
   const closeTimerMobile = useRef<number | null>(null);
   const closeTimerDesktop = useRef<number | null>(null);
@@ -625,7 +652,7 @@ export default function Company({ slug }: { slug: string }) {
                   href={"#" + nav.link}
                 >
                   {nav[`name_${currentLocale}` as keyof NavigationItem] ??
-                    nav.name_ru}
+                    nav.name_ky}
                   <span
                     className={`absolute laptop:bottom-[-30px] left-0 w-full laptop:h-[6px] bg-sky-300 rounded-full scale-0 transition-all duration-300 bottom-[-16px] h-[5px] ${activeTab === index ? "scale-100" : ""
                       } group-hover:scale-100`}

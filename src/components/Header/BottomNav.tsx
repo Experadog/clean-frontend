@@ -99,7 +99,7 @@ export default function BottomNav({ user, setLoginModal }: BottomNavProps) {
             className={`text-[10px] font-normal text-[#000000] ${pathName === item.path ? "hidden" : "block"
               }`}
           >
-            {item[`name_${currentLocale}`] ?? item.name_ru}
+            {item[`name_${currentLocale}`] ?? item.name_ky}
           </p>
         </button>
       ))}

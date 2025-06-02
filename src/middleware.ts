@@ -2,7 +2,11 @@ import createMiddleware from 'next-intl/middleware';
 import { NextRequest } from 'next/server';
 import { routing } from './i18n/routing';
 
-const intlMiddleware = createMiddleware(routing);
+const intlMiddleware = createMiddleware({
+  ...routing,
+  defaultLocale: 'ky',
+  localeDetection: false,
+});
 
 export function middleware(req: NextRequest) {
   const host = req.headers.get('host') || '';
@@ -32,7 +36,7 @@ export function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     '/',
-    '/(ru|en|ky)/:path*',
-    '/:companySlug/(ru|en|ky)/:path*',
+    '/(ky|en|ru)/:path*',
+    '/:companySlug/(ky|en|ru)/:path*',
   ],
 };

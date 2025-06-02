@@ -1,4 +1,5 @@
 import { api } from "@/app/axios";
+import Cookies from "js-cookie";
 import {
     AddressData,
     ContactType,
@@ -7,7 +8,6 @@ import {
     StateAdditionallyData,
     StateService,
 } from "../types";
-import Cookies from "js-cookie";
 
 // Вспомогательная функция для получения reservationId из cookies
 function getReservationIdOrThrow(): string {
@@ -20,7 +20,8 @@ function getReservationIdOrThrow(): string {
 export function getReservation() {
     const reservationId = getReservationIdOrThrow();
     return api.get(`/reservation/${reservationId}/`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("access")}` },
+        // headers: { Authorization: `Bearer ${localStorage.getItem("access")}` },
+        headers: { Authorization: `Bearer ${Cookies.get("access_token")}` },
     });
 }
 
@@ -28,7 +29,8 @@ export function changeStateServiceApi(data: StateService) {
     const reservationId = getReservationIdOrThrow();
     return api.patch(`/reservation/${reservationId}/state-service/`, data, {
         headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
+            // Authorization: `Bearer ${localStorage.getItem("access")}`,
+            Authorization: `Bearer ${Cookies.get("access_token")}`,
         },
     });
 }
@@ -40,7 +42,8 @@ export function createReservationServiceApi(data: ReservationServiceData) {
         data,
         {
             headers: {
-                Authorization: `Bearer ${localStorage.getItem("access")}`,
+                // Authorization: `Bearer ${localStorage.getItem("access")}`,
+                Authorization: `Bearer ${Cookies.get("access_token")}`,
             },
         }
     );
@@ -56,7 +59,8 @@ export function updateReservationServiceApi(
         data,
         {
             headers: {
-                Authorization: `Bearer ${localStorage.getItem("access")}`,
+                // Authorization: `Bearer ${localStorage.getItem("access")}`,
+                Authorization: `Bearer ${Cookies.get("access_token")}`,
             },
         }
     );
@@ -70,7 +74,8 @@ export function deleteReservationServiceApi(
         `/reservation/${reservationId}/reservation-services/${serviceId}/`,
         {
             headers: {
-                Authorization: `Bearer ${localStorage.getItem("access")}`,
+                // Authorization: `Bearer ${localStorage.getItem("access")}`,
+                Authorization: `Bearer ${Cookies.get("access_token")}`,
             },
         }
     );
@@ -79,7 +84,8 @@ export function deleteReservationServiceApi(
 export function getContactsApi() {
     return api.get("/users/contact-persons/", {
         headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
+            // Authorization: `Bearer ${localStorage.getItem("access")}`,
+            Authorization: `Bearer ${Cookies.get("access_token")}`,
         },
     });
 }
@@ -87,7 +93,8 @@ export function getContactsApi() {
 export function createContactsApi(data: ContactTypeData) {
     return api.post("/users/contact-persons/", data, {
         headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
+            // Authorization: `Bearer ${localStorage.getItem("access")}`,
+            Authorization: `Bearer ${Cookies.get("access_token")}`,
         },
     });
 }
@@ -95,7 +102,8 @@ export function createContactsApi(data: ContactTypeData) {
 export function deleteContactApi(id: number) {
     return api.delete(`/users/contact-persons/${id}/`, {
         headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
+            // Authorization: `Bearer ${localStorage.getItem("access")}`,
+            Authorization: `Bearer ${Cookies.get("access_token")}`,
         },
     });
 }
@@ -103,7 +111,8 @@ export function deleteContactApi(id: number) {
 export function editContactApi(id: number, contactData: ContactType) {
     return api.patch(`/users/contact-persons/${id}/`, contactData, {
         headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
+            // Authorization: `Bearer ${localStorage.getItem("access")}`,
+            Authorization: `Bearer ${Cookies.get("access_token")}`,
         },
     });
 }
@@ -115,7 +124,8 @@ export function changeRoute() {
         { api: 1 },
         {
             headers: {
-                Authorization: `Bearer ${localStorage.getItem("access")}`,
+                // Authorization: `Bearer ${localStorage.getItem("access")}`,
+                Authorization: `Bearer ${Cookies.get("access_token")}`,
             },
         }
     );
@@ -124,7 +134,8 @@ export function changeRoute() {
 export function createAddress(data: AddressData) {
     return api.post(`/users/addresses/`, data, {
         headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
+            // Authorization: `Bearer ${localStorage.getItem("access")}`,
+            Authorization: `Bearer ${Cookies.get("access_token")}`,
         },
     });
 }
@@ -132,7 +143,8 @@ export function createAddress(data: AddressData) {
 export function editAddress(id: number, data: AddressData) {
     return api.patch(`/users/addresses/${id}/`, data, {
         headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
+            // Authorization: `Bearer ${localStorage.getItem("access")}`,
+            Authorization: `Bearer ${Cookies.get("access_token")}`,
         },
     });
 }
@@ -141,7 +153,8 @@ export function addAddressApi(data: { address: number | null }) {
     const reservationId = getReservationIdOrThrow();
     return api.patch(`/reservation/${reservationId}/state-address/`, data, {
         headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
+            // Authorization: `Bearer ${localStorage.getItem("access")}`,
+            Authorization: `Bearer ${Cookies.get("access_token")}`,
         },
     });
 }
@@ -152,7 +165,8 @@ export function addContactPersonApi(
 ) {
     return api.patch(`/reservation/${id}/state-contact/`, data, {
         headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
+            // Authorization: `Bearer ${localStorage.getItem("access")}`,
+            Authorization: `Bearer ${Cookies.get("access_token")}`,
         },
     });
 }
@@ -160,7 +174,8 @@ export function addContactPersonApi(
 export function getAdditional() {
     return api.get("/directories/services-additional-details/", {
         headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
+            // Authorization: `Bearer ${localStorage.getItem("access")}`,
+            Authorization: `Bearer ${Cookies.get("access_token")}`,
         },
     });
 }
@@ -172,7 +187,8 @@ export function addAdditionally(data: StateAdditionallyData) {
         data,
         {
             headers: {
-                Authorization: `Bearer ${localStorage.getItem("access")}`,
+                // Authorization: `Bearer ${localStorage.getItem("access")}`,
+                Authorization: `Bearer ${Cookies.get("access_token")}`,
             },
         }
     );
@@ -182,7 +198,8 @@ export function updateReservationStep(data: { state: string }) {
     const reservationId = getReservationIdOrThrow();
     return api.patch(`/reservation/${reservationId}/state-changes/`, data, {
         headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
+            // Authorization: `Bearer ${localStorage.getItem("access")}`,
+            Authorization: `Bearer ${Cookies.get("access_token")}`,
         },
     });
 }
@@ -191,7 +208,8 @@ export function updateReservationStep(data: { state: string }) {
 export function getContactPersons(addressId: number) {
     return api.get(`/users/${addressId}/contact-persons/`, {
         headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
+            // Authorization: `Bearer ${localStorage.getItem("access")}`,
+            Authorization: `Bearer ${Cookies.get("access_token")}`,
         },
     });
 }
@@ -200,7 +218,8 @@ export function getContactPersons(addressId: number) {
 export function createContactPerson(addressId: number, data: ContactType) {
     return api.post(`/users/${addressId}/contact-persons/`, data, {
         headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
+            // Authorization: `Bearer ${localStorage.getItem("access")}`,
+            Authorization: `Bearer ${Cookies.get("access_token")}`,
         },
     });
 }
@@ -216,7 +235,8 @@ export function updateContactPerson(
         data,
         {
             headers: {
-                Authorization: `Bearer ${localStorage.getItem("access")}`,
+                // Authorization: `Bearer ${localStorage.getItem("access")}`,
+                Authorization: `Bearer ${Cookies.get("access_token")}`,
             },
         }
     );
@@ -226,7 +246,8 @@ export function updateContactPerson(
 export function deleteContactPerson(addressId: number, contactId: number) {
     return api.delete(`/users/${addressId}/contact-persons/${contactId}/`, {
         headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
+            // Authorization: `Bearer ${localStorage.getItem("access")}`,
+            Authorization: `Bearer ${Cookies.get("access_token")}`,
         },
     });
 }

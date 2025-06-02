@@ -1,26 +1,26 @@
 "use client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import React, { useCallback, useEffect, useState } from "react";
+import { useReservationContext } from "@/Context/ReservationContext";
+import { getCategories, getServices } from "@/api";
 import { api } from "@/app/axios";
+import AddButtonIcon from "@/app/icons/AddButtonIcon";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Cookies from "js-cookie";
+import { debounce } from "lodash";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useState } from "react";
+import DeleteIcon from "../../icons/DeleteIcon";
 import {
     changeStateServiceApi,
     createReservationServiceApi,
     deleteReservationServiceApi,
     updateReservationServiceApi,
 } from "../api/api";
-import { ReservationServiceData, StateService } from "../types";
-import { useReservationContext } from "@/Context/ReservationContext";
-import { getCategories, getServices } from "@/api";
-import { useTranslations } from "next-intl";
 import AreaSelector from "../components/Services/AreaSelector";
+import CategorySelector from "../components/Services/CategorySelector";
 import DateDetails from "../components/Services/DateDetails";
 import RoomTypeSelector from "../components/Services/RoomTypeSelector";
-import CategorySelector from "../components/Services/CategorySelector";
 import ServiceSelector from "../components/Services/ServicesSelector";
-import AddButtonIcon from "@/app/icons/AddButtonIcon";
-import DeleteIcon from "../../icons/DeleteIcon";
-import { debounce } from "lodash";
-import Cookies from "js-cookie";
+import { ReservationServiceData, StateService } from "../types";
 
 export default function Services() {
     const t = useTranslations();
@@ -52,7 +52,8 @@ export default function Services() {
         queryKey: ["categories", type_of_room],
         queryFn: () =>
             getCategories(
-                Number(localStorage.getItem("companyId")),
+                // Number(localStorage.getItem("companyId")),
+                Number(Cookies.get("companyId")),
                 // type_of_room ?? undefined
             ),
         staleTime: 1000 * 60 * 5,

@@ -1,4 +1,5 @@
 import { CategoryItemType } from "@/app/types";
+import Cookies from "js-cookie";
 
 const CACHE_EXPIRATION_TIME = 24 * 60 * 60 * 1000; // 24 часа
 
@@ -11,8 +12,10 @@ export async function cacheIcons(categories: CategoryItemType[]): Promise<Catego
   return await Promise.all(
     categories.map(async (category) => {
       const cacheKey = `icon_${category.id}`;
-      const cachedData = localStorage.getItem(cacheKey);
-      const cacheTimestamp = localStorage.getItem(`${cacheKey}_timestamp`);
+      // const cachedData = localStorage.getItem(cacheKey);
+      const cachedData = Cookies.get(cacheKey);
+      // const cacheTimestamp = localStorage.getItem(`${cacheKey}_timestamp`);
+      const cacheTimestamp = Cookies.get(`${cacheKey}_timestamp`);
 
       if (cachedData && cacheTimestamp) {
         const isCacheValid = Date.now() - parseInt(cacheTimestamp) < CACHE_EXPIRATION_TIME;
@@ -32,10 +35,10 @@ export async function cacheIcons(categories: CategoryItemType[]): Promise<Catego
           reader.readAsDataURL(blob);
         });
 
-        localStorage.setItem(cacheKey, iconUrl);
-        // Cookies.set(cacheKey, iconUrl);
-        localStorage.setItem(`${cacheKey}_timestamp`, Date.now().toString());
-        // Cookies.set(`${cacheKey}_timestamp`, Date.now().toString());
+        // localStorage.setItem(cacheKey, iconUrl);
+        Cookies.set(cacheKey, iconUrl);
+        // localStorage.setItem(`${cacheKey}_timestamp`, Date.now().toString());
+        Cookies.set(`${cacheKey}_timestamp`, Date.now().toString());
 
         return { ...category, icon: iconUrl };
       } catch (error) {

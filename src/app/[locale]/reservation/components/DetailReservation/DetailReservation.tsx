@@ -1,19 +1,20 @@
-import Icon from "@/components/UI/icon/icon";
-import React, { useState } from "react";
-import Image from "next/image";
+import SomCurrencyIcon from "@/app/[locale]/icons/SomCurrencyIcon";
 import { PaymentEnum } from "@/app/types";
+import Icon from "@/components/UI/icon/icon";
+import { useReservationContext } from "@/Context/ReservationContext";
+import { Locale } from "@/i18n/routing";
 import {
     formatPeriod,
     formatPhoneNumber,
     formatToCustomString,
     PeriodKey,
 } from "@/utls";
+import Cookies from "js-cookie";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { useParams } from "next/navigation";
-import { Locale } from "@/i18n/routing";
-import { useReservationContext } from "@/Context/ReservationContext";
+import { useState } from "react";
 import { ContactType } from "../../types";
-import SomCurrencyIcon from "@/app/[locale]/icons/SomCurrencyIcon";
 
 type ServiceNameType = {
     name_en: string;
@@ -61,7 +62,8 @@ const onNavigate = (slug: string, id: number) => {
         ? `${slug}.localhost:3000`
         : `${slug}.front.clean.kg`;
 
-    localStorage.setItem("companyId", JSON.stringify(id));
+    // localStorage.setItem("companyId", JSON.stringify(id));
+    Cookies.set("companyId", JSON.stringify(id));
     window.location.href = `${protocol}//${subdomain}`;
 };
 
@@ -136,7 +138,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                                     >
                                         {item.service[
                                             `name_${currentLocale}`
-                                        ] || item.service.name_ru}
+                                        ] || item.service.name_ky}
                                     </p>
                                 </div>
                                 <div className="flex flex-row justify-between">

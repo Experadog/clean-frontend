@@ -1,8 +1,9 @@
-import React, { FormEvent, useState } from "react";
-import Modal from "../UI/Modal/Modal";
 import { api } from "@/app/axios";
-import { useTranslations } from "next-intl";
 import { formatPhoneNumberLive } from "@/utls";
+import Cookies from "js-cookie";
+import { useTranslations } from "next-intl";
+import { FormEvent, useState } from "react";
+import Modal from "../UI/Modal/Modal";
 
 type RegistrationType = {
   isVisible: boolean;
@@ -103,6 +104,7 @@ export default function Registration({
 
                 setUserData((prev) => ({ ...prev, phone: finalValue }));
                 localStorage.setItem("phoneNumber", finalValue);
+                Cookies.set("phoneNumber", finalValue);
               }}
             />
             <button

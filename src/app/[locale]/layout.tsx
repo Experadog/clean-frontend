@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import localFont from "next/font/local";
 import { ReactNode, Suspense } from "react";
-import ReactQueryProvider from "../ReactQueryProvider";
+import Providers from "../ReactQueryProvider";
 
 const gilroy = localFont({
   src: [
@@ -43,15 +43,7 @@ export default async function RootLayout({
   children: ReactNode;
   params: { locale: Locale };
 }) {
-
-  // пока оставить на случай если вдруг возникнут проблемы с локалями
-  // const { locale } = params;
-
-  // if (!routing.locales.includes(locale)) {
-  //   console.error("locale not found");
-  // }
-
-  const locale = await Promise.resolve(params.locale); // обходим ошибку
+  const { locale } = await params;
 
   if (!routing.locales.includes(locale)) {
     console.error("locale not found");
@@ -63,16 +55,17 @@ export default async function RootLayout({
     <html lang={locale}>
       <body className={`${gilroy.variable} antialiased bg-white min-w-80`}>
         <Suspense>
-          <ReactQueryProvider>
+          <Providers>
             <ReservationProvide>
               <NextIntlClientProvider messages={messages}>
                 <Header />
                 <main>{children}</main>
               </NextIntlClientProvider>
             </ReservationProvide>
-          </ReactQueryProvider>
+          </Providers>
         </Suspense>
       </body>
     </html>
   );
 }
+

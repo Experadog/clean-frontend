@@ -75,7 +75,7 @@ export function formatToCustomString(isoDate: string) {
       },
     };
   
-    const localeTranslations = translations[locale] || translations['ru'];
+    const localeTranslations = translations[locale] || translations['ky'];
   
     return localeTranslations[period] || period;
   }

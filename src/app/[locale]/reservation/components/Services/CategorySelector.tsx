@@ -1,8 +1,8 @@
-import React from 'react';
 import { CategoryType } from "@/app/[locale]/company-list/types";
 import Icon from '@/components/UI/icon/icon';
-import { useParams } from 'next/navigation';
 import { Locale } from '@/i18n/routing';
+import { useParams } from 'next/navigation';
+import React from 'react';
 
 interface CategorySelectorProps {
     categories: CategoryType[]; // Массив категорий
@@ -31,7 +31,7 @@ const CategorySelector: React.FC<CategorySelectorProps> = ({
                 >
                     <Icon icon={category.icon} width={44} height={44} style="h-11 w-11" />
                     <h4 className="text-[#000000] font-medium text-center">
-                        {category[`name_${currentLocale}`] ?? category.name_ru}
+                        {category[`name_${currentLocale}`] ?? category.name_ky}
                     </h4>
                 </div>
             ))}

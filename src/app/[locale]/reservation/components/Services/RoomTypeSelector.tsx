@@ -1,11 +1,11 @@
-import React, { useEffect, useRef } from "react";
-import { RoomType } from "../../types";
+import { useReservationContext } from "@/Context/ReservationContext";
+import { Locale } from "@/i18n/routing";
+import Cookies from "js-cookie";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
-import { Locale } from "@/i18n/routing";
-import { useReservationContext } from "@/Context/ReservationContext";
+import React, { useEffect, useRef } from "react";
 import { deleteReservationServiceApi } from "../../api/api";
-import Cookies from "js-cookie";
+import { RoomType } from "../../types";
 
 interface RoomTypeSelectorProps {
   roomTypes: RoomType[];
@@ -53,7 +53,8 @@ const RoomTypeSelector: React.FC<RoomTypeSelectorProps> = ({
     const resetServices = async () => {
       const reservationId = Cookies.get("reservationId");
       if (!reservationId) {
-        console.error("Ошибка: reservationId не найден в localStorage!");
+        // console.error("Ошибка: reservationId не найден в localStorage!");
+        console.error("Ошибка: reservationId не найден в Cookies!");
         isResettingRef.current = false;
         return;
       }
@@ -107,7 +108,7 @@ const RoomTypeSelector: React.FC<RoomTypeSelectorProps> = ({
                 : "bg-white border"
             } rounded-[100px] border border-[#E0E5ED] py-4 px-[42px]`}
           >
-            {room[`name_${currentLocale}`] ?? room.name_ru}
+            {room[`name_${currentLocale}`] ?? room.name_ky}
           </div>
         ))}
         <input

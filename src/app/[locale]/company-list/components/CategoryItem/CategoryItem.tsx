@@ -1,8 +1,8 @@
 "use client";
 import Icon from "@/components/UI/icon/icon";
-import React, { useState } from "react";
-import { CategoryChildren, CategoryType } from "../../types";
 import { useParams } from "next/navigation";
+import { useState } from "react";
+import { CategoryChildren, CategoryType } from "../../types";
 
 export default function CategoryItem({
   onChangeService,
@@ -21,17 +21,16 @@ export default function CategoryItem({
 }) {
   const [categoryChildVisible, setCategoryChildVisible] = useState(false);
   const params = useParams();
-  const currentLocale = params.locale || "ru"; // default to 'ru' in case of missing locale
+  const currentLocale = params.locale || "ky";
 
-  // Функция для получения имени на основе текущего языка
   const getCategoryName = () => {
     switch (currentLocale) {
-      case "ky":
-        return name_ky;
+      case "ru":
+        return name_ru;
       case "en":
         return name_en;
       default:
-        return name_ru;
+        return name_ky;
     }
   };
 
@@ -86,7 +85,7 @@ export default function CategoryItem({
                 />
                 <span>
                   {service[`name_${currentLocale}` as keyof CategoryChildren] ??
-                    service.name_ru}
+                    service.name_ky}
                 </span>
               </label>
             </li>

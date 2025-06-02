@@ -1,7 +1,7 @@
+import { RegularityEnums } from "@/app/types";
 import { formatToCustomString } from "@/utls";
 import { User } from "../Orders";
 import { ReservationItemType } from "../Table";
-import { RegularityEnums } from "@/app/types";
 
 type CompanyType = {
   data: ReservationItemType | null;
@@ -40,7 +40,7 @@ export const OrderInfo = ({ data }: CompanyType) => {
             {data?.reservation_services.length ? (
               data?.reservation_services.map((item) => (
                 <p key={item.id} className="text-[#000000]">
-                  {item.service.name_ru ? item.service.name_ru : "Не выбрана"}
+                  {item.service.name_ky ? item.service.name_ky : "Не выбрана"}
                 </p>
               ))
             ) : (

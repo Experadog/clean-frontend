@@ -1,4 +1,4 @@
-const SUPPORTED_LOCALES = ['ru', 'en', 'ky'];
+const SUPPORTED_LOCALES = ['ky', 'en', 'ru'];
 
 export function replaceLocaleInPath(path: string, newLocale: string): string {
   const parts = path.split("/");

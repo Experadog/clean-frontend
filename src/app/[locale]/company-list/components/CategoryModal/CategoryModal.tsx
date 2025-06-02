@@ -26,7 +26,7 @@ export default function CategoryModal({
 }) {
   const { locale } = useParams();
   const t = useTranslations();
-  const currentLocale = (locale || "ru") as "ru" | "ky" | "en";
+  const currentLocale = (locale || "ky") as "ky" | "ru" | "en";
 
   const [openItems, setOpenItems] = useState<OpenItems>({});
   const [selectedCategory, setSelectedCategory] = useState<number | null>(categoryId);
@@ -80,7 +80,7 @@ export default function CategoryModal({
         {/* Category list */}
         <ul className="flex-1 overflow-y-auto">
           {categories.map((category, index) => {
-            const name = category[`name_${currentLocale}` as keyof CategoryType] ?? category.name_ru;
+            const name = category[`name_${currentLocale}` as keyof CategoryType] ?? category.name_ky;
             const isActive = selectedCategory === category.id && !selectedService;
 
             return (
@@ -124,7 +124,7 @@ export default function CategoryModal({
                           />
                           <span>
                             {service[`name_${currentLocale}` as keyof CategoryChildren] ??
-                              service.name_ru}
+                              service.name_ky}
                           </span>
                         </label>
                       </li>

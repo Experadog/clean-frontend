@@ -18,7 +18,7 @@ export const Information = ({ data }: CompanyType) => {
           {data?.reservation_services.length ? (
             data.reservation_services.map((item) => (
               <p key={item.id} className="text-[#000000]">
-                {item.service.name_ru ? item.service.name_ru : "Не выбран"}
+                {item.service.name_ky ? item.service.name_ky : "Не выбран"}
               </p>
             ))
           ) : (

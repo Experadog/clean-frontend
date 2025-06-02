@@ -1,7 +1,7 @@
 "use client";
 import { PaymentEnum } from "@/app/types";
-import React, { createContext, useContext, useState } from "react";
 import { useParams } from "next/navigation";
+import React, { createContext, useContext, useState } from "react";
 
 type ServiceDetails = {
   company: number;
@@ -152,12 +152,12 @@ export default function ReservationProvider({
   children: React.ReactNode;
 }) {
   const languageMap: { [key: string]: string } = {
+    ky: "Кыр",
     ru: "Рус",
     en: "Eng",
-    ky: "Кыр",
   };
   const params = useParams();
-  const locale: string | string[] = params.locale || "ru";
+  const locale: string | string[] = params.locale || "ky";
   const resolvedLocale = Array.isArray(locale) ? locale[0] : locale;
   const [language, setLanguage] = useState(languageMap[resolvedLocale]);
   const [type_of_room, setTypeRoom] = useState<number | null>(null);

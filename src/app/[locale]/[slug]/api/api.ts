@@ -1,4 +1,5 @@
 import { api } from "@/app/axios";
+import Cookies from 'js-cookie';
 
 export async function getServicesCompany(id: number, categoryId: number) {
     return await api.get(`/companies/${id}/company-services/`, {
@@ -30,7 +31,8 @@ export async function getFaqsCompany(id: number) {
 
 export async function createReservationApi(company: number) {
     return await api.post('/reservation/', { company }, {
-        headers: { "Authorization": `Bearer ${localStorage.getItem("access")}` }
+        // headers: { "Authorization": `Bearer ${localStorage.getItem("access")}` }
+        headers: { "Authorization": `Bearer ${Cookies.get("access_token")}` }
     })
 }
 
