@@ -54,7 +54,7 @@ export default function Services() {
             getCategories(
                 // Number(localStorage.getItem("companyId")),
                 Number(Cookies.get("companyId")),
-                // type_of_room ?? undefined
+                type_of_room ?? undefined
             ),
         staleTime: 1000 * 60 * 5,
         select: (data) => data.data,
@@ -191,6 +191,7 @@ export default function Services() {
         async (
             index: number,
             categoryId: number | null,
+            typeOfRoom?: number
         ) => {
             if (categoryId === null) {
                 setServicesData((prev) =>
@@ -209,7 +210,7 @@ export default function Services() {
                 return;
             }
 
-            const services = await getServices(categoryId).then(
+            const services = await getServices(categoryId, typeOfRoom).then(
                 (res) => res.data.results
             );
 
@@ -287,6 +288,7 @@ export default function Services() {
                                                 updateServiceCategory(
                                                     index,
                                                     id,
+                                                    type_of_room
                                                 )
                                             }
                                         />
