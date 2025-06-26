@@ -68,7 +68,7 @@ export default function AfterBeforeSlideModal({
         </div>
         <div className="absolute inset-0 rounded-2xl overflow-hidden">
           <Image
-            src={before_photo || "/fallback.jpg"}
+            src={after_photo || "/fallback.jpg"}
             alt="before"
             width={1000}
             height={1000}
@@ -82,7 +82,7 @@ export default function AfterBeforeSlideModal({
           <Image
             width={1000}
             height={1000}
-            src={after_photo || "/fallback.jpg"}
+            src={before_photo || "/fallback.jpg"}
             alt="foto"
             className="w-full h-full object-cover rounded-2xl"
           />

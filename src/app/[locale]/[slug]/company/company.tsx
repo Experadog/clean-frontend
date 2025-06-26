@@ -183,27 +183,23 @@ export default function Company({ slug }: { slug: string }) {
       });
       return response.data.results;
     },
-    enabled: Boolean(token), // Безопасная проверка
+    enabled: Boolean(token),
   });
 
-  // Проверяем, находится ли компания в избранном
   const isFavorite = favoritesData.some(
     (fav: any) => fav.company === companyData?.id
   );
 
-  // Мутации
   const addToFavorites = useMutation({
     mutationFn: async () => {
       const response = await createFavorites(companyData?.id);
       return response.data;
     },
     onSuccess: (newFavorite) => {
-      // Обновляем данные для запроса "favorites" с новым элементом
       queryClient.setQueryData(["favorites"], (oldData: any = []) => [
         ...oldData,
         newFavorite,
       ]);
-      // Инвалидация запроса после добавления нового избранного
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },
   });
@@ -251,55 +247,50 @@ export default function Company({ slug }: { slug: string }) {
   const { mutate, isPending } = useMutation({
     mutationKey: ["create-reservation"],
     mutationFn: () => createReservationApi(Number(companyData?.id)),
-  
+
     onSuccess: (data) => {
       const reservationId = data?.data?.id;
       const status = data?.data?.status;
       const companyId = data?.data?.company?.id;
-  
+
       if (!reservationId) {
         console.error("Ошибка: отсутствует идентификатор бронирования.");
         return;
       }
-  
-      // Определяем, локальный ли хост (например, localhost при разработке)
+
       const isLocalhost =
         typeof window !== "undefined" &&
         (window.location.hostname === "localhost" ||
           window.location.hostname.startsWith("127.") ||
           window.location.hostname.endsWith(".local"));
-  
-      // Базовые опции для куков
+
       const cookieOptions = {
         path: "/",
         expires: 7,
-        ...(isLocalhost ? {} : { domain: ".clean.kg" }), // domain только если не localhost
+        ...(isLocalhost ? {} : { domain: ".clean.kg" }),
       };
-  
-      // Устанавливаем куки
+
       Cookies.set("reservationId", String(reservationId), cookieOptions);
       Cookies.set("status", status, cookieOptions);
       Cookies.set("companyId", String(companyId), cookieOptions);
-  
-      // Переход на страницу бронирования
+
       const protocol = window.location.protocol;
       const port = window.location.port ? `:${window.location.port}` : "";
       const hostParts = window.location.hostname.split(".");
       const hasSubdomain = isLocalhost ? false : hostParts.length > 2;
       const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
-  
+
       const newUrl = hasSubdomain
         ? `${protocol}//${baseDomain}/${currentLocale}/reservation/service`
         : `/${currentLocale}/reservation/service`;
-  
-      // Перенаправление
+
       if (hasSubdomain) {
         window.location.href = newUrl;
       } else {
         router.push(newUrl);
       }
     },
-  
+
     onError: (error: AxiosError) => {
       if (error.response?.status === 401) {
         Cookies.remove("authToken");
@@ -307,8 +298,6 @@ export default function Company({ slug }: { slug: string }) {
       }
     },
   });
-  
-
 
   const onNavigateMain = () => {
     const isLocalhost = window.location.hostname.includes("localhost");

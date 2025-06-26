@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from "react";
-import { AddressData, CityItemType, ContactType } from "../../types";
+import { formatPhoneNumber } from "@/utls";
+import debounce from "lodash/debounce";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import {
     createContactPerson,
     deleteContactPerson,
     getContactPersons,
     updateContactPerson,
 } from "../../api/api";
-import { useTranslations } from "next-intl";
-import debounce from "lodash/debounce";
-import { formatPhoneNumber } from "@/utls";
+import { AddressData, CityItemType, ContactType } from "../../types";
 
 type EditAddressModalProps = {
     isOpen: boolean;
@@ -155,7 +155,7 @@ export default function EditAddressModal({
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[1000]">
             <div className="bg-white p-6 rounded-lg shadow-lg max-h-[100vh] overflow-y-auto">
                 <h2 className="text-xl font-semibold mb-4">
-                    Редактировать адрес
+                    {t("addressEdit")}
                 </h2>
                 <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                     <div className="flex flex-row flex-wrap gap-3 md:flex-nowrap">
@@ -163,14 +163,14 @@ export default function EditAddressModal({
                             className="flex flex-col gap-2 city"
                             style={{ width: "100%" }}
                         >
-                            <label className="text-sm font-normal">Город</label>
+                            <label className="text-sm font-normal">{t("city")}</label>
                             <select
                                 className="bg-[#FFFFFF] h-[57px] border border-[#E0E5ED] py-[15px] px-[18px] text-base text-[#767E8C] rounded-[10px]"
                                 name="city"
                                 onChange={handleChange}
                                 value={formData.city}
                             >
-                                <option value="0">Выберите город</option>
+                                <option value="0">{t("selectCity")}</option>
                                 {Array.isArray(cityes) &&
                                     cityes.map((city: CityItemType) => (
                                         <option key={city.id} value={city.id}>
@@ -180,14 +180,14 @@ export default function EditAddressModal({
                             </select>
                         </div>
                         <div className="flex flex-col flex-1 gap-2">
-                            <label className="text-sm font-normal">Адрес</label>
+                            <label className="text-sm font-normal">{t("address")}</label>
                             <input
                                 type="text"
                                 name="address"
                                 value={formData.address}
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
-                                placeholder="Адрес"
+                                placeholder={t("address")}
                             />
                         </div>
                     </div>
@@ -195,7 +195,7 @@ export default function EditAddressModal({
                     <div className="flex flex-row justify-between flex-wrap gap-3">
                         <div className="flex flex-col gap-2 flex-1">
                             <label className="text-sm font-normal">
-                                Номер дома
+                                {t("houseNumber")}
                             </label>
                             <input
                                 type="text"
@@ -203,12 +203,12 @@ export default function EditAddressModal({
                                 value={formData.house_number}
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
-                                placeholder="Номер дома"
+                                placeholder={t("houseNumber")}
                             />
                         </div>
                         <div className="flex flex-col gap-2 flex-1">
                             <label className="text-sm font-normal">
-                                Номер квартиры
+                                {t("apartmentNumber")}
                             </label>
                             <input
                                 type="number"
@@ -217,7 +217,7 @@ export default function EditAddressModal({
                                 value={formData.number_of_apartments || ""}
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
-                                placeholder="Квартира"
+                                placeholder={t("apartmentNumber")}
                             />
                         </div>
                     </div>
@@ -225,7 +225,7 @@ export default function EditAddressModal({
                     <div className="flex flex-row flex-wrap justify-between gap-3">
                         <div className="flex flex-col gap-2 flex-1">
                             <label className="text-sm font-normal">
-                                Номер подъезда
+                                {t("entranceNumber")}
                             </label>
                             <input
                                 type="number"
@@ -234,23 +234,23 @@ export default function EditAddressModal({
                                 value={formData.entrance_number || ""}
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
-                                placeholder="Подъезд"
+                                placeholder={t("entranceNumber")}
                             />
                         </div>
                         <div className="flex flex-col gap-2 flex-1">
-                            <label className="text-sm font-normal">Этаж</label>
+                            <label className="text-sm font-normal">{t("floor")}</label>
                             <input
                                 type="number"
                                 name="floor"
                                 value={formData.floor || ""}
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
-                                placeholder="Этаж"
+                                placeholder={t("floor")}
                             />
                         </div>
                         <div className="flex flex-col gap-2 flex-1">
                             <label className="text-sm font-normal">
-                                Код Домофона
+                                {t("intercomode")}
                             </label>
                             <input
                                 type="number"
@@ -259,7 +259,7 @@ export default function EditAddressModal({
                                 value={formData.intercom_code || ""}
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
-                                placeholder="Домофон"
+                                placeholder={t("intercomode")}
                             />
                         </div>
                     </div>
@@ -300,16 +300,16 @@ export default function EditAddressModal({
                                         {t("phoneNumber")}
                                     </label>
                                     <input
-                                        placeholder="Номер телефона"
+                                        placeholder={t("phoneNumber")}
                                         className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
                                         value={formatPhoneNumber(
                                             contact.phone.startsWith("996")
                                                 ? `+${contact.phone}`
                                                 : contact.phone.startsWith(
-                                                      "+996"
-                                                  )
-                                                ? contact.phone
-                                                : `+996${contact.phone}`
+                                                    "+996"
+                                                )
+                                                    ? contact.phone
+                                                    : `+996${contact.phone}`
                                         )}
                                         onChange={(e) => {
                                             const input = e.target.value;
@@ -341,7 +341,7 @@ export default function EditAddressModal({
                                     </label>
                                     <div className="flex items-center gap-2">
                                         <input
-                                            placeholder="Контактное лицо"
+                                            placeholder={t("contactPerson")}
                                             className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px] flex-1"
                                             value={contact.contact_person}
                                             onChange={(e) =>
@@ -379,22 +379,22 @@ export default function EditAddressModal({
                             className="bg-[#DBE8FF] border px-4 py-2 rounded-full text-sm text-[#4182F9] mt-5"
                         >
                             {contacts.length > 0
-                                ? "+ Добавить еще контактное лицо"
-                                : "+ Привязать контактное лицо"}
+                                ? `+ ${t("addAnotherContact")}`
+                                : `+ ${t("linkContact")}`}
                         </button>
                     </div>
 
                     <div className="flex flex-row flex-wrap justify-between gap-3">
                         <div className="flex flex-col gap-2 flex-1">
                             <label className="text-sm font-normal">
-                                Дополнительная информация
+                                {t("additionalInformation")}
                             </label>
                             <textarea
                                 name="additional_information"
                                 value={formData.additional_information || ""}
                                 onChange={handleChange}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px] resize-none"
-                                placeholder="Включите сюда примечания, такие как коды доступа, инструкции по парковке"
+                                placeholder={t("includeNotesHere")}
                                 rows={4}
                             />
                         </div>
@@ -411,13 +411,13 @@ export default function EditAddressModal({
                             }}
                             className="px-8 py-3 text-black rounded-full"
                         >
-                            Отмена
+                            {t("cancel")}
                         </button>
                         <button
                             type="submit"
                             className="px-10 py-3 bg-[#1A78F2] text-white rounded-full"
                         >
-                            Сохранить
+                            {t("save")}
                         </button>
                     </div>
                 </form>

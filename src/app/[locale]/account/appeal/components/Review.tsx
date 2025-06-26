@@ -1,15 +1,18 @@
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 
-const categories = [
-  "Работа офисного персонала",
-  "Качество работы на объекте",
-  "Квалификация персонала",
-  "Оснащение техника и т.д",
-  "Соотношение цена-качество",
-];
-
 export const Review = () => {
+  const t = useTranslations();
+
+  const categories = [
+    t("officeStaffWork"),
+    t("workQualityOnSite"),
+    t("staffQualification"),
+    t("equipmentAndTech"),
+    t("priceQualityRatio"),
+  ];
+
   const [rating, setRating] = useState(1);
   const [categoryRatings, setCategoryRatings] = useState(
     Array(categories.length).fill(1)
@@ -28,17 +31,16 @@ export const Review = () => {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 max-w-[950px] w-full border mt-8 ml-6 mobile:m-0 mobile:border-none">
+    <div className="bg-white rounded-2xl p-6 mb-[375px] max-w-[950px] w-full border mt-8 ml-6 mobile:m-0 mobile:border-none">
       <h2 className="text-[28px] font-semibold mobile:text-lg">
-        Отставить отзыв
+        {t("leaveReview")}
       </h2>
       <p className="text-[#767E8C] text-sm mt-2">
-        Пожалуйста оцените уборку компании по следующим категориям и оставьте
-        отзыв
+        {t("rateAndLeaveReview")}
       </p>
 
       <div className="mt-4 flex items-center gap-3 mobile:flex-col mobile:items-start">
-        <p className="text-sm font-normal">Единая оценка для всех</p>
+        <p className="text-sm font-normal">{t("singleRatingForAll")}</p>
         <div className="flex gap-1 mt-1">
           {[1, 2, 3, 4, 5].map((i) => (
             <span
@@ -114,11 +116,11 @@ export const Review = () => {
       </div>
 
       <div className="mt-4">
-        <p className="text-[#1B1C1F] font-normal text-sm">Опишите ваш отзыв</p>
+        <p className="text-[#1B1C1F] font-normal text-sm">{t("describeYourReview")}</p>
         <textarea
           className="w-full border border-gray-300 rounded-lg p-2 mt-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
           rows={4}
-          placeholder="Написать"
+          placeholder={t("write")}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
         />
@@ -129,7 +131,7 @@ export const Review = () => {
           onClick={() => setComment("")}
           className="border border-[#000000] px-[62px] py-[19px] rounded-[188px] hover:bg-[#4F4F4F] hover:text-white transition duration-200 mobile:[px-42px] mobile:py-[10px]"
         >
-          Отменить
+          {t("cancel")}
         </button>
         <button
           onClick={() => {
@@ -138,7 +140,7 @@ export const Review = () => {
           }}
           className="border border-[#000000] px-[62px] py-[19px] rounded-[188px] hover:bg-[#4F4F4F] hover:text-white transition duration-200 mobile:[px-42px] mobile:py-[10px]"
         >
-          Опубликовать
+          {t("publish")}
         </button>
       </div>
     </div>

@@ -1,12 +1,18 @@
 "use client";
-import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { getAppeals, getUserApi } from "../api/api";
-import Tabs from "./Tabs";
-import Table from "./Table";
 import { useReservationContext } from "@/Context/ReservationContext";
+import { useQuery } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
+import { useState } from "react";
+import { getAppeals, getUserApi } from "../api/api";
+import Table from "./Table";
+import Tabs from "./Tabs";
 
-const tabs = ["Все", "В работе", "Завершенные", "Отказано", "Черновики"];
+const tabsByLocale: Record<string, string[]> = {
+  ru: ["Все", "В работе", "Завершенные", "Отказано", "Черновики"],
+  ky: ["Баары", "Иштөөдө", "Аякталды", "Баш тартылган", "Каралып бүтө элек"],
+  en: ["All", "In Work", "Completed", "Declined", "Drafts"],
+};
+
 const statusTabs = [
   "new_appeal",
   "transferred_to_order",
@@ -44,6 +50,9 @@ export default function Orders() {
   const { isMobile, isSidebarOpen } =
     useReservationContext();
 
+  const locale = useLocale();
+  const tabs = tabsByLocale[locale] || tabsByLocale["ky"];
+
   const [activeTab, setActiveTab] = useState<number>(0);
   const filterStatus = statusTabs[activeTab - 1];
 
@@ -51,14 +60,13 @@ export default function Orders() {
     activeTab === 0
       ? data?.results
       : data?.results.filter(
-          (order: { status: string }) => order.status === filterStatus
-        );
+        (order: { status: string }) => order.status === filterStatus
+      );
 
   return (
     <div
-      className={`max-w-[1080px] pt-6 mobile:p-0 h-screen mobile:mb-[140px] ${
-        isMobile && isSidebarOpen ? "hidden" : "block"
-      }`}
+      className={`max-w-[1080px] pt-6 mobile:p-0 h-screen mobile:mb-[140px] ${isMobile && isSidebarOpen ? "hidden" : "block"
+        }`}
     >
       <Tabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
       <Table

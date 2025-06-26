@@ -1,58 +1,22 @@
-import React, { useState } from "react";
-import Image from "next/image";
-import { ModalTabs } from "./components/ModalTabs";
-import { Information } from "./components/Information";
-import { ReservationItemType } from "./Table";
-import { ClientInfo } from "./components/ClientInfo";
-import { User } from "./Orders";
-import { OrderInfo } from "./components/OrderInfo";
-import { AditionalDetails } from "./components/AditionalDetails";
-import { Payment } from "./components/Payment";
-import { Executors } from "./components/Executors";
-import { Review } from "./components/Review";
 import { useReservationContext } from "@/Context/ReservationContext";
-
-const tabs = [
-  "Общая информация",
-  "Клиент",
-  "Информация о заказе",
-  "Оплата",
-  "Дополнительные детали",
-  "Исполнители",
-  "Отзыв",
-];
-
-const statusTabs = [
-  {
-    id: 0,
-    text: "В работе",
-    image: "orangeArrowBg.svg",
-    color: "#DB9000",
-  },
-  {
-    id: 1,
-    text: "Передан бригаде",
-    image: "blackArrowBg.svg",
-    color: "#000000",
-  },
-  {
-    id: 2,
-    text: "На исполнении",
-    image: "purpleArrowBg.svg",
-    color: "#9649F4",
-  },
-  {
-    id: 3,
-    text: "Завершен",
-    image: "greenArrowBg.svg",
-    color: "#00974F",
-  },
-];
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import React, { useState } from "react";
+import { AditionalDetails } from "./components/AditionalDetails";
+import { ClientInfo } from "./components/ClientInfo";
+import { Executors } from "./components/Executors";
+import { Information } from "./components/Information";
+import { ModalTabs } from "./components/ModalTabs";
+import { OrderInfo } from "./components/OrderInfo";
+import { Payment } from "./components/Payment";
+import { Review } from "./components/Review";
+import { User } from "./Orders";
+import { ReservationItemType } from "./Table";
 
 interface ModalInfoProps {
   isVisible: boolean;
   setIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
-  data: ReservationItemType | null; // Данные о заказе
+  data: ReservationItemType | null;
   user: User;
 }
 
@@ -62,6 +26,46 @@ export default function ModalInfo({
   data,
   user,
 }: ModalInfoProps) {
+  const t = useTranslations();
+
+  const tabs = [
+    t("generalInfo"),
+    t("client"),
+    t("orderInfo"),
+    t("payment"),
+    t("additionalDetails"),
+    t("executors"),
+    t("review"),
+  ];
+
+  const statusTabs = [
+    {
+      id: 0,
+      text: t("inProgress"),
+      image: "orangeArrowBg.svg",
+      color: "#DB9000",
+    },
+    {
+      id: 1,
+      text: t("assignedToTeam"),
+      image: "blackArrowBg.svg",
+      color: "#000000",
+    },
+    {
+      id: 2,
+      text: t("inExecution"),
+      image: "purpleArrowBg.svg",
+      color: "#9649F4",
+    },
+    {
+      id: 3,
+      text: t("completed"),
+      image: "greenArrowBg.svg",
+      color: "#00974F",
+    },
+  ];
+
+
   const [activeTab, setActiveTab] = useState(0);
   const { isMobile } = useReservationContext();
 
@@ -90,9 +94,8 @@ export default function ModalInfo({
 
   return (
     <div
-      className={`w-full max-w-[1000px] absolute top-[78px] tablet:top-0 right-0 bg-white z-20 border border-[#E6E9F2] ${
-        isMobile ? "" : "h-screen"
-      }`}
+      className={`w-full max-w-[1000px] absolute top-[78px] tablet:top-0 right-0 bg-white z-20 border border-[#E6E9F2] ${isMobile ? "" : "h-screen"
+        }`}
     >
       <button
         className="absolute left-[-16px] top-[30px] tablet:left-[5px] tablet:top-[20px]"
@@ -107,10 +110,10 @@ export default function ModalInfo({
         <div className="border-b pb-4 pl-6 pt-8 tablet:pt-4 tablet:pl-10">
           <div className="tablet:border-l tablet:pl-2">
             <p className="text-2xl font-medium tablet:text-xs">
-              Заказ №{data.id}
+              {t("order")} №{data.id}
             </p>
             <p className="hidden tablet:block text-[#39434F] text-base font-semibold">
-              Мои заказы
+              {t("myAppeals")}
             </p>
           </div>
         </div>

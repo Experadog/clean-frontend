@@ -1,5 +1,6 @@
 import { Locale } from "@/i18n/routing";
 import { PeriodKey } from "@/utls";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import React, { useState } from "react";
@@ -46,10 +47,12 @@ type TableProps = {
 export type ModalInfoProps = {
   isVisible: boolean;
   setIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
-  data: ReservationItemType | null; // Может быть null, если нет выбранного заказа
+  data: ReservationItemType | null;
 };
 
 export default function Table({ data, activeTab, user }: TableProps) {
+  const t = useTranslations();
+  const locale = useLocale();
   const params = useParams();
   const currentLocale = params.locale as Locale;
   const [currentPage, setCurrentPage] = useState<number>(0);
@@ -60,11 +63,11 @@ export default function Table({ data, activeTab, user }: TableProps) {
 
   const sortedData = Array.isArray(data)
     ? [...data].sort((a, b) => {
-        return (
-          new Date(b.date_time_of_cleaning).getTime() -
-          new Date(a.date_time_of_cleaning).getTime()
-        );
-      })
+      return (
+        new Date(b.date_time_of_cleaning).getTime() -
+        new Date(a.date_time_of_cleaning).getTime()
+      );
+    })
     : [];
 
   const startIndex = currentPage * itemsPerPage;
@@ -72,12 +75,17 @@ export default function Table({ data, activeTab, user }: TableProps) {
   const paginatedData = sortedData.slice(startIndex, endIndex);
 
   if (!data || data.length === 0) {
-    return <p className="text-center text-gray-500">Загрузка...</p>;
+    return <p className="text-center text-gray-500">{t("Loading")}...</p>;
   }
 
-  function formatDateAndTime(isoDate: string) {
-    const dayOfWeekNames = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+  function formatDateAndTime(isoDate: string, locale: string) {
+    const dayOfWeekNamesByLocale: Record<string, string[]> = {
+      ru: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"],
+      ky: ["Жк", "Дш", "Шш", "Шр", "Бш", "Жм", "Иш"],
+      en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    };
 
+    const dayOfWeekNames = dayOfWeekNamesByLocale[locale] || dayOfWeekNamesByLocale["ky"];
     const date = new Date(isoDate);
 
     const formattedDate = `${String(date.getDate()).padStart(2, "0")}.${String(
@@ -101,19 +109,19 @@ export default function Table({ data, activeTab, user }: TableProps) {
       <div className="space-y-5">
         {/* Header */}
         <div className="bg-[#2F80ED1A] rounded-xl py-5 px-3 text-gray-700 font-medium text-sm gap-4 grid grid-cols-7 items-center overflow-x-auto laptop:grid-cols-3 laptop:hidden">
-          <p className="text-[#000000]">№ заказа</p>
-          <p className="text-[#000000]">Дата / Время</p>
-          <p className="text-[#000000]">Услуга</p>
-          <p className="text-[#000000]">Компания</p>
-          <p className="text-[#000000]">Статус</p>
-          <p className="text-[#000000]">Цена</p>
-          <p className="text-[#000000] text-center">Действие</p>
+          <p className="text-[#000000]">№ {t("ordera")}</p>
+          <p className="text-[#000000]">{t("dateTime")}</p>
+          <p className="text-[#000000]">{t("service")}</p>
+          <p className="text-[#000000]">{t("company")}</p>
+          <p className="text-[#000000]">{t("status")}</p>
+          <p className="text-[#000000]">{t("price")}</p>
+          <p className="text-[#000000] text-center">{t("action")}</p>
         </div>
 
         {/* Items */}
         {paginatedData?.map((item) => {
           const { formattedDate, timeBlock } = formatDateAndTime(
-            item.date_time_of_cleaning
+            item.date_time_of_cleaning, locale
           );
           const firstService = item.reservation_services[0];
           return (
@@ -150,7 +158,9 @@ export default function Table({ data, activeTab, user }: TableProps) {
               </div>
 
               <div className="flex flex-col gap-[6px] laptop:justify-center laptop:items-center">
-                <p className="block text-sm text-[#7D7D7D]">Продолжит... ~3ч</p>
+                <p className="block text-sm text-[#7D7D7D]">
+                  {t("duration")}... ~3{t("hours")}
+                </p>
                 {firstService && (
                   <p key={item.id} className="block text-sm laptop:text-center">
                     {(firstService.service[
@@ -169,7 +179,9 @@ export default function Table({ data, activeTab, user }: TableProps) {
                     width={12}
                     height={12}
                   />
-                  <p className="text-sm text-[#222222]">4.90 · 0 отзывов</p>
+                  <p className="text-sm text-[#222222]">
+                    4.90 · 0 {t("reviews")}
+                  </p>
                 </div>
               </div>
 
@@ -193,12 +205,12 @@ export default function Table({ data, activeTab, user }: TableProps) {
                       },
                       0
                     )}{" "}
-                    сом
+                    {t("som")}
                   </p>
                 </div>
               ) : (
                 <div key={item.id} className="font-medium laptop:hidden">
-                  <p>0 сом</p>
+                  <p>0 {t("som")}</p>
                 </div>
               )}
 
