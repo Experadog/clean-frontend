@@ -1,25 +1,25 @@
 "use client";
 import Icon from "@/components/UI/icon/icon";
-import { useState } from "react";
 import { useReservationContext } from "@/Context/ReservationContext";
-import { MobileHeader } from "./components/MobileHeader";
-import {
-  AddresItemType,
-  AddressData,
-  ContactType,
-} from "../../reservation/types";
+import { formatPhoneNumber } from "@/utls";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AxiosError } from "axios";
-import { deleteAddress, getAddresses, getCityes } from "../api/api";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 import {
   createAddress,
   editAddress,
   getContactsApi,
 } from "../../reservation/api/api";
-import { useTranslations } from "next-intl";
-import AddAddressModal from "./AddAddressModal";
-import { formatPhoneNumber } from "@/utls";
 import EditAddressModal from "../../reservation/components/ModalReservation/EditAddressModal";
+import {
+  AddresItemType,
+  AddressData,
+  ContactType,
+} from "../../reservation/types";
+import { deleteAddress, getAddresses, getCityes } from "../api/api";
+import AddAddressModal from "./AddAddressModal";
+import { MobileHeader } from "./components/MobileHeader";
 
 export default function MyAddresses() {
   const t = useTranslations();
@@ -170,7 +170,7 @@ export default function MyAddresses() {
       )}
 
       <div className="my-6 p-6 mobile:p-0 bg-white rounded-xl h-screen mobile:mt-0 mobile:rounded-none relative">
-        <h2 className="font-medium text-2xl mb-7 mobile:hidden">Мои адреса</h2>
+        <h2 className="font-medium text-2xl mb-7 mobile:hidden">{t("myAddresses")}</h2>
         <div className="grid grid-cols-2 laptop:grid-cols-1 gap-4 mobile:p-3 mobile:pb-[85px]">
           {addresses?.data?.results.map((item: AddresItemType) => (
             <div
@@ -190,16 +190,16 @@ export default function MyAddresses() {
 
               <div className="flex-1 flex flex-col gap-2">
                 <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                  г.{item.city.name}
+                  {t("citySmall")}{item.city.name}
                 </h2>
                 <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                  ул.{item.address}
+                  {t("street")}{item.address}
                 </h2>
                 <h2 className="text-base font-normal leading-6 gap-2 flex flex-row">
                   {item.number_of_apartments && (
-                    <span>кв: №{item.number_of_apartments},</span>
+                    <span>{t("apartment")} №{item.number_of_apartments},</span>
                   )}
-                  <span>дом: №{item.house_number}</span>
+                  <span>{t("houseSmall")} №{item.house_number}</span>
                 </h2>
 
                 {contacts?.results.map((contactPerson: ContactType) => (
@@ -223,32 +223,6 @@ export default function MyAddresses() {
                     </h2>
                   </div>
                 ))}
-
-                {/* <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                  {item.contact_persons?.map((person: ContactType) => (
-                    <button
-                      key={item.id}
-                      onClick={() => handleEditClick(person)}
-                    >
-                      <Icon icon="/edite_icon.svg" width={24} height={24} />
-                    </button>
-                  ))}
-
-                  <span className="font-normal">
-                    {t("contactPerson")} -
-                    {item.contact_persons && item.contact_persons.length > 0 ? (
-                      <ul className="list-none ml-4">
-                        {item.contact_persons.map((person) => (
-                          <li key={person.id}>
-                            {person.contact_person} ,{person.first_name}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <span className="ml-1 text-gray-500">не указано</span>
-                    )}
-                  </span>
-                </h2> */}
               </div>
               <div className="flex flex-row gap-1 items-start">
                 <button onClick={() => handleEdit(item)}>
@@ -258,17 +232,13 @@ export default function MyAddresses() {
                   <Icon icon="/delete_icon.svg" width={24} height={24} />
                 </button>
               </div>
-              {/* <button className="text-[#0162DD] border border-[#0162DD] hover:text-white hover:bg-[#0162DD] px-[30px] py-[12px] rounded-full transition duration-300 min-w-[190px] whitespace-nowrap text-[14px] font-semibold max-w-[230px]">
-                      Оформить Заказ
-                    </button> */}
             </div>
           ))}
 
-          {/* {selectedAddress && (
-            <ChangeAddressModal
+          {selectedAddress && (
+            <EditAddressModal
               isOpen={isEditModalOpen}
               onClose={() => setIsEditModalOpen(false)}
-              cityes={cityes.data?.results || []}
               addressData={{
                 ...selectedAddress,
                 city: selectedAddress.city?.id || 0,
@@ -280,32 +250,14 @@ export default function MyAddresses() {
                   data: updatedData,
                 })
               }
+              cityes={cityes.data?.results || []}
             />
-          )} */}
-
-          {selectedAddress && (
-                          <EditAddressModal
-                              isOpen={isEditModalOpen}
-                              onClose={() => setIsEditModalOpen(false)}
-                              addressData={{
-                                  ...selectedAddress,
-                                  city: selectedAddress.city?.id || 0,
-                                  house_number: String(selectedAddress.house_number),
-                              }}
-                              onUpdate={(updatedData) =>
-                                  updateAddressMutation.mutate({
-                                      id: updatedData.id,
-                                      data: updatedData,
-                                  })
-                              }
-                              cityes={cityes.data?.results || []}
-                          />
-                      )}
+          )}
           <button
             onClick={() => setSsAddModalOpen(true)}
             className="border border-gray-300 p-4 rounded-xl bg-white flex items-center gap-2 justify-center cursor-pointer hover:border-[#0162DD]"
           >
-            Добавить новый адрес
+            {t("addNewAddress")}
             <Icon width={22} height={22} icon="/plusIcon.svg" />
           </button>
         </div>

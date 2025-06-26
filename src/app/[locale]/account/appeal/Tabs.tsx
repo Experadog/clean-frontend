@@ -1,7 +1,7 @@
 import { useReservationContext } from "@/Context/ReservationContext";
 import { Link } from "@/i18n/routing";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
-import React from "react";
 
 type TabsProps = {
   tabs: string[];
@@ -10,6 +10,7 @@ type TabsProps = {
 };
 
 export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
+  const t = useTranslations();
   const { isMobile, isSidebarOpen, setIsSidebarOpen } = useReservationContext();
   return (
     <>
@@ -26,14 +27,14 @@ export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
             </div>
             <div>
               <p className="text-base font-semibold text-[#39434F]">
-                Мои обращения
+                {t("myAppeals")}
               </p>
             </div>
           </div>
           <div>
             <Link href={`/company-list`}>
               <button className="text-[#0162DD] border border-[#0162DD] hover:text-white hover:bg-[#0162DD] px-3 py-[10px] rounded-full transition duration-300 min-w-[89px] whitespace-nowrap text-xs font-semibold hidden mobile:block">
-                Оформить Заказ
+                {t("placeAnOrder")}
               </button>
             </Link>
           </div>
@@ -45,15 +46,13 @@ export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
             <li key={index} className="group">
               <button
                 onClick={() => setActiveTab(index)}
-                className={`relative transition duration-300 whitespace-nowrap text-[15px] ${
-                  activeTab === index ? "text-[#000000]" : "text-[#767E8C]"
-                } group-hover:text-[#000000]`}
+                className={`relative transition duration-300 whitespace-nowrap text-[15px] ${activeTab === index ? "text-[#000000]" : "text-[#767E8C]"
+                  } group-hover:text-[#000000]`}
               >
                 {tab}
                 <span
-                  className={`absolute bottom-[-24px] mobile:bottom-[-12px] left-0 w-full h-[4px] bg-[#0162DD] rounded-t-full scale-0 transition-all duration-300 ${
-                    activeTab === index ? "scale-100" : ""
-                  } group-hover:scale-100`}
+                  className={`absolute bottom-[-24px] mobile:bottom-[-12px] left-0 w-full h-[4px] bg-[#0162DD] rounded-t-full scale-0 transition-all duration-300 ${activeTab === index ? "scale-100" : ""
+                    } group-hover:scale-100`}
                 ></span>
               </button>
             </li>
@@ -61,7 +60,7 @@ export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
         </ul>
         <Link href={`/company-list`}>
           <button className="text-[#0162DD] border border-[#0162DD] hover:text-white hover:bg-[#0162DD] px-[30px] py-[12px] rounded-full transition duration-300 min-w-[190px] whitespace-nowrap text-[14px] font-semibold mobile:hidden">
-            Оформить Заказ
+            {t("placeAnOrder")}
           </button>
         </Link>
       </div>

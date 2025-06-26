@@ -6,6 +6,7 @@ import { formatPhoneNumber } from "@/utls";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import Cookies from "js-cookie";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { getUserApi } from "../api/api";
@@ -20,6 +21,7 @@ export type UserType = {
 };
 
 export default function Cabinet() {
+  const t = useTranslations();
   const { data: userData, refetch } = useQuery({
     queryKey: ["user-me"],
     queryFn: getUserApi,
@@ -51,7 +53,6 @@ export default function Cabinet() {
   const avatarMutation = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
-      // Обрезаем имя файла до 99 символов
       const renamedFile = new File([file], file.name.substring(0, 99), {
         type: file.type,
       });
@@ -170,7 +171,7 @@ export default function Cabinet() {
               </button>
             </div>
             <div>
-              <p className="text-base font-semibold text-[#39434F]">Аккаунт</p>
+              <p className="text-base font-semibold text-[#39434F]">{t("account")}</p>
             </div>
           </div>
         </div>
@@ -214,10 +215,10 @@ export default function Cabinet() {
           onSubmit={handleSubmit}
           className="border-b pb-6 mobile:pb-0 mobile:border-none"
         >
-          <h3 className="text-md font-medium mb-2">Персональные данные</h3>
+          <h3 className="text-md font-medium mb-2">{t("personalData")}</h3>
           <div className="grid grid-cols-3 gap-4 mobile:grid-cols-1">
             <div className="flex flex-col gap-2">
-              <label className="text-sm text-[#666666]">Фамилия</label>
+              <label className="text-sm text-[#666666]">{t("surname")}</label>
               <input
                 type="text"
                 name="last_name"
@@ -232,7 +233,7 @@ export default function Cabinet() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <label className="text-sm text-[#666666]">Имя *</label>
+              <label className="text-sm text-[#666666]">{t("name")} *</label>
               <input
                 type="text"
                 name="first_name"
@@ -248,7 +249,7 @@ export default function Cabinet() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <label className="text-sm text-[#666666]">Email</label>
+              <label className="text-sm text-[#666666]">{t("email")}</label>
               <input
                 type="email"
                 name="email"
@@ -265,7 +266,7 @@ export default function Cabinet() {
           </div>
 
           <div className="border-b pb-6">
-            <h3 className="text-md font-medium mt-6 mb-2">Контактные данные</h3>
+            <h3 className="text-md font-medium mt-6 mb-2">{t("contactInformation")}</h3>
             <div className="grid grid-cols-3 gap-4 mobile:grid-cols-1">
               <div className="flex flex-col gap-2">
                 <label className="text-sm text-[#666666]">
@@ -281,7 +282,7 @@ export default function Cabinet() {
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <label className="text-sm text-[#666666]">Телеграм *</label>
+                <label className="text-sm text-[#666666]">{t("telegram")} *</label>
                 <input
                   type="text"
                   name="telegram"
@@ -305,7 +306,7 @@ export default function Cabinet() {
                     />
                     Whatsapp
                   </div>
-                  <span>как номер телефона</span>
+                  <span>{t("likePhoneNumber")}</span>
                 </label>
                 <input
                   type="tel"
@@ -325,7 +326,7 @@ export default function Cabinet() {
             disabled={false}
             className="mt-6 px-4 py-2 bg-blue-500 text-white rounded-[100px]"
           >
-            Сохранить изменения
+            {t("saveChanges")}
           </button>
         </form>
       </div>

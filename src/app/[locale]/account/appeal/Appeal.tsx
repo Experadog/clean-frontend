@@ -1,18 +1,36 @@
 "use client";
-import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import Tabs from "./Tabs";
-import Table from "./Table";
-import { getAppeals, getUserApi } from "../api/api";
 import { useReservationContext } from "@/Context/ReservationContext";
+import { useQuery } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
+import { useState } from "react";
+import { getAppeals, getUserApi } from "../api/api";
+import Table from "./Table";
+import Tabs from "./Tabs";
 
-const tabs = [
-  "Новые обращения",
-  "В обработке",
-  "Переданы в заказ",
-  "Отказано",
-  "Черновики",
-];
+const tabsByLocale: Record<string, string[]> = {
+  ru: [
+    "Новые обращения",
+    "В обработке",
+    "Переданы в заказ",
+    "Отказано",
+    "Черновики",
+  ],
+  ky: [
+    "Жаңы кайрылуулар",
+    "Иштелүүдө",
+    "Заказга өткөрүлдү",
+    "Баш тартылды",
+    "Каралып бүтө элек",
+  ],
+  en: [
+    "New Appeals",
+    "In Processing",
+    "Transferred to Order",
+    "Declined",
+    "Drafts",
+  ],
+};
+
 const statusTabs = [
   "new_appeal",
   "in_processing",
@@ -48,6 +66,9 @@ export default function Appeal() {
 
   const { isMobile, isSidebarOpen } = useReservationContext();
 
+  const locale = useLocale();
+  const tabs = tabsByLocale[locale] || tabsByLocale["ky"];
+
   const [activeTab, setActiveTab] = useState<number>(0);
   const filterStatus = statusTabs[activeTab];
 
@@ -57,9 +78,8 @@ export default function Appeal() {
 
   return (
     <div
-      className={`max-w-[1080px] pt-6 mobile:p-0 h-screen mobile:mb-[140px] ${
-        isMobile && isSidebarOpen ? "hidden" : "block"
-      }`}
+      className={`max-w-[1080px] pt-6 mobile:p-0 h-screen mobile:mb-[140px] ${isMobile && isSidebarOpen ? "hidden" : "block"
+        }`}
     >
       <Tabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
       <Table

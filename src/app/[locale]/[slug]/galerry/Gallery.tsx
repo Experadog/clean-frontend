@@ -52,7 +52,7 @@ export default function Gallery({ galleryData }: GalleryProps) {
                 )}
               </div>
               <div className="grid grid-cols-2 laptop:flex gap-4 laptop:gap-[22px] laptop:overflow-x-auto w-full">
-                {galleryData?.map((gallery: GalleryItemType, index: number) => {
+                {galleryData?.slice(0, 4).map((gallery: GalleryItemType, index: number) => {
                   return (
                     <div
                       key={index}

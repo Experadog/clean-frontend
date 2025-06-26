@@ -10,7 +10,7 @@ import {
     PeriodKey,
 } from "@/utls";
 import Cookies from "js-cookie";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -55,24 +55,32 @@ type ReservationType = {
     };
 };
 
-const onNavigate = (slug: string, id: number) => {
-    const isLocalhost = window.location.hostname === "localhost";
-    const protocol = window.location.protocol;
-    const subdomain = isLocalhost
-        ? `${slug}.localhost:3000`
-        : `${slug}.front.clean.kg`;
-
-    // localStorage.setItem("companyId", JSON.stringify(id));
-    Cookies.set("companyId", JSON.stringify(id));
-    window.location.href = `${protocol}//${subdomain}`;
-};
-
 export default function DetailReservation({ reservation }: ReservationType) {
     const [stars] = useState([1, 2, 3, 4, 5]);
     const t = useTranslations();
     const params = useParams();
     const currentLocale = params.locale as Locale;
+    const locale = useLocale(); // Надежный способ получения языка
     const { totalCleaningAreaPrice } = useReservationContext();
+
+    const onNavigate = (slug: string, id: number) => {
+        const domain = window.location.hostname.includes("localhost")
+            ? `${slug}.localhost:3000`
+            : `${slug}.front.clean.kg`;
+
+        const url = `${window.location.protocol}//${domain}/${locale}`;
+
+        const cookieOptions = {
+            path: "/",
+            expires: 7,
+            domain: window.location.hostname.includes("localhost") ? undefined : ".clean.kg",
+        };
+        
+        Cookies.set("companyId", String(id), cookieOptions);
+        // localStorage.setItem("companyId", JSON.stringify(id));
+
+        window.location.href = url;
+    };
 
     return (
         <div className="flex flex-col justify-between bg-[#F3F6FB] tablet:w-full mobile:w-full rounded-[16px] tablet:rounded-t-none mobile:h-[90vh] tablet:h-[90vh] mobile:rounded-t-none p-6 overflow-y-auto">
@@ -96,7 +104,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                                 width={64}
                                 height={64}
                                 alt="logo"
-                                className="rounded-full w-full h-full object-cover"
+                                className="rounded-full w-16 h-16 object-cover"
                             />
                         </div>
                         <div className="flex flex-col">
@@ -182,8 +190,8 @@ export default function DetailReservation({ reservation }: ReservationType) {
                         <p className="text-[#000000] text-base">
                             {reservation?.date_time_of_cleaning
                                 ? formatToCustomString(
-                                      reservation?.date_time_of_cleaning
-                                  )
+                                    reservation?.date_time_of_cleaning
+                                )
                                 : ""}
                         </p>
                     </div>
@@ -276,7 +284,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                                     <p>{t("contactPerson")} - </p>
                                     {reservation.address
                                         ?.address_contact_persons?.length >
-                                    0 ? (
+                                        0 ? (
                                         <ul className="list-none ml-2">
                                             {reservation.address.address_contact_persons.map(
                                                 (person, idx) => (

@@ -1,14 +1,16 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
-import { getFavorites } from "../api/api";
-import { CompanyItemType } from "../../company-list/types";
 import { api } from "@/app/axios";
-import Image from "next/image";
 import { useReservationContext } from "@/Context/ReservationContext";
+import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { useEffect, useState } from "react";
 import CompanyCard from "../../company-list/components/CompanyCard/CompanyCard";
+import { CompanyItemType } from "../../company-list/types";
+import { getFavorites } from "../api/api";
 
 export default function Favorites() {
+  const t = useTranslations();
   const [companies, setCompanies] = useState<CompanyItemType[]>([]);
   const [favorites, setFavorites] = useState<{ id: number; company: number }[]>(
     []
@@ -45,7 +47,7 @@ export default function Favorites() {
 
   if (isLoading)
     return (
-      <p className="text-gray-500 text-md text-center mt-[20px]">Загрузка...</p>
+      <p className="text-gray-500 text-md text-center mt-[20px]">{t("Loading")}...</p>
     );
 
   return (
@@ -63,7 +65,7 @@ export default function Favorites() {
             </div>
             <div>
               <p className="text-base font-semibold text-[#39434F]">
-                Избранные
+                {t("favorites")}
               </p>
             </div>
           </div>
@@ -71,7 +73,7 @@ export default function Favorites() {
       )}
       {!isMobile && (
         <div className="bg-white rounded-xl px-6 py-4 mt-6 tablet:mt-0">
-          <p className="font-medium text-base">Компании</p>
+          <p className="font-medium text-base">{t("companies")}</p>
         </div>
       )}
 
