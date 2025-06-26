@@ -88,7 +88,7 @@ export default function SignIn({
           onClick={() => setRegistrationModal(true)} // Открытие модального окна регистрации
           className="text-blue-500 text-sm text-center underline"
         >
-          У вас еще нет аккаунта? - Зарегистрироваться
+          {t("don'tHaveAnAccountYetRegister")}
         </button>
       </form>
     </div>

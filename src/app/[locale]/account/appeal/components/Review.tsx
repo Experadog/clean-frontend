@@ -31,7 +31,7 @@ export const Review = () => {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 mb-[375px] max-w-[950px] w-full border mt-8 ml-6 mobile:m-0 mobile:border-none">
+    <div className="bg-white rounded-2xl p-6 max-w-[950px] w-full border mt-8 ml-6 mobile:m-0 mobile:border-none">
       <h2 className="text-[28px] font-semibold mobile:text-lg">
         {t("leaveReview")}
       </h2>
@@ -126,7 +126,7 @@ export const Review = () => {
         />
       </div>
 
-      <div className="mt-6 flex justify-end gap-3 mobile:flex-col mobile:justify-center mobile:items-center">
+      <div className="mt-6 mb-20 flex justify-end gap-3 mobile:flex-col mobile:justify-center mobile:items-center">
         <button
           onClick={() => setComment("")}
           className="border border-[#000000] px-[62px] py-[19px] rounded-[188px] hover:bg-[#4F4F4F] hover:text-white transition duration-200 mobile:[px-42px] mobile:py-[10px]"

@@ -6,6 +6,7 @@ import { Locale, usePathname } from "@/i18n/routing";
 import { replaceLocaleInPath } from "@/utls/replaceLocaleInPath";
 import { useQuery } from "@tanstack/react-query";
 import Cookies from "js-cookie";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -20,6 +21,7 @@ export default function Header() {
   const { resolvedLocale, languageMap, language, setLanguage } =
     useReservationContext();
 
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const params = useParams();
@@ -93,7 +95,7 @@ export default function Header() {
   };
 
   useEffect(() => {
-    setLanguage(languageMap[resolvedLocale] || "Рус");
+    setLanguage(languageMap[resolvedLocale] || "Кыр");
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
@@ -265,7 +267,7 @@ export default function Header() {
                               }}
                               className="w-full px-4 py-2 rounded-xl hover:bg-sky-400"
                             >
-                              Аккаунт
+                              {t("account")}
                             </button>
                             <button
                               onClick={(e) => {
@@ -275,7 +277,7 @@ export default function Header() {
                               }}
                               className="w-full px-4 py-2 rounded-xl hover:bg-sky-400"
                             >
-                              Мои заказы
+                              {t("myOrders")}
                             </button>
                             <button
                               onClick={(e) => {
@@ -285,7 +287,7 @@ export default function Header() {
                               }}
                               className="w-full px-4 py-2 rounded-xl hover:bg-sky-400"
                             >
-                              Избранные
+                              {t("favorites")}
                             </button>
 
                             <div className="border-t pt-1">
@@ -293,7 +295,7 @@ export default function Header() {
                                 onClick={logOut}
                                 className="w-full px-4 py-2 rounded-xl hover:bg-[#D91A1A] hover:text-white"
                               >
-                                Выйти
+                                {t("quit")}
                               </button>
                             </div>
                           </>
@@ -306,7 +308,7 @@ export default function Header() {
                               }}
                               className="w-full text-left px-4 py-2 rounded-xl hover:bg-sky-400"
                             >
-                              Войти
+                              {t("login")}
                             </button>
                             <button
                               onClick={() => {
@@ -315,7 +317,7 @@ export default function Header() {
                               }}
                               className="w-full px-4 py-2 rounded-xl hover:bg-sky-400"
                             >
-                              Зарегистрироваться
+                              {t("register")}
                             </button>
                           </>
                         )}

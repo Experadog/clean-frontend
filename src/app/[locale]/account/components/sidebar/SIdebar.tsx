@@ -1,11 +1,12 @@
 import Icon from "@/components/UI/icon/icon";
 import { Link } from "@/i18n/routing";
 import { formatPhoneNumber } from "@/utls";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { User } from "../../layout";
-import { nav } from "./utils";
+import { nav as navData } from "./utils";
 
 export default function Sidebar({
   user,
@@ -14,6 +15,8 @@ export default function Sidebar({
   user: User;
   onItemClick: () => void;
 }) {
+  const t = useTranslations();
+  const nav = navData(t);
   const pathname = usePathname();
   const [activeTab, setActiveTab] = useState<number>(-1);
 
@@ -24,7 +27,7 @@ export default function Sidebar({
       const currentTab = nav.find((link) => pathname.includes(link.link));
       setActiveTab(currentTab ? currentTab.indexNumber : -1);
     }
-  }, [pathname]);
+  }, [pathname, nav]);
 
   return (
     <div className="flex p-7 tablet:p-2 bg-white h-screen rounded-xl mobile:rounded-none flex-col shadow-md tablet:shadow-none my-6 tablet:my-0 ">
@@ -60,7 +63,7 @@ export default function Sidebar({
       </Link>
 
       <div className="border-y py-5 my-5 tablet:my-3">
-        <p className="text-xs text-silver-100">Главные</p>
+        <p className="text-xs text-silver-100">{t("main")}</p>
         <ul className="flex flex-col border-b pb-6">
           {nav.map((link, key) => {
             return (
@@ -83,28 +86,28 @@ export default function Sidebar({
           })}
         </ul>
 
-        <p className="text-xs text-silver-100 mt-8 tablet:mt-5">Настройки</p>
+        <p className="text-xs text-silver-100 mt-8 tablet:mt-5">{t("settings")}</p>
         <button
           className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 bg-white text-silver-100 hover:bg-sky-400 hover:text-[#2F80ED] w-full cursor-not-allowed`}
         >
           <Icon icon="/settings_icon.svg" width={24} height={24} />
-          Настройки
+          {t("settings")}
         </button>
       </div>
       <div className="border-b py-5 my-5 tablet:py-2 tablet:mt-0">
         <ul>
-          <p className="text-xs text-silver-100">Другие</p>
+          <p className="text-xs text-silver-100">{t("other")}</p>
           <button
             className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 bg-white text-silver-100 hover:bg-sky-400 hover:text-[#2F80ED] w-full cursor-not-allowed`}
           >
             <Icon icon="/question_icon.svg" width={24} height={24} />
-            Помощь
+            {t("help")}
           </button>
           <button
             className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 bg-white text-[#D55F5A] hover:bg-sky-400 w-full cursor-not-allowed`}
           >
             <Icon icon="/quit_icon.svg" width={24} height={24} />
-            Выйти
+            {t("quit")}
           </button>
         </ul>
       </div>

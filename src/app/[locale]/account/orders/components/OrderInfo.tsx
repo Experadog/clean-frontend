@@ -40,7 +40,7 @@ export const OrderInfo = ({ data }: CompanyType) => {
   const t = useTranslations();
   const locale = useLocale();
   return (
-    <div className="px-6 pt-8 mb-[375px] flex flex-col">
+    <div className="px-6 pt-8 mb-20 flex flex-col">
       <div className="flex mobile:flex-col border-b pb-8 mobile:pb-3">
         <div className="flex flex-col gap-6 border-r mobile:border-r-0 pr-8 pb-8 mobile:pb-3">
           <div>
