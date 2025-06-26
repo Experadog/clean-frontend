@@ -31,9 +31,7 @@ export default function AddAddressModal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 ${
-        isMobile ? "h-[100vh]" : "h-screen"
-      }`}
+      className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[1000]"
     >
       <div className="bg-white z-20 rounded-[16px] border w-full max-w-[700px] h-[90vh] mobile:max-h-[100vh] flex flex-col">
         <div className="p-[32px] mobile:py-0 overflow-y-auto flex-1">
