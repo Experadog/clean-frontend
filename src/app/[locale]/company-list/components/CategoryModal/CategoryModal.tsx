@@ -2,10 +2,8 @@
 import Icon from "@/components/UI/icon/icon";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CategoryChildren, CategoryType } from "../../types";
-
-type OpenItems = { [key: number]: boolean };
 
 export default function CategoryModal({
   categories,
@@ -28,21 +26,15 @@ export default function CategoryModal({
   const t = useTranslations();
   const currentLocale = (locale || "ky") as "ky" | "ru" | "en";
 
-  const [openItems, setOpenItems] = useState<OpenItems>({});
+  const [openedCategoryId, setOpenedCategoryId] = useState<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<number | null>(categoryId);
   const [selectedService, setSelectedService] = useState<number | null>(serviceId);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     setSelectedCategory(categoryId);
     setSelectedService(serviceId);
   }, [categoryId, serviceId]);
-
-  const toggleItem = (index: number) => {
-    setOpenItems((prev) => ({
-      ...prev,
-      [index]: !prev[index],
-    }));
-  };
 
   const onCategoryItemSubmit = () => {
     if (selectedService != null) {
@@ -52,6 +44,37 @@ export default function CategoryModal({
     }
     setCategoryVisible(false);
   };
+
+  const filteredCategories = useMemo(() => {
+    const lowerSearch = searchTerm.trim().toLowerCase();
+
+    if (!lowerSearch) return categories;
+
+    return categories
+      .map((category) => {
+        const categoryName =
+          String(category[`name_${currentLocale}` as keyof CategoryType]) ?? category.name_ky;
+
+        const matchedCategory =
+          categoryName.toLowerCase().includes(lowerSearch);
+
+        const filteredChildren = category.children?.filter((child) => {
+          const childName =
+            String(child[`name_${currentLocale}` as keyof CategoryChildren]) ?? child.name_ky;
+          return childName.toLowerCase().includes(lowerSearch);
+        });
+
+        if (matchedCategory || filteredChildren?.length) {
+          return {
+            ...category,
+            children: matchedCategory ? category.children : filteredChildren,
+          };
+        }
+
+        return null;
+      })
+      .filter(Boolean) as CategoryType[];
+  }, [categories, searchTerm, currentLocale]);
 
   if (!categoryVisible) return null;
 
@@ -72,6 +95,8 @@ export default function CategoryModal({
             <input
               className="w-full px-0 focus:outline-none bg-[#FAFAFA]"
               placeholder={t("search")}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
             <Icon icon="/search_2_icon.svg" width={24} height={24} />
           </div>
@@ -79,9 +104,10 @@ export default function CategoryModal({
 
         {/* Category list */}
         <ul className="flex-1 overflow-y-auto">
-          {categories.map((category, index) => {
+          {filteredCategories.map((category) => {
             const name = category[`name_${currentLocale}` as keyof CategoryType] ?? category.name_ky;
             const isActive = selectedCategory === category.id && !selectedService;
+            const isOpen = openedCategoryId === category.id;
 
             return (
               <li key={category.id} className="mb-2">
@@ -89,11 +115,10 @@ export default function CategoryModal({
                   onClick={() => {
                     setSelectedCategory(category.id);
                     setSelectedService(null);
-                    toggleItem(index);
+                    setOpenedCategoryId(isOpen ? null : category.id);
                   }}
-                  className={`flex justify-between items-center py-2 cursor-pointer px-2 rounded ${
-                    isActive ? "text-blue-500 font-bold" : "text-black-100 font-medium"
-                  }`}
+                  className={`flex justify-between items-center py-2 cursor-pointer px-2 rounded ${isActive ? "text-blue-500 font-bold" : "text-black-100 font-medium"
+                    }`}
                 >
                   <span className="flex items-center gap-2">
                     <Icon icon={category.icon} width={18} height={18} />
@@ -104,12 +129,12 @@ export default function CategoryModal({
                       icon="/chevron-right.svg"
                       width={16}
                       height={16}
-                      style={`transition-transform ${openItems[index] ? "rotate-90" : ""}`}
+                      style={`transition-transform ${isOpen ? "rotate-90" : ""}`}
                     />
                   ) : null}
                 </div>
 
-                {openItems[index] && category.children?.length ? (
+                {isOpen && category.children?.length ? (
                   <ul className="pl-6 mt-1">
                     {category.children.map((service) => (
                       <li key={service.id} className="py-1">

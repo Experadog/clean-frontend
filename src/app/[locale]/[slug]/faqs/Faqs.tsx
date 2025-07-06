@@ -1,8 +1,14 @@
+"use client";
+
+import { useReservationContext } from "@/Context/ReservationContext";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import { FaqsType } from "../types";
 import FaqsItem from "./faqsItem/FaqsItem";
+
+// Поддерживаемые локали
+type SupportedLocale = "ky" | "ru" | "en";
 
 interface FaqsProps {
   faqsData: FaqsType[];
@@ -10,12 +16,25 @@ interface FaqsProps {
 
 export default function Faqs({ faqsData }: FaqsProps) {
   const t = useTranslations();
+  const { resolvedLocale } = useReservationContext();
+  const locale = resolvedLocale as SupportedLocale;
 
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const toggleOpen = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
+    setOpenIndex((prev) => (prev === index ? null : index));
   };
+
+
+  const getLocalized = (
+    item: FaqsType,
+    type: "question" | "answer"
+  ): string => {
+    const key = `${type}_${locale}` as keyof FaqsType;
+    const value = item[key];
+    return typeof value === "string" ? value : "";
+  };
+
 
   return (
     <div className="wrapper mx-auto">
@@ -27,16 +46,15 @@ export default function Faqs({ faqsData }: FaqsProps) {
         </div>
         {faqsData?.length ? (
           <div className="flex flex-col gap-4 mt-6">
-            {faqsData?.map((item: FaqsType, key: number) => {
-              return (
-                <FaqsItem
-                  key={key}
-                  {...item}
-                  isOpen={openIndex === key}
-                  onToggle={() => toggleOpen(key)}
-                />
-              );
-            })}
+            {faqsData.map((item, index) => (
+              <FaqsItem
+                key={item.id}
+                question={getLocalized(item, "question")}
+                answer={getLocalized(item, "answer")}
+                isOpen={openIndex === index}
+                onToggle={() => toggleOpen(index)}
+              />
+            ))}
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center gap-3 mt-[35px]">
@@ -47,7 +65,7 @@ export default function Faqs({ faqsData }: FaqsProps) {
               height={116}
             />
             <p className="text-[#767E8C] font-normal text-base">
-              Вопросы отсутствуют
+              {t("noQuestionsAvailable")}
             </p>
           </div>
         )}

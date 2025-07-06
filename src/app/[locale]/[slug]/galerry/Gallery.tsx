@@ -82,7 +82,7 @@ export default function Gallery({ galleryData }: GalleryProps) {
                 height={132}
               />
               <p className="text-[#767E8C] font-normal text-base">
-                В галерее нет фотографий
+                {t("emptyGallery")}
               </p>
             </div>
           )}

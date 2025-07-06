@@ -84,7 +84,7 @@ export default function WorkTimes({ workTimesData }: WorkTimesProps) {
               height={116}
             />
             <p className="text-[#767E8C] font-normal text-base">
-              Часы работы отсутствуют
+              {t("emptyWorkTimes")}
             </p>
           </div>
         )}

@@ -53,6 +53,12 @@ export default async function RootLayout({
 
   return (
     <html lang={locale}>
+      <head>
+        {/* hreflang для SEO */}
+        <link rel="alternate" hrefLang="ky" href="https://front.clean.kg/ky" />
+        <link rel="alternate" hrefLang="ru" href="https://front.clean.kg/ru" />
+        <link rel="alternate" hrefLang="en" href="https://front.clean.kg/en" />
+      </head>
       <body className={`${gilroy.variable} antialiased bg-white min-w-80`}>
         <Suspense>
           <Providers>

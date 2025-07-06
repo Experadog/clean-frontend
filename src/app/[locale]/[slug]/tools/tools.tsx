@@ -1,4 +1,3 @@
-import React from "react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 
@@ -33,7 +32,7 @@ export default function Tools({ tools }: { tools: [] | undefined }) {
           <div className="flex flex-col items-center justify-center gap-3 mt-[35px]">
             <Image src="/noTools.svg" alt="no tools" width={48} height={94} />
             <p className="text-[#767E8C] font-normal text-base">
-              Оборудование отсутствует
+              {t("emptyEquipment")}
             </p>
           </div>
         )}

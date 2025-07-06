@@ -29,7 +29,7 @@ export default function Services({
           </h2>
           {categoriesData?.length ? (
             <div className="min-w-[315px] mobile:w-full mobile:min-w-[10px] mobile:mt-[10px] relative">
-              <input
+              {/* <input
                 type="text"
                 placeholder="Поиск"
                 className="w-full pl-[18px] py-[15px] border rounded-[10px] focus:outline-none bg-[#FAFAFA]"
@@ -39,7 +39,7 @@ export default function Services({
                 height={24}
                 icon="/account_search_icon.svg"
                 style="absolute right-[13px] top-[15px]"
-              />
+              /> */}
             </div>
           ) : (
             <></>
@@ -91,7 +91,7 @@ export default function Services({
                       </div>
                     ))
                   ) : (
-                    <p className="text-[#767E8C]">Услуги отсутствуют</p>
+                    <p className="text-[#767E8C]">{t("emptyServices")}</p>
                   )}
                 </div>
               </div>
@@ -106,7 +106,7 @@ export default function Services({
               height={132}
             />
             <p className="text-[#767E8C] font-normal text-base">
-              Услуги отсутствуют
+              {t("emptyServices")}
             </p>
           </div>
         )}
