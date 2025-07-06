@@ -1,30 +1,45 @@
 "use client";
 import Icon from "@/components/UI/icon/icon";
-import { useParams } from "next/navigation";
-import { FaqsType } from "../../types";
+import { useTranslations } from "next-intl";
 
-interface FaqsItemProps extends FaqsType {
+interface FaqsItemProps {
   isOpen: boolean;
   onToggle: () => void;
+  questionKey?: string;
+  answerKey?: string;
+  question?: string;
+  answer?: string;
 }
 
 export default function FaqsItem({
+  questionKey,
+  answerKey,
+  question,
+  answer,
   isOpen,
   onToggle,
-  ...faq
 }: FaqsItemProps) {
-  const params = useParams();
-  const currentLocale = params.locale as string;
+  const t = useTranslations();
 
-  const currentQuestion = faq[`question_${currentLocale}` as keyof FaqsType];
-  const currentAnswer = faq[`answer_${currentLocale}` as keyof FaqsType];
+  const getQuestion = () => {
+    if (questionKey) return t(questionKey);
+    return question ?? "";
+  };
+
+  const getAnswer = () => {
+    if (answerKey) return t(answerKey);
+    return answer ?? "";
+  };
+
   return (
     <div
       onClick={onToggle}
-      className={`flex flex-col border border-b-[#E0DFDC] rounded-2xl py-6 px-8 cursor-pointer`}
+      className="flex flex-col border border-b-[#E0DFDC] rounded-2xl py-6 px-8 cursor-pointer"
     >
       <div className="flex justify-between">
-        <h4 className="text-xl font-medium text-[#1D1F1E]">{currentQuestion}</h4>
+        <h4 className="text-xl font-medium text-[#1D1F1E]">
+          {getQuestion()}
+        </h4>
         <button>
           <Icon
             icon={isOpen ? "/minus_icon.svg" : "/add_icon.svg"}
@@ -34,7 +49,11 @@ export default function FaqsItem({
           />
         </button>
       </div>
-      {isOpen && <p className="pb-4 pt-8 text-[#646A69]">{currentAnswer}</p>}
+      {isOpen && (
+        <p className="pb-4 pt-8 text-[#646A69]">
+          {getAnswer()}
+        </p>
+      )}
     </div>
   );
 }

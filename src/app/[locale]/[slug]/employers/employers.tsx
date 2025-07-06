@@ -87,7 +87,7 @@ export default function Employers({ employersData }: EmployersProps) {
               height={132}
             />
             <p className="text-[#767E8C] font-normal text-base">
-              Отзывы о сотрудниках отсутствуют
+              {t("emptyEmployers")}
             </p>
           </div>
         )}

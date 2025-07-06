@@ -3,7 +3,7 @@ import { useReservationContext } from "@/Context/ReservationContext";
 import { getUserApi } from "@/app/[locale]/account/api/api";
 import HeaderRoutes from "@/app/[locale]/reservation/components/Header/HeaderRoutes";
 import { Locale, usePathname } from "@/i18n/routing";
-import { replaceLocaleInPath } from "@/utls/replaceLocaleInPath";
+import { DEFAULT_LOCALE, replaceLocaleInPath } from "@/utls/replaceLocaleInPath";
 import { useQuery } from "@tanstack/react-query";
 import Cookies from "js-cookie";
 import { useTranslations } from "next-intl";
@@ -18,8 +18,11 @@ import Icon from "../UI/icon/icon";
 import BottomNav from "./BottomNav";
 
 export default function Header() {
-  const { resolvedLocale, languageMap, language, setLanguage } =
-    useReservationContext();
+  // const { resolvedLocale, languageMap, language, setLanguage } =
+  //   useReservationContext();
+
+  const { resolvedLocale, languageMap } = useReservationContext();
+  const displayLang = languageMap[resolvedLocale] ?? resolvedLocale ?? "Кыр";
 
   const t = useTranslations();
   const router = useRouter();
@@ -62,19 +65,31 @@ export default function Header() {
   }, []);
 
   const changeLanguage = (locale: string) => {
-    const languageLabel = languageMap[locale] || "Кыр";
-    setLanguage(languageLabel);
     setLanguageOpen(false);
-
-    // Установим куку NEXT_LOCALE (жизнь 1 год)
     document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=${60 * 60 * 24 * 365}`;
 
-    // Заменим локаль в пути
-    const newPath = replaceLocaleInPath(pathname, locale);
+    let newPath = replaceLocaleInPath(pathname, locale);
 
-    // Навигация без перезагрузки
-    router.replace(newPath);
+    const host = window.location.hostname;
+    const isLocalhost = host.includes('localhost');
+    const subdomain = isLocalhost
+      ? host.match(/^([^.]+)\.localhost$/)?.[1] ?? null
+      : host.split('.').length > 2
+        ? host.split('.')[0]
+        : null;
+
+    if (subdomain && locale === DEFAULT_LOCALE && !newPath.startsWith(`/${DEFAULT_LOCALE}`)) {
+      newPath = `/${DEFAULT_LOCALE}${newPath}`;
+    }
+
+    if (newPath === pathname) {
+      window.location.reload();
+      return;
+    }
+
+    window.location.href = newPath;
   };
+
 
 
   const user = useQuery({
@@ -95,12 +110,11 @@ export default function Header() {
   };
 
   useEffect(() => {
-    setLanguage(languageMap[resolvedLocale] || "Кыр");
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [handleClickOutside, languageMap, resolvedLocale, setLanguage]);
+  }, [handleClickOutside]);
 
   const onNavigateMain = () => {
     const isLocalhost = window.location.hostname.includes("localhost");
@@ -164,33 +178,33 @@ export default function Header() {
                       src={"/global-line.svg"}
                       alt={"lang"}
                     />
-                    <p className="px-2 text-[#000000] w-full">{language}</p>
+                    <p className="px-2 text-[#000000] w-full">{displayLang}</p>
                     {languageIsOpen ? (
                       <ul className="flex flex-col bg-white absolute border rounded-[10px] top-11 w-full">
                         <li
                           onClick={() => changeLanguage("ky")}
-                          className={`${language === "Кыр" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
+                          className={`${resolvedLocale === "ky" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
                             } flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
                         >
                           <div className="flex justify-between px-3 py-3 gap-[6px]">
                             <Icon
                               width={22}
                               height={16}
-                              icon="/kyrgyz_language_icon.svg"
+                              icon="/ky_language_icon.svg"
                             />
                             <p className="text-[#6B6B6B] text-sm">Кыргызский</p>
                           </div>
                         </li>
                         <li
                           onClick={() => changeLanguage("ru")}
-                          className={`${language === "Рус" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
+                          className={`${resolvedLocale === "ru" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
                             } flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
                         >
                           <div className="flex justify-between px-3 py-3 gap-[6px]">
                             <Icon
                               width={22}
                               height={16}
-                              icon="/russian_language_icon.svg"
+                              icon="/ru_language_icon.svg"
                             />
                             <p className="text-[#6B6B6B] text-sm">Русский</p>
                           </div>
@@ -198,14 +212,14 @@ export default function Header() {
 
                         <li
                           onClick={() => changeLanguage("en")}
-                          className={`${language === "Eng" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
+                          className={`${resolvedLocale === "en" ? "bg-[#F3F3F3]" : "bg-[#FFF]"
                             } flex-row  rounded-[10px] flex gap-[6px] hover:bg-[#F3F3F3] cursor-pointer`}
                         >
                           <div className="flex justify-between px-3 py-3 gap-[6px]">
                             <Icon
                               width={22}
                               height={16}
-                              icon="/english_language_icon.svg"
+                              icon="/en_language_icon.svg"
                             />
                             <p className="text-[#6B6B6B] text-sm">English</p>
                           </div>

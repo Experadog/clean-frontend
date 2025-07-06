@@ -1,12 +1,11 @@
 import Action from "@/components/Action/Action";
 import AllServices from "@/components/AllServices/AllServices";
 import CategoryServices from "@/components/CategoryServices/CategoryServices";
-import FeedbackAll from "@/components/FeedbackAll/FeedbackALl";
 import Footer from "@/components/Footer/Footer";
 import HowItIsWork from "@/components/HowItsWork/HowItIsWork";
+import MainSearch from "@/components/MainSearch/MainSearch";
 import Progress from "@/components/Progress/Progress";
 import QuestionsAnswers from "@/components/QuestionAnwswers/QuestionsAnswers";
-import SearchCompanyForm from "@/components/SearchCompanyForm/SearchCompanyForm";
 import TopCompanies from "@/components/TopCompanies/TopCompanies";
 import { cacheIcons } from "@/utls/cacheIcons";
 import { api } from "../axios";
@@ -20,18 +19,20 @@ export default async function Page() {
 
   const companiesData = await api.get("/pages/main/");
   const topCompanies = companiesData.data.results;
+  const servicesRes = await api.get("/directories/services-all/");
+  const allServices = servicesRes.data.results;
 
   return (
     <>
       <div className="container">
-        <SearchCompanyForm />
+        <MainSearch allServices={allServices} />
       </div>
       <CategoryServices categories={categories} />
       <TopCompanies topCompanies={topCompanies} />
       <HowItIsWork />
       <Progress />
       <AllServices />
-      <FeedbackAll />
+      {/* <FeedbackAll /> */}
       <QuestionsAnswers />
       <Action />
       <Footer />
