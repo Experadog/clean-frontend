@@ -456,19 +456,19 @@ export default function Company({ slug }: { slug: string }) {
                   }}
                 >
                   {companyData?.certified_company ? (
-                    <p>Компания сертифицирована</p>
+                    <p>{t("companySertify")}</p>
                   ) : (
                     <p>
-                      Для прохождения Сертификации и использования портала в полном объеме - свяжитесь с администратором
+                      {t("forPassingSertify")}
                       <span className="block">
                         Telegram:
                         <a
-                          href="https://t.me/enercokg"
+                          href="https://t.me/clean_crm"
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-100 ml-[5px]"
                         >
-                          @enercokg
+                          @clean_crm
                         </a>
                       </span>
                     </p>
@@ -530,19 +530,19 @@ export default function Company({ slug }: { slug: string }) {
                   }}
                 >
                   {companyData?.certified_company ? (
-                    <p>Компания сертифицирована</p>
+                    <p>{t("companySertify")}</p>
                   ) : (
                     <p>
-                      Для прохождения Сертификации и использования портала в полном объеме - свяжитесь с администратором
+                      {t("forPassingSertify")}
                       <span className="block">
                         Telegram:
                         <a
-                          href="https://t.me/enercokg"
+                          href="https://t.me/clean_crm"
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-100 ml-[5px]"
                         >
-                          @enercokg
+                          @clean_crm
                         </a>
                       </span>
                     </p>
