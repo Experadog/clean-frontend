@@ -90,8 +90,6 @@ export default function Header() {
     window.location.href = newPath;
   };
 
-
-
   const user = useQuery({
     queryKey: ["user-me"],
     queryFn: () => getUserApi(),

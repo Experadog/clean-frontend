@@ -47,12 +47,12 @@ export default function QuestionsAnswers() {
 
   return (
     <div className="container">
-      <div className="flex flex-row py-[100px] tablet:py-16 items-start tablet:flex-col">
+      <div className="flex flex-row py-[100px] tablet:py-5 items-start tablet:flex-col">
         <div className="w-1/2 tablet:w-full mr-[162px]">
-          <h2 className="text-[56px] tablet:text-[32px] text-[#1D1F1E] font-semibold pb-[88px] tablet:pb-5 leading-[68px]">
+          <h2 className="text-[56px] tablet:text-[32px] text-[#1D1F1E] font-semibold pb-[88px] tablet:pb-5">
             {t("answersToFrequentlyAskedQuestions")}.
           </h2>
-          <Icon icon={"/star_yellow_icon.svg"} width={44} height={44} />
+          <Icon icon={"/star_yellow_icon.svg"} width={65} height={65} style="tablet:w-[44px] tablet:h-[44px]" />
           <h4 className="text-lg text-[#1D1F1E] font-semibold leading-6 pt-8 tablet:text-2xl">
             {t("stillHaveQuestions")}
           </h4>

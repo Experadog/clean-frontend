@@ -124,15 +124,17 @@ export default function CategoryServices({
                   className="border hover:cursor-pointer border-white items-center hover:border hover:border-[#0162DD]"
                   onClick={() => onNavigateCompanyByCategoryId(item.id)}
                 >
-                  <Image
-                    src={item.icon ? item.icon : "/defaultServiceIcon.svg"}
-                    alt="icon"
-                    width={44}
-                    height={44}
-                    className="p-1 flex flex-1 h-11 w-11 pt-3 mobile:w-6 mobile:h-6"
-                    unoptimized
-                    loading="lazy"
-                  />
+                  <div className="h-11 w-11 tablet:w-6 tablet:h-6 flex items-center justify-center">
+                    <Image
+                      src={item.icon ? item.icon : "/defaultServiceIcon.svg"}
+                      alt="icon"
+                      width={44}
+                      height={44}
+                      className="w-full h-full"
+                      unoptimized
+                      loading="lazy"
+                    />
+                  </div>
                   <p className="text-center flex flex-1 pt-2 pb-3 text-xs text-[#000000]">
                     {item.name}
                   </p>
@@ -142,17 +144,15 @@ export default function CategoryServices({
           </Swiper>
           <div
             id="nav-button"
-            className={`border hover:cursor-pointer rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden flex leftButton hover:bg-gray-75 transition duration-300 ${
-              isBeginning ? "hidden" : "flex"
-            }`}
+            className={`border hover:cursor-pointer rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden flex leftButton hover:bg-gray-75 transition duration-300 ${isBeginning ? "hidden" : "flex"
+              }`}
           >
             <Image width={12} height={12} src={"/prev_icon.svg"} alt="icon" />
           </div>
           <div
             id="nav-button"
-            className={`border hover:cursor-pointer rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center flex mobile:hidden rightButton hover:bg-gray-75 transition duration-300 ${
-              isEnd ? "hidden" : "flex"
-            }`}
+            className={`border hover:cursor-pointer rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center flex mobile:hidden rightButton hover:bg-gray-75 transition duration-300 ${isEnd ? "hidden" : "flex"
+              }`}
           >
             <Image width={12} height={12} src={"/next_icon.svg"} alt="icon" />
           </div>
