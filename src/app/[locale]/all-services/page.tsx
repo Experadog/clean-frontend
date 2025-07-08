@@ -33,29 +33,29 @@ export default function AllServicesPage() {
   });
 
   return (
-    <div className="container">
-      <div className="py-[44px] tablet:py-[66px] mobile:py-[32px]">
-        <div className="container">
+    <div className="container pb-[76px]">
+      <div className="py-[44px] tablet:py-5">
+        <div>
           <AllServicesSearch onSearch={setSearchTerm} />
         </div>
-        <div className="flex flex-col gap-[15px] justify-center items-center pt-[64px]">
+        {/* <div className="flex flex-col gap-[15px] justify-center items-center pt-[64px]">
           <h2 className="text-[40px] text-[#2C2738] tablet:text-[32px] mobile:text-[24px] font-medium leading-[52px] tablet:leading-[41px] mobile:leading-[32px]">
             Список всех услуг
           </h2>
           <p className="text-base text-[#404040] leading-6">
             Наша компания предоставляет полный спектр услуг в сфере клининга
           </p>
-        </div>
+        </div> */}
 
-        {isFetching && <p className="text-center py-4">Загрузка...</p>}
+        {isFetching && <p className="text-center py-4">{t("Loading")}...</p>}
 
         {!isFetching && data?.results.length === 0 && (
           <p className="text-center py-8 text-lg text-gray-500">
-            По вашему запросу ничего не найдено
+            {t("nothingFoundMatchingYourRequest")}
           </p>
         )}
 
-        <div className="grid grid-cols-6 gap-6 pt-10 tablet:grid-cols-3 mobile:grid-cols-2">
+        <div className="grid grid-cols-6 gap-6 pt-10 tablet:pt-5 tablet:grid-cols-3 mobile:grid-cols-2">
           {data?.results.map((service: AllServiceType) => {
             const name =
               service[`name_${currentLocale}` as keyof AllServiceType] ?? service.name_ky;

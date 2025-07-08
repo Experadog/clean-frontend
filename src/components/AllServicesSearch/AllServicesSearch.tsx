@@ -62,7 +62,7 @@ export default function AllServicesSearch({ onSearch }: { onSearch?: (value: str
             />
           </div>
           <div className="flex justify-end px-4">
-            <button type="submit" className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center hover:bg-blue-300 transition duration-300">
+            <button type="submit" className="w-12 h-12 tablet:w-8 tablet:h-8 bg-blue-100 rounded-full flex items-center justify-center hover:bg-blue-300 transition duration-300">
               <Image width={20} height={20} src={"/search_icon.svg"} alt={"search_icon"} />
             </button>
           </div>
@@ -80,7 +80,7 @@ export default function AllServicesSearch({ onSearch }: { onSearch?: (value: str
           alt={"lang"}
           className="min-w-6 min-h-6"
         />
-        <p className="pl-2 text-base text-[#000000] w-full">{language}</p>
+        <p className="pl-1 text-base text-[#000000] w-full">{language}</p>
         {languageIsOpen ? (
           <ul className="flex items-center flex-col bg-white absolute rounded-[10px] top-7 right-0 w-full border shadow-md">
             <li
@@ -93,6 +93,7 @@ export default function AllServicesSearch({ onSearch }: { onSearch?: (value: str
                   width={22}
                   height={16}
                   icon="/ky_language_icon.svg"
+                  style="min-w-[22px] min-h-[16px]"
                 />
               </div>
             </li>
@@ -106,6 +107,7 @@ export default function AllServicesSearch({ onSearch }: { onSearch?: (value: str
                   width={22}
                   height={16}
                   icon="/ru_language_icon.svg"
+                  style="min-w-[22px] min-h-[16px]"
                 />
               </div>
             </li>
@@ -120,6 +122,7 @@ export default function AllServicesSearch({ onSearch }: { onSearch?: (value: str
                   width={22}
                   height={16}
                   icon="/en_language_icon.svg"
+                  style="min-w-[22px] min-h-[16px]"
                 />
               </div>
             </li>

@@ -126,6 +126,7 @@ export default function CompanyList() {
   const onResetFilter = () => {
     setService(null);
     setCategory(null);
+    setOpenedCategoryId(null);
     setCurrentPage(0);
     // if (typeof window !== "undefined") localStorage.removeItem("categoryId");
     if (typeof window !== "undefined") Cookies.remove("categoryId");
@@ -156,7 +157,7 @@ export default function CompanyList() {
             <div className="flex justify-end px-4">
               <button
                 type="submit"
-                className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center hover:bg-blue-300 transition duration-300"
+                className="w-12 h-12 tablet:w-8 tablet:h-8 bg-blue-100 rounded-full flex items-center justify-center hover:bg-blue-300 transition duration-300"
               >
                 <Image width={20} height={20} src={"/search_icon.svg"} alt={"search_icon"} />
               </button>
@@ -166,25 +167,23 @@ export default function CompanyList() {
         <h3 className="text-base text-black-300 py-5 font-normal">
           {t("searchResults")} {companies.length}+
         </h3>
-        <div className="hidden flex-col items-center tablet:flex gap-2">
-          <div className="flex items-center gap-3 w-full">
-            <button
-              onClick={() => setCategoryVisible(true)}
-              className="flex flex-row items-center justify-between border px-4 py-2 w-6/12 rounded-[20px] hover:bg-gray-75 transition duration-300"
-            >
-              <p className="text-[20px] mobile:text-base">{t("categories")}</p>
-              <span className="border rounded-full p-2 bg-white items-center">
-                <Icon icon="/setting_icon.svg" width={20} height={20} />
-              </span>
-            </button>
-            <button className="border px-2 py-4 w-6/12 rounded-[20px] hover:bg-gray-75 transition duration-300">
+        <div className="hidden flex-col items-center tablet:flex gap-4">
+          <button
+            onClick={() => setCategoryVisible(true)}
+            className="flex flex-row items-center justify-between gap-1 border px-4 py-2 w-[300px] rounded-[20px] hover:bg-gray-75 transition duration-300"
+          >
+            <p className="text-[20px] mobile:text-base">{t("categories")}</p>
+            <span className="border rounded-full p-2 bg-white items-center min-w-6 min-h-6">
+              <Icon icon="/setting_icon.svg" width={20} height={20} style="w-[20px] h-[20px]" />
+            </span>
+          </button>
+          {/* <button className="border px-2 py-4 w-6/12 rounded-[20px] hover:bg-gray-75 transition duration-300">
               <p className="text-[20px] mobile:text-base">{t("sorting")}</p>
-            </button>
-          </div>
+            </button> */}
 
           <button
             onClick={onResetFilter}
-            className="bg-blue-100 my-6 rounded-[62px] py-4 px-5 text-sm text-normal text-white w-[300px] hover:bg-blue-300 transition duration-300"
+            className="bg-blue-100 rounded-[20px] py-4 px-5 text-sm text-normal text-white w-[300px] hover:bg-blue-300 transition duration-300"
           >
             {t("resetFilter")}
           </button>
