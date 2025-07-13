@@ -1,5 +1,6 @@
 import { api } from "@/app/axios";
 import { formatPhoneNumberLive } from "@/utls";
+import type { AxiosError } from "axios";
 import Cookies from "js-cookie";
 import { useTranslations } from "next-intl";
 import { FormEvent, useState } from "react";
@@ -16,38 +17,36 @@ export default function Registration({
   setOtp,
 }: RegistrationType) {
   const t = useTranslations();
+  const [error, setError] = useState<string | null>(null);
   const [userData, setUserData] = useState({
     phone: "",
     first_name: "",
-    last_name: "",
+    // last_name: "",
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [error, setError] = useState(null);
 
-  const onRegistrationSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const onRegistrationSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    api
-      .post("/users/registration/", {
-        phone: userData.phone.slice(1),
+    setError(null);
+
+    try {
+      await api.post("/users/registration/", {
+        phone: userData.phone,
         first_name: userData.first_name,
-        last_name: userData.last_name,
-      })
-      .then(() => {
-        setOtp(true);
-        setIsVisible(false);
-        setUserData({
-          phone: "",
-          first_name: "",
-          last_name: "",
-        });
-      })
-      .catch((e) => {
-        setError(e.response.data);
-        setOtp(true);
-        setIsVisible(false);
       });
+
+      setOtp(true);
+      setIsVisible(false);
+      setUserData({ phone: "", first_name: "" });
+    } catch (error) {
+      const err = error as AxiosError<{ detail: string }>;
+      const message =
+        err.response?.data?.detail ?? `${t("registerError")}`;
+      setError(message);
+    }
   };
+
+
 
   return (
     <Modal isVisible={isVisible} setIsVisible={setIsVisible}>
@@ -63,7 +62,7 @@ export default function Registration({
           </div>
           <form
             onSubmit={onRegistrationSubmit}
-            className="flex  flex-col gap-4"
+            className="flex flex-col gap-4"
           >
             <input
               type="text"
@@ -75,7 +74,7 @@ export default function Registration({
                 setUserData((prev) => ({ ...prev, first_name: e.target.value }))
               }
             />
-            <input
+            {/* <input
               type="text"
               value={userData.last_name}
               className="border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black-100 text-base"
@@ -84,29 +83,26 @@ export default function Registration({
               onChange={(e) =>
                 setUserData((prev) => ({ ...prev, last_name: e.target.value }))
               }
-            />
-            <input
-              type="tel"
-              value={formatPhoneNumberLive(userData.phone)}
-              className="border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black-100 text-base"
-              placeholder="+996"
-              required
-              onChange={(event) => {
-                const input = event.target.value;
-                const digits = input.replace(/\D/g, "");
-
-                let formatted = digits;
-                if (!formatted.startsWith("996")) {
-                  formatted = "996" + formatted.replace(/^996/, "");
-                }
-
-                const finalValue = "+" + formatted;
-
-                setUserData((prev) => ({ ...prev, phone: finalValue }));
-                // localStorage.setItem("phoneNumber", finalValue);
-                Cookies.set("phoneNumber", finalValue);
-              }}
-            />
+            /> */}
+            <div className="flex items-center border border-border_input rounded-xl px-5 py-3 bg-white">
+              <span className="text-black-100 text-base mr-2 select-none">+996</span>
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={13}
+                value={formatPhoneNumberLive(userData.phone)}
+                onChange={(e) => {
+                  const rawDigits = e.target.value.replace(/\D/g, "").slice(0, 9);
+                  const fullNumber = "996" + rawDigits;
+                  setUserData((prev) => ({ ...prev, phone: fullNumber }));
+                  Cookies.set("phoneNumber", fullNumber);
+                }}
+                className="flex-1 outline-none text-black-100 text-base"
+              />
+            </div>
+            {error && (
+              <p className="text-red text-sm text-center">{error}</p>
+            )}
             <button
               type="submit"
               className="button rounded-[40px] text-lg  py-3 bg-blue-100 text-white disabled:bg-disabled hover:bg-blue-300 transition duration-300"

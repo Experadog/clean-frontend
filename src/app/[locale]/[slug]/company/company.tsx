@@ -549,7 +549,11 @@ export default function Company({ slug }: { slug: string }) {
                   )}
                 </div>
               </div>
-              <h4 className="text-lg laptop:text-base text-black-200 font-normal max-w-[350px] line-clamp-2">{companyData?.description}</h4>
+              <h4 className="text-lg laptop:text-base text-black-200 font-normal max-w-[350px] line-clamp-2">
+                {companyData &&
+                  (companyData[`description_${currentLocale}`] ?? companyData?.description_ky)
+                }
+              </h4>
               <p className="text-base text-gray-500 font-normal leading-[25px] opacity-30">
                 {t("completedOrders")}:
                 <span className="text-base text-black-100 px-2">0</span>

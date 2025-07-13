@@ -13,21 +13,18 @@ const tabsByLocale: Record<string, string[]> = {
     "В обработке",
     "Переданы в заказ",
     "Отказано",
-    "Черновики",
   ],
   ky: [
     "Жаңы кайрылуулар",
     "Иштелүүдө",
     "Заказга өткөрүлдү",
     "Баш тартылды",
-    "Каралып бүтө элек",
   ],
   en: [
     "New Appeals",
     "In Processing",
     "Transferred to Order",
     "Declined",
-    "Drafts",
   ],
 };
 
@@ -36,8 +33,8 @@ const statusTabs = [
   "in_processing",
   "transferred_to_order",
   "closed_unsuccessfully",
-  "draft",
 ];
+
 export type User = {
   id: number;
   first_name: string;
@@ -53,11 +50,18 @@ export type User = {
 };
 
 export default function Appeal() {
+
   const { data } = useQuery({
     queryKey: ["reservation"],
     queryFn: () => getAppeals(),
-    select: (data) => data.data,
+    select: (data) => ({
+      ...data,
+      results: data.data.results.filter((order: { status: string }) => order.status !== "draft"),
+    }),
+    refetchInterval: 10000,
+    refetchOnWindowFocus: true,
   });
+
   const { data: userData } = useQuery({
     queryKey: ["user-me"],
     queryFn: () => getUserApi(),

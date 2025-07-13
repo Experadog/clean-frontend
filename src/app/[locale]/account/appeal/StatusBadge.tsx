@@ -20,21 +20,18 @@ const statusTranslations: Record<string, Record<string, string>> = {
     in_processing: "В обработке",
     transferred_to_order: "В заказах",
     closed_unsuccessfully: "Отказано",
-    draft: "Черновики",
   },
   ky: {
     new_appeal: "Жаңы кайрылуу",
     in_processing: "Иштелүүдө",
     transferred_to_order: "Заказдарда",
     closed_unsuccessfully: "Баш тартылды",
-    draft: "Каралып бүтө элек",
   },
   en: {
     new_appeal: "New",
     in_processing: "In Process",
     transferred_to_order: "Ordered",
     closed_unsuccessfully: "Declined",
-    draft: "Draft",
   },
 };
 

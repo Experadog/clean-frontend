@@ -16,72 +16,72 @@ export type Translations = {
 };
 
 export function formatToCustomString(isoDate: string) {
-    const monthNames = [
-      'янв', 'февр', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
-    ];
-  
-    const dayOfWeekNames = [
-      'Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'
-    ];
-  
-    // Преобразуем ISO строку в объект Date
-    const date = new Date(isoDate);
-  
-    // Получаем день недели (0-6) для сокращённого дня недели
-    const dayOfWeek = dayOfWeekNames[date.getDay()];
-  
-    // Получаем день (число) месяца
-    const day = String(date.getDate()).padStart(2, '0');
-  
-    // Получаем месяц (с 0 по 11)
-    const month = monthNames[date.getMonth()];
-  
-    // Получаем часы и минуты
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-  
-    // Формируем строку в нужном формате
-    return `${dayOfWeek}, ${day} ${month}, ${hours}:${minutes}`;
-  }
+  const monthNames = [
+    'янв', 'февр', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
+  ];
 
-  export function formatPeriod(period: PeriodKey, locale: Locale): string {
-    const translations: Translations = {
-      ru: {
-        one_time_cleaning: "Одноразовая уборка",
-        weekly_cleaning: "Еженедельная уборка",
-        every_two_weeks: "Каждые 2 недели",
-        every_three_weeks: "Каждые 3 недели",
-        every_four_weeks: "Каждые 4 недели",
-        every_six_weeks: "Каждые 6 недели",
-        every_eight_weeks: "Каждые 8 недели",
-      },
-      en: {
-        one_time_cleaning: "One-time cleaning",
-        weekly_cleaning: "Weekly cleaning",
-        every_two_weeks: "Every 2 weeks",
-        every_three_weeks: "Every 3 weeks",
-        every_four_weeks: "Every 4 weeks",
-        every_six_weeks: "Every 6 weeks",
-        every_eight_weeks: "Every 8 weeks",
-      },
-      ky: {
-        one_time_cleaning: "Бир жолку тазалоо",
-        weekly_cleaning: "Жумалык тазалоо",
-        every_two_weeks: "Ар 2 жумада",
-        every_three_weeks: "Ар 3 жумада",
-        every_four_weeks: "Ар 4 жумада",
-        every_six_weeks: "Ар 6 жумада",
-        every_eight_weeks: "Ар 8 жумада",
-      },
-    };
-  
-    const localeTranslations = translations[locale] || translations['ky'];
-  
-    return localeTranslations[period] || period;
-  }
+  const dayOfWeekNames = [
+    'Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'
+  ];
+
+  // Преобразуем ISO строку в объект Date
+  const date = new Date(isoDate);
+
+  // Получаем день недели (0-6) для сокращённого дня недели
+  const dayOfWeek = dayOfWeekNames[date.getDay()];
+
+  // Получаем день (число) месяца
+  const day = String(date.getDate()).padStart(2, '0');
+
+  // Получаем месяц (с 0 по 11)
+  const month = monthNames[date.getMonth()];
+
+  // Получаем часы и минуты
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+
+  // Формируем строку в нужном формате
+  return `${dayOfWeek}, ${day} ${month}, ${hours}:${minutes}`;
+}
+
+export function formatPeriod(period: PeriodKey, locale: Locale): string {
+  const translations: Translations = {
+    ru: {
+      one_time_cleaning: "Одноразовая уборка",
+      weekly_cleaning: "Еженедельная уборка",
+      every_two_weeks: "Каждые 2 недели",
+      every_three_weeks: "Каждые 3 недели",
+      every_four_weeks: "Каждые 4 недели",
+      every_six_weeks: "Каждые 6 недели",
+      every_eight_weeks: "Каждые 8 недели",
+    },
+    en: {
+      one_time_cleaning: "One-time cleaning",
+      weekly_cleaning: "Weekly cleaning",
+      every_two_weeks: "Every 2 weeks",
+      every_three_weeks: "Every 3 weeks",
+      every_four_weeks: "Every 4 weeks",
+      every_six_weeks: "Every 6 weeks",
+      every_eight_weeks: "Every 8 weeks",
+    },
+    ky: {
+      one_time_cleaning: "Бир жолку тазалоо",
+      weekly_cleaning: "Жумалык тазалоо",
+      every_two_weeks: "Ар 2 жумада",
+      every_three_weeks: "Ар 3 жумада",
+      every_four_weeks: "Ар 4 жумада",
+      every_six_weeks: "Ар 6 жумада",
+      every_eight_weeks: "Ар 8 жумада",
+    },
+  };
+
+  const localeTranslations = translations[locale] || translations['ky'];
+
+  return localeTranslations[period] || period;
+}
 
 
- 
+
 export function convertToISO(date: string, time: string) {
   const [year, month, day] = date.split("-").map(Number);
   const [hours, minutes] = time.split(":").map(Number);
@@ -92,8 +92,8 @@ export function convertToISO(date: string, time: string) {
   const isoString = `${year.toString().padStart(4, "0")}-${month
     .toString()
     .padStart(2, "0")}-${day.toString().padStart(2, "0")}T${hours
-    .toString()
-    .padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:00Z`;
+      .toString()
+      .padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:00Z`;
 
   return isoString;
 }
@@ -122,23 +122,20 @@ export const formatPhoneNumber = (phone: string) => {
 };
 
 
-export const formatPhoneNumberLive = (input: string) => {
-  const digits = input.replace(/\D/g, "");
+export const formatPhoneNumberLive = (input: string): string => {
+  const digits = input.replace(/\D/g, "").replace(/^996/, "").slice(0, 9);
 
-  // Убедимся, что префикс есть
-  let raw = digits;
-  if (!raw.startsWith("996")) {
-    raw = "996" + raw.replace(/^996/, "");
-  }
+  const part1 = digits.slice(0, 3);
+  const part2 = digits.slice(3, 5);
+  const part3 = digits.slice(5, 7);
+  const part4 = digits.slice(7, 9);
 
-  const part1 = raw.slice(3, 6);
-  const part2 = raw.slice(6, 9);
-  const part3 = raw.slice(9, 12);
+  let formatted = "";
+  if (part1) formatted += `${part1}`;
+  if (part2) formatted += ` ${part2}`;
+  if (part3) formatted += ` ${part3}`;
+  if (part4) formatted += ` ${part4}`;
 
-  let result = "+996";
-  if (part1) result += ` ${part1}`;
-  if (part2) result += ` ${part2}`;
-  if (part3) result += ` ${part3}`;
-
-  return result;
+  return formatted;
 };
+

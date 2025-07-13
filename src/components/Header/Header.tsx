@@ -103,7 +103,7 @@ export default function Header() {
 
   const logOut = () => {
     // localStorage.removeItem("access");
-    Cookies.remove("access");
+    Cookies.remove("access_token");
     window.location.reload();
   };
 
@@ -327,7 +327,7 @@ export default function Header() {
                                 setRegistrationModal(true);
                                 setDropdownOpen(false);
                               }}
-                              className="w-full px-4 py-2 rounded-xl hover:bg-sky-400"
+                              className="w-full text-left px-4 py-2 rounded-xl hover:bg-sky-400"
                             >
                               {t("register")}
                             </button>

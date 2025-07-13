@@ -10,7 +10,7 @@ import { Information } from "./components/Information";
 import { ModalTabs } from "./components/ModalTabs";
 import { OrderInfo } from "./components/OrderInfo";
 import { Payment } from "./components/Payment";
-import { Review } from "./components/Review";
+// import { Review } from "./components/Review";
 import { ReservationItemType } from "./Table";
 
 interface ModalInfoProps {
@@ -85,8 +85,8 @@ export default function ModalInfo({
         return <AditionalDetails data={data} user={user} />;
       case 5:
         return <Executors />;
-      case 6:
-        return <Review />;
+      // case 6:
+      //   return <Review />;
       default:
         return null;
     }
