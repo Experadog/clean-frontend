@@ -18,21 +18,18 @@ const statusTranslations: Record<string, Record<string, string>> = {
     new_appeal: "В работе",
     transferred_to_order: "Завершен",
     closed_unsuccessfully: "Отменен",
-    draft: "Черновик",
   },
   ky: {
     in_processing: "Иштөөдө",
     new_appeal: "Иштөөдө",
     transferred_to_order: "Аякталды",
-    closed_unsuccessfully: "Жокко чыгарылган",
-    draft: "Каралып бүтө элек",
+    closed_unsuccessfully: "Баш тартуу",
   },
   en: {
     in_processing: "In Work",
     new_appeal: "In Work",
     transferred_to_order: "Completed",
     closed_unsuccessfully: "Declined",
-    draft: "Draft",
   },
 };
 

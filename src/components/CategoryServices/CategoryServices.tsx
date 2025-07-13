@@ -121,23 +121,25 @@ export default function CategoryServices({
                 <SwiperSlide
                   style={{ width: 95 }}
                   key={item.id}
-                  className="border hover:cursor-pointer border-white items-center hover:border hover:border-[#0162DD]"
+                  className="border hover:cursor-pointer border-white hover:border hover:border-[#0162DD]"
                   onClick={() => onNavigateCompanyByCategoryId(item.id)}
                 >
-                  <div className="h-11 w-11 tablet:w-6 tablet:h-6 flex items-center justify-center">
-                    <Image
-                      src={item.icon ? item.icon : "/defaultServiceIcon.svg"}
-                      alt="icon"
-                      width={44}
-                      height={44}
-                      className="w-full h-full"
-                      unoptimized
-                      loading="lazy"
-                    />
+                  <div className="flex flex-col justify-end items-center">
+                    <div className="h-11 w-11 tablet:w-6 tablet:h-6 tablet:min-w-6 tablet:min-h-6 pt-2 tablet:pt-0 flex items-center justify-center">
+                      <Image
+                        src={item.icon ? item.icon : "/defaultServiceIcon.svg"}
+                        alt="icon"
+                        width={44}
+                        height={44}
+                        className="w-full h-full"
+                        unoptimized
+                        loading="lazy"
+                      />
+                    </div>
+                    <p className="text-center flex flex-1 pt-2 pb-3 text-xs text-[#000000]">
+                      {item.name}
+                    </p>
                   </div>
-                  <p className="text-center flex flex-1 pt-2 pb-3 text-xs text-[#000000]">
-                    {item.name}
-                  </p>
                 </SwiperSlide>
               );
             })}

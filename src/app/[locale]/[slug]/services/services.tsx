@@ -1,4 +1,5 @@
 import Icon from "@/components/UI/icon/icon";
+import { useFormatUnit } from "@/utls/useFormatUnit";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
@@ -16,6 +17,7 @@ export default function Services({
   const params = useParams();
   const currentLocale = params.locale as string;
   const t = useTranslations();
+  const formatUnit = useFormatUnit();
 
   if (!servicesData) return null;
   if (!categoriesData) return null;
@@ -52,7 +54,7 @@ export default function Services({
                 <div className="flex gap-2 items-center mt-6">
                   <Icon width={32} height={32} icon={cat.icon} />
                   <h3 className="text-xl">
-                  {(cat[`name_${currentLocale}` as keyof typeof cat] as string) ?? cat.name_ky}
+                    {(cat[`name_${currentLocale}` as keyof typeof cat] as string) ?? cat.name_ky}
                   </h3>
                 </div>
                 <div className="flex gap-4 text-[#000000] overflow-x-auto">
@@ -78,15 +80,9 @@ export default function Services({
                         <div className="bg-[#ABABAB] min-w-[100px] min-h-[1px] absolute top-[55%] left-[48px]"></div>
 
                         <div className="text-center font-bold">
-                          {item.unit !== "m2" ? (
-                            <p className="text-xs text-[#000000] p-0 m-0">
-                              {item.price} сом
-                            </p>
-                          ) : (
-                            <p className="text-xs text-[#000000] p-0 m-0">
-                              {item.price} сом/{item.unit}
-                            </p>
-                          )}
+                          <p className="text-xs text-[#000000] p-0 m-0">
+                            {item.price} сом/{formatUnit(item.unit)}
+                          </p>
                         </div>
                       </div>
                     ))

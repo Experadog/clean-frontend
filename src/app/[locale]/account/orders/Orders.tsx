@@ -8,16 +8,15 @@ import Table from "./Table";
 import Tabs from "./Tabs";
 
 const tabsByLocale: Record<string, string[]> = {
-  ru: ["Все", "В работе", "Завершенные", "Отказано", "Черновики"],
-  ky: ["Баары", "Иштөөдө", "Аякталды", "Баш тартылган", "Каралып бүтө элек"],
-  en: ["All", "In Work", "Completed", "Declined", "Drafts"],
+  ru: ["Все", "В работе", "Завершенные", "Отказано"],
+  ky: ["Баары", "Иштөөдө", "Аякталды", "Баш тартуу"],
+  en: ["All", "In Work", "Completed", "Declined"],
 };
 
 const statusTabs = [
   "new_appeal",
   "transferred_to_order",
   "closed_unsuccessfully",
-  "draft",
 ];
 
 export type User = {
@@ -35,10 +34,16 @@ export type User = {
 };
 
 export default function Orders() {
+
   const { data } = useQuery({
     queryKey: ["reservation"],
     queryFn: () => getAppeals(),
-    select: (data) => data.data,
+    select: (data) => ({
+      ...data,
+      results: data.data.results.filter((order: { status: string }) => order.status !== "draft"),
+    }),
+    refetchInterval: 10000,
+    refetchOnWindowFocus: true,
   });
 
   const { data: userData } = useQuery({

@@ -9,7 +9,6 @@ import { useState } from "react";
 import {
   createAddress,
   editAddress,
-  getContactsApi,
 } from "../../reservation/api/api";
 import EditAddressModal from "../../reservation/components/ModalReservation/EditAddressModal";
 import {
@@ -56,11 +55,11 @@ export default function MyAddresses() {
     select: (data) => data.data,
   });
 
-  const { data: contacts } = useQuery({
-    queryKey: ["contacts"],
-    queryFn: () => getContactsApi(),
-    select: (data) => data.data,
-  });
+  // const { data: contacts } = useQuery({
+  //   queryKey: ["contacts"],
+  //   queryFn: () => getContactsApi(),
+  //   select: (data) => data.data,
+  // });
 
   const validateAddressData = (data: AddressData) => {
     if (!data.city || data.city < 0) return false;
@@ -107,7 +106,7 @@ export default function MyAddresses() {
   const deleteAddressMutation = useMutation({
     mutationFn: deleteAddress,
     onSuccess: () => {
-      addresses.refetch(); // Обновляет список адресов после удаления
+      addresses.refetch();
     },
     onError: (error) => {
       console.error("Ошибка при удалении адреса:", error);
@@ -147,7 +146,10 @@ export default function MyAddresses() {
   };
 
   const handleDeleteAddress = (id: number) => {
-    deleteAddressMutation.mutate(id);
+    const confirmDelete = window.confirm(t("confirmDeleteAddress"));
+    if (confirmDelete) {
+      deleteAddressMutation.mutate(id);
+    }
   };
 
   const handleChange = (
@@ -189,33 +191,26 @@ export default function MyAddresses() {
               </div>
 
               <div className="flex-1 flex flex-col gap-2">
-                <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                  {t("citySmall")}{item.city.name}
-                </h2>
-                <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                  {t("street")}{item.address}
+                <h2 className="text-base font-medium text-[#17183B] leading-6">
+                  {t("citySmall")}{item.city.name}, {t("street")}{item.address}
                 </h2>
                 <h2 className="text-base font-normal leading-6 gap-2 flex flex-row">
                   {item.number_of_apartments && (
-                    <span>{t("apartment")} №{item.number_of_apartments},</span>
+                    <span>{t("houseSmall")} №{item.house_number},</span>
                   )}
-                  <span>{t("houseSmall")} №{item.house_number}</span>
+                  <span>{t("apartment")} №{item.number_of_apartments}</span>
                 </h2>
 
-                {contacts?.results.map((contactPerson: ContactType) => (
+                {item?.address_contact_persons?.slice(0, 1).map((contactPerson: ContactType) => (
                   <div
                     key={contactPerson.id}
                     className="flex-1 flex flex-col gap-2"
                   >
                     <h2 className="text-base font-semibold text-[#17183B] leading-6">
-                      <span className="font-normal">{t("name")} - </span>
-                      {contactPerson.first_name}
-                    </h2>
-                    <h2 className="text-base font-semibold text-[#17183B] leading-6">
                       <span className="font-normal">
                         {t("contactPerson")} -{" "}
                       </span>
-                      {contactPerson.contact_person}
+                      {contactPerson.contact_person}, {contactPerson.first_name}
                     </h2>
                     <h2 className="text-base font-semibold text-[#17183B] leading-6">
                       <span className="font-normal">{t("phoneNumber")} - </span>

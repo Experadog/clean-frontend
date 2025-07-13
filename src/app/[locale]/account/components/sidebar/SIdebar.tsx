@@ -1,6 +1,7 @@
 import Icon from "@/components/UI/icon/icon";
 import { Link } from "@/i18n/routing";
 import { formatPhoneNumber } from "@/utls";
+import Cookies from 'js-cookie';
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -28,6 +29,12 @@ export default function Sidebar({
       setActiveTab(currentTab ? currentTab.indexNumber : -1);
     }
   }, [pathname, nav]);
+
+  const logOut = () => {
+    // localStorage.removeItem("access_token");
+    Cookies.remove("access_token");
+    window.location.reload();
+  };
 
   return (
     <div className="flex p-7 tablet:p-2 bg-white h-screen rounded-xl mobile:rounded-none flex-col shadow-md tablet:shadow-none my-6 tablet:my-0 ">
@@ -104,6 +111,7 @@ export default function Sidebar({
             {t("help")}
           </button>
           <button
+            onClick={logOut}
             className={`flex text-sm py-2 px-5 gap-2 items-center font-medium rounded-[100px] my-2 transition duration-300 bg-white text-[#D55F5A] hover:bg-sky-400 w-full cursor-not-allowed`}
           >
             <Icon icon="/quit_icon.svg" width={24} height={24} />

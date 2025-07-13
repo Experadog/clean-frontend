@@ -1,6 +1,7 @@
 "use client";
 import { api } from "@/app/axios";
 import { formatPhoneNumberLive } from "@/utls";
+import { AxiosError } from "axios";
 import Cookies from "js-cookie";
 import { useTranslations } from "next-intl";
 import { FormEvent, useState } from "react";
@@ -17,32 +18,36 @@ export default function SignIn({
   setRegistrationModal,
 }: SignInType) {
   const t = useTranslations();
-  const [userNumber, setUserNumber] = useState("");
+  const [userNumber, setUserNumber] = useState(""); // формат: "996555715122"
   const [error, setError] = useState<string | null>(null);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError(null); // Очистка ошибки перед отправкой
+    setError(null);
 
     try {
-      await api.post("/users/login/", { phone: userNumber.slice(1) });
+      await api.post("/users/login/", { phone: userNumber }); // без "+"
       setLoginModal(false);
       setOtpModal(true);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (e: any) {
-      if (e.response?.status === 400) {
-        setError("Пользователь не найден");
-      } else {
-        setError("Что то пошло не так");
-      }
+    } catch (error) {
+      const err = error as AxiosError<{ detail: string }>;
+      const message =
+        err.response?.data?.detail ?? `${t("loginError")}`;
+      setError(message);
     }
   };
 
-  const onChangeUserNumber = async (value: string) => {
-    await setUserNumber(value);
-    // localStorage.setItem("phoneNumber", value);
-    Cookies.set("phoneNumber", value);
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const digits = e.target.value.replace(/\D/g, "").slice(0, 9);
+    const fullNumber = "996" + digits;
+    setUserNumber(fullNumber);
+    Cookies.set("phoneNumber", fullNumber);
+
+    if (fullNumber.length === 12) {
+      setError(null);
+    }
   };
+
 
   return (
     <div className="flex flex-col gap-4 my-5">
@@ -52,40 +57,34 @@ export default function SignIn({
           {t("fullAccessToAllCompanies")}
         </p>
       </div>
+
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <input
-          type="tel"
-          value={formatPhoneNumberLive(userNumber)}
-          onChange={(event) => {
-            const input = event.target.value;
-            const digits = input.replace(/\D/g, ""); // убираем всё, кроме цифр
-
-            // Сохраняем в стейт +996555715122 (неформатированный)
-            let finalDigits = digits;
-            if (!finalDigits.startsWith("996")) {
-              finalDigits = "996" + finalDigits.replace(/^996/, "");
-            }
-
-            onChangeUserNumber("+" + finalDigits); // сохраняем как "+996555715122"
-          }}
-          className="border border-border_input rounded-xl py-3 px-5 placeholder-gray text-black-100 text-base"
-          placeholder="+996"
-          required
-        />
+        <div className="flex items-center border border-border_input rounded-xl px-5 py-3 bg-white">
+          <span className="text-black-100 text-base mr-2 select-none">+996</span>
+          <input
+            type="tel"
+            inputMode="numeric"
+            maxLength={13}
+            value={formatPhoneNumberLive(userNumber)}
+            onChange={handlePhoneChange}
+            className="flex-1 outline-none text-black-100 text-base"
+            required
+          />
+        </div>
 
         {error && <p className="text-red text-sm text-center">{error}</p>}
 
         <button
           type="submit"
           className="button rounded-[40px] text-lg py-3 bg-blue-100 text-white disabled:bg-disabled hover:bg-blue-300 transition duration-300"
-          disabled={error === "Пользователь не найден"}
+          disabled={!!error || userNumber.length !== 12}
         >
           {t("continue")}
         </button>
 
         <button
           type="button"
-          onClick={() => setRegistrationModal(true)} // Открытие модального окна регистрации
+          onClick={() => setRegistrationModal(true)}
           className="text-blue-500 text-sm text-center underline"
         >
           {t("don'tHaveAnAccountYetRegister")}
