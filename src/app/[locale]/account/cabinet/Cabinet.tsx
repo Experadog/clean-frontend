@@ -270,7 +270,7 @@ export default function Cabinet() {
             <div className="grid grid-cols-3 gap-4 mobile:grid-cols-1">
               <div className="flex flex-col gap-2">
                 <label className="text-sm text-[#666666]">
-                  Номер телефона *
+                  {t("phoneNumber")} *
                 </label>
                 <input
                   type="tel"

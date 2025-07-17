@@ -106,13 +106,6 @@ export default function Services({
             </p>
           </div>
         )}
-        {categoriesData?.length ? (
-          <button className="hidden text-base mt-6 border w-full text-[#222222] justify-center rounded-[100px] py-3 border-black-600 mobile:flex hover:bg-gray-75 transition duration-300">
-            {t("seeAll")}
-          </button>
-        ) : (
-          <></>
-        )}
       </div>
     </div>
   );

@@ -1,20 +1,20 @@
 "use client";
+import { useReservationContext } from "@/Context/ReservationContext";
 import {
     deleteAddress,
     getAddresses,
     getCityes,
 } from "@/app/[locale]/account/api/api";
+import Icon from "@/components/UI/icon/icon";
+import { formatPhoneNumber } from "@/utls";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { AxiosError } from "axios";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { addAddressApi, createAddress, editAddress } from "../api/api";
-import { AddresItemType, AddressData, CityItemType } from "../types";
-import { useReservationContext } from "@/Context/ReservationContext";
-import Icon from "@/components/UI/icon/icon";
-import { useTranslations } from "next-intl";
-import { AxiosError } from "axios";
 import EditAddressModal from "../components/ModalReservation/EditAddressModal";
-import { formatPhoneNumber } from "@/utls";
-import Image from "next/image";
+import { AddresItemType, AddressData, CityItemType } from "../types";
 
 export default function Address() {
     const t = useTranslations();
@@ -574,7 +574,7 @@ export default function Address() {
                                             {t("phoneNumber")}
                                         </label>
                                         <input
-                                            placeholder="Номер телефона"
+                                            placeholder={t("phoneNumber")}
                                             className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
                                             value={
                                                 contact.phone.startsWith("+996")
