@@ -278,7 +278,7 @@ export default function Company({ slug }: { slug: string }) {
       const port = window.location.port ? `:${window.location.port}` : "";
       const hostParts = window.location.hostname.split(".");
       const hasSubdomain = isLocalhost ? false : hostParts.length > 2;
-      const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+      const baseDomain = isLocalhost ? `localhost${port}` : "clean.kg";
 
       const newUrl = hasSubdomain
         ? `${protocol}//${baseDomain}/${currentLocale}/reservation/service`
@@ -309,7 +309,7 @@ export default function Company({ slug }: { slug: string }) {
       ? hostParts.length > 1
       : hostParts.length > 2;
 
-    const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+    const baseDomain = isLocalhost ? `localhost${port}` : "clean.kg";
 
     const currentLocale = window.location.pathname.split("/")[1] || "ky";
 

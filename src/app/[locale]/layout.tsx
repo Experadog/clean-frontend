@@ -108,9 +108,9 @@ export default async function RootLayout({
     <html lang={locale}>
       <head>
         {/* hreflang для SEO */}
-        <link rel="alternate" hrefLang="ky" href="https://front.clean.kg/ky" />
-        <link rel="alternate" hrefLang="ru" href="https://front.clean.kg/ru" />
-        <link rel="alternate" hrefLang="en" href="https://front.clean.kg/en" />
+        <link rel="alternate" hrefLang="ky" href="https://clean.kg/ky" />
+        <link rel="alternate" hrefLang="ru" href="https://clean.kg/ru" />
+        <link rel="alternate" hrefLang="en" href="https://clean.kg/en" />
       </head>
       <body className={`${lato.variable} antialiased bg-white min-w-80`}>
         <Suspense>

@@ -91,7 +91,7 @@ export default function CompanyCard({
     const protocol = window.location.protocol;
     const subdomain = isLocalhost
       ? `${slug}.localhost:3000`
-      : `${slug}.front.clean.kg`;
+      : `${slug}.clean.kg`;
   
     const cookieOptions = {
       path: "/",
