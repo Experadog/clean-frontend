@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const api = axios.create({
-    baseURL: 'https://api.clean.kg/api/v1',
+    baseURL: 'https://api.v1.clean.kg/api/v1/',
     headers: {
         "Content-Type": 'application/json',
     }
@@ -9,5 +9,4 @@ export const api = axios.create({
 
 
 
-  
-  
+

@@ -67,7 +67,7 @@ export default function BottomNav({ user, setLoginModal }: BottomNavProps) {
     const hasSubdomain = isLocalhost
       ? hostParts.length > 1
       : hostParts.length > 2;
-    const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+    const baseDomain = isLocalhost ? `localhost${port}` : "clean.kg";
 
     if (hasSubdomain) {
       window.location.href = `${protocol}//${baseDomain}/${currentLocale}${path}`;

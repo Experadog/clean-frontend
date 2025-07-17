@@ -98,7 +98,7 @@ export default function MainSearch({ allServices, onSearch }: Props) {
     const hasSubdomain = isLocalhost
       ? host.split(".").length > 1
       : host.split(".").length > 2;
-    const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+    const baseDomain = isLocalhost ? `localhost${port}` : "clean.kg";
     const localeFromCookie = Cookies.get("NEXT_LOCALE");
     const currentLocale = localeFromCookie || resolvedLocale || "ky";
     const fullPath = `/${currentLocale}/company-list`;

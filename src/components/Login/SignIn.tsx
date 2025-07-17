@@ -18,7 +18,7 @@ export default function SignIn({
   setRegistrationModal,
 }: SignInType) {
   const t = useTranslations();
-  const [userNumber, setUserNumber] = useState(""); // формат: "996555715122"
+  const [userNumber, setUserNumber] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -26,7 +26,7 @@ export default function SignIn({
     setError(null);
 
     try {
-      await api.post("/users/login/", { phone: userNumber }); // без "+"
+      await api.post("/users/login/", { phone: userNumber });
       setLoginModal(false);
       setOtpModal(true);
     } catch (error) {
@@ -84,7 +84,10 @@ export default function SignIn({
 
         <button
           type="button"
-          onClick={() => setRegistrationModal(true)}
+          onClick={() => {
+            setLoginModal(false);
+            setRegistrationModal(true);
+          }}
           className="text-blue-500 text-sm text-center underline"
         >
           {t("don'tHaveAnAccountYetRegister")}

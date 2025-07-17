@@ -66,7 +66,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
     const onNavigate = (slug: string, id: number) => {
         const domain = window.location.hostname.includes("localhost")
             ? `${slug}.localhost:3000`
-            : `${slug}.front.clean.kg`;
+            : `${slug}.clean.kg`;
 
         const url = `${window.location.protocol}//${domain}/${locale}`;
 

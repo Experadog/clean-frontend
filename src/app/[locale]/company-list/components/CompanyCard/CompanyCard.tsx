@@ -8,7 +8,7 @@ import Icon from "@/components/UI/icon/icon";
 import { Locale } from "@/i18n/routing";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Cookies from 'js-cookie';
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -35,26 +35,23 @@ export default function CompanyCard({
   const queryClient = useQueryClient();
   const params = useParams();
   const currentLocale = params.locale as Locale;
+  const locale = useLocale();
   const t = useTranslations();
   // const navigation = useRouter();
   const [stars] = useState([1, 2, 3, 4, 5]);
 
-  // Проверяем, находится ли компания в избранном
   const isFavorite = favoritesData.some((fav: any) => fav.company === id);
 
-  // Мутации
   const addToFavorites = useMutation({
     mutationFn: async () => {
       const response = await createFavorites(id);
       return response.data;
     },
     onSuccess: (newFavorite) => {
-      // Обновляем данные для запроса "favorites" с новым элементом
       queryClient.setQueryData(["favorites"], (oldData: any = []) => [
         ...oldData,
         newFavorite,
       ]);
-      // Инвалидация запроса после добавления нового избранного
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },
   });
@@ -68,16 +65,13 @@ export default function CompanyCard({
       await deleteFavorites(favorite.id);
     },
     onSuccess: () => {
-      // Обновляем данные для запроса "favorites" после удаления
       queryClient.setQueryData(["favorites"], (oldData: any = []) =>
         oldData.filter((fav: any) => fav.company !== id)
       );
-      // Инвалидация запроса после удаления из избранного
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },
   });
 
-  // Тоггл избранного
   const toggleFavorite = () => {
     if (isFavorite) {
       removeFromFavorites.mutate();
@@ -86,27 +80,27 @@ export default function CompanyCard({
     }
   };
 
-  const onNavigate = (slug: string, id: number) => {
-    const isLocalhost = window.location.hostname === "localhost";
-    const protocol = window.location.protocol;
-    const subdomain = isLocalhost
+  const onNavigateCompany = () => {
+    const domain = window.location.hostname.includes("localhost")
       ? `${slug}.localhost:3000`
-      : `${slug}.front.clean.kg`;
+      : `${slug}.clean.kg`;
+  
+    const url = `${window.location.protocol}//${domain}/${locale}`;
   
     const cookieOptions = {
       path: "/",
       expires: 7,
-      domain: isLocalhost ? undefined : ".clean.kg",
+      domain: window.location.hostname.includes("localhost") ? undefined : ".clean.kg",
     };
   
     Cookies.set("companyId", String(id), cookieOptions);
   
-    window.location.href = `${protocol}//${subdomain}`;
+    window.location.href = url;
   };
   
 
   return (
-    <div className="rounded-2xl mobile:w-full border hover:cursor-pointer transform transition-transform duration-300 hover:scale-105 group flex flex-col justify-between">
+    <div className="rounded-2xl mobile:w-full border hover:cursor-default transform transition-transform duration-300 hover:scale-105 group flex flex-col justify-between">
       <div>
         <div
           className="relative flex justify-center flex-1 pb-16 bg-cover  bg-center bg-no-repeat rounded-xl w-full min-h-[158px] max-h-[158px]"
@@ -204,7 +198,7 @@ export default function CompanyCard({
       </div>
       <div className="px-[18px] pb-4 flex items-center justify-center">
         <button
-          onClick={() => onNavigate(slug, id)}
+          onClick={() => onNavigateCompany()}
           className="rounded-[188px] w-full py-3 border border-[#00000014] text-base font-medium bg-sky-600 text-blue-200 group-hover:bg-blue-200 group-hover:text-sky-600 transition duration-300"
         >
           {t("orderCleaning")}

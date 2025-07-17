@@ -89,7 +89,7 @@ export default function TopCompanyCard({
   const onNavigateCompany = () => {
     const domain = window.location.hostname.includes("localhost")
       ? `${slug}.localhost:3000`
-      : `${slug}.front.clean.kg`;
+      : `${slug}.clean.kg`;
   
     const url = `${window.location.protocol}//${domain}/${locale}`;
   

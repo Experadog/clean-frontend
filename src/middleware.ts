@@ -10,7 +10,7 @@ const intlMiddleware = createMiddleware({
 
 export function middleware(req: NextRequest) {
   const host = req.headers.get('host') || '';
-  const subdomainMatch = host.match(/^([^\.]+)\.(localhost|front\.clean\.kg)(:\d+)?$/);
+  const subdomainMatch = host.match(/^([^\.]+)\.(localhost|clean\.kg)(:\d+)?$/);
 
   const url = req.nextUrl.clone();
   const pathname = url.pathname;

@@ -124,7 +124,7 @@ export default function Header() {
       ? hostParts.length > 1
       : hostParts.length > 2;
 
-    const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+    const baseDomain = isLocalhost ? `localhost${port}` : "clean.kg";
 
     const currentLocale = window.location.pathname.split("/")[1] || "ky";
 
@@ -144,7 +144,7 @@ export default function Header() {
     const hasSubdomain = isLocalhost
       ? hostParts.length > 1
       : hostParts.length > 2;
-    const baseDomain = isLocalhost ? `localhost${port}` : "front.clean.kg";
+    const baseDomain = isLocalhost ? `localhost${port}` : "clean.kg";
 
     if (hasSubdomain) {
       window.location.href = `${protocol}//${baseDomain}/${currentLocale}${path}`;
