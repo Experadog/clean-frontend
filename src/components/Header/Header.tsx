@@ -35,10 +35,12 @@ export default function Header() {
   const [languageIsOpen, setLanguageOpen] = useState(false);
   const [cityIsOpen, setCityIsOpen] = useState(false);
   const [isDropdownOpen, setDropdownOpen] = useState(false);
+  const hideHeaderPaths = ["/politika", "/soglasie"];
 
   const languageRef = useRef<HTMLLIElement | null>(null);
   const cityRef = useRef<HTMLLIElement | null>(null);
   const accountRef = useRef<HTMLLIElement | null>(null);
+  const isReservationPath = pathname.includes("/reservation/");
 
   const handleClickOutside = useCallback((e: MouseEvent) => {
     if (
@@ -114,6 +116,10 @@ export default function Header() {
     };
   }, [handleClickOutside]);
 
+  if (hideHeaderPaths.some((p) => pathname.includes(p))) {
+    return null;
+  }
+
   const onNavigateMain = () => {
     const isLocalhost = window.location.hostname.includes("localhost");
     const protocol = window.location.protocol;
@@ -162,7 +168,7 @@ export default function Header() {
               <Image height={40} width={90} src="/logo_main.svg" alt="logo" />
             </button>
 
-            {!usePathname().includes("/reservation/") ? (
+            {!isReservationPath ? (
               <nav className="text-base gap-5">
                 <ul className="flex items-center flex-1">
                   <li
@@ -352,9 +358,8 @@ export default function Header() {
       />
       <OTP otpModal={otpModal} setOtpModal={setOtpModal} />
       {
-        !usePathname().includes("/reservation/") && (
+        !isReservationPath && (
           <BottomNav user={user?.data} setLoginModal={setLoginModal} />
-
         )
       }
       <Registration

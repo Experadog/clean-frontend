@@ -1,142 +1,159 @@
-import { RegularityEnums } from "@/app/types";
-import { formatToCustomString } from "@/utls";
-import { useLocale, useTranslations } from "next-intl";
+import { formatDateTimeRu } from "@/utls/formatDateTimeRu";
+import {
+  // useLocale,
+  useTranslations
+} from "next-intl";
 import { User } from "../Appeal";
-import { ReservationItemType } from "../Table";
+import { ReservationItemType } from "../types";
+import { CleaningAreaInput } from "./CleaningAreaInput";
+import { DiscountInput } from "./DiscountInput";
 
 type CompanyType = {
   data: ReservationItemType | null;
   user?: User;
 };
 
-const objectTypesLocalized: Record<string, Record<number, string>> = {
-  ru: {
-    1: "Квартира",
-    2: "Дом",
-    3: "Склад",
-    4: "Офис",
-    5: "Ком.здание",
-    6: "Пром.помещение",
-  },
-  ky: {
-    1: "Батир",
-    2: "Үй",
-    3: "Камбара",
-    4: "Офис",
-    5: "Коммерциялык имарат",
-    6: "Өндүрүш объектиси",
-  },
-  en: {
-    1: "Apartment",
-    2: "House",
-    3: "Warehouse",
-    4: "Office",
-    5: "Commercial building",
-    6: "Industrial space",
-  },
-};
-
 export const OrderInfo = ({ data }: CompanyType) => {
   const t = useTranslations();
-  const locale = useLocale();
+  // const locale = useLocale();
   return (
-    <div className="px-6 pt-8 mb-20 flex flex-col">
-      <div className="flex mobile:flex-col border-b pb-8 mobile:pb-3">
-        <div className="flex flex-col gap-6 border-r mobile:border-r-0 pr-8 pb-8 mobile:pb-3">
-          <div>
-            <p className="text-base text-[#767E8C]">{t("promoCode")}</p>
-            <p className="text-[#535353] text-base capitalize">
-              {t("noActivePromo")}
-            </p>
+
+    <>
+      <div className="space-y-5">
+        <div className="flex gap-4 p-4 tablet:flex-col">
+          <div className="flex flex-col gap-2">
+            <label className="text-sm text-[#767E8C]">
+              ПРОМОКОД
+            </label>
+            <input
+              className="border px-3 py-2 rounded-lg text-black bg-white"
+              value={data?.promo ? data?.promo : "-"}
+              disabled
+            />
           </div>
-          <div>
-            <p className="text-base text-[#767E8C]">{t("dateAndTime")}</p>
-            <p>
-              {data?.date_time_of_cleaning &&
-                formatToCustomString(data?.date_time_of_cleaning)}
-            </p>
+          <div className="flex flex-col gap-2 w-[150px] tablet:w-full">
+            <label className="text-sm text-[#767E8C]">
+              Дата
+            </label>
+            <input
+              className="border px-3 py-2 rounded-lg text-black bg-white"
+              value={data?.date_time_of_cleaning ? formatDateTimeRu(data?.date_time_of_cleaning) : "-"}
+              disabled
+            />
           </div>
-          <div>
-            <p className="text-base text-[#767E8C]">{t("service")}</p>
-            {data?.reservation_services.length ? (
-              data?.reservation_services.map((item) => (
-                <p key={item.id} className="text-[#000000]">
-                  {item.service.name_ky ? item.service.name_ky : `${t("notSelecteds")}`}
-                </p>
-              ))
-            ) : (
-              <p>{t("notSelecteds")}</p>
-            )}
+
+          <div className="flex flex-col gap-2 w-[150px] tablet:w-full">
+            <label className="text-sm text-[#767E8C]">
+              Время
+            </label>
+            <input
+              className="border px-3 py-2 rounded-lg text-black bg-white"
+              value={data?.date_time_of_cleaning ? formatDateTimeRu(data?.date_time_of_cleaning) : "-"}
+              disabled
+            />
           </div>
-          <div>
-            <p className="text-base text-[#767E8C]">{t("discount")}</p>
-            <p>0%</p>
+
+          <div className="flex flex-col gap-2">
+            <label className="text-sm text-[#767E8C]">
+              Тип помещения
+            </label>
+            <input
+              className="border px-3 py-2 rounded-lg text-black bg-white"
+              value={data?.type_of_room ? data?.type_of_room : "-"}
+              disabled
+            />
           </div>
         </div>
 
-        <div className="flex flex-col gap-6 border-r mobile:border-r-0 mobile:border-t mobile:px-0 mobile:pt-3 px-8 pb-8">
-          <div>
-            <p className="text-base text-[#767E8C]">{t("workVolume")}</p>
-            <p className="flex gap-[150px]">
-              {data?.reservation_services.map((item) => (
-                <span key={item.id}>
-                  {item.cleaning_area}
-                  {item.unit}
-                </span>
-              ))}
-              {data?.reservation_services.length ? (
-                <span>
-                  {data?.reservation_services?.reduce(
-                    (
-                      sum: number,
-                      serviceItem: { cleaning_area?: number; price?: number }
-                    ) => {
-                      if (!serviceItem.cleaning_area || !serviceItem.price)
-                        return sum;
-                      return (
-                        sum + serviceItem.cleaning_area * serviceItem.price
-                      );
-                    },
-                    0
-                  )}
-                  С
-                </span>
-              ) : (
-                <span>0 С</span>
-              )}
-            </p>
-          </div>
-          <div>
-            <p className="text-base text-[#767E8C]">{t("cleaningRegularity")}</p>
-            <p>{RegularityEnums.one_time_cleaning}</p>
-          </div>
-          <div>
-            <p className="text-base text-[#767E8C]">{t("objectType")}</p>
-            <p>
-              {data?.type_of_room
-                ? objectTypesLocalized[locale][data?.type_of_room]
-                : `${t("notSelected")}`}
-            </p>
-          </div>
-        </div>
+        {data?.reservation_services.map((service, index) => (
+          <div
+            key={service.id || index}
+            className="border border-gray-200 rounded-lg p-4 relative"
+          >
+            <div className="flex justify-between gap-4 rounded-lg py-3">
+              <div className="flex flex-col gap-2">
+                <label className="text-sm text-[#767E8C]">
+                  Категория
+                </label>
+                <input
+                  className="border px-3 py-2 rounded-lg text-black bg-white"
+                  value={service?.category_id ? service?.category_id : "-"}
+                  disabled
+                />
+              </div>
 
-        <div className="flex flex-col gap-6 mobile:border-t mobile:px-0 mobile:pt-3 px-8 pb-8 mobile:pb-3">
-          <div>
-            <p className="text-base text-[#767E8C]">
-              {t("additionalInformation")}
-            </p>
-            <p>
-              {data?.additional_information
-                ? data?.additional_information
-                : `${t("absent")}`}
-            </p>
+              <div className="flex flex-col gap-2">
+                <label className="text-sm text-[#767E8C]">
+                  Услуга
+                </label>
+                <input
+                  className="border px-3 py-2 rounded-lg text-black bg-white"
+                  value={service?.service.name_ru ? service?.service.name_ru : "-"}
+                  disabled
+                  placeholder="Выберите услугу"
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label className="text-sm text-[#767E8C]">
+                  Регулярность уборки
+                </label>
+                <input
+                  className="border px-3 py-2 rounded-lg text-black bg-white"
+                  value={data?.regularity ? data?.regularity : "-"}
+                  disabled
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-between gap-4 rounded-lg py-3">
+              <CleaningAreaInput
+                label="Объём работы"
+                cleaningArea={service.cleaning_area || 0}
+                price={service.price || 0}
+              />
+              <DiscountInput
+                label="Скидка"
+                discountValue={
+                  service.discount_percentage ||
+                  service.discount_currency ||
+                  0
+                }
+                discountType={
+                  service.discount_percentage
+                    ? "percentage"
+                    : "currency"
+                }
+              />
+
+              <div className="flex flex-col gap-2">
+                <label className="text-sm text-[#767E8C]">
+                  Коэффициент сложности
+                </label>
+                <input
+                  className="border px-3 py-2 rounded-lg text-black bg-white"
+                  value={
+                    service.complexity_factor !== null &&
+                      service.complexity_factor !== undefined &&
+                      service.complexity_factor !== 0
+                      ? `${service.complexity_factor}%`
+                      : ""
+                  }
+                  placeholder="%"
+                  disabled
+                />
+              </div>
+            </div>
           </div>
+        ))}
+      </div>
+
+      <div className="px-6 py-8 flex mobile:pb-[300px]">
+        <div className="border px-5 pt-4 pb-14 max-w-[397px] rounded-2xl">
+          <p className="text-base font-semibold">{t("cash")}</p>
+          <p className="text-base font-normal">{t("cashPaymentAfterWork")}</p>
         </div>
       </div>
-      <div className="pt-8 mobile:pt-3">
-        <p className="text-base text-[#767E8C]">{t("executors")}</p>
-        <p>{t("notAssignedYet")}</p>
-      </div>
-    </div>
+    </>
   );
 };

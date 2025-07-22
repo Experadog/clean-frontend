@@ -1,54 +1,15 @@
 import { Locale } from "@/i18n/routing";
-import { PeriodKey } from "@/utls";
+import { formatDateAndTime } from "@/utls/formatDateAndTime";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
-import React, { useState } from "react";
-import { User } from "./Appeal";
+import { useState } from "react";
 import ModalInfo from "./ModalInfo";
 import Pagination from "./Pagination";
 import StatusBadge from "./StatusBadge";
+import { ReservationItemType, ServiceNameType, TableProps } from "./types";
 
-export type ServiceNameType = {
-  id: number;
-  name_en: string;
-  name_ky: string;
-  name_ru: string;
-};
 
-export type ServicesType = {
-  cleaning_area: number;
-  service: ServiceNameType;
-  id: number;
-  price: number;
-  unit: string;
-};
-
-export type ReservationItemType = {
-  id: number;
-  company: {
-    name: string;
-    logo: string;
-  };
-  reservation_services: ServicesType[];
-  date_time_of_cleaning: string;
-  additional_information: string;
-  regularity: PeriodKey;
-  status: string;
-  type_of_room: number;
-};
-
-type TableProps = {
-  data: ReservationItemType[];
-  activeTab: number;
-  user: User;
-};
-
-export type ModalInfoProps = {
-  isVisible: boolean;
-  setIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
-  data: ReservationItemType | null;
-};
 
 export default function Table({ data, activeTab, user }: TableProps) {
   const t = useTranslations();
@@ -77,32 +38,6 @@ export default function Table({ data, activeTab, user }: TableProps) {
   if (!data || data.length === 0) {
     return <p className="text-center text-gray-500">{t("Loading")}...</p>;
   }
-
-  function formatDateAndTime(isoDate: string, locale: string) {
-  const dayOfWeekNamesByLocale: Record<string, string[]> = {
-    ru: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"],
-    ky: ["Жк", "Дш", "Шш", "Шр", "Бш", "Жм", "Иш"],
-    en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-  };
-
-  const dayOfWeekNames = dayOfWeekNamesByLocale[locale] || dayOfWeekNamesByLocale["ky"];
-  const date = new Date(isoDate);
-
-  const formattedDate = `${String(date.getDate()).padStart(2, "0")}.${String(
-    date.getMonth() + 1
-  ).padStart(2, "0")}.${date.getFullYear()}`;
-
-  const dayOfWeek = dayOfWeekNames[date.getDay()];
-
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-
-  const timeBlock = `${dayOfWeek}, ${hours}:${minutes} - ${String(
-    Number(hours) + 2
-  ).padStart(2, "0")}:${minutes}`;
-
-  return { formattedDate, timeBlock };
-}
 
   return (
     <div className="p-4 mobile:pt-0 bg-white mobile:bg-[#F5F5F5] rounded-xl shadow-md mobile:shadow-none">

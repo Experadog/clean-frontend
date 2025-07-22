@@ -1,5 +1,6 @@
 import { Locale } from "@/i18n/routing";
 import { PeriodKey } from "@/utls";
+import { formatDateAndTime } from "@/utls/formatDateAndTime";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
@@ -76,32 +77,6 @@ export default function Table({ data, activeTab, user }: TableProps) {
 
   if (!data || data.length === 0) {
     return <p className="text-center text-gray-500">{t("Loading")}...</p>;
-  }
-
-  function formatDateAndTime(isoDate: string, locale: string) {
-    const dayOfWeekNamesByLocale: Record<string, string[]> = {
-      ru: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"],
-      ky: ["Жк", "Дш", "Шш", "Шр", "Бш", "Жм", "Иш"],
-      en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-    };
-
-    const dayOfWeekNames = dayOfWeekNamesByLocale[locale] || dayOfWeekNamesByLocale["ky"];
-    const date = new Date(isoDate);
-
-    const formattedDate = `${String(date.getDate()).padStart(2, "0")}.${String(
-      date.getMonth() + 1
-    ).padStart(2, "0")}.${date.getFullYear()}`;
-
-    const dayOfWeek = dayOfWeekNames[date.getDay()];
-
-    const hours = String(date.getHours()).padStart(2, "0");
-    const minutes = String(date.getMinutes()).padStart(2, "0");
-
-    const timeBlock = `${dayOfWeek}, ${hours}:${minutes} - ${String(
-      Number(hours) + 2
-    ).padStart(2, "0")}:${minutes}`;
-
-    return { formattedDate, timeBlock };
   }
 
   return (

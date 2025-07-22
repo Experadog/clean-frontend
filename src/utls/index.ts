@@ -86,8 +86,6 @@ export function convertToISO(date: string, time: string) {
   const [year, month, day] = date.split("-").map(Number);
   const [hours, minutes] = time.split(":").map(Number);
 
-
-
   // Формируем строку в ISO формате
   const isoString = `${year.toString().padStart(4, "0")}-${month
     .toString()
@@ -139,3 +137,10 @@ export const formatPhoneNumberLive = (input: string): string => {
   return formatted;
 };
 
+export const normalizePhoneNumber = (phone: string) => {
+    const digits = phone.replace(/\D/g, "");
+    return `+996${digits.startsWith("996") ? digits.slice(3) : digits}`.slice(
+        0,
+        13
+    );
+};
