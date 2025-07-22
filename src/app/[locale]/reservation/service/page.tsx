@@ -379,7 +379,7 @@ export default function Services() {
                             className="mt-4 bg-red-500 text-black rounded-md py-2 px-4 w-full flex items-center justify-center hover:bg-red-600 transition duration-300"
                         >
                             <DeleteIcon />
-                            Удалить услугу
+                            {t("deleteService")}
                         </button>
                     )}
                 </div>
