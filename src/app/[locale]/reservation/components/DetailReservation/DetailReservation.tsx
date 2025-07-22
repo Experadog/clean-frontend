@@ -8,7 +8,6 @@ import {
     formatPhoneNumber,
     formatToCustomString,
     PeriodKey,
-    RenderUnit,
 } from "@/utls";
 import Cookies from "js-cookie";
 import { useLocale, useTranslations } from "next-intl";
@@ -83,6 +82,25 @@ export default function DetailReservation({ reservation }: ReservationType) {
         window.location.href = url;
     };
 
+     const renderUnit = (unit: string) => {
+        switch (unit) {
+            case "m2":
+                return t("m2");
+            case "landing_place":
+                return t("landing_place");
+            case "piece":
+                return t("piece");
+            case "kit":
+                return t("kit");
+            case "place":
+                return t("place");
+            case "unit":
+                return t("unit");
+            default:
+                return unit ?? "";
+        }
+    };
+
     return (
         <div className="flex flex-col justify-between bg-[#F3F6FB] tablet:w-full mobile:w-full rounded-[16px] tablet:rounded-t-none mobile:h-[90vh] tablet:h-[90vh] mobile:rounded-t-none p-6 overflow-y-auto">
             <div>
@@ -152,12 +170,12 @@ export default function DetailReservation({ reservation }: ReservationType) {
                                 </div>
                                 <div className="flex flex-row justify-between">
                                     <p className="text-[#1B1C1F] text-base font-semibold left-5">
-                                        {item.price}сом/{RenderUnit(item.unit)}
+                                        {item.price}сом/{renderUnit(item.unit)}
                                     </p>
                                     <div className="flex justify-between w-[39%] items-center">
                                         <p className="text-[#1B1C1F] text-base font-medium leading-5">
                                             {item.cleaning_area}
-                                            {RenderUnit(item.unit)}
+                                            {renderUnit(item.unit)}
                                         </p>
                                         <div className="flex-grow border-t border-dashed border-[#C0C0C0] mx-2"></div>
 
