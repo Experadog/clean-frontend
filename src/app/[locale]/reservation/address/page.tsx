@@ -291,15 +291,15 @@ export default function Address() {
 
                                         <div className="flex-1 flex flex-col gap-2">
                                             <h2 className="text-base font-medium text-[#17183B] leading-6">
-                                                г.{item.city.name}
+                                                {t("citySmall")}{item.city.name}
                                             </h2>
                                             <h2 className="text-base font-medium text-[#17183B] leading-6">
-                                                ул.{item.address}
+                                                {t("street")}{item.address}
                                             </h2>
                                             <h2 className="text-base font-normal leading-6 gap-2 flex flex-row">
                                                 {item.number_of_apartments && (
                                                     <span>
-                                                        кв: №
+                                                        {t("apartment")} №
                                                         {
                                                             item.number_of_apartments
                                                         }
@@ -307,7 +307,7 @@ export default function Address() {
                                                     </span>
                                                 )}
                                                 <span>
-                                                    дом: №{item.house_number}
+                                                    {t("houseSmall")} №{item.house_number}
                                                 </span>
                                             </h2>
                                             <h2 className="text-base font-semibold text-[#17183B] leading-6">
@@ -416,7 +416,7 @@ export default function Address() {
                     <div className="flex flex-row flex-wrap gap-3 md:flex-nowrap">
                         <div className="flex flex-col gap-2 mb-3">
                             <h2 className="text-[#000000] font-medium text-xl">
-                                Добавить еще адрес
+                                {t("addAnotherAddress")}
                             </h2>
                             <p className="text-[#767E8C] font-base font-normal">
                                 {t("canYouProvideAdditional")}
@@ -435,7 +435,7 @@ export default function Address() {
                                 onChange={handleChange}
                                 value={formAddressData.city}
                             >
-                                <option value="0">Выберите город</option>
+                                <option value="0">{t("selectCity")}</option>
                                 {cityes.data?.results.map(
                                     (city: CityItemType) => (
                                         <option key={city.id} value={city.id}>
@@ -556,7 +556,7 @@ export default function Address() {
                                             {t("name")}
                                         </label>
                                         <input
-                                            placeholder="Имя"
+                                            placeholder={t("name")}
                                             className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
                                             value={contact.first_name}
                                             onChange={(e) =>
@@ -612,7 +612,7 @@ export default function Address() {
                                         </label>
                                         <div className="flex items-center gap-2">
                                             <input
-                                                placeholder="Контактное лицо"
+                                                placeholder={t("contactPerson")}
                                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] pr-[40px] px-[18px] w-full"
                                                 value={contact.contact_person}
                                                 onChange={(e) =>
@@ -647,9 +647,10 @@ export default function Address() {
                             onClick={handleAddContact}
                             className="bg-[#DBE8FF] border px-4 py-2 rounded-full text-sm text-[#4182F9] mt-5"
                         >
-                            {extraContacts.length === 0
-                                ? "+ Привязать контактное лицо"
-                                : "+ Добавить еще контактное лицо"}
+                            +{extraContacts.length === 0
+                                ? t("linkContactPerson")
+                                : t("addContactPerson")
+                            }
                         </button>
                     </div>
 
@@ -657,7 +658,7 @@ export default function Address() {
                         <div className="flex flex-col gap-2 flex-1">
                             <div className="flex flex-col gap-2">
                                 <h2 className="text-[#000000] font-medium text-xl">
-                                    Дополнительная информация
+                                    {t("additionalInformation")}
                                 </h2>
                             </div>
                             <p className="text-[#767E8C] font-base font-normal">
@@ -668,7 +669,7 @@ export default function Address() {
                                 value={formAddressData.additional_information}
                                 onChange={(e) => handleChange(e)}
                                 className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px] resize-none"
-                                placeholder="Включите сюда примечания, такие как коды доступа, инструкции по парковке"
+                                placeholder={t("includeNote")}
                                 rows={4}
                             />
                         </div>
@@ -678,7 +679,7 @@ export default function Address() {
                         type="submit"
                         className="bg-blue-500 text-white rounded-lg py-2 px-4"
                     >
-                        Добавить адрес
+                        {t("addNewAddress")}
                     </button>
                 </form>
             </div>

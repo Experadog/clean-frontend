@@ -4,6 +4,7 @@ import Icon from "@/components/UI/icon/icon";
 import { formatToCustomString } from "@/utls";
 import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 
 type ModalOrder = {
     isVisible: boolean;
@@ -17,6 +18,22 @@ export default function ModalOrder({
     dateTimeOfCleaning,
 }: ModalOrder) {
     const t = useTranslations();
+    const params = useParams();
+    const rawLocale = params.locale;
+
+    const allowedLocales = ["ru", "en", "ky"] as const;
+
+    function isLocale(
+        value: unknown
+    ): value is (typeof allowedLocales)[number] {
+        return (
+            typeof value === "string" &&
+            (allowedLocales as readonly string[]).includes(value)
+        );
+    }
+
+    const locale =
+        typeof rawLocale === "string" && isLocale(rawLocale) ? rawLocale : "ru";
     useEffect(() => {
         if (isVisible) {
             document.body.style.overflow = "hidden";
@@ -37,7 +54,7 @@ export default function ModalOrder({
                     {t("orderSuccessfullyCompleted")}
                 </h2>
                 <p className="text-[#0162DD] font-semibold pt-6 pb-[6px] text-2xl tablet:text-xl mobile:text-lg">
-                    {formatToCustomString(dateTimeOfCleaning)}
+                    {formatToCustomString(dateTimeOfCleaning, locale)}
                 </p>
                 <div className="w-9/12">
                     <p className="text-base tablet:text-sm mobile:text-s text-[#767E8C] mx-5 mobile:mx-0">

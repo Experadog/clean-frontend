@@ -15,32 +15,36 @@ export type Translations = {
   };
 };
 
-export function formatToCustomString(isoDate: string) {
-  const monthNames = [
-    'янв', 'февр', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
-  ];
+export function formatToCustomString(isoDate: string, locale: 'ru' | 'ky' | 'en' = 'ru') {
+  const dayOfWeekNamesByLocale: Record<string, string[]> = {
+    ru: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
+    ky: ['Жк', 'Дш', 'Шш', 'Шр', 'Бш', 'Жм', 'Иш'],
+    en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  };
 
-  const dayOfWeekNames = [
-    'Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'
-  ];
+  const monthNamesByLocale: Record<string, string[]> = {
+    ru: [
+      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+    ],
+    ky: [
+      'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
+      'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь',
+    ],
+    en: [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December',
+    ],
+  };
 
-  // Преобразуем ISO строку в объект Date
   const date = new Date(isoDate);
 
-  // Получаем день недели (0-6) для сокращённого дня недели
-  const dayOfWeek = dayOfWeekNames[date.getDay()];
-
-  // Получаем день (число) месяца
+  const dayOfWeek = dayOfWeekNamesByLocale[locale]?.[date.getDay()] ?? dayOfWeekNamesByLocale['ru'][date.getDay()];
   const day = String(date.getDate()).padStart(2, '0');
-
-  // Получаем месяц (с 0 по 11)
-  const month = monthNames[date.getMonth()];
-
-  // Получаем часы и минуты
+  const month = monthNamesByLocale[locale]?.[date.getMonth()] ?? monthNamesByLocale['ru'][date.getMonth()];
   const hours = String(date.getHours()).padStart(2, '0');
   const minutes = String(date.getMinutes()).padStart(2, '0');
 
-  // Формируем строку в нужном формате
   return `${dayOfWeek}, ${day} ${month}, ${hours}:${minutes}`;
 }
 
