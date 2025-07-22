@@ -17,6 +17,10 @@ export function useFormatUnit() {
         return t("piece");
       case "place":
         return t("place");
+      case "hour":
+        return t("hour");
+      case "half_hour":
+        return t("half_hour");
       default:
         return unit ?? "";
     }

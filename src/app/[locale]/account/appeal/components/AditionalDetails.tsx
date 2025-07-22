@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { User } from "../Appeal";
-import { ReservationItemType } from "../Table";
+import { ReservationItemType } from "../types";
 
 type CompanyType = {
   data: ReservationItemType | null;

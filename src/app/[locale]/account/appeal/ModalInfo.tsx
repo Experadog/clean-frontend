@@ -9,9 +9,11 @@ import { Executors } from "./components/Executors";
 import { Information } from "./components/Information";
 import { ModalTabs } from "./components/ModalTabs";
 import { OrderInfo } from "./components/OrderInfo";
-import { Payment } from "./components/Payment";
 // import { Review } from "./components/Review";
-import { ReservationItemType } from "./Table";
+import SomCurrencyIcon from "../../icons/SomCurrencyIcon";
+import { AppealSidePanel } from "./components/AppealSidePanel";
+import DetailAppealReservation from "./components/DetailAppealReservation";
+import { ReservationItemType } from "./types";
 
 interface ModalInfoProps {
   isVisible: boolean;
@@ -28,14 +30,14 @@ export default function ModalInfo({
 }: ModalInfoProps) {
   const t = useTranslations();
 
+  const [isDetailReservationOpen, setIsDetailReservationOpen] = useState(false);
+
   const tabs = [
     t("generalInfo"),
     t("client"),
     t("orderInfo"),
-    t("payment"),
     t("additionalDetails"),
     t("executors"),
-    t("review"),
   ];
 
   const statusTabs = [
@@ -80,42 +82,53 @@ export default function ModalInfo({
       case 2:
         return <OrderInfo data={data} user={user} />;
       case 3:
-        return <Payment />;
-      case 4:
         return <AditionalDetails data={data} user={user} />;
-      case 5:
-        return <Executors />;
-      // case 6:
-      //   return <Review />;
+      case 4:
+        return <Executors data={data} />;
       default:
         return null;
     }
   };
 
+  console.log('data', data)
+
   return (
     <div
-      className={`w-full max-w-[1000px] absolute top-[78px] tablet:top-0 right-0 bg-white z-20 border border-[#E6E9F2] ${isMobile ? "" : "h-screen"
+      className={`w-full max-w-[1000px] overflow-hidden absolute top-[78px] tablet:top-0 right-0 bg-white z-20 border border-[#E6E9F2] ${isMobile ? "" : "h-screen"
         }`}
     >
-      <button
-        className="absolute left-[-16px] top-[30px] tablet:left-[5px] tablet:top-[20px]"
-        onClick={() => {
-          setActiveTab(0);
-          setIsVisible(false);
-        }}
-      >
-        <Image src={"/cancel_gray.svg"} width={32} height={32} alt="ss" />
-      </button>
       <div>
-        <div className="border-b pb-4 pl-6 pt-8 tablet:pt-4 tablet:pl-10">
-          <div className="tablet:border-l tablet:pl-2">
-            <p className="text-2xl font-medium tablet:text-xs">
-              {t("order")} №{data.id}
-            </p>
-            <p className="hidden tablet:block text-[#39434F] text-base font-semibold">
-              {t("myAppeals")}
-            </p>
+        <div className="border-b pb-4 pl-6 pt-8 tablet:pt-4 tablet:pl-4 flex items-center justify-between pr-10 tablet:pr-6">
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                setActiveTab(0);
+                setIsVisible(false);
+              }}
+            >
+              <Image src={"/cancel_gray.svg"} width={32} height={32} alt="ss" />
+            </button>
+            <div className="tablet:border-l tablet:pl-2">
+              <p className="text-2xl font-medium tablet:text-xs">
+                {t("appeal")} №{data.id}
+              </p>
+              <p className="hidden tablet:block text-[#39434F] text-base font-semibold">
+                {t("myAppeals")}
+              </p>
+            </div>
           </div>
+          <button
+            onClick={() => setIsDetailReservationOpen(true)}
+            className="text-base px-4 tablet:px-2 py-3 tablet:py-2 bg-[#C2DCFD] rounded-full font-semibold flex items-center gap-1"
+          >
+            <span className="tablet:hidden block">
+              К оплате:{" "}
+            </span>
+            <span className="text-lg flex items-center gap-1">
+              {data?.price ? Math.round(data.price) : 0}
+              <SomCurrencyIcon />
+            </span>
+          </button>
         </div>
         <ModalTabs
           tabs={tabs}
@@ -134,7 +147,12 @@ export default function ModalInfo({
           ))}
         </div>
       </div>
-
+      <AppealSidePanel />
+      <DetailAppealReservation
+        data={data}
+        isDetailReservationOpen={isDetailReservationOpen}
+        setIsDetailReservationOpen={setIsDetailReservationOpen}
+      />
       {renderTabContent()}
     </div>
   );

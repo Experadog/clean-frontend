@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { ReservationItemType } from "../Table";
+import { ReservationItemType } from "../types";
 
 type CompanyType = {
   data: ReservationItemType | null;
@@ -13,19 +13,13 @@ export const Information = ({ data }: CompanyType) => {
       <div className="flex items-center pb-4 gap-6 text-[16px] border-b text-gray-700 tablet:flex-col tablet:justify-center tablet:items-start">
         <div className="flex flex-col gap-[8px] w-[320px]">
           <p className="text-[#767E8C]">{t("appealType")}</p>
-          <p className="text-[#000000]">{t("call")}</p>
+          <p className="text-[#000000]">{`Вставить тип обращения`}</p>
         </div>
         <div className="flex flex-col gap-[8px] w-[320px]">
           <p className="text-[#767E8C]">{t("orderType")}</p>
-          {data?.reservation_services.length ? (
-            data.reservation_services.map((item) => (
-              <p key={item.id} className="text-[#000000]">
-                {item.service.name_ky ? item.service.name_ky : `${t("notSelected")}`}
-              </p>
-            ))
-          ) : (
-            <p className="text-[#000000]">{t("notSelected")}</p>
-          )}
+          <p className="text-[#000000]">
+            {`Вставить тип заказа`}
+          </p>
         </div>
       </div>
       <div className="mt-6 flex mobile:flex-col items-center gap-6">
@@ -43,12 +37,12 @@ export const Information = ({ data }: CompanyType) => {
             </div>
             <div>
               <p className="font-semibold">{data?.company.name}</p>
-              <p className="text-yellow-500 text-[16px]">★★★★☆ (0 {t("reviews")})</p>
+              <p className="text-yellow-500 text-[16px]">☆☆☆☆☆ (0 {t("reviews")})</p>
             </div>
           </div>
         </div>
         <div className="flex flex-col gap-[8px] w-[320px]">
-          <p className="text-[#767E8C] text-[16px] font-[500]">{t("manager")}</p>
+          <p className="text-[#767E8C] text-[16px] font-[500]">{data?.manager ? data?.manager : `${t("manager")}`}</p>
           <div className="flex items-center gap-4 border p-4 pr-[48px] rounded-lg">
             <Image
               width={64}

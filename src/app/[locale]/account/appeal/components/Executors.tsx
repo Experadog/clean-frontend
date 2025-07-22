@@ -1,6 +1,11 @@
 import { useTranslations } from "next-intl";
+import { ReservationItemType } from "../types";
 
-export const Executors = () => {
+type ExecutorsType = {
+  data: ReservationItemType | null;
+};
+
+export const Executors = ({ data }: ExecutorsType) => {
   const t = useTranslations();
   return (
     <div className="flex justify-center mobile:justify-start items-center flex-col gap-6 p-[200px] mobile:p-3 mobile:pt-[100px] mobile:pb-[100px] mobile:gap-3">
@@ -11,7 +16,7 @@ export const Executors = () => {
         {t("pleaseWaitManagerAssigns")}
       </p>
       <button className="bg-[#0094EE] px-6 py-4 rounded-[48px] text-white transition duration-200 hover:scale-105 active:scale-90">
-        +996777666677
+        {data?.phones[0].phone}
       </button>
     </div>
   );

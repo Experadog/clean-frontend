@@ -29,23 +29,6 @@ export default function Services({
           <h2 className="text-2xl mobile:text-xl font-semibold leading-[32px] text-[#1C1C1C]">
             {t("services")}
           </h2>
-          {categoriesData?.length ? (
-            <div className="min-w-[315px] mobile:w-full mobile:min-w-[10px] mobile:mt-[10px] relative">
-              {/* <input
-                type="text"
-                placeholder="Поиск"
-                className="w-full pl-[18px] py-[15px] border rounded-[10px] focus:outline-none bg-[#FAFAFA]"
-              />
-              <Icon
-                width={24}
-                height={24}
-                icon="/account_search_icon.svg"
-                style="absolute right-[13px] top-[15px]"
-              /> */}
-            </div>
-          ) : (
-            <></>
-          )}
         </div>
         {categoriesData?.length ? (
           <>
