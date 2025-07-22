@@ -28,6 +28,19 @@ const ServiceSelector: React.FC<ServiceSelectorProps> = ({
     const currentLocale = params.locale as string;
     const t = useTranslations();
 
+    const renderUnit = (unit: string) => {
+        switch (unit) {
+            case "m2":
+                return t("m2");
+            case "landing_place":
+                return t("landingPlace");
+            case "piece":
+                return t("piece");
+            default:
+                return unit;
+        }
+    };
+
     return (
         <div className="flex flex-col w-full">
             <h4 className="text-[#1B1C1F] text-sm font-normal">
@@ -72,7 +85,7 @@ const ServiceSelector: React.FC<ServiceSelectorProps> = ({
                                 ] ?? service.service.name_ky}
                             </h4>
                             <p className="text-xs font-semibold text-[#000000] border-t border-[#ABABAB] py-3">
-                                {service.price}/{service.unit}
+                                {service.price}/{renderUnit(service.unit)}
                             </p>
                             {categoryId !== 1 &&
                                 selectedServiceId === service.id && (

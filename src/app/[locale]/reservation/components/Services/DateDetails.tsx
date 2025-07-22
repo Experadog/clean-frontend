@@ -3,7 +3,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { ru } from "date-fns/locale";
 import CalendarIcon from "@/app/[locale]/icons/CalendarIcon";
-import { RegularityEnums } from "@/app/types";
+// import { RegularityEnums } from "@/app/types";
 import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 import { useReservationContext } from "@/Context/ReservationContext";
@@ -195,7 +195,7 @@ const DateDetails: React.FC<DateDetailsProps> = ({
                         className="bg-white border h-[50px] flex-1 border-[#E0E5ED] rounded-[10px] px-[18px] py-[14px]"
                     >
                         <option value="one_time_cleaning">
-                            {RegularityEnums.one_time_cleaning}
+                            {t("oneTimeCleaning")}
                         </option>
                     </select>
                 </div>

@@ -11,6 +11,7 @@ import RouteList from "./components/Header/RouteList";
 import NextStepButton from "./components/Header/NextStepButton";
 import { useReservationRoutes } from "@/hooks/useReservationRoutes";
 import Cookies from "js-cookie";
+import { useTranslations } from "next-intl";
 
 export default function ReservationLayout({
     children,
@@ -43,6 +44,7 @@ export default function ReservationLayout({
         useReservationRoutes();
     const prevStatus = useRef<string | null>(null);
     const isFirstRender = useRef(true);
+    const t = useTranslations()
 
     const reservationId = Cookies.get("reservationId");
 
@@ -53,6 +55,7 @@ export default function ReservationLayout({
         refetchOnWindowFocus: true,
         select: (res) => res?.data || null,
         refetchInterval: 5000,
+        staleTime: 0,
     });
 
     console.log("🔥 Данные брони:", data);
@@ -206,7 +209,7 @@ export default function ReservationLayout({
             {isOrderPending && !isVisible && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-white bg-opacity-90">
                     <div className="text-xl font-medium text-center text-[#0162DD] animate-pulse">
-                        Ваше заказ оформляется...
+                       {t('yourOrderIsPending')}
                     </div>
                 </div>
             )}

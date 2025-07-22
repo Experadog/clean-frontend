@@ -111,13 +111,13 @@ const RoomTypeSelector: React.FC<RoomTypeSelectorProps> = ({
             {room[`name_${currentLocale}`] ?? room.name_ky}
           </div>
         ))}
-        <input
+        {/* <input
           type="text"
           className="bg-white border text-base text-[#767E8C] rounded-[10px] px-[18px] py-[14px] w-full"
           placeholder={t("other")}
           required
           onChange={(e) => setTypeRoom(Number(e.target.value))}
-        />
+        /> */}
       </div>
     </div>
   );
