@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { ru } from "date-fns/locale";
+import { ru, enUS } from "date-fns/locale";
 import CalendarIcon from "@/app/[locale]/icons/CalendarIcon";
 // import { RegularityEnums } from "@/app/types";
 import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { convertToISO } from "@/utls";
+import { useParams } from "next/navigation";
 
 interface DateDetailsProps {
     dateCleaning: string | undefined;
@@ -73,6 +74,19 @@ const DateDetails: React.FC<DateDetailsProps> = ({
     const t = useTranslations();
     const [open, setOpen] = useState(false);
     const calendarRef = useRef<HTMLDivElement>(null);
+    const params = useParams();
+    const rawLocale = params.locale;
+
+    const localeMap = {
+        ru: ru,
+        en: enUS,
+        ky: ru,
+    };
+
+    const locale =
+        typeof rawLocale === "string" && rawLocale in localeMap
+            ? localeMap[rawLocale as keyof typeof localeMap]
+            : ru;
 
     const [lastDateTime, setLastDateTime] = useState<string | null>(null); // Добавляем для отслеживания предыдущего состояния
 
@@ -155,7 +169,7 @@ const DateDetails: React.FC<DateDetailsProps> = ({
                                 className="flex-1 bg-transparent focus:outline-none text-[#000000] h-full"
                                 open={open}
                                 onFocus={() => setOpen(true)}
-                                locale={ru}
+                                locale={locale}
                                 minDate={new Date()} // Блокируем прошлые даты
                             />
                             <div
