@@ -73,16 +73,18 @@ export default function DetailReservation({ reservation }: ReservationType) {
         const cookieOptions = {
             path: "/",
             expires: 7,
-            domain: window.location.hostname.includes("localhost") ? undefined : ".clean.kg",
+            domain: window.location.hostname.includes("localhost")
+                ? undefined
+                : ".clean.kg",
         };
-        
+
         Cookies.set("companyId", String(id), cookieOptions);
         // localStorage.setItem("companyId", JSON.stringify(id));
 
         window.location.href = url;
     };
 
-     const renderUnit = (unit: string) => {
+    const renderUnit = (unit: string) => {
         switch (unit) {
             case "m2":
                 return t("m2");
@@ -100,6 +102,21 @@ export default function DetailReservation({ reservation }: ReservationType) {
                 return unit ?? "";
         }
     };
+
+    const rawLocale = params.locale;
+    const allowedLocales = ["ru", "en", "ky"] as const;
+
+    function isLocale(
+        value: unknown
+    ): value is (typeof allowedLocales)[number] {
+        return (
+            typeof value === "string" &&
+            (allowedLocales as readonly string[]).includes(value)
+        );
+    }
+
+    const locale2 =
+        typeof rawLocale === "string" && isLocale(rawLocale) ? rawLocale : "ru";
 
     return (
         <div className="flex flex-col justify-between bg-[#F3F6FB] tablet:w-full mobile:w-full rounded-[16px] tablet:rounded-t-none mobile:h-[90vh] tablet:h-[90vh] mobile:rounded-t-none p-6 overflow-y-auto">
@@ -209,8 +226,8 @@ export default function DetailReservation({ reservation }: ReservationType) {
                         <p className="text-[#000000] text-base">
                             {reservation?.date_time_of_cleaning
                                 ? formatToCustomString(
-                                    reservation?.date_time_of_cleaning
-                                )
+                                      reservation?.date_time_of_cleaning, locale2
+                                  )
                                 : ""}
                         </p>
                     </div>
@@ -303,7 +320,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                                     <p>{t("contactPerson")} - </p>
                                     {reservation.address
                                         ?.address_contact_persons?.length >
-                                        0 ? (
+                                    0 ? (
                                         <ul className="list-none ml-2">
                                             {reservation.address.address_contact_persons.map(
                                                 (person, idx) => (
