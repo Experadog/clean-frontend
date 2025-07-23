@@ -291,10 +291,12 @@ export default function Address() {
 
                                         <div className="flex-1 flex flex-col gap-2">
                                             <h2 className="text-base font-medium text-[#17183B] leading-6">
-                                                {t("citySmall")}{item.city.name}
+                                                {t("citySmall")}
+                                                {item.city.name}
                                             </h2>
                                             <h2 className="text-base font-medium text-[#17183B] leading-6">
-                                                {t("street")}{item.address}
+                                                {t("street")}
+                                                {item.address}
                                             </h2>
                                             <h2 className="text-base font-normal leading-6 gap-2 flex flex-row">
                                                 {item.number_of_apartments && (
@@ -307,7 +309,8 @@ export default function Address() {
                                                     </span>
                                                 )}
                                                 <span>
-                                                    {t("houseSmall")} №{item.house_number}
+                                                    {t("houseSmall")} №
+                                                    {item.house_number}
                                                 </span>
                                             </h2>
                                             <h2 className="text-base font-semibold text-[#17183B] leading-6">
@@ -413,7 +416,8 @@ export default function Address() {
                     </div>
                 )}
                 <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-                    <div className="flex flex-row flex-wrap gap-3 md:flex-nowrap">
+                    <div className="flex flex-col gap-3">
+                        {/* 1. Заголовок + подпись */}
                         <div className="flex flex-col gap-2 mb-3">
                             <h2 className="text-[#000000] font-medium text-xl">
                                 {t("addAnotherAddress")}
@@ -422,41 +426,49 @@ export default function Address() {
                                 {t("canYouProvideAdditional")}
                             </p>
                         </div>
-                        <div
-                            className="flex flex-col gap-2 city"
-                            style={{ width: isMobile ? "100%" : "auto" }}
-                        >
-                            <label className="text-sm font-normal">
-                                {t("city")}
-                            </label>
-                            <select
-                                className="bg-[#FFFFFF] h-[57px] border border-[#E0E5ED] py-[15px] px-[18px] text-base text-[#767E8C] rounded-[10px]"
-                                name="city"
-                                onChange={handleChange}
-                                value={formAddressData.city}
+
+                        {/* 2. Ряд полей: город + адрес */}
+                        <div className="flex flex-row flex-wrap gap-3 md:flex-nowrap">
+                            <div
+                                className="flex flex-col gap-2 city"
+                                style={{ width: isMobile ? "100%" : "200px" }}
                             >
-                                <option value="0">{t("selectCity")}</option>
-                                {cityes.data?.results.map(
-                                    (city: CityItemType) => (
-                                        <option key={city.id} value={city.id}>
-                                            {city.name}
-                                        </option>
-                                    )
-                                )}
-                            </select>
-                        </div>
-                        <div className="flex flex-col flex-1 gap-2">
-                            <label className="text-sm font-normal">
-                                {t("address")}
-                            </label>
-                            <input
-                                type="text"
-                                name="address"
-                                value={formAddressData.address}
-                                onChange={handleChange}
-                                className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
-                                placeholder={t("address")}
-                            />
+                                <label className="text-sm font-normal min-h-[1.25rem]">
+                                    {t("city")}
+                                </label>
+                                <select
+                                    className="bg-[#FFFFFF] h-[57px] border border-[#E0E5ED] py-[15px] px-[18px] text-base text-[#767E8C] rounded-[10px]"
+                                    name="city"
+                                    onChange={handleChange}
+                                    value={formAddressData.city}
+                                >
+                                    <option value="0">{t("selectCity")}</option>
+                                    {cityes.data?.results.map(
+                                        (city: CityItemType) => (
+                                            <option
+                                                key={city.id}
+                                                value={city.id}
+                                            >
+                                                {city.name}
+                                            </option>
+                                        )
+                                    )}
+                                </select>
+                            </div>
+
+                            <div className="flex flex-col flex-1 gap-2">
+                                <label className="text-sm font-normal min-h-[1.25rem]">
+                                    {t("address")}
+                                </label>
+                                <input
+                                    type="text"
+                                    name="address"
+                                    value={formAddressData.address}
+                                    onChange={handleChange}
+                                    className="bg-[#FFFFFF] border border-[#E0E5ED] rounded-[10px] py-[15.5px] px-[18px]"
+                                    placeholder={t("address")}
+                                />
+                            </div>
                         </div>
                     </div>
 
@@ -647,10 +659,10 @@ export default function Address() {
                             onClick={handleAddContact}
                             className="bg-[#DBE8FF] border px-4 py-2 rounded-full text-sm text-[#4182F9] mt-5"
                         >
-                            +{extraContacts.length === 0
+                            +
+                            {extraContacts.length === 0
                                 ? t("linkContactPerson")
-                                : t("addContactPerson")
-                            }
+                                : t("addContactPerson")}
                         </button>
                     </div>
 

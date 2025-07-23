@@ -352,7 +352,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                 </div>
             ) : null}
 
-            <div className="flex  flex-row border-y py-5 w-full">
+            {/* <div className="flex  flex-row border-y py-5 w-full">
                 <div className="flex flex-row justify-between gap-3 w-full">
                     <input
                         placeholder={t("promoCode")}
@@ -362,7 +362,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                         {t("apply")}
                     </button>
                 </div>
-            </div>
+            </div> */}
             <div className="flex flex-row justify-between mt-5 items-center">
                 <h3 className="text-[#000000] text-2xl leading-9 font-semibold">
                     {t("forPayment")}
