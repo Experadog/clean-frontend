@@ -1,7 +1,8 @@
 "use client";
 import { PaymentEnum } from "@/app/types";
+import Cookies from "js-cookie";
 import { useParams } from "next/navigation";
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 
 type ServiceDetails = {
   company: number;
@@ -103,48 +104,58 @@ const defaultValue: ReservationType = {
   resolvedLocale: "",
   languageMap: { key: null },
   language: null,
-  setLanguage: () => {},
+  setLanguage: () => { },
   type_of_room: null,
-  setTypeRoom: () => {},
+  setTypeRoom: () => { },
   regularity: null,
-  setRegularity: () => {},
+  setRegularity: () => { },
   date_time_of_cleaning: null,
-  setDate_time_of_cleaning: () => {},
+  setDate_time_of_cleaning: () => { },
   servicesData: [],
-  setServicesData: () => {},
+  setServicesData: () => { },
   totalCleaningAreaPrice: 0,
-  setTotalCleaningAreaPrice: () => {},
+  setTotalCleaningAreaPrice: () => { },
   selectedContact: null,
-  setAcceptance: () => {},
-  setAgreement: () => {},
+  setAcceptance: () => { },
+  setAgreement: () => { },
   agreement: false,
   additionally: [],
   address: null,
   payment: null,
   acceptance: false,
-  setPayment: () => {},
-  setSelectedContact: () => {},
-  setAddres: () => {},
-  setAdditionally: () => {},
+  setPayment: () => { },
+  setSelectedContact: () => { },
+  setAddres: () => { },
+  setAdditionally: () => { },
   additionalInformation: "",
-  setAdditionalInformation: () => {},
+  setAdditionalInformation: () => { },
   reservationModalVisible: false,
-  setReservationModal: () => {},
+  setReservationModal: () => { },
   isDeletingService: false,
-  setIsDeletingService: () => {},
+  setIsDeletingService: () => { },
   isMobile: false,
-  setIsMobile: () => {},
+  setIsMobile: () => { },
   isSidebarOpen: true,
-  setIsSidebarOpen: () => {},
-  city: { id: 2, name: "Бишкек" },
-  setCity: () => {},
+  setIsSidebarOpen: () => { },
+  city: null,
+  setCity: () => { },
   isOrderPending: false,
-  setIsOrderPending: () => {},
+  setIsOrderPending: () => { },
 };
 
 const ReservationContext = createContext<ReservationType>(defaultValue);
 
 export const useReservationContext = () => useContext(ReservationContext);
+
+const getCookieDomain = () => {
+  const host = window?.location?.hostname;
+  if (!host) return undefined;
+
+  const isLocal = host === "localhost" || host.endsWith(".localhost");
+  if (isLocal) return undefined;
+
+  return ".clean.kg";
+};
 
 export default function ReservationProvider({
   children,
@@ -183,11 +194,43 @@ export default function ReservationProvider({
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
-  const [city, setCity] = useState<FilterCity | null>({
-    id: 2,
-    name: "Бишкек",
-  });
   const [isOrderPending, setIsOrderPending] = useState(false);
+  const [city, setCityState] = useState<FilterCity | null>(null);
+
+  const setCity = (value: FilterCity | null) => {
+    setCityState(value);
+    const domain = getCookieDomain();
+
+    if (value) {
+      Cookies.set("selected_city", JSON.stringify(value), {
+        path: "/",
+        domain,
+        sameSite: "lax",
+        expires: 365,
+      });
+    } else {
+      Cookies.remove("selected_city", { path: "/", domain });
+    }
+  };
+
+  useEffect(() => {
+    const cityCookie = Cookies.get("selected_city");
+
+    if (cityCookie) {
+      try {
+        const parsed = JSON.parse(cityCookie);
+        if (parsed?.id && parsed?.name) {
+          setCityState(parsed);
+          return;
+        }
+      } catch (e) {
+        console.error("Invalid city cookie:", e);
+      }
+    }
+
+    const defaultCity = { id: 2, name: "Бишкек" };
+    setCity(defaultCity);
+  }, []);
 
   return (
     <ReservationContext.Provider
