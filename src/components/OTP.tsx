@@ -118,7 +118,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
   if (!otpModal) return null;
 
   return (
-    <div className="w-full h-full fixed top-0 backdrop-brightness-75 backdrop-blur-md flex justify-center items-center z-20">
+    <div className="w-full h-full fixed top-0 backdrop-brightness-75 backdrop-blur-md flex justify-center items-center z-30">
       <div className="relative min-w-[406px] tablet:min-w-full bg-white rounded-[24px] tablet:rounded-none justify-center flex flex-col tablet:w-full tablet:h-full items-center shadow px-8 py-6 gap-3">
         <button
           onClick={() => setOtpModal(false)}

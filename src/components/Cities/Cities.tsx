@@ -33,7 +33,7 @@ export const Cities = ({ cityIsOpen, setCityIsOpen, cityRef }: IProps) => {
         onClick={() => setCityIsOpen(!cityIsOpen)}
         className="w-[120px] px-2 py-1 text-sm text-[#000] bg-white cursor-pointer flex gap-2 items-center"
       >
-        <span className="text-base">{city?.name || `${t("selectCity")}`}</span>
+        <span className="text-base whitespace-nowrap">{city?.name || `${t("selectCity")}`}</span>
         <Icon icon="/bottom_icon.svg" width={10} height={6} />
       </div>
 
@@ -46,7 +46,7 @@ export const Cities = ({ cityIsOpen, setCityIsOpen, cityRef }: IProps) => {
                 setCity({ id: item.id, name: item.name });
                 setCityIsOpen(false);
               }}
-              className={`px-[11px] py-3 hover:bg-[#F3F3F3] text-[#6B6B6B] cursor-pointer text-sm rounded-[10px] ${city?.name === item.name ? "bg-[#F3F3F3]" : ""
+              className={`px-[11px] py-3 hover:bg-[#F3F3F3] text-[#6B6B6B] cursor-pointer text-sm rounded-[10px] whitespace-nowrap ${city?.name === item.name ? "bg-[#F3F3F3]" : ""
                 }`}
             >
               {item.name}
