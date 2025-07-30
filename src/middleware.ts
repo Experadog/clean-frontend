@@ -14,22 +14,22 @@ export function middleware(req: NextRequest) {
 
   const url = req.nextUrl.clone();
   const pathname = url.pathname;
-  const locale = pathname.split('/')[1];
+  const locale = pathname.split('/')[1] || 'ky';
 
-  if (subdomainMatch) {
+  // ❌ Исключаем 'www' поддомен, не обрабатываем его как companySlug
+  if (subdomainMatch && subdomainMatch[1] !== 'www') {
     const companySlug = subdomainMatch[1];
     const expectedPrefix = `/${locale}/${companySlug}`;
     const strippedPath = pathname.replace(new RegExp(`^/${locale}`), '');
 
     if (!pathname.startsWith(expectedPrefix)) {
       url.pathname = `${expectedPrefix}${strippedPath || '/'}`;
-      // 👇 создаем новый запрос с обновленным URL
       const rewrittenReq = new NextRequest(url, req);
       return intlMiddleware(rewrittenReq);
     }
   }
 
-  // 👇 вызываем intlMiddleware в конце, после всех проверок
+  // ✅ В остальных случаях просто запускаем intlMiddleware
   return intlMiddleware(req);
 }
 
