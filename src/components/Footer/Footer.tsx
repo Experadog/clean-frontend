@@ -35,7 +35,7 @@ export default function Footer() {
                 {t("personalDataConsent")}
               </Link>
             </li>
-            <li className="before:content-['•'] before:mx-2 first:before:content-none tablet:before:content-none hover:text-[#1A78F2]">
+            {/* <li className="before:content-['•'] before:mx-2 first:before:content-none tablet:before:content-none hover:text-[#1A78F2]">
               <Link
                 href={`/${locale}/customer-offer`}
                 target="_blank"
@@ -52,11 +52,11 @@ export default function Footer() {
               >
                 {t("contractorOffer")}
               </Link>
-            </li>
+            </li> */}
           </ul>
 
 
-          <ul className="flex flex-row gap-3">
+          <ul className="flex flex-row gap-3 items-center">
             <li>
               <Link
                 href={`https://www.facebook.com/cleancrm/`}
@@ -70,7 +70,7 @@ export default function Footer() {
                 href={`https://wa.me/996702608090/`}
                 target="_blank"
               >
-                <Icon icon={"/whatsapp.svg"} width={30} height={30} />
+                <Icon icon={"/whatsapp_icon.svg"} width={24} height={24} />
               </Link>
             </li>
             <li>

@@ -35,7 +35,7 @@ export default function Header() {
   const [languageIsOpen, setLanguageOpen] = useState(false);
   const [cityIsOpen, setCityIsOpen] = useState(false);
   const [isDropdownOpen, setDropdownOpen] = useState(false);
-  const hideHeaderPaths = ["/politika", "/soglasie"];
+  const hideHeaderPaths = ["/privacy-policy", "/personal-data-consent"];
 
   const languageRef = useRef<HTMLLIElement | null>(null);
   const cityRef = useRef<HTMLLIElement | null>(null);

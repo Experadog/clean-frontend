@@ -22,3 +22,12 @@ export function getServices(categoryId: number, typeOfRoom?: number) {
       },
     });
 }
+
+export function getPrivacyPolicy() {
+  return api.get(`/pages/privacy-policy/`)
+}
+
+export function getPersonalDataConsent() {
+  return api.get(`/pages/soglasie/`)
+}
+
