@@ -3,9 +3,9 @@ import { useReservationContext } from "@/Context/ReservationContext";
 import { getUserApi } from "@/app/[locale]/account/api/api";
 import HeaderRoutes from "@/app/[locale]/reservation/components/Header/HeaderRoutes";
 import { Locale, usePathname } from "@/i18n/routing";
+import { logOutUser } from "@/utls/logOutUser";
 import { DEFAULT_LOCALE, replaceLocaleInPath } from "@/utls/replaceLocaleInPath";
 import { useQuery } from "@tanstack/react-query";
-import Cookies from "js-cookie";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
@@ -18,8 +18,6 @@ import Icon from "../UI/icon/icon";
 import BottomNav from "./BottomNav";
 
 export default function Header() {
-  // const { resolvedLocale, languageMap, language, setLanguage } =
-  //   useReservationContext();
 
   const { resolvedLocale, languageMap } = useReservationContext();
   const displayLang = languageMap[resolvedLocale] ?? resolvedLocale ?? "Кыр";
@@ -101,12 +99,6 @@ export default function Header() {
   const onRegistrationUser = () => {
     setLoginModal(false);
     setRegistrationModal(true);
-  };
-
-  const logOut = () => {
-    // localStorage.removeItem("access");
-    Cookies.remove("access_token");
-    window.location.reload();
   };
 
   useEffect(() => {
@@ -310,7 +302,7 @@ export default function Header() {
 
                             <div className="border-t pt-1">
                               <button
-                                onClick={logOut}
+                                onClick={logOutUser}
                                 className="w-full px-4 py-2 rounded-xl hover:bg-[#D91A1A] hover:text-white"
                               >
                                 {t("quit")}
