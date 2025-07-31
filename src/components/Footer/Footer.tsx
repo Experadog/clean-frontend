@@ -70,7 +70,7 @@ export default function Footer() {
                 href={`https://wa.me/996702608090/`}
                 target="_blank"
               >
-                <Icon icon={"/whatsapp_icon.svg"} width={24} height={24} />
+                <Icon icon={"/whatsapp.svg"} width={24} height={24} />
               </Link>
             </li>
             <li>
