@@ -114,8 +114,37 @@ export default async function RootLayout({
         <link rel="alternate" hrefLang="ky" href="https://clean.kg/ky/" />
         <link rel="alternate" hrefLang="ru" href="https://clean.kg/ru/" />
         <link rel="alternate" hrefLang="en" href="https://clean.kg/en/" />
-      </head>
-      <body className={`${lato.variable} antialiased bg-white min-w-80`}>
+
+        {/* Yandex Metrika */}
+        <Script id="yandex-metrika" strategy="afterInteractive">
+          {`
+            (function(m,e,t,r,i,k,a){
+              m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+              m[i].l=1*new Date();
+              for (var j = 0; j < document.scripts.length; j++) {
+                if (document.scripts[j].src === r) { return; }
+              }
+              k=e.createElement(t),a=e.getElementsByTagName(t)[0],
+              k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+            })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+            ym(103281843, "init", {
+              clickmap:true,
+              trackLinks:true,
+              accurateTrackBounce:true
+            });
+          `}
+        </Script>
+        <noscript>
+          <div>
+            <img
+              src="https://mc.yandex.ru/watch/103281843"
+              style={{ position: "absolute", left: "-9999px" }}
+              alt=""
+            />
+          </div>
+        </noscript>
+
         {/* Google Analytics */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-CTH98Y8GF2"
@@ -123,38 +152,14 @@ export default async function RootLayout({
         />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-CTH98Y8GF2');
-    `}
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-CTH98Y8GF2');
+          `}
         </Script>
-
-        {/* Yandex Metrika */}
-        <Script id="yandex-metrika" strategy="afterInteractive">
-          {`
-      (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){
-      (m[i].a=m[i].a||[]).push(arguments)};
-      m[i].l=1*new Date();
-      for (var j = 0; j < document.scripts.length; j++) {
-        if (document.scripts[j].src === r) { return; }}
-      k=e.createElement(t),a=e.getElementsByTagName(t)[0],
-      k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-      (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-
-      ym(103373769, "init", {
-          clickmap:true,
-          trackLinks:true,
-          accurateTrackBounce:true
-      });
-    `}
-        </Script>
-
-        <noscript>
-          <div>
-            <img src="https://mc.yandex.ru/watch/103373769" style={{ position: "absolute", left: "-9999px" }} alt="" />
-          </div>
-        </noscript>
+      </head>
+      <body className={`${lato.variable} antialiased bg-white min-w-80`}>
         {/* Остальное приложение */}
         <Suspense>
           <Providers>
