@@ -129,6 +129,7 @@ export default async function RootLayout({
             })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
 
             ym(103281843, "init", {
+              webvisor: true,
               clickmap:true,
               trackLinks:true,
               accurateTrackBounce:true
