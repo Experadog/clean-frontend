@@ -67,6 +67,8 @@ export default function Company({ slug }: { slug: string }) {
     // typeof window !== "undefined" ? localStorage.getItem("access") : null;
     typeof window !== "undefined" ? Cookies.get("access_token") : null;
 
+  
+
   useEffect(() => {
     const handleScroll = () => {
       const navHeight = 100;
@@ -335,6 +337,17 @@ export default function Company({ slug }: { slug: string }) {
     };
   }, []);
 
+    // const { data: userData } = useQuery({
+    //   queryKey: ["user-me"],
+    //   queryFn: getUserApi,
+    //   select: (data) => data.data,
+    // });
+
+    const isLeadsEnabled = companyData?.settings?.is_leads;
+
+    console.log(companyData)
+
+
   return (
     <>
       <nav className="mt-5 mb-3 flex justify-between container">
@@ -478,9 +491,13 @@ export default function Company({ slug }: { slug: string }) {
               <div className="flex items-center gap-5">
                 <PhoneNumbers companyData={companyData} />
                 <button
-                  disabled={isPending}
+                  disabled={isPending || isLeadsEnabled === false}
                   onClick={() => mutate()}
-                  className="bg-sky-100 hover:bg-sky-hover transition duration-300 text-base px-11 py-4 leading-[18px] text-white border rounded-[188px] flex items-center gap-2"
+                  className={`transition duration-300 text-base px-11 py-4 leading-[18px] border rounded-[188px] flex items-center gap-2
+                    ${isPending || isLeadsEnabled === false
+                      ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                      : "bg-sky-100 hover:bg-sky-hover text-white"}
+                  `}
                 >
                   <p>{t("orderCleaning")}</p>
                   <Icon icon={"/order_clear_icon.svg"} width={24} height={24} />
@@ -657,11 +674,20 @@ export default function Company({ slug }: { slug: string }) {
       <div className="wrapper mx-auto laptop:px-0">
         <div className="hidden p-4 laptop:flex bottom-0 z-[31] fixed bg-white w-full items-center content-center">
           <button
+            disabled={isPending || isLeadsEnabled === false}
             onClick={() => mutate()}
-            className="bg-sky-100 w-full text-base leading-[18px] text-white border justify-center rounded-[188px] py-[19px] flex items-center gap-2 hover:bg-sky-hover transition duration-300"
+            className={`w-full text-base leading-[18px] border justify-center rounded-[188px] py-[19px] flex items-center gap-2 transition duration-300
+              ${isPending || isLeadsEnabled === false
+                ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                : "bg-sky-100 text-white hover:bg-sky-hover"}
+            `}
           >
             <p>{t("orderCleaning")}</p>
-            <Icon icon={"/order_clear_icon.svg"} width={24} height={24} />
+            <Icon
+              icon={"/order_clear_icon.svg"}
+              width={24}
+              height={24}
+            />
           </button>
         </div>
       </div>
