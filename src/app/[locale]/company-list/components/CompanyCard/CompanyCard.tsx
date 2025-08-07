@@ -14,7 +14,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { CategoryChildren, CompanyItemType } from "../../types";
 
-interface FavoriteItem {
+export interface FavoriteItem {
   id: number;
   company: number;
 }
@@ -40,7 +40,9 @@ export default function CompanyCard({
   // const navigation = useRouter();
   const [stars] = useState([1, 2, 3, 4, 5]);
 
-  const isFavorite = favoritesData.some((fav: any) => fav.company === id);
+  const isFavorite = Array.isArray(favoritesData)
+  ? favoritesData.some((fav: FavoriteItem) => fav.company === id)
+  : false;
 
   const addToFavorites = useMutation({
     mutationFn: async () => {
@@ -58,19 +60,32 @@ export default function CompanyCard({
 
   const removeFromFavorites = useMutation({
     mutationFn: async () => {
-      const favorite = favoritesData.find(
-        (fav: { company: number }) => fav.company === id
-      );
-      if (!favorite) return;
+      const favorite = favoritesData.find((fav) => fav.company === id);
+      if (!favorite) throw new Error("Favorite not found");
       await deleteFavorites(favorite.id);
     },
-    onSuccess: () => {
-      queryClient.setQueryData(["favorites"], (oldData: any = []) =>
-        oldData.filter((fav: any) => fav.company !== id)
-      );
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ["favorites"] });
+
+      const previousFavorites = queryClient.getQueryData<FavoriteItem[]>(["favorites"]);
+
+      const updatedFavorites = previousFavorites?.filter((fav) => fav.company !== id) ?? [];
+
+      queryClient.setQueryData(["favorites"], updatedFavorites);
+
+      return { previousFavorites };
+    },
+    onError: (_err, _vars, context) => {
+      // Вернуть предыдущее состояние, если запрос не удался
+      if (context?.previousFavorites) {
+        queryClient.setQueryData(["favorites"], context.previousFavorites);
+      }
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },
   });
+
 
   const toggleFavorite = () => {
     if (isFavorite) {
@@ -84,20 +99,20 @@ export default function CompanyCard({
     const domain = window.location.hostname.includes("localhost")
       ? `${slug}.localhost:3000`
       : `${slug}.clean.kg`;
-  
+
     const url = `${window.location.protocol}//${domain}/${locale}`;
-  
+
     const cookieOptions = {
       path: "/",
       expires: 7,
       domain: window.location.hostname.includes("localhost") ? undefined : ".clean.kg",
     };
-  
+
     Cookies.set("companyId", String(id), cookieOptions);
-  
+
     window.location.href = url;
   };
-  
+
 
   return (
     <div className="rounded-2xl mobile:w-full border hover:cursor-default transform transition-transform duration-300 hover:scale-105 group flex flex-col justify-between">
@@ -170,7 +185,7 @@ export default function CompanyCard({
                   <button
                     title={String(
                       service[
-                        `name_${currentLocale}` as keyof CategoryChildren
+                      `name_${currentLocale}` as keyof CategoryChildren
                       ] ?? (service.name_ky as string)
                     )}
                     key={service.id}

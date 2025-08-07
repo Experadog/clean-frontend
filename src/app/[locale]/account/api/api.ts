@@ -1,6 +1,8 @@
 "use client";
 import { api } from "@/app/axios";
+import { ApiResponse } from "@/app/types";
 import Cookies from "js-cookie";
+import { ServicesAdditionalDetails } from "../appeal/types";
 import { AddressFormData } from "../types";
 
 export const getUserApi = () => api.get(`/users/me/`, {
@@ -67,6 +69,13 @@ export const getAppeals = () => api.get("/reservation/", {
   }
 });
 
+export const getAppealsById = (id: number) => api.get(`/reservation/${id}/`, {
+  headers: {
+    // Authorization: `Bearer ${localStorage.getItem("access")}`
+    Authorization: `Bearer ${Cookies.get("access_token")}`
+  }
+});
+
 export const getFavorites = () => api.get("/favorites/", {
   headers: {
     // Authorization: `Bearer ${localStorage.getItem("access")}`
@@ -80,3 +89,42 @@ export const deleteFavorites = (id: number) => api.delete(`/favorites/${id}/`, {
     Authorization: `Bearer ${Cookies.get("access_token")}`
   }
 });
+
+export const getOrderTypes = () => {
+  return api
+    .get<ApiResponse<{ id: number; name: string }>>(
+      "/directories/order-types/"
+    )
+    .then((res) => res.data);
+};
+
+export const getTypesOfAppeals = () => {
+  return api
+    .get<ApiResponse<{ id: number; name: string; by_default: boolean }>>(
+      "/directories/types-of-appeals/"
+    )
+    .then((res) => res.data);
+};
+
+export const getTypesOfRooms = () => {
+  return api
+    .get<ApiResponse<{ id: number; name_ky: string; name_en: string; name_ru: string; }>>(
+      "/directories/typs-of-rooms/"
+    )
+    .then((res) => res.data);
+};
+
+export const getCategoriesForAppeal = () => {
+  return api
+    .get<ApiResponse<{ id: number; name_ky: string; name_en: string; name_ru: string; }>>(
+      "/directories/categories-all/"
+    )
+    .then((res) => res.data);
+};
+
+export const getServicesAdditionalDetails = () => {
+  return api
+    .get<ApiResponse<ServicesAdditionalDetails>>("/directories/services-additional-details/")
+    .then(res => res.data);
+};
+

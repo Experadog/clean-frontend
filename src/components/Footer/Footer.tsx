@@ -15,8 +15,8 @@ export default function Footer() {
   return (
     <footer className="flex flex-col mt-10 bg-footer">
       <div className="container">
-        <div className="flex flex-row border-t pt-10 pb-10 justify-between tablet:gap-2 tablet:flex-col">
-          <ul className="flex flex-wrap gap-2 items-start text-sm text-gray-700 tablet:flex-col [&>li]:flex [&>li]:items-center [&>li]:gap-2">
+        <div className="flex flex-row border-t pt-10 pb-10 justify-between tablet:gap-4 tablet:flex-col">
+          <ul className="flex flex-wrap gap-4 items-start text-sm text-gray-700 tablet:flex-col [&>li]:flex [&>li]:items-center [&>li]:gap-4">
             <li className="before:content-['•'] before:mx-2 first:before:content-none tablet:before:content-none hover:text-[#1A78F2]">
               <Link
                 href={`/${locale}/privacy-policy`}
@@ -70,7 +70,7 @@ export default function Footer() {
                 href={`https://wa.me/996702608090/`}
                 target="_blank"
               >
-                <Icon icon={"/whatsapp.svg"} width={24} height={24} />
+                <Icon icon={"/whatsapp_icon.svg"} width={30} height={30} />
               </Link>
             </li>
             <li>

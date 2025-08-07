@@ -1,142 +1,185 @@
-import { RegularityEnums } from "@/app/types";
-import { formatToCustomString } from "@/utls";
-import { useLocale, useTranslations } from "next-intl";
+import { Locale } from "@/i18n/routing";
+import { formatDateLocalized, formatPeriod, formatTime } from "@/utls";
+import {
+  useLocale,
+  useTranslations
+} from "next-intl";
+import { useCategoriesForAppeal, useTypesOfRooms } from "../../api/hook";
+import { CleaningAreaInput } from "../../appeal/components/CleaningAreaInput";
+import { DiscountInput } from "../../appeal/components/DiscountInput";
+import { AppealType } from "../../appeal/types";
 import { User } from "../Orders";
-import { ReservationItemType } from "../Table";
 
 type CompanyType = {
-  data: ReservationItemType | null;
+  data: AppealType | null;
   user?: User;
-};
-
-const objectTypesLocalized: Record<string, Record<number, string>> = {
-  ru: {
-    1: "Квартира",
-    2: "Дом",
-    3: "Склад",
-    4: "Офис",
-    5: "Ком.здание",
-    6: "Пром.помещение",
-  },
-  ky: {
-    1: "Батир",
-    2: "Үй",
-    3: "Камбара",
-    4: "Офис",
-    5: "Коммерциялык имарат",
-    6: "Өндүрүш объектиси",
-  },
-  en: {
-    1: "Apartment",
-    2: "House",
-    3: "Warehouse",
-    4: "Office",
-    5: "Commercial building",
-    6: "Industrial space",
-  },
 };
 
 export const OrderInfo = ({ data }: CompanyType) => {
   const t = useTranslations();
   const locale = useLocale();
+
+  const { data: typesData } = useTypesOfRooms();
+  const { data: categoriesData } = useCategoriesForAppeal();
+
+  const getLocalizedName = (
+    items: { id: number; name_ky: string; name_en: string; name_ru: string }[] | undefined,
+    id: number | undefined | null,
+    locale: string
+  ): string => {
+    const item = items?.find((i) => i.id === id);
+    if (!item) return "-";
+
+    const keyMap: Record<Locale, keyof typeof item> = {
+      ru: 'name_ru',
+      en: 'name_en',
+      ky: 'name_ky',
+    };
+
+    const shortLocale = (locale as Locale) ?? 'ky';
+
+    return String(item[keyMap[shortLocale]] ?? "-");
+  };
+
   return (
-    <div className="px-6 pt-8 mb-20 flex flex-col">
-      <div className="flex mobile:flex-col border-b pb-8 mobile:pb-3">
-        <div className="flex flex-col gap-6 border-r mobile:border-r-0 pr-8 pb-8 mobile:pb-3">
-          <div>
-            <p className="text-base text-[#767E8C]">{t("promoCode")}</p>
-            <p className="text-[#535353] text-base capitalize">
-              {t("noActivePromo")}
-            </p>
+    <>
+      <div className="space-y-5 p-6">
+        <div className="grid grid-cols-4 gap-4 p-4 tablet:grid-cols-1 border border-[#CCCCCC] rounded-2xl">
+          <div className="flex flex-col gap-2">
+            <label className="text-sm text-[#767E8C]">
+              {t("promoCode")}
+            </label>
+            <input
+              className="border px-3 py-2 rounded-lg text-black bg-white"
+              value={data?.promocode ? data?.promocode : "-"}
+              disabled
+            />
           </div>
-          <div>
-            <p className="text-base text-[#767E8C]">{t("dateAndTime")}</p>
-            <p>
-              {data?.date_time_of_cleaning &&
-                formatToCustomString(data?.date_time_of_cleaning)}
-            </p>
+          <div className="flex flex-col gap-2">
+            <label className="text-sm text-[#767E8C]">
+              {t("date")}
+            </label>
+            <input
+              className="border px-3 py-2 rounded-lg text-black bg-white"
+              value={data?.date_time_of_cleaning ? formatDateLocalized(data?.date_time_of_cleaning, locale as Locale) : "-"}
+              disabled
+            />
           </div>
-          <div>
-            <p className="text-base text-[#767E8C]">{t("service")}</p>
-            {data?.reservation_services.length ? (
-              data?.reservation_services.map((item) => (
-                <p key={item.id} className="text-[#000000]">
-                  {item.service.name_ky ? item.service.name_ky : `${t("notSelecteds")}`}
-                </p>
-              ))
-            ) : (
-              <p>{t("notSelecteds")}</p>
-            )}
+
+          <div className="flex flex-col gap-2">
+            <label className="text-sm text-[#767E8C]">
+              {t("time")}
+            </label>
+            <input
+              className="border px-3 py-2 rounded-lg text-black bg-white"
+              value={data?.date_time_of_cleaning ? formatTime(data?.date_time_of_cleaning) : "-"}
+              disabled
+            />
           </div>
-          <div>
-            <p className="text-base text-[#767E8C]">{t("discount")}</p>
-            <p>0%</p>
+
+          <div className="flex flex-col gap-2">
+            <label className="text-sm text-[#767E8C]">
+              {t("roomType")}
+            </label>
+            <input
+              className="border px-3 py-2 rounded-lg text-black bg-white"
+              value={getLocalizedName(typesData?.results, data?.type_of_room, locale)}
+              disabled
+            />
           </div>
         </div>
 
-        <div className="flex flex-col gap-6 border-r mobile:border-r-0 mobile:border-t mobile:px-0 mobile:pt-3 px-8 pb-8">
-          <div>
-            <p className="text-base text-[#767E8C]">{t("workVolume")}</p>
-            <p className="flex gap-[150px]">
-              {data?.reservation_services.map((item) => (
-                <span key={item.id}>
-                  {item.cleaning_area}
-                  {item.unit}
-                </span>
-              ))}
-              {data?.reservation_services.length ? (
-                <span>
-                  {data?.reservation_services?.reduce(
-                    (
-                      sum: number,
-                      serviceItem: { cleaning_area?: number; price?: number }
-                    ) => {
-                      if (!serviceItem.cleaning_area || !serviceItem.price)
-                        return sum;
-                      return (
-                        sum + serviceItem.cleaning_area * serviceItem.price
-                      );
-                    },
-                    0
-                  )}
-                  С
-                </span>
-              ) : (
-                <span>0 С</span>
-              )}
-            </p>
-          </div>
-          <div>
-            <p className="text-base text-[#767E8C]">{t("cleaningRegularity")}</p>
-            <p>{RegularityEnums.one_time_cleaning}</p>
-          </div>
-          <div>
-            <p className="text-base text-[#767E8C]">{t("objectType")}</p>
-            <p>
-              {data?.type_of_room
-                ? objectTypesLocalized[locale][data?.type_of_room]
-                : `${t("notSelected")}`}
-            </p>
-          </div>
-        </div>
+        {data?.reservation_services.map((service, index) => (
+          <div
+            key={service.id || index}
+            className="border border-[#CCCCCC] rounded-2xl p-4 relative"
+          >
+            <div className="grid grid-cols-3 tablet:grid-cols-1 gap-6 tablet:gap-4 rounded-lg py-3">
+              <div className="flex flex-col gap-2">
+                <label className="text-sm text-[#767E8C]">
+                  {t("category")}
+                </label>
+                <input
+                  className="border px-3 py-2 rounded-lg text-black bg-white"
+                  value={getLocalizedName(categoriesData?.results, service?.category_id, locale)}
+                  disabled
+                />
+              </div>
 
-        <div className="flex flex-col gap-6 mobile:border-t mobile:px-0 mobile:pt-3 px-8 pb-8 mobile:pb-3">
-          <div>
-            <p className="text-base text-[#767E8C]">
-              {t("additionalInformation")}
-            </p>
-            <p>
-              {data?.additional_information
-                ? data?.additional_information
-                : `${t("absent")}`}
-            </p>
+              <div className="flex flex-col gap-2">
+                <label className="text-sm text-[#767E8C]">
+                  {t("service")}
+                </label>
+                <input
+                  className="border px-3 py-2 rounded-lg text-black bg-white"
+                  value={
+                    service?.service
+                      ? (service.service[`name_${locale}` as keyof typeof service.service] ?? service.service.name_ky)
+                      : "-"
+                  }
+                  disabled
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label className="text-sm text-[#767E8C]">
+                  {t("cleaningRegularity")}
+                </label>
+                <input
+                  className="border px-3 py-2 rounded-lg text-black bg-white"
+                  value={data?.regularity ? formatPeriod(data?.regularity, locale as Locale) : "-"}
+                  disabled
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 tablet:grid-cols-1 gap-6 tablet:gap-4 rounded-lg py-3">
+              <CleaningAreaInput
+                label={t("scopeOfWork")}
+                cleaningArea={service.cleaning_area || 0}
+                price={service.price || 0}
+              />
+              <DiscountInput
+                label={t("discount")}
+                discountValue={
+                  service.discount_percentage ||
+                  service.discount_currency ||
+                  0
+                }
+                discountType={
+                  service.discount_percentage
+                    ? "percentage"
+                    : "currency"
+                }
+              />
+
+              <div className="flex flex-col gap-2">
+                <label className="text-sm text-[#767E8C]">
+                  {t("difficultyFactor")}
+                </label>
+                <input
+                  className="border px-3 py-2 rounded-lg text-black bg-white"
+                  value={
+                    service.complexity_factor !== null &&
+                      service.complexity_factor !== undefined &&
+                      service.complexity_factor !== 0
+                      ? `${service.complexity_factor}%`
+                      : ""
+                  }
+                  disabled
+                />
+              </div>
+            </div>
           </div>
+        ))}
+      </div>
+
+      <div className="px-6 pb-8 tablet:pb-[95px] flex">
+        <div className="border px-5 pt-4 pb-14 max-w-[397px] rounded-2xl">
+          <p className="text-base font-semibold">{t("cash")}</p>
+          <p className="text-base font-normal">{t("cashPaymentAfterWork")}</p>
         </div>
       </div>
-      <div className="pt-8 mobile:pt-3">
-        <p className="text-base text-[#767E8C]">{t("executors")}</p>
-        <p>{t("notAssignedYet")}</p>
-      </div>
-    </div>
+    </>
   );
 };

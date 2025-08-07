@@ -130,8 +130,8 @@ export function convertToISO(date: string, time: string) {
     const isoString = `${year.toString().padStart(4, "0")}-${month
         .toString()
         .padStart(2, "0")}-${day.toString().padStart(2, "0")}T${hours
-        .toString()
-        .padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:00Z`;
+            .toString()
+            .padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:00Z`;
 
     return isoString;
 }
@@ -204,3 +204,29 @@ export const RenderUnit = (unit: string) => {
             return unit ?? "";
     }
 };
+
+export function formatDateLocalized(dateString: string, locale: "ru" | "en" | "ky"): string {
+    const date = new Date(dateString);
+
+    const monthsByLocale: Record<string, string[]> = {
+        ru: ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
+        ky: ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
+        en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    };
+
+    const months = monthsByLocale[locale] || monthsByLocale["ky"];
+
+    const day = date.getDate();
+    const month = months[date.getMonth()];
+    const year = date.getFullYear();
+
+    return `${day} ${month} ${year}`;
+}
+
+export function formatTime(dateString: string): string {
+    const date = new Date(dateString);
+    return date.toLocaleTimeString("ru-RU", {
+        hour: "2-digit",
+        minute: "2-digit",
+    });
+}

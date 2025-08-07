@@ -2,6 +2,7 @@ import { User } from "@/app/[locale]/account/appeal/Appeal";
 import { Locale, usePathname } from "@/i18n/routing";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 const navArray = [
   {
@@ -53,6 +54,26 @@ export default function BottomNav({ user, setLoginModal }: BottomNavProps) {
   const currentLocale = params.locale as Locale;
   const pathName = usePathname();
 
+  const [isVisible, setIsVisible] = useState(true);
+  const lastScrollTop = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScroll = window.scrollY;
+
+      if (currentScroll > lastScrollTop.current && currentScroll > 80) {
+        setIsVisible(false);
+      } else {
+        setIsVisible(true);
+      }
+
+      lastScrollTop.current = currentScroll;
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   const handleNavigation = (path: string, requiresAuth: boolean) => {
     if (requiresAuth && !user) {
       setLoginModal(true);
@@ -78,7 +99,10 @@ export default function BottomNav({ user, setLoginModal }: BottomNavProps) {
 
   return (
 
-    <div className="min-w-80 border px-4 tablet:flex hidden z-30 bg-white drop-shadow-bottom-nav fixed w-full bottom-0 flex-row rounded-t-[26px]  items-center justify-between h-[74px]">
+    <div
+      className={`min-w-80 border px-4 tablet:flex hidden z-[25] bg-white drop-shadow-bottom-nav fixed w-full bottom-0 flex-row rounded-t-[26px] items-center justify-between h-[74px] transition-transform duration-300 ease-in-out 
+        ${isVisible ? "translate-y-0" : "translate-y-full"}
+      `}>
       {navArray.map((item, key) => (
         <button
           onClick={(e) => {

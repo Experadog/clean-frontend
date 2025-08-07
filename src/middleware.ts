@@ -12,24 +12,21 @@ export function middleware(req: NextRequest) {
   const host = req.headers.get('host') || '';
   const subdomainMatch = host.match(/^([^\.]+)\.(localhost|clean\.kg)(:\d+)?$/);
 
-  const url = req.nextUrl.clone();
+  const url = req.nextUrl;
   const pathname = url.pathname;
   const locale = pathname.split('/')[1] || 'ky';
 
-  // ❌ Исключаем 'www' поддомен, не обрабатываем его как companySlug
   if (subdomainMatch && subdomainMatch[1] !== 'www') {
     const companySlug = subdomainMatch[1];
     const expectedPrefix = `/${locale}/${companySlug}`;
     const strippedPath = pathname.replace(new RegExp(`^/${locale}`), '');
 
     if (!pathname.startsWith(expectedPrefix)) {
+      // ⛳ Правильно переписываем URL (без создания нового запроса)
       url.pathname = `${expectedPrefix}${strippedPath || '/'}`;
-      const rewrittenReq = new NextRequest(url, req);
-      return intlMiddleware(rewrittenReq);
     }
   }
 
-  // ✅ В остальных случаях просто запускаем intlMiddleware
   return intlMiddleware(req);
 }
 

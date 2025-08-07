@@ -1,67 +1,70 @@
-import { useTranslations } from "next-intl";
+// import Icon from "@/components/UI/icon/icon";
+import { useLocale, useTranslations } from "next-intl";
+import { useServicesAdditionalDetails } from "../../api/hook";
+import { AppealType, SelectionsType, ServicesAdditionalDetails } from "../../appeal/types";
 import { User } from "../Orders";
-import { ReservationItemType } from "../Table";
 
 type CompanyType = {
-  data: ReservationItemType | null;
+  data: AppealType | null;
   user?: User;
 };
 
 export const AditionalDetails = ({ data }: CompanyType) => {
   const t = useTranslations();
+  const locale = useLocale() ?? "ky";
+
+  const { data: serviceDetails } = useServicesAdditionalDetails();
+
+  const getLocalized = (
+    obj: Partial<SelectionsType | ServicesAdditionalDetails>,
+    baseKey: "name"
+  ): string => {
+    const key = `${baseKey}_${locale}` as keyof typeof obj;
+    return (obj[key] as string) ?? (obj[`${baseKey}_ru`] as string) ?? "-";
+  };
+
+  const selectedIds = data?.additionally ?? [];
+
   return (
-    <div className="px-6 py-8 mobile:pb-3 flex mobile:flex-col">
-      <div className="flex pb-9  mobile:pb-3 mobile:flex-col">
-        <div className="flex flex-col gap-6 border-r mobile:border-r-0 mobile:pb-3 pr-8 pb-8 min-w-[270px]">
-          <div>
-            <p className="text-xl font-medium text-[#1B1C1F]">
-              {t("inventory")} № {data?.id}
-            </p>
-            <p className="flex items-center gap-1 text-[#767E8C] text-base font-normal mt-3">
-              <input className="w-[18px] h-[18px]" type="checkbox" />
-              {t("noMopAndBucket")}
-            </p>
-            <p className="flex items-center gap-1 text-[#767E8C] text-base font-normal mt-3">
-              <input className="w-[18px] h-[18px]" type="checkbox" />
-              {t("noVacuumCleaner")}
-            </p>
-          </div>
-          <div>
-            <p className="text-xl font-medium text-[#1B1C1F]">{t("executor")}</p>
-            <p className="flex items-center gap-1 text-[#767E8C] text-base font-normal mt-3">
-              <input className="w-[18px] h-[18px]" type="checkbox" />
-              {t("againstMaleCleaners")}
-            </p>
-          </div>
-          <div>
-            <p className="text-xl font-medium text-[#1B1C1F]">{t("animals")}</p>
-            <p className="flex items-center gap-1 text-[#767E8C] text-base font-normal mt-3">
-              <input className="w-[18px] h-[18px]" type="checkbox" />
-              {t("noCat")}
-            </p>
-          </div>
+    <div className="px-6 py-8 tablet:pb-3 flex tablet:flex-col">
+      <div className="flex flex-col pb-9 tablet:pb-[100px] w-full">
+        <div className="grid grid-cols-3 tablet:grid-cols-1 gap-6 border-b tablet:pb-3 pr-8 pb-8 min-w-[270px]">
+          {serviceDetails?.results?.map((service: ServicesAdditionalDetails) => {
+            const filteredSelections = service.selections.filter(sel =>
+              selectedIds.includes(sel.id)
+            );
+
+            if (filteredSelections.length === 0) {
+              return null;
+            }
+
+            return (
+              <div key={service.id}>
+                <div className="flex items-center gap-[10px]">
+                  <p className="text-xl font-medium text-[#1B1C1F]">
+                    {getLocalized(service, "name")}
+                  </p>
+                  {/* <Icon icon="/descOfAdd.svg" width={20} height={20} /> */}
+                </div>
+
+                {filteredSelections.map((sel: SelectionsType) => (
+                  <p
+                    key={sel.id}
+                    className="text-[#767E8C] text-base font-normal mt-3"
+                  >
+                    {getLocalized(sel, "name")}
+                  </p>
+                ))}
+              </div>
+            );
+          })}
         </div>
 
-        <div className="flex flex-col gap-6 border-r mobile:border-r-0 px-8 mobile:px-0 pb-8 mobile:pb-3 mobile:border-t mobile:pt-3">
-          <div>
-            <p className="text-base text-[#000000] font-medium">
-              {t("clientComment")}
-            </p>
-            <p className="text-sm text-[#667085] font-medium mt-3">
-              Здесь будет комментарий клиента
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-6 px-8 mobile:px-0 pb-8 mobile:pb-0 mobile:border-t mobile:pt-3">
-          <div>
-            <p className="text-base text-[#000000] font-medium">
-              {t("executorComment")}
-            </p>
-            <p className="text-sm text-[#667085] font-medium mt-3">
-              Здесь будет комментарий исполнителя
-            </p>
-          </div>
+        <div className="mt-[30px]">
+          <p className="text-base text-[#767E8C] font-medium">{t("clientComment")}</p>
+          <p className="text-sm text-[#000000] font-medium mt-3 p-6 border dorder-[#C1C9D2] rounded-xl">
+            {"Здесь будет комментарий клиента"}
+          </p>
         </div>
       </div>
     </div>

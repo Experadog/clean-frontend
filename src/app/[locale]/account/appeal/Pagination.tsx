@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 
 type PaginationProps = {
   totalPages: number;
@@ -38,7 +38,7 @@ export default function Pagination({
   }, [activeTab, onPageChange]);
 
   return (
-    <div className="flex justify-end mobile:justify-center space-x-2 pt-4 mobile:mt-5 mobile:border-t mobile:border-[#C9C9C9]">
+    <div className="flex justify-end mobile:justify-center space-x-2 pt-4">
       {[...pages].map((page, index) =>
         page === "..." ? (
           <span

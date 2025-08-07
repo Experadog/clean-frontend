@@ -1,60 +1,77 @@
 import SomCurrencyIcon from "@/app/[locale]/icons/SomCurrencyIcon";
-import { formatDateTimeRu } from "@/utls/formatDateTimeRu";
+import { formatDateTimeLoc } from "@/utls/formatDateTimeLoc";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { ReservationItemType } from "../types";
+import { AppealType } from "../types";
 
 interface DetailAppealReservation {
-  data: ReservationItemType | null;
+  data: AppealType | undefined;
   setIsDetailReservationOpen: (e: boolean) => void;
   isDetailReservationOpen: boolean;
 }
 
 export default function DetailAppealReservation({ data, setIsDetailReservationOpen, isDetailReservationOpen }: DetailAppealReservation) {
 
+  const t = useTranslations();
+  const locale = useLocale();
+
   return (
     <div
       className={`absolute top-0 right-0 h-full bg-[#F3F6FB] z-40 transition-transform duration-300 ease-in-out shadow-lg border-l border-gray-200 ${isDetailReservationOpen ? "translate-x-0" : "translate-x-full hidden"
         }`}
-      style={{ width: "45%", minWidth: "290px" }}
+      style={{ width: "45%", minWidth: "300px" }}
     >
-      <div className="flex p-4 border-b bg-[#F8F9FD] relative">
+      <div className="flex p-4 relative">
         <button onClick={() => setIsDetailReservationOpen(false)} className="absolute left-[-10px]">
           <Image
             src="/cancel_gray.svg"
             width={24}
             height={24}
-            alt="Закрыть"
+            alt={t("close")}
           />
         </button>
-        <h2>Детали бронирования</h2>
+        <p className="text-[#000000] text-xl font-medium">{t("reservationDetails")}</p>
       </div>
 
-      <div className="p-7 flex flex-col gap-6 overflow-y-auto h-full">
+      <div className="flex items-center gap-2 border-b p-4">
+        <Image
+          src={data?.company.logo || "/preview_logo_image.png"}
+          alt="company logo"
+          width={64}
+          height={64}
+          className="rounded-full border border-[#C9C9C9]"
+        />
+        <p className="font-medium text-xl text-[#1C1C1C]">
+          {data?.company.name}
+        </p>
+      </div>
+
+      <div className="p-4 flex flex-col gap-6 overflow-y-auto h-full">
         <div className="border-b pb-4">
-          <div className="flex justify-between items-center mb-3">
+          <div className="flex flex-wrap gap-2 justify-between items-center mb-3">
             <div className="flex items-center gap-2">
               <Image src="/calendar_icon.svg" alt="calendar" width={24} height={24} />
-              <span className="text-sm text-[#767E8C]">Дата услуги</span>
+              <span className="text-sm text-[#767E8C]">{t("dateOfService")}</span>
             </div>
             <span className="text-base text-black">
-              {formatDateTimeRu(data?.date_time_of_cleaning || "")}
+              {formatDateTimeLoc(data?.date_time_of_cleaning || "", locale)}
             </span>
           </div>
 
-          <div className="flex justify-between items-center mb-3">
+          <div className="flex flex-wrap gap-2 justify-between items-center mb-3">
             <div className="flex items-center gap-2">
               <Image src="/time_icon.svg" alt="time" width={24} height={24} />
-              <span className="text-sm text-[#767E8C]">Коэффициент сложности</span>
+              <span className="text-sm text-[#767E8C]">{t("difficultyFactor")}</span>
             </div>
-            <span className="text-base text-black">—</span>
+            <span className="text-base text-black">10%</span>
           </div>
         </div>
 
         <div className="flex justify-between items-center">
-          <h3 className="text-2xl font-semibold text-black">К оплате</h3>
+          <h3 className="text-2xl font-semibold text-black tablet:text-lg">{t("forPayment")}</h3>
           <div className="flex items-center gap-1">
-            <span className="text-xl font-medium text-black">
-              {/* {data?.price ? Math.round(data.price) : 0} */}
+            <span className="text-xl tablet:text-lg font-medium text-black">
+              {data?.price ? Math.round(data.price) : 0}
             </span>
             <SomCurrencyIcon />
           </div>

@@ -62,6 +62,7 @@ export default function Company({ slug }: { slug: string }) {
   }>({});
   const [isSertifyModalOpenMobile, setIsSertifyModalOpenMobile] = useState(false);
   const [isSertifyModalOpenDesktop, setIsSertifyModalOpenDesktop] = useState(false);
+  const [isButtonVisible, setIsButtonVisible] = useState(true);
 
   const token =
     // typeof window !== "undefined" ? localStorage.getItem("access") : null;
@@ -92,6 +93,30 @@ export default function Company({ slug }: { slug: string }) {
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
+  }, []);
+
+  useEffect(() => {
+    let lastScrollTop = 0;
+    const threshold = 10;
+
+    const onScroll = () => {
+      const currentScroll = window.scrollY;
+
+      if (Math.abs(currentScroll - lastScrollTop) < threshold) return;
+
+      if (currentScroll > lastScrollTop && currentScroll > 80) {
+        // скролл вниз
+        setIsButtonVisible(false);
+      } else {
+        // скролл вверх
+        setIsButtonVisible(true);
+      }
+
+      lastScrollTop = currentScroll <= 0 ? 0 : currentScroll;
+    };
+
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const { data: companyData, isLoading: isCompanyLoading } = useQuery({
@@ -600,9 +625,9 @@ export default function Company({ slug }: { slug: string }) {
                     <p className="pl-2 pr-3 text-[#566470]">
                       {companyData?.address}
                     </p>
-                    <p className=" text-sky-100 hover:cursor-pointer">
+                    {/* <p className=" text-sky-100 hover:cursor-pointer">
                       {t("onTheMap")}
-                    </p>
+                    </p> */}
                   </div>
                   <div className="flex flex-row items-center justify-between gap-2 laptop:py-5 laptop:justify-start">
                     {updatedIcons.map((social, key) => {
@@ -672,7 +697,12 @@ export default function Company({ slug }: { slug: string }) {
         </nav>
       </div>
       <div className="wrapper mx-auto laptop:px-0">
-        <div className="hidden p-4 laptop:flex bottom-0 z-[31] fixed bg-white w-full items-center content-center">
+        <div
+          className={`hidden p-4 laptop:flex bottom-0 z-[31] fixed bg-white w-full items-center content-center
+            transition-transform duration-300
+            ${isButtonVisible ? "translate-y-0" : "translate-y-full"}
+          `}
+        >
           <button
             disabled={isPending || isLeadsEnabled === false}
             onClick={() => mutate()}

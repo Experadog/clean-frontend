@@ -40,7 +40,7 @@ export default function StatusBadge({ status }: StatusBadgeProps) {
 
   const statusClass = statusClasses[status] || "bg-gray-100 text-black-100";
   const statusText =
-    statusTranslations[locale]?.[status] || statusTranslations["ru"]?.[status] || "Статус";
+    statusTranslations[locale]?.[status] || statusTranslations["ky"]?.[status] || "Статус";
 
   return (
     <span className={`rounded-[30px] px-[12px] py-[6px] text-[12px] ${statusClass}`}>

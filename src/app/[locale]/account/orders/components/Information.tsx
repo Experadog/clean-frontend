@@ -1,34 +1,41 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { ReservationItemType } from "../Table";
+import { AppealType, OrderTypesDataProps, TypesOfAppealsDataProps } from "../../appeal/types";
 
 type CompanyType = {
-  data: ReservationItemType | null;
+  data: AppealType | null;
+  orderTypesData: OrderTypesDataProps[] | undefined;
+  typesOfAppealsData: TypesOfAppealsDataProps[] | undefined;
 };
 
-export const Information = ({ data }: CompanyType) => {
+export const Information = ({ data, orderTypesData, typesOfAppealsData }: CompanyType) => {
   const t = useTranslations();
+
+  const appealTypeName = typesOfAppealsData?.find(
+    (item) => item.id === data?.type_of_appeal
+  )?.name;
+
+  const orderTypeName = orderTypesData?.find(
+    (item) => item.id === data?.order_type
+  )?.name;
+
   return (
-    <div className="px-6 py-8">
+    <div className="px-6 py-8 tablet:pb-[95px]">
       <div className="flex items-center pb-4 gap-6 text-[16px] border-b text-gray-700 tablet:flex-col tablet:justify-center tablet:items-start">
         <div className="flex flex-col gap-[8px] w-[320px]">
           <p className="text-[#767E8C]">{t("appealType")}</p>
-          <p className="text-[#000000]">{t("call")}</p>
+          <p className="text-[#000000]">
+            {appealTypeName || t("appealTypeNotSelected")}
+          </p>
         </div>
         <div className="flex flex-col gap-[8px] w-[320px]">
           <p className="text-[#767E8C]">{t("orderType")}</p>
-          {data?.reservation_services.length ? (
-            data.reservation_services.map((item) => (
-              <p key={item.id} className="text-[#000000]">
-                {item.service.name_ky ? item.service.name_ky : `${t("notSelected")}`}
-              </p>
-            ))
-          ) : (
-            <p className="text-[#000000]">{t("notSelected")}</p>
-          )}
+          <p className="text-[#000000]">
+            {orderTypeName || t("orderTypeNotSelected")}
+          </p>
         </div>
       </div>
-      <div className="mt-6 flex mobile:flex-col items-center gap-6">
+      <div className="mt-6 flex tablet:flex-col items-center tablet:items-start gap-6">
         <div className="flex flex-col gap-[8px] w-[320px]">
           <p className="text-[#767E8C] text-[16px] font-[500]">{t("company")}</p>
           <div className="flex items-center gap-4 border p-4 pr-[48px] rounded-lg">
@@ -43,7 +50,7 @@ export const Information = ({ data }: CompanyType) => {
             </div>
             <div>
               <p className="font-semibold">{data?.company.name}</p>
-              <p className="text-yellow-500 text-[16px]">★★★★☆ (0 {t("reviews")})</p>
+              <p className="text-yellow-500 text-[16px]">☆☆☆☆☆ (0 {t("reviews")})</p>
             </div>
           </div>
         </div>
@@ -57,7 +64,13 @@ export const Information = ({ data }: CompanyType) => {
               alt="Master cleaning"
               className="rounded-full"
             />
-            <p className="text-gray-500 mr-[31px]">{t("managerName")}</p>
+            <p className="text-gray-500 mr-[31px] whitespace-nowrap">
+              {
+                data?.manager
+                  ? data?.manager?.first_name + " " + data?.manager?.last_name
+                  : t("managerName")
+              }
+            </p>
           </div>
         </div>
       </div>
