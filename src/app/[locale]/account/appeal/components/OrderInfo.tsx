@@ -1,65 +1,89 @@
-import { formatDateTimeRu } from "@/utls/formatDateTimeRu";
+import { Locale } from "@/i18n/routing";
+import { formatDateLocalized, formatPeriod, formatTime } from "@/utls";
 import {
-  // useLocale,
+  useLocale,
   useTranslations
 } from "next-intl";
+import { useCategoriesForAppeal, useTypesOfRooms } from "../../api/hook";
 import { User } from "../Appeal";
-import { ReservationItemType } from "../types";
+import { AppealType } from "../types";
 import { CleaningAreaInput } from "./CleaningAreaInput";
 import { DiscountInput } from "./DiscountInput";
 
 type CompanyType = {
-  data: ReservationItemType | null;
+  data: AppealType | null;
   user?: User;
 };
 
 export const OrderInfo = ({ data }: CompanyType) => {
   const t = useTranslations();
-  // const locale = useLocale();
+  const locale = useLocale();
+
+  const { data: typesData } = useTypesOfRooms();
+  const { data: categoriesData } = useCategoriesForAppeal();
+
+  const getLocalizedName = (
+    items: { id: number; name_ky: string; name_en: string; name_ru: string }[] | undefined,
+    id: number | undefined | null,
+    locale: string
+  ): string => {
+    const item = items?.find((i) => i.id === id);
+    if (!item) return "-";
+
+    const keyMap: Record<Locale, keyof typeof item> = {
+      ru: 'name_ru',
+      en: 'name_en',
+      ky: 'name_ky',
+    };
+
+    const shortLocale = (locale as Locale) ?? 'ky';
+
+    return String(item[keyMap[shortLocale]] ?? "-");
+  };
+
   return (
-
     <>
-      <div className="space-y-5">
-        <div className="flex gap-4 p-4 tablet:flex-col">
+      <div className="space-y-5 p-6">
+        <div className="grid grid-cols-4 gap-4 p-4 tablet:grid-cols-1 border border-[#CCCCCC] rounded-2xl">
           <div className="flex flex-col gap-2">
             <label className="text-sm text-[#767E8C]">
-              ПРОМОКОД
+              {t("promoCode")}
             </label>
             <input
               className="border px-3 py-2 rounded-lg text-black bg-white"
-              value={data?.promo ? data?.promo : "-"}
+              value={data?.promocode ? data?.promocode : "-"}
               disabled
             />
           </div>
-          <div className="flex flex-col gap-2 w-[150px] tablet:w-full">
+          <div className="flex flex-col gap-2">
             <label className="text-sm text-[#767E8C]">
-              Дата
+              {t("date")}
             </label>
             <input
               className="border px-3 py-2 rounded-lg text-black bg-white"
-              value={data?.date_time_of_cleaning ? formatDateTimeRu(data?.date_time_of_cleaning) : "-"}
-              disabled
-            />
-          </div>
-
-          <div className="flex flex-col gap-2 w-[150px] tablet:w-full">
-            <label className="text-sm text-[#767E8C]">
-              Время
-            </label>
-            <input
-              className="border px-3 py-2 rounded-lg text-black bg-white"
-              value={data?.date_time_of_cleaning ? formatDateTimeRu(data?.date_time_of_cleaning) : "-"}
+              value={data?.date_time_of_cleaning ? formatDateLocalized(data?.date_time_of_cleaning, locale as Locale) : "-"}
               disabled
             />
           </div>
 
           <div className="flex flex-col gap-2">
             <label className="text-sm text-[#767E8C]">
-              Тип помещения
+              {t("time")}
             </label>
             <input
               className="border px-3 py-2 rounded-lg text-black bg-white"
-              value={data?.type_of_room ? data?.type_of_room : "-"}
+              value={data?.date_time_of_cleaning ? formatTime(data?.date_time_of_cleaning) : "-"}
+              disabled
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label className="text-sm text-[#767E8C]">
+              {t("roomType")}
+            </label>
+            <input
+              className="border px-3 py-2 rounded-lg text-black bg-white"
+              value={getLocalizedName(typesData?.results, data?.type_of_room, locale)}
               disabled
             />
           </div>
@@ -68,52 +92,55 @@ export const OrderInfo = ({ data }: CompanyType) => {
         {data?.reservation_services.map((service, index) => (
           <div
             key={service.id || index}
-            className="border border-gray-200 rounded-lg p-4 relative"
+            className="border border-[#CCCCCC] rounded-2xl p-4 relative"
           >
-            <div className="flex justify-between gap-4 rounded-lg py-3">
+            <div className="grid grid-cols-3 tablet:grid-cols-1 gap-6 tablet:gap-4 rounded-lg py-3">
               <div className="flex flex-col gap-2">
                 <label className="text-sm text-[#767E8C]">
-                  Категория
+                  {t("category")}
                 </label>
                 <input
                   className="border px-3 py-2 rounded-lg text-black bg-white"
-                  value={service?.category_id ? service?.category_id : "-"}
+                  value={getLocalizedName(categoriesData?.results, service?.category_id, locale)}
                   disabled
                 />
               </div>
 
               <div className="flex flex-col gap-2">
                 <label className="text-sm text-[#767E8C]">
-                  Услуга
+                  {t("service")}
                 </label>
                 <input
                   className="border px-3 py-2 rounded-lg text-black bg-white"
-                  value={service?.service.name_ru ? service?.service.name_ru : "-"}
+                  value={
+                    service?.service
+                      ? (service.service[`name_${locale}` as keyof typeof service.service] ?? service.service.name_ky)
+                      : "-"
+                  }
                   disabled
-                  placeholder="Выберите услугу"
                 />
               </div>
 
               <div className="flex flex-col gap-2">
                 <label className="text-sm text-[#767E8C]">
-                  Регулярность уборки
+                  {t("cleaningRegularity")}
                 </label>
                 <input
                   className="border px-3 py-2 rounded-lg text-black bg-white"
-                  value={data?.regularity ? data?.regularity : "-"}
+                  value={data?.regularity ? formatPeriod(data?.regularity, locale as Locale) : "-"}
                   disabled
                 />
               </div>
             </div>
 
-            <div className="flex justify-between gap-4 rounded-lg py-3">
+            <div className="grid grid-cols-3 tablet:grid-cols-1 gap-6 tablet:gap-4 rounded-lg py-3">
               <CleaningAreaInput
-                label="Объём работы"
+                label={t("scopeOfWork")}
                 cleaningArea={service.cleaning_area || 0}
                 price={service.price || 0}
               />
               <DiscountInput
-                label="Скидка"
+                label={t("discount")}
                 discountValue={
                   service.discount_percentage ||
                   service.discount_currency ||
@@ -128,7 +155,7 @@ export const OrderInfo = ({ data }: CompanyType) => {
 
               <div className="flex flex-col gap-2">
                 <label className="text-sm text-[#767E8C]">
-                  Коэффициент сложности
+                  {t("difficultyFactor")}
                 </label>
                 <input
                   className="border px-3 py-2 rounded-lg text-black bg-white"
@@ -139,7 +166,6 @@ export const OrderInfo = ({ data }: CompanyType) => {
                       ? `${service.complexity_factor}%`
                       : ""
                   }
-                  placeholder="%"
                   disabled
                 />
               </div>
@@ -148,7 +174,7 @@ export const OrderInfo = ({ data }: CompanyType) => {
         ))}
       </div>
 
-      <div className="px-6 py-8 flex mobile:pb-[300px]">
+      <div className="px-6 pb-8 tablet:pb-[95px] flex">
         <div className="border px-5 pt-4 pb-14 max-w-[397px] rounded-2xl">
           <p className="text-base font-semibold">{t("cash")}</p>
           <p className="text-base font-normal">{t("cashPaymentAfterWork")}</p>

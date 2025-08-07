@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { useState } from "react";
 import { getAppeals, getUserApi } from "../api/api";
+import DescriptionForPages from "../components/descriptionForPages/DescriptionForPages";
 import Table from "./Table";
 import Tabs from "./Tabs";
 
@@ -82,9 +83,10 @@ export default function Appeal() {
 
   return (
     <div
-      className={`max-w-[1080px] pt-6 mobile:p-0 h-screen mobile:mb-[140px] ${isMobile && isSidebarOpen ? "hidden" : "block"
+      className={`max-w-[1080px] pt-6 mobile:p-0 h-screen ${isMobile && isSidebarOpen ? "hidden" : "block"
         }`}
     >
+      {!isMobile && <DescriptionForPages className="mb-4" descriptionKey="my_appeals" />}
       <Tabs tabs={tabs} activeTab={activeTab} setActiveTab={setActiveTab} />
       <Table
         data={filteredData}

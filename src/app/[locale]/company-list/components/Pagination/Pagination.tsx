@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 
 type PaginationProps = {
   totalPages: number;
@@ -41,6 +41,12 @@ export default function Pagination({
   if (endPage < totalPages - 2) pages.add("...");
   pages.add(totalPages - 1); // Последняя страница
 
+  // Вспомогательная функция, чтобы вызвать onPageChange и прокрутить наверх
+  const handlePageClick = (page: number) => {
+    onPageChange(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <div className="flex justify-end mobile:justify-center space-x-2 pt-4 mobile:mt-5">
       {[...pages].map((page, index) =>
@@ -51,12 +57,11 @@ export default function Pagination({
         ) : (
           <button
             key={page}
-            onClick={() => onPageChange(Number(page))}
-            className={`px-3 py-1 rounded-[130px] text-black-100 hover:bg-[#E9F3FF] hover:text-[#2F80ED] hover:border hover:border-[#2F80ED] transition duration-300 ${
-              currentPage === page
+            onClick={() => handlePageClick(Number(page))}
+            className={`px-3 py-1 rounded-[130px] text-black-100 hover:bg-[#E9F3FF] hover:text-[#2F80ED] hover:border hover:border-[#2F80ED] transition duration-300 ${currentPage === page
                 ? "bg-[#E9F3FF] text-[#2F80ED] border-[#2F80ED] border"
                 : "border border-[#C9C9C9]"
-            }`}
+              }`}
           >
             {Number(page) + 1}
           </button>

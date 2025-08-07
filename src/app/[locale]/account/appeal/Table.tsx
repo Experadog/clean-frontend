@@ -7,9 +7,7 @@ import { useState } from "react";
 import ModalInfo from "./ModalInfo";
 import Pagination from "./Pagination";
 import StatusBadge from "./StatusBadge";
-import { ReservationItemType, ServiceNameType, TableProps } from "./types";
-
-
+import { ServiceNameType, TableProps } from "./types";
 
 export default function Table({ data, activeTab, user }: TableProps) {
   const t = useTranslations();
@@ -18,9 +16,8 @@ export default function Table({ data, activeTab, user }: TableProps) {
   const currentLocale = params.locale as Locale;
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [isVisible, setIsVisible] = useState(false);
-  const [selectedOrder, setSelectedOrder] =
-    useState<ReservationItemType | null>(null);
-  const itemsPerPage = 5;
+  const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
+  const itemsPerPage = 4;
 
   const sortedData = Array.isArray(data)
     ? [...data].sort((a, b) => {
@@ -40,7 +37,7 @@ export default function Table({ data, activeTab, user }: TableProps) {
   }
 
   return (
-    <div className="p-4 mobile:pt-0 bg-white mobile:bg-[#F5F5F5] rounded-xl shadow-md mobile:shadow-none">
+    <div className="p-4 mobile:pt-0 bg-white mobile:bg-[#F5F5F5] rounded-xl shadow-md mobile:shadow-none h-[641px] tablet:h-[450px] flex flex-col items-end justify-between">
       <div className="space-y-5">
         {/* Header */}
         <div className="bg-[#2F80ED1A] rounded-xl py-5 px-3 text-gray-700 font-medium text-sm gap-3 grid grid-cols-7 items-center overflow-x-auto laptop:grid-cols-3 laptop:hidden">
@@ -62,7 +59,7 @@ export default function Table({ data, activeTab, user }: TableProps) {
           return (
             <div
               onClick={() => {
-                setSelectedOrder(item);
+                setSelectedOrderId(item.id);
                 setIsVisible(true);
               }}
               key={item.id}
@@ -93,9 +90,9 @@ export default function Table({ data, activeTab, user }: TableProps) {
               </div>
 
               <div className="flex flex-col gap-[6px] laptop:justify-center laptop:items-center">
-                <p className="block text-sm text-[#7D7D7D]">
+                {/* <p className="block text-sm text-[#7D7D7D]">
                   {t("duration")}... ~3{t("hours")}
-                </p>
+                </p> */}
                 {firstService && (
                   <p key={item.id} className="block text-sm laptop:text-center">
                     {(firstService.service[
@@ -107,7 +104,7 @@ export default function Table({ data, activeTab, user }: TableProps) {
 
               <div className="flex flex-col gap-1 laptop:hidden">
                 <p>{item.company.name}</p>
-                <div className="flex items center gap-1">
+                {/* <div className="flex items center gap-1">
                   <Image
                     src="/star_feedback_in.svg"
                     alt="star"
@@ -117,7 +114,7 @@ export default function Table({ data, activeTab, user }: TableProps) {
                   <p className="text-sm text-[#222222]">
                     4.90 · 0 {t("reviews")}
                   </p>
-                </div>
+                </div> */}
               </div>
 
               <div className="laptop:hidden whitespace-nowrap">
@@ -170,7 +167,7 @@ export default function Table({ data, activeTab, user }: TableProps) {
       <ModalInfo
         setIsVisible={setIsVisible}
         isVisible={isVisible}
-        data={selectedOrder}
+        reservationId={selectedOrderId}
         user={user}
       />
     </div>

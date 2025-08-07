@@ -2,6 +2,7 @@ import { useReservationContext } from "@/Context/ReservationContext";
 import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
+import DescriptionForPages from "../components/descriptionForPages/DescriptionForPages";
 
 type TabsProps = {
   tabs: string[];
@@ -15,20 +16,20 @@ export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
   return (
     <>
       {isMobile && !isSidebarOpen && (
-        <div className="bg-white flex items-center justify-between pt-3 px-3">
-          <div className="flex items-center gap-[10px] mobile:mb-3">
+        <div className="bg-white flex items-start gap-1 border-b justify-between py-3 px-3">
+          <div className="flex items-center gap-[10px]">
             <div className="border-r pr-[10px]">
               <button
                 className="items-center gap-2 p-2 text-gray-700 mobile:flex hidden"
                 onClick={() => setIsSidebarOpen(true)}
               >
-                <Image src="/arrowBack.svg" width={24} height={24} alt="ss" />
+                <Image src="/arrowBack.svg" width={24} height={24} alt="ss" className="min-w-5 min-h-5" />
               </button>
             </div>
             <div>
-              <p className="text-base font-semibold text-[#39434F]">
-                {t("myOrders")}
-              </p>
+              <div className="text-base font-semibold text-[#39434F]">
+                <DescriptionForPages descriptionKey="my_orders" />
+              </div>
             </div>
           </div>
           <div>
@@ -40,7 +41,7 @@ export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
           </div>
         </div>
       )}
-      <div className="flex justify-between mobile:border-t mobile:w-full py-3 px-[16px] bg-white mb-[24px] mobile:mb-0 gap-5 rounded-xl mobile:rounded-none overflow-x-auto w-full">
+      <div className="flex justify-between mobile:w-full py-3 px-[16px] bg-white mb-[24px] mobile:mb-0 gap-5 rounded-xl mobile:rounded-none overflow-x-auto w-full">
         <ul className="flex justify-between mobile:w-full items-center gap-10">
           {tabs.map((tab, index) => (
             <li key={index} className="group">

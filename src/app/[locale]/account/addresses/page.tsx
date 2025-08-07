@@ -17,6 +17,7 @@ import {
   ContactType,
 } from "../../reservation/types";
 import { deleteAddress, getAddresses, getCityes } from "../api/api";
+import DescriptionForPages from "../components/descriptionForPages/DescriptionForPages";
 import AddAddressModal from "./AddAddressModal";
 import { MobileHeader } from "./components/MobileHeader";
 
@@ -55,12 +56,6 @@ export default function MyAddresses() {
     select: (data) => data.data,
   });
 
-  // const { data: contacts } = useQuery({
-  //   queryKey: ["contacts"],
-  //   queryFn: () => getContactsApi(),
-  //   select: (data) => data.data,
-  // });
-
   const validateAddressData = (data: AddressData) => {
     if (!data.city || data.city < 0) return false;
     if (!data.address || data.address.trim() === "") return false;
@@ -75,7 +70,6 @@ export default function MyAddresses() {
       setAddres(newAddress.data.id);
     },
     onError: (error: unknown) => {
-      // Проверяем, является ли ошибка экземпляром AxiosError
       if (error instanceof AxiosError) {
         if (error.response?.data) {
           console.error(
@@ -172,7 +166,9 @@ export default function MyAddresses() {
       )}
 
       <div className="my-6 p-6 mobile:p-0 bg-white rounded-xl h-screen mobile:mt-0 mobile:rounded-none relative">
-        <h2 className="font-medium text-2xl mb-7 mobile:hidden">{t("myAddresses")}</h2>
+        <div className="font-medium text-2xl mb-7 mobile:hidden">
+          <DescriptionForPages descriptionKey="my_addresses" />
+        </div>
         <div className="grid grid-cols-2 laptop:grid-cols-1 gap-4 mobile:p-3 mobile:pb-[85px]">
           {addresses?.data?.results.map((item: AddresItemType) => (
             <div

@@ -78,7 +78,6 @@ export default function TopCompanies({ topCompanies }: TopCompaniesProps) {
         {topCompanies.map((main: { companies: CompanyItemType[] }) =>
           main.companies
             .filter((company) => company?.city?.name === city?.name)
-            .slice(0, 4)
             .map((company: CompanyItemType) => {
               return (
                 <TopCompanyCard

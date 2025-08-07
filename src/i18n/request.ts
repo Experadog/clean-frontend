@@ -1,51 +1,17 @@
-import { api } from '@/app/axios';
-import { AxiosRequestConfig } from 'axios';
+// src/shared/request.ts
 import { getRequestConfig } from 'next-intl/server';
+import { getCachedMessages } from './i18nCache';
 import { Locale, routing } from './routing';
 
-interface KeyValues {
-  [key: string]: string;
-}
-
-interface TranslationItem {
-  id: number;
-  name: string;
-  key_values: KeyValues;
-}
-
 export default getRequestConfig(async ({ requestLocale }) => {
-  let locale = await requestLocale;
+  const resolvedLocale = await requestLocale;
+  const locale: Locale =
+    routing.locales.includes(resolvedLocale as Locale) ? (resolvedLocale as Locale) : routing.defaultLocale;
 
-  if (!locale || !routing.locales.includes(locale as Locale)) {
-    locale = routing.defaultLocale;
-  }
+  const messages = await getCachedMessages(locale);
 
-  try {
-    const response = await api.get(`/directories/translate/`, {
-      params: {
-        locale,
-        limit: 1000,
-      },
-
-    } as AxiosRequestConfig);
-
-    const messages = response.data.results.reduce((acc: Record<string, string>, item: TranslationItem) => {
-      const key = `name_${locale}` as keyof KeyValues;
-      acc[item.name] = item.key_values[key];
-      return acc;
-    }, {});
-
-    return {
-      locale,
-      messages,
-    };
-
-  } catch (error) {
-    console.error('Error fetching translations:', error);
-
-    return {
-      locale,
-      messages: {},
-    };
-  }
+  return {
+    locale,
+    messages,
+  };
 });
