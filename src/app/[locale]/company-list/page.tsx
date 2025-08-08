@@ -8,16 +8,12 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../../axios";
+import { FavoriteType } from "../[slug]/types";
 import CategoryItem from "./components/CategoryItem/CategoryItem";
 import CategoryModal from "./components/CategoryModal/CategoryModal";
 import CompanyCard from "./components/CompanyCard/CompanyCard";
 import Pagination from "./components/Pagination/Pagination";
 import { CategoryType, CompanyItemType } from "./types";
-
-type FavoriteType = {
-  id: number;
-  company: number;
-};
 
 export default function CompanyList() {
   const t = useTranslations();
@@ -255,7 +251,6 @@ export default function CompanyList() {
                   services={company.services}
                   slug={company.slug}
                   certified_company={company.certified_company}
-                  is_favorite={company.is_favorite}
                   favoritesData={favoritesData}
                 />
               ))}
