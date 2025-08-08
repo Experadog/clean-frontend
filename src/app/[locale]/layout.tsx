@@ -87,7 +87,7 @@ const lato = localFont({
 export const metadata = {
   title: "Clean",
   icons: {
-    icon: "/title_logo.svg",
+    icon: "/favicon.ico",
   },
 };
 
@@ -114,6 +114,7 @@ export default async function RootLayout({
         <link rel="alternate" hrefLang="ky" href="https://clean.kg/ky/" />
         <link rel="alternate" hrefLang="ru" href="https://clean.kg/ru/" />
         <link rel="alternate" hrefLang="en" href="https://clean.kg/en/" />
+        <link rel="icon" href="/favicon.ico" type="image/x-icon" />
 
         {/* Yandex Metrika */}
         <Script id="yandex-metrika" strategy="afterInteractive">

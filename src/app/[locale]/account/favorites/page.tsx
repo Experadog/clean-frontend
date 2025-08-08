@@ -4,7 +4,9 @@ import { useReservationContext } from "@/Context/ReservationContext";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import CompanyCard, { FavoriteItem } from "../../company-list/components/CompanyCard/CompanyCard";
+import { useMemo } from "react";
+import { FavoriteType } from "../../[slug]/types";
+import CompanyCard from "../../company-list/components/CompanyCard/CompanyCard";
 import { CompanyItemType } from "../../company-list/types";
 import { getFavorites } from "../api/api";
 import DescriptionForPages from "../components/descriptionForPages/DescriptionForPages";
@@ -35,9 +37,12 @@ export default function Favorites() {
 
   const isLoading = isLoadingFavorites || isLoadingCompanies;
 
-  const favoriteIds = favoritesData?.map((fav: FavoriteItem) => fav.company) ?? [];
-  const favoriteCompanies =
-    companiesData?.filter((company) => favoriteIds.includes(company.id)) ?? [];
+  const favoriteCompanies = useMemo(() => {
+    const favoriteIds = favoritesData?.map((fav: FavoriteType) => fav.company) ?? [];
+    return companiesData?.filter((company) =>
+      favoriteIds.includes(company.id)
+    ) ?? [];
+  }, [favoritesData, companiesData]);
 
   if (isLoading) {
     return (
@@ -95,7 +100,6 @@ export default function Favorites() {
               services={company.services}
               slug={company.slug}
               certified_company={company.certified_company}
-              is_favorite={company.is_favorite}
               favoritesData={favoritesData}
             />
           ))}

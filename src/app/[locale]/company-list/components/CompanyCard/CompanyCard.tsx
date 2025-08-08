@@ -1,5 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { FavoriteType } from "@/app/[locale]/[slug]/types";
 import {
   createFavorites,
   deleteFavorites,
@@ -14,13 +14,8 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { CategoryChildren, CompanyItemType } from "../../types";
 
-export interface FavoriteItem {
-  id: number;
-  company: number;
-}
-
 interface CompanyCardProps extends CompanyItemType {
-  favoritesData: FavoriteItem[];
+  favoritesData: FavoriteType[];
 }
 
 export default function CompanyCard({
@@ -37,12 +32,9 @@ export default function CompanyCard({
   const currentLocale = params.locale as Locale;
   const locale = useLocale();
   const t = useTranslations();
-  // const navigation = useRouter();
   const [stars] = useState([1, 2, 3, 4, 5]);
 
-  const isFavorite = Array.isArray(favoritesData)
-  ? favoritesData.some((fav: FavoriteItem) => fav.company === id)
-  : false;
+  const isFavorite = favoritesData?.some((fav: FavoriteType) => fav.company === id) || false;
 
   const addToFavorites = useMutation({
     mutationFn: async () => {
@@ -50,42 +42,31 @@ export default function CompanyCard({
       return response.data;
     },
     onSuccess: (newFavorite) => {
-      queryClient.setQueryData(["favorites"], (oldData: any = []) => [
+      queryClient.setQueryData<FavoriteType[]>(["favorites"], (oldData = []) => [
         ...oldData,
         newFavorite,
       ]);
+
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },
   });
 
   const removeFromFavorites = useMutation({
     mutationFn: async () => {
-      const favorite = favoritesData.find((fav) => fav.company === id);
-      if (!favorite) throw new Error("Favorite not found");
+      const favorite = favoritesData.find(
+        (fav: FavoriteType) => fav.company === id
+      );
+      if (!favorite) return;
       await deleteFavorites(favorite.id);
     },
-    onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: ["favorites"] });
+    onSuccess: () => {
+      queryClient.setQueryData<FavoriteType[]>(["favorites"], (oldData = []) =>
+        oldData.filter((fav: FavoriteType) => fav.company !== id)
+      );
 
-      const previousFavorites = queryClient.getQueryData<FavoriteItem[]>(["favorites"]);
-
-      const updatedFavorites = previousFavorites?.filter((fav) => fav.company !== id) ?? [];
-
-      queryClient.setQueryData(["favorites"], updatedFavorites);
-
-      return { previousFavorites };
-    },
-    onError: (_err, _vars, context) => {
-      // Вернуть предыдущее состояние, если запрос не удался
-      if (context?.previousFavorites) {
-        queryClient.setQueryData(["favorites"], context.previousFavorites);
-      }
-    },
-    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },
   });
-
 
   const toggleFavorite = () => {
     if (isFavorite) {

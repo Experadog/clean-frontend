@@ -6,7 +6,7 @@ export type CompanyItemType = {
   background_photo: string;
   certified_company: boolean;
   slug: string;
-  is_favorite: boolean,
+  is_favorite?: boolean,
   city?: CityItemType,
 };
 

@@ -1,4 +1,5 @@
 "use client";
+import { FavoriteType } from "@/app/[locale]/[slug]/types";
 import { CompanyItemType } from "@/app/[locale]/company-list/types";
 import { api } from "@/app/axios";
 import { useReservationContext } from "@/Context/ReservationContext";
@@ -11,11 +12,6 @@ import TopCompanyCard from "./TopCompanyCard";
 
 type TopCompaniesProps = {
   topCompanies: { companies: CompanyItemType[] }[];
-};
-
-type FavoriteType = {
-  id: number;
-  company: number;
 };
 
 export default function TopCompanies({ topCompanies }: TopCompaniesProps) {
@@ -33,10 +29,15 @@ export default function TopCompanies({ topCompanies }: TopCompaniesProps) {
     queryKey: ["favorites"],
     queryFn: async () => {
       if (!token) return [];
-      const response = await api.get("/favorites/", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return response.data.results;
+      try {
+        const response = await api.get("/favorites/", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        return response.data.results;
+      } catch (err) {
+        console.error("Error fetching favorites:", err);
+        return [];
+      }
     },
     enabled: isAuthenticated,
   });
@@ -57,6 +58,9 @@ export default function TopCompanies({ topCompanies }: TopCompaniesProps) {
           main.companies
             .filter((company) => company?.city?.name === city?.name)
             .map((company: CompanyItemType) => {
+              const isCompanyFavorite = favoritesData.some(
+                (fav) => fav.company === company.id
+              );
               return (
                 <TopCompanyCard
                   key={company.id}
@@ -67,7 +71,7 @@ export default function TopCompanies({ topCompanies }: TopCompaniesProps) {
                   services={company.services}
                   slug={company.slug}
                   certified_company={company.certified_company}
-                  is_favorite={company.is_favorite}
+                  is_favorite={isCompanyFavorite}
                   favoritesData={favoritesData}
                 />
               );
@@ -79,17 +83,20 @@ export default function TopCompanies({ topCompanies }: TopCompaniesProps) {
           main.companies
             .filter((company) => company?.city?.name === city?.name)
             .map((company: CompanyItemType) => {
+              const isCompanyFavorite = favoritesData.some(
+                (fav) => fav.company === company.id
+              );
               return (
                 <TopCompanyCard
                   key={company.id}
-                  name={company.name}
                   id={company.id}
+                  name={company.name}
                   logo={company.logo}
                   background_photo={company.background_photo}
                   services={company.services}
-                  certified_company={company.certified_company}
                   slug={company.slug}
-                  is_favorite={company.is_favorite}
+                  certified_company={company.certified_company}
+                  is_favorite={isCompanyFavorite}
                   favoritesData={favoritesData}
                 />
               );

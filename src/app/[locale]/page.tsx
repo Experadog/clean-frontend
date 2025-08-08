@@ -32,10 +32,10 @@ export default async function Page() {
       <HowItIsWork />
       <Progress />
       <AllServices />
-      {/* <FeedbackAll /> */}
       <QuestionsAnswers />
       <Action />
       <Footer />
+      {/* <FeedbackAll /> */}
     </>
   );
 }

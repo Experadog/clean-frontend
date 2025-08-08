@@ -39,15 +39,6 @@ export function editAddress(id: number, data: AddressFormData) {
   });
 }
 
-export function createFavorites(company: number) {
-  return api.post(`/favorites/`, { company }, {
-    headers: {
-      // "Authorization": `Bearer ${localStorage.getItem("access")}`
-      "Authorization": `Bearer ${Cookies.get("access_token")}`
-    }
-  });
-}
-
 export const getAddressId = (id: number) => api.get(`/users/addresses/${id}`, {
   headers: {
     // Authorization: `Bearer ${localStorage.getItem("access")}`
@@ -82,6 +73,15 @@ export const getFavorites = () => api.get("/favorites/", {
     Authorization: `Bearer ${Cookies.get("access_token")}`
   }
 });
+
+export function createFavorites(company: number) {
+  return api.post(`/favorites/`, { company }, {
+    headers: {
+      // "Authorization": `Bearer ${localStorage.getItem("access")}`
+      "Authorization": `Bearer ${Cookies.get("access_token")}`
+    }
+  });
+}
 
 export const deleteFavorites = (id: number) => api.delete(`/favorites/${id}/`, {
   headers: {

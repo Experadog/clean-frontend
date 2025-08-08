@@ -1,9 +1,18 @@
 import { StaticImport } from "next/dist/shared/lib/get-img-props";
 import { StaticImageData } from "next/image";
 
+export type FavoriteType = {
+    id: number;
+    company: number;
+};
+
 export type DetailCompany = {
     id: number;
     name: string;
+    description: string;
+    description_en: string;
+    description_ky: string;
+    description_ru: string;
     logo: string | StaticImageData;
     address: string;
     social_network: [];
@@ -12,6 +21,17 @@ export type DetailCompany = {
     company_numbers: CompanyNumbersType[];
     certified_company: boolean;
     phone: string;
+    settings: {
+        is_company: boolean
+        is_counterparties: boolean
+        is_employees: boolean
+        is_leads: boolean
+        is_memos: boolean
+        is_orders: boolean
+        is_settings: boolean
+        is_tasks: boolean
+        is_widgets: boolean
+    }
 }
 
 export type SocialNetwork = {
