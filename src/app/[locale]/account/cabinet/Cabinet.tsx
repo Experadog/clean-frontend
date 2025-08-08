@@ -184,7 +184,7 @@ export default function Cabinet() {
         <div className="flex items-center gap-5 border-b pb-4 mb-4 mobile:pt-3">
           <div className="relative w-16 h-16">
             <Image
-              src={userData.avatar || "/Avatar.svg"}
+              src={userData.avatar || "/avatar.svg"}
               alt="avatar"
               className="w-16 h-16 rounded-full object-cover"
               width={64}

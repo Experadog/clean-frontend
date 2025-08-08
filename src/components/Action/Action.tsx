@@ -1,7 +1,6 @@
 "use client";
-import React from "react";
-import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 
 export default function Action() {
@@ -23,7 +22,7 @@ export default function Action() {
           </button>
         </div>
         <div className="rounded-lg flex items-center justify-center">
-          <Image src="/roomClean.png" alt="room" width={458} height={350} />
+          <Image src="/roomClean.png" alt="room" width={458} height={350} priority />
         </div>
       </div>
     </div>

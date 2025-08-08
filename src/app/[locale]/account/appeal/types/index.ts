@@ -1,3 +1,4 @@
+import { CompanyNumbersType } from "@/app/[locale]/[slug]/types";
 import { PeriodKey } from "@/utls";
 import { User } from "../Appeal";
 
@@ -119,6 +120,8 @@ export type AppealType = {
     logo: string;
     name: string;
     slug: string;
+    phone: string;
+    company_numbers: CompanyNumbersType[]
   };
   additionally: number[];
   closed_unsuccessfully_description: string;

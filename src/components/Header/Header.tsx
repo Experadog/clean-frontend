@@ -157,7 +157,7 @@ export default function Header() {
         <div className="container mx-auto">
           <div className="flex justify-between items-center py-4">
             <button onClick={onNavigateMain}>
-              <Image height={40} width={90} src="/logo_main.svg" alt="logo" />
+              <Image height={40} width={90} src="/logo_main.svg" alt="logo" priority />
             </button>
 
             {!isReservationPath ? (
@@ -173,6 +173,7 @@ export default function Header() {
                       height={24}
                       src={"/global-line.svg"}
                       alt={"lang"}
+                      priority
                     />
                     <p className="px-2 text-[#000000] w-full">{displayLang}</p>
                     {languageIsOpen ? (
@@ -244,15 +245,17 @@ export default function Header() {
                         className="w-6 h-6"
                         src="/menu.svg"
                         alt="menu"
+                        priority
                       />
 
                       {user?.data ? (
                         <Image
                           width={24}
                           height={24}
-                          src={user?.data.avatar ?? `/Avatar.png`}
+                          src={user?.data.avatar ?? `/avatar.svg`}
                           alt="avatar icon"
                           className="rounded-full w-7 h-7 object-cover"
+                          priority
                         />
                       ) : (
                         <Image
@@ -261,6 +264,7 @@ export default function Header() {
                           src="/avatar.svg"
                           alt="avatar_icon"
                           className="rounded-full w-7 h-7"
+                          priority
                         />
                       )}
                     </div>

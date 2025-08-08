@@ -9,17 +9,17 @@ import QuestionsAnswers from "@/components/QuestionAnwswers/QuestionsAnswers";
 import TopCompanies from "@/components/TopCompanies/TopCompanies";
 import { cacheIcons } from "@/utls/cacheIcons";
 import { api } from "../axios";
-import { CategoryItemType } from "../types";
 
 export default async function Page() {
-  const categoriesData = await api.get<{ results: CategoryItemType[] }>(
-    "/directories/categories/"
-  );
-  const categories = await cacheIcons(categoriesData.data.results);
 
-  const companiesData = await api.get("/pages/main/");
+  const [categoriesData, companiesData, servicesRes] = await Promise.all([
+    api.get("/directories/categories/"),
+    api.get("/pages/main/"),
+    api.get("/directories/services-all/"),
+  ]);
+
+  const categories = await cacheIcons(categoriesData.data.results);
   const topCompanies = companiesData.data.results;
-  const servicesRes = await api.get("/directories/services-all/");
   const allServices = servicesRes.data.results;
 
   return (

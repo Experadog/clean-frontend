@@ -129,7 +129,7 @@ export default function CategoryModal({
                       icon="/chevron-right.svg"
                       width={16}
                       height={16}
-                      style={`transition-transform ${isOpen ? "rotate-90" : ""}`}
+                      className={`transition-transform ${isOpen ? "rotate-90" : ""}`}
                     />
                   ) : null}
                 </div>
