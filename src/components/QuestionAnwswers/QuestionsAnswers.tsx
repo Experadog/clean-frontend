@@ -52,7 +52,7 @@ export default function QuestionsAnswers() {
           <h2 className="text-[56px] tablet:text-[32px] text-[#1D1F1E] font-semibold pb-[88px] tablet:pb-5">
             {t("answersToFrequentlyAskedQuestions")}.
           </h2>
-          <Icon icon={"/star_yellow_icon.svg"} width={65} height={65} style="tablet:w-[44px] tablet:h-[44px]" />
+          <Icon icon={"/star_yellow_icon.svg"} width={65} height={65} className="tablet:w-[44px] tablet:h-[44px]" />
           <h4 className="text-lg text-[#1D1F1E] font-semibold leading-6 pt-8 tablet:text-2xl">
             {t("stillHaveQuestions")}
           </h4>

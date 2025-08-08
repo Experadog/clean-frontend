@@ -92,7 +92,7 @@ export default function AllServices() {
         <div className="flex items-center justify-center">
           <button onClick={handleNavigate} className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300 whitespace-nowrap tablet:h-12">
             <p className="text-lg tablet:text-base leading-6">{t("seeAll")}</p>
-            <Icon icon={"/arrow_right.svg"} width={24} height={24} style="min-w-6 min-h-6"></Icon>
+            <Icon icon={"/arrow_right.svg"} width={24} height={24} className="min-w-6 min-h-6"></Icon>
           </button>
         </div>
       </div>

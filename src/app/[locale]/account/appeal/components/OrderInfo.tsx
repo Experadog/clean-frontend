@@ -142,14 +142,18 @@ export const OrderInfo = ({ data }: CompanyType) => {
               <DiscountInput
                 label={t("discount")}
                 discountValue={
-                  service.discount_percentage ||
-                  service.discount_currency ||
-                  0
+                  service.discount_percentage > 0
+                    ? service.discount_percentage
+                    : service.discount_currency > 0
+                      ? service.discount_currency
+                      : 0
                 }
                 discountType={
-                  service.discount_percentage
+                  service.discount_percentage > 0
                     ? "percentage"
-                    : "currency"
+                    : service.discount_currency > 0
+                      ? "currency"
+                      : "none"
                 }
               />
 
@@ -164,7 +168,7 @@ export const OrderInfo = ({ data }: CompanyType) => {
                       service.complexity_factor !== undefined &&
                       service.complexity_factor !== 0
                       ? `${service.complexity_factor}%`
-                      : ""
+                      : "-"
                   }
                   disabled
                 />

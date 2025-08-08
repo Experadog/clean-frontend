@@ -55,7 +55,7 @@ export const PhoneNumbers = ({
           </div>
 
           <a href={`tel:${selected?.phone_number}`} className="bg-gray-200 rounded-full p-1">
-            <Icon icon="/phoneCompanyIcon.svg" width={24} height={24} style="text-white" />
+            <Icon icon="/phoneCompanyIcon.svg" width={24} height={24} className="text-white" />
           </a>
         </div>
       ) : (

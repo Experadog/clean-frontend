@@ -63,7 +63,13 @@ export default function DetailAppealReservation({ data, setIsDetailReservationOp
               <Image src="/time_icon.svg" alt="time" width={24} height={24} />
               <span className="text-sm text-[#767E8C]">{t("difficultyFactor")}</span>
             </div>
-            <span className="text-base text-black">10%</span>
+            <p className="text-base text-black">
+              {data?.reservation_services?.[0]?.complexity_factor !== null &&
+                data?.reservation_services?.[0]?.complexity_factor !== undefined &&
+                data?.reservation_services?.[0]?.complexity_factor !== 0
+                ? `${data.reservation_services[0].complexity_factor}%`
+                : "-"}
+            </p>
           </div>
         </div>
 

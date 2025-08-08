@@ -99,7 +99,7 @@ export default function AfterBeforeSlideModal({
               icon={"/slide_prev_next_icon.svg"}
               width={20}
               height={20}
-              style="pointer-events-none"
+              className="pointer-events-none"
             />
           </div>
         </div>

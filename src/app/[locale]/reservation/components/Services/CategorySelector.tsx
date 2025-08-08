@@ -29,7 +29,7 @@ const CategorySelector: React.FC<CategorySelectorProps> = ({
                             : "bg-white border border-white"
                     } cursor-pointer rounded-[7px] w-1/6 tablet:w-[20%] mobile:w-[180px] flex flex-col justify-center gap-3 items-center px-9 py-6`}
                 >
-                    <Icon icon={category.icon} width={44} height={44} style="h-11 w-11" />
+                    <Icon icon={category.icon} width={44} height={44} className="h-11 w-11" />
                     <h4 className="text-[#000000] font-medium text-center">
                         {category[`name_${currentLocale}`] ?? category.name_ky}
                     </h4>

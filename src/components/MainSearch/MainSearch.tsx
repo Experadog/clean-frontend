@@ -195,6 +195,7 @@ export default function MainSearch({ allServices, onSearch }: Props) {
                 height={20}
                 src={"/search_icon.svg"}
                 alt={"search_icon"}
+                priority
               />
             </button>
           </div>
@@ -206,7 +207,7 @@ export default function MainSearch({ allServices, onSearch }: Props) {
         onClick={() => setLanguageOpen(!languageIsOpen)}
         className="tablet:flex items-center relative cursor-pointer z-20 hidden w-14"
       >
-        <Image width={24} height={24} src={"/global-line.svg"} alt="lang" className="min-w-[18px] min-h-[18px]" />
+        <Image width={24} height={24} src={"/global-line.svg"} alt="lang" className="min-w-[18px] min-h-[18px]" priority />
         <p className="pl-2 text-base text-[#000000] w-full">
           {currentLanguageLabel}
         </p>
@@ -226,7 +227,7 @@ export default function MainSearch({ allServices, onSearch }: Props) {
                     width={22}
                     height={16}
                     icon={`/${locale}_language_icon.svg`}
-                    style="min-w-[22px] min-h-[16px]"
+                    className="min-w-[22px] min-h-[16px]"
                   />
                 </div>
               </li>

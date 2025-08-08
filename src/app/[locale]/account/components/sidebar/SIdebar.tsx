@@ -45,7 +45,7 @@ export default function Sidebar({
           : "hover:bg-sky-400"
           }`}>
           <Image
-            src={user?.avatar ? user?.avatar : `/Avatar.png`}
+            src={user?.avatar ? user?.avatar : `/avatar.svg`}
             alt={"avatar"}
             width={44}
             height={44}

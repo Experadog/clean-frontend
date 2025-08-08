@@ -43,7 +43,7 @@ export const Information = ({ data, orderTypesData, typesOfAppealsData }: Compan
               <Image
                 width={64}
                 height={64}
-                src={data?.company.logo ?? "/Avatar.svg"}
+                src={data?.company.logo ?? "/avatar.svg"}
                 alt="Master cleaning"
                 className="rounded-full w-16 h-16 object-cover"
               />
@@ -60,7 +60,7 @@ export const Information = ({ data, orderTypesData, typesOfAppealsData }: Compan
             <Image
               width={64}
               height={64}
-              src={"/Avatar.svg"}
+              src={"/avatar.svg"}
               alt="Master cleaning"
               className="rounded-full"
             />

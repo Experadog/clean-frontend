@@ -268,7 +268,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                         icon={"/payment_icon.svg"}
                         width={22}
                         height={22}
-                        style="shrink-0"
+                        className="shrink-0"
                     />
                     <p className="text-[#767E8C] font-medium text-sm">
                         {t("paymentMethod")}
@@ -291,7 +291,7 @@ export default function DetailReservation({ reservation }: ReservationType) {
                             icon={"/location_reservation_icon.svg"}
                             width={24}
                             height={24}
-                            style="shrink-0"
+                            className="shrink-0"
                         />
                         <p className="text-[#767E8C] font-medium text-sm">
                             {t("address")}

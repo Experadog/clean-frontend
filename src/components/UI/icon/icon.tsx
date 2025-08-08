@@ -1,20 +1,20 @@
-import React from "react";
 import Image from "next/image";
 
 type IconType = {
   icon: string;
   width: number;
   height: number;
-  style?: string;
+  className?: string;
 };
-export default function Icon({ icon, width, height, style }: IconType) {
+export default function Icon({ icon, width, height, className }: IconType) {
   return (
     <Image
-      className={style}
+      className={className}
       src={icon}
       width={width}
       height={height}
       alt="icon"
+      priority
     />
   );
 }

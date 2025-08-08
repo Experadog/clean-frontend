@@ -93,7 +93,7 @@ export default function AllServicesSearch({ onSearch }: { onSearch?: (value: str
                   width={22}
                   height={16}
                   icon="/ky_language_icon.svg"
-                  style="min-w-[22px] min-h-[16px]"
+                  className="min-w-[22px] min-h-[16px]"
                 />
               </div>
             </li>
@@ -107,7 +107,7 @@ export default function AllServicesSearch({ onSearch }: { onSearch?: (value: str
                   width={22}
                   height={16}
                   icon="/ru_language_icon.svg"
-                  style="min-w-[22px] min-h-[16px]"
+                  className="min-w-[22px] min-h-[16px]"
                 />
               </div>
             </li>
@@ -122,7 +122,7 @@ export default function AllServicesSearch({ onSearch }: { onSearch?: (value: str
                   width={22}
                   height={16}
                   icon="/en_language_icon.svg"
-                  style="min-w-[22px] min-h-[16px]"
+                  className="min-w-[22px] min-h-[16px]"
                 />
               </div>
             </li>

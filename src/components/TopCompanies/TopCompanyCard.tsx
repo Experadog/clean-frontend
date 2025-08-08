@@ -120,7 +120,7 @@ export default function TopCompanyCard({
             }
             width={24}
             height={24}
-            style="w-6 h-6"
+            className="w-6 h-6"
           />
         </button>
 
@@ -132,6 +132,7 @@ export default function TopCompanyCard({
               alt="logo"
               width={84}
               height={84}
+              priority
             />
           </div>
           {certified_company && (
@@ -139,7 +140,7 @@ export default function TopCompanyCard({
               icon="/certificate_company_icon.svg"
               width={24}
               height={24}
-              style="absolute bottom-0 right-0"
+              className="absolute bottom-0 right-0"
             />
           )}
         </div>

@@ -45,7 +45,7 @@ export default function FaqsItem({
             icon={isOpen ? "/minus_icon.svg" : "/add_icon.svg"}
             width={24}
             height={24}
-            style="min-w-[24px] min-h-[24px]"
+            className="min-w-[24px] min-h-[24px]"
           />
         </button>
       </div>

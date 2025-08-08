@@ -170,7 +170,7 @@ export default function CompanyList() {
           >
             <p className="text-[20px] mobile:text-base">{t("categories")}</p>
             <span className="border rounded-full p-2 bg-white items-center min-w-6 min-h-6">
-              <Icon icon="/setting_icon.svg" width={20} height={20} style="w-[20px] h-[20px]" />
+              <Icon icon="/setting_icon.svg" width={20} height={20} className="w-[20px] h-[20px]" />
             </span>
           </button>
           {/* <button className="border px-2 py-4 w-6/12 rounded-[20px] hover:bg-gray-75 transition duration-300">
@@ -201,7 +201,7 @@ export default function CompanyList() {
                 width={24}
                 height={24}
                 icon="/account_search_icon.svg"
-                style="absolute right-[13px] top-[15px]"
+                className="absolute right-[13px] top-[15px]"
               />
             </div>
             <span className="flex flex-row justify-between py-5">
