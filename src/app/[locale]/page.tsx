@@ -8,7 +8,34 @@ import Progress from "@/components/Progress/Progress";
 import QuestionsAnswers from "@/components/QuestionAnwswers/QuestionsAnswers";
 import TopCompanies from "@/components/TopCompanies/TopCompanies";
 import { cacheIcons } from "@/utls/cacheIcons";
+import { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 import { api } from "../axios";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  const cookieStore = await cookies();
+
+  let cityName = "Бишкек";
+  const cityCookie = cookieStore.get("selected_city")?.value;
+
+  if (cityCookie) {
+    try {
+      const parsed = JSON.parse(cityCookie);
+      if (parsed?.name) {
+        cityName = parsed.name;
+      }
+    } catch { }
+  }
+
+  return {
+    title: `${t("mainPageTitle1")} города ${cityName}`,
+    icons: {
+      icon: "/favicon.ico",
+    },
+  };
+}
 
 export default async function Page() {
 

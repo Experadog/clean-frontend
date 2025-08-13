@@ -12,7 +12,7 @@ interface IProps {
   cityRef: RefObject<HTMLLIElement>;
 }
 
-interface CityProps {
+export interface CityProps {
   id: number;
   name: string;
 }

@@ -1,10 +1,12 @@
 "use client";
+import { getCityes } from "@/app/[locale]/account/api/api";
 import { AllServiceType } from "@/app/types";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { Locale, usePathname } from "@/i18n/routing";
 import { DEFAULT_LOCALE, replaceLocaleInPath } from "@/utls/replaceLocaleInPath";
+import { useQuery } from "@tanstack/react-query";
 import Cookies from "js-cookie";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -16,18 +18,30 @@ type Props = {
 };
 
 export default function MainSearch({ allServices, onSearch }: Props) {
+  const currentLocale = useLocale();
   const [searchValue, setSearchValue] = useState("");
   const [showOptions, setShowOptions] = useState(false);
   const [debouncedValue, setDebouncedValue] = useState("");
   const [languageIsOpen, setLanguageOpen] = useState(false);
+  const [cityIsOpen, setCityIsOpen] = useState(false);
 
-  const { resolvedLocale, languageMap } = useReservationContext();
+  const { resolvedLocale, languageMap, city, setCity } = useReservationContext();
+
   const currentLanguageLabel = languageMap[resolvedLocale] || "Кыр";
 
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const inputRef = useRef<HTMLDivElement>(null);
+  const cityRef = useRef<HTMLDivElement | null>(null);
+  const languageRef = useRef<HTMLDivElement | null>(null);
+
+  // Запрос городов
+  const cities = useQuery({
+    queryKey: ["cities"],
+    queryFn: () => getCityes(),
+    select: (data) => data.data,
+  });
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedValue(searchValue), 200);
@@ -48,9 +62,18 @@ export default function MainSearch({ allServices, onSearch }: Props) {
   }, [debouncedValue, allServices, resolvedLocale]);
 
   const handleClickOutside = useCallback((e: MouseEvent) => {
-    if (inputRef.current && !inputRef.current.contains(e.target as Node)) {
+    const target = e.target as Node;
+
+    if (inputRef.current && !inputRef.current.contains(target)) {
       setShowOptions(false);
+    }
+
+    if (languageRef.current && !languageRef.current.contains(target)) {
       setLanguageOpen(false);
+    }
+
+    if (cityRef.current && !cityRef.current.contains(target)) {
+      setCityIsOpen(false);
     }
   }, []);
 
@@ -88,7 +111,6 @@ export default function MainSearch({ allServices, onSearch }: Props) {
 
     window.location.href = newPath;
   };
-
 
   const navigateToCompanyList = () => {
     const protocol = window.location.protocol;
@@ -202,39 +224,84 @@ export default function MainSearch({ allServices, onSearch }: Props) {
         </div>
       </form>
 
-      {/* Language dropdown — mobile only */}
-      <li
-        onClick={() => setLanguageOpen(!languageIsOpen)}
-        className="tablet:flex items-center relative cursor-pointer z-20 hidden w-14"
-      >
-        <Image width={24} height={24} src={"/global-line.svg"} alt="lang" className="min-w-[18px] min-h-[18px]" priority />
-        <p className="pl-2 text-base text-[#000000] w-full">
-          {currentLanguageLabel}
-        </p>
-        {languageIsOpen && (
-          <ul className="flex items-center flex-col bg-white absolute rounded-[10px] top-7 right-0 w-full border shadow-md">
-            {["ky", "ru", "en"].map((locale) => (
-              <li
-                key={locale}
-                onClick={() => changeLanguage(locale)}
-                className={`${currentLanguageLabel === languageMap[locale]
-                  ? "bg-[#F3F3F3]"
-                  : "bg-white"
-                  } flex items-center justify-center hover:bg-[#F3F3F3] cursor-pointer w-full rounded-[10px]`}
-              >
-                <div className="px-3 py-3">
-                  <Icon
-                    width={22}
-                    height={16}
-                    icon={`/${locale}_language_icon.svg`}
-                    className="min-w-[22px] min-h-[16px]"
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </li>
+
+      <div className="flex items-center gap-2">
+        {/* City dropdown — mobile only */}
+        <div
+          ref={cityRef}
+          className="tablet:block relative cursor-pointer z-20 hidden w-8"
+        >
+          <button
+            type="button"
+            onClick={() => setCityIsOpen((v) => !v)}
+            aria-expanded={cityIsOpen}
+            className="rounded-full shadow px-[7px] py-[9px] w-8 h-8 flex items-center justify-center"
+          >
+            <Image
+              width={19}
+              height={14}
+              src="/geo_icon.svg"
+              alt="select city"
+              priority
+            />
+          </button>
+
+          {cityIsOpen && (
+            <ul className="flex items-center flex-col bg-white absolute rounded-[10px] top-12 left-[-75px] w-[150px] border shadow-md max-h-64 overflow-y-auto">
+              {(cities?.data?.results ?? []).map((item: { id: number; name: string }) => (
+                <li key={item.id} className="w-full">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCity({ id: item.id, name: item.name });
+                      setCityIsOpen(false);
+                    }}
+                    className={`px-3 py-2 w-full text-left hover:bg-[#F3F3F3] cursor-pointer rounded-[10px] ${city?.id === item.id ? "bg-[#F3F3F3]" : "bg-white"
+                      }`}
+                  >
+                    {item.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+
+        {/* Language dropdown — mobile only */}
+        <div
+          ref={languageRef}
+          onClick={() => setLanguageOpen(!languageIsOpen)}
+          className="tablet:block relative cursor-pointer z-20 hidden w-8"
+        >
+          <div className="rounded-full shadow px-[7px] py-[9px] w-8 h-8 flex items-center justify-center">
+            <Image width={19} height={14} src={`/${currentLocale}_language_icon.svg`} alt="lang" className="min-w-[19px] min-h-[14px]" priority />
+          </div>
+          {languageIsOpen && (
+            <ul className="flex items-center flex-col bg-white absolute rounded-[10px] top-10 left-[-7px] w-[46px] border shadow-md">
+              {["ky", "ru", "en"].map((locale) => (
+                <li
+                  key={locale}
+                  onClick={() => changeLanguage(locale)}
+                  className={`${currentLanguageLabel === languageMap[locale]
+                    ? "bg-[#F3F3F3]"
+                    : "bg-white"
+                    } flex items-center justify-center hover:bg-[#F3F3F3] cursor-pointer w-full rounded-[10px]`}
+                >
+                  <div className="px-3 py-3">
+                    <Icon
+                      width={22}
+                      height={16}
+                      icon={`/${locale}_language_icon.svg`}
+                      className="min-w-[22px] min-h-[16px]"
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
