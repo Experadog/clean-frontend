@@ -11,9 +11,9 @@ export default function Tools({ tools }: { tools: [] | undefined }) {
           <h2 className="text-2xl mobile:text-xl font-semibold leading-[32px] text-[#1C1C1C]">
             {t("equipment")}
           </h2>
-          <button className="border text-sm text-[#767E8C] flex rounded-[100px] px-3 py-2 border-black-600 mobile:hidden hover:bg-gray-75 transition duration-300">
+          {/* <button className="border text-sm text-[#767E8C] flex rounded-[100px] px-3 py-2 border-black-600 mobile:hidden hover:bg-gray-75 transition duration-300">
             {t("seeAll")}
-          </button>
+          </button> */}
         </div>
         {tools?.length ? (
           <div className="flex flex-wrap flex-row mt-5 mb-5 gap-5">
@@ -36,13 +36,13 @@ export default function Tools({ tools }: { tools: [] | undefined }) {
             </p>
           </div>
         )}
-        {tools?.length ? (
+        {/* {tools?.length ? (
           <button className="hidden text-base  border w-full text-[#222222] justify-center rounded-[100px] px-3 py-2 border-black-600 mobile:flex hover:bg-gray-75 transition duration-300">
             {t("seeAll")}
           </button>
         ) : (
           <></>
-        )}
+        )} */}
       </div>
     </div>
   );

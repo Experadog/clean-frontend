@@ -139,7 +139,7 @@ export default async function RootLayout({
         <Suspense>
           <Providers>
             <ReservationProvide>
-              <NextIntlClientProvider messages={messages}>
+              <NextIntlClientProvider locale={locale} messages={messages}>
                 <Header />
                 <main>{children}</main>
               </NextIntlClientProvider>

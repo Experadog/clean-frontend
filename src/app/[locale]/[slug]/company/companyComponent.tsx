@@ -160,6 +160,8 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
     },
   });
 
+  const isDisabled = isPending || isLeadsEnabled === false;
+
   const onNavigateMain = () => {
     const isLocalhost = window.location.hostname.includes("localhost");
     const protocol = window.location.protocol;
@@ -386,7 +388,7 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
                 <PhoneNumbers companyData={companyData} />
                 <div
                   onMouseEnter={() => {
-                    if (isPending || isLeadsEnabled === false) {
+                    if (isDisabled) {
                       setIsOrderTooltipOpenDesktop(true);
                       if (orderTooltipTimerDesktop.current !== null) {
                         clearTimeout(orderTooltipTimerDesktop.current);
@@ -395,19 +397,21 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
                     }
                   }}
                   onMouseLeave={() => {
-                    if (isPending || isLeadsEnabled === false) {
-                      orderTooltipTimerDesktop.current = window.setTimeout(() => setIsOrderTooltipOpenDesktop(false), 300);
+                    if (isDisabled) {
+                      orderTooltipTimerDesktop.current = window.setTimeout(
+                        () => setIsOrderTooltipOpenDesktop(false),
+                        300
+                      );
                     }
                   }}
                 >
                   <button
-                    disabled={isPending || isLeadsEnabled === false}
+                    disabled={isDisabled}
                     onClick={() => mutate()}
-                    className={`transition duration-300 text-base px-11 py-4 leading-[18px] border rounded-[188px] flex items-center gap-2
-                ${isPending || isLeadsEnabled === false
-                        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                        : "bg-sky-100 hover:bg-sky-hover text-white"}
-              `}
+                    className={`transition duration-300 text-base px-11 py-4 leading-[18px] border rounded-[188px] flex items-center gap-2 ${isDisabled
+                      ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                      : "bg-sky-100 hover:bg-sky-hover text-white"}
+                    `}
                   >
                     <p>{t("orderCleaning")}</p>
                     <Icon icon={"/order_clear_icon.svg"} width={24} height={24} />
@@ -416,12 +420,15 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
 
                 {/* Тултип для кнопки заказа (десктоп) */}
                 <div
-                  className={`absolute z-50 max-w-[300px] bg-white border border-gray-200 rounded-[10px] shadow-md overflow-y-auto p-3 transition-opacity duration-500 top-[65px] right-0
-              ${isOrderTooltipOpenDesktop ? "opacity-100" : "opacity-0 pointer-events-none"}
-              ${!(isPending || isLeadsEnabled === false) ? "hidden" : ""}
-            `}
+                  className={`absolute z-50 max-w-[300px] bg-white border border-gray-200 rounded-[10px] shadow-md overflow-y-auto p-3 transition-opacity duration-500 top-[65px] right-0 
+                    ${isOrderTooltipOpenDesktop
+                      ? "opacity-100"
+                      : "opacity-0 pointer-events-none"
+                    } 
+                    ${!isDisabled ? "hidden" : ""}
+                  `}
                   onMouseEnter={() => {
-                    if (isPending || isLeadsEnabled === false) {
+                    if (isDisabled) {
                       setIsOrderTooltipOpenDesktop(true);
                       if (orderTooltipTimerDesktop.current !== null) {
                         clearTimeout(orderTooltipTimerDesktop.current);
@@ -430,8 +437,11 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
                     }
                   }}
                   onMouseLeave={() => {
-                    if (isPending || isLeadsEnabled === false) {
-                      orderTooltipTimerDesktop.current = window.setTimeout(() => setIsOrderTooltipOpenDesktop(false), 300);
+                    if (isDisabled) {
+                      orderTooltipTimerDesktop.current = window.setTimeout(
+                        () => setIsOrderTooltipOpenDesktop(false),
+                        300
+                      );
                     }
                   }}
                 >
@@ -512,9 +522,11 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
                 </div>
               </div>
               <h4 className="text-lg laptop:text-base text-black-200 font-normal max-w-[350px] line-clamp-2">
-                {companyData &&
-                  String(companyData[`description_${currentLocale}` as keyof DetailCompany] ?? companyData?.description_ky)
-                }
+                {typeof companyData?.[`description_${currentLocale}` as keyof DetailCompany] === 'string'
+                  ? (companyData?.[`description_${currentLocale}` as keyof DetailCompany] as string)
+                  : typeof companyData?.description_ky === 'string'
+                    ? companyData?.description_ky
+                    : ''}
               </h4>
               <p className="text-base text-gray-500 font-normal leading-[25px] opacity-30">
                 {t("completedOrders")}:
@@ -538,8 +550,7 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
               <div className="flex flex-row justify-between items-center  laptop:flex-col laptop:justify-start laptop:items-start">
                 <div className="flex justify-between flex-row laptop:flex-col w-full">
                   <div
-                    className="text-base  
-                 text-gray-700 font-normal flex items-center p-0 laptop: flex-row"
+                    className="text-base text-gray-700 font-normal flex items-center p-0 laptop:flex-row"
                   >
                     <Icon icon={"/location_icon.svg"} width={24} height={24} />
                     <p className="pl-2 pr-3 text-[#566470]">
@@ -623,7 +634,7 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
       >
         <div
           onMouseEnter={() => {
-            if (isPending || isLeadsEnabled === false) {
+            if (isDisabled) {
               setIsOrderTooltipOpenMobile(true);
               if (orderTooltipTimerMobile.current !== null) {
                 clearTimeout(orderTooltipTimerMobile.current);
@@ -632,17 +643,20 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
             }
           }}
           onMouseLeave={() => {
-            if (isPending || isLeadsEnabled === false) {
-              orderTooltipTimerMobile.current = window.setTimeout(() => setIsOrderTooltipOpenMobile(false), 300);
+            if (isDisabled) {
+              orderTooltipTimerMobile.current = window.setTimeout(
+                () => setIsOrderTooltipOpenMobile(false),
+                300
+              );
             }
           }}
           className="w-full relative"
         >
           <button
-            disabled={isPending || isLeadsEnabled === false}
+            disabled={isDisabled}
             onClick={() => mutate()}
             className={`w-full text-base leading-[18px] border justify-center rounded-[188px] py-[19px] flex items-center gap-2 transition duration-300
-              ${isPending || isLeadsEnabled === false
+              ${isDisabled
                 ? "bg-gray-300 text-gray-500 cursor-not-allowed"
                 : "bg-sky-100 text-white hover:bg-sky-hover"}
             `}
@@ -655,10 +669,10 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
           <div
             className={`absolute z-50 max-w-[300px] bg-white border border-gray-200 rounded-[10px] shadow-md overflow-y-auto p-3 transition-opacity duration-500 bottom-[75px] left-1/4
               ${isOrderTooltipOpenMobile ? "opacity-100" : "opacity-0 pointer-events-none"}
-              ${!(isPending || isLeadsEnabled === false) ? "hidden" : ""}
+              ${!isDisabled ? "hidden" : ""}
             `}
             onMouseEnter={() => {
-              if (isPending || isLeadsEnabled === false) {
+              if (isDisabled) {
                 setIsOrderTooltipOpenMobile(true);
                 if (orderTooltipTimerMobile.current !== null) {
                   clearTimeout(orderTooltipTimerMobile.current);
@@ -667,8 +681,11 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
               }
             }}
             onMouseLeave={() => {
-              if (isPending || isLeadsEnabled === false) {
-                orderTooltipTimerMobile.current = window.setTimeout(() => setIsOrderTooltipOpenMobile(false), 300);
+              if (isDisabled) {
+                orderTooltipTimerMobile.current = window.setTimeout(
+                  () => setIsOrderTooltipOpenMobile(false),
+                  300
+                );
               }
             }}
           >

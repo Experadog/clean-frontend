@@ -4,8 +4,11 @@ import Footer from "@/components/Footer/Footer";
 import Login from "@/components/Login/Login";
 import OTP from "@/components/OTP";
 import Registration from "@/components/Registration/Registration";
+import { useReservationContext } from "@/Context/ReservationContext";
 import { useQuery } from "@tanstack/react-query";
 import Cookies from "js-cookie";
+import { useLocale, useTranslations } from "next-intl";
+import Head from "next/head";
 import { useEffect, useState } from "react";
 import {
   getCategoriesCompany,
@@ -25,6 +28,9 @@ import WorkTimes from "../work-times/work-times";
 import CompanyComponent from "./companyComponent";
 
 export default function Company({ slug }: { slug: string }) {
+  const t = useTranslations();
+  const { city } = useReservationContext();
+  const currentLocale = useLocale();
   const [isVisiblelLogin, setIsVisibleLogin] = useState(false);
   const [isVisibleRegister, setIsVisibleRegisters] = useState(false);
   const [isVisibleOpt, setIsVisibleOpt] = useState(false);
@@ -136,8 +142,24 @@ export default function Company({ slug }: { slug: string }) {
   //   select: (data) => data.data,
   // });
 
+  const cityName = city?.name || t("defaultCity");
+  const pageTitle = t("companyPageTitle", { city: cityName })
+  const pageDescription = t("companyPageDescription", { city: cityName })
+
   return (
     <>
+      <Head>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDescription} />
+        <meta property="og:title" content={pageTitle} />
+        <meta
+          property="og:description"
+          content={`${pageDescription}`}
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content={currentLocale} />
+        <meta name="robots" content="index, follow" />
+      </Head>
       <CompanyComponent
         companyData={companyData}
         favoritesData={favoritesData}

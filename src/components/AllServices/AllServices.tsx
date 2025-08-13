@@ -28,7 +28,7 @@ export default function AllServices() {
   });
 
   const handleNavigate = () => {
-    router.push(`/all-services`);
+    router.push(`/all-cleaning-services`);
   }
 
   return (
