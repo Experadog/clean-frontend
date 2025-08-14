@@ -6,8 +6,8 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useMemo } from "react";
 import { FavoriteType } from "../../[slug]/types";
-import CompanyCard from "../../company-list/components/CompanyCard/CompanyCard";
-import { CompanyItemType } from "../../company-list/types";
+import CompanyCard from "../../cleaning-companies/components/CompanyCard/CompanyCard";
+import { CompanyItemType } from "../../cleaning-companies/types";
 import { getFavorites } from "../api/api";
 import DescriptionForPages from "../components/descriptionForPages/DescriptionForPages";
 

@@ -6,7 +6,7 @@ import {
 import {
   CategoryChildren,
   CompanyItemType,
-} from "@/app/[locale]/company-list/types";
+} from "@/app/[locale]/cleaning-companies/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Cookies from "js-cookie";
 import { useLocale, useTranslations } from "next-intl";

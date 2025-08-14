@@ -15,7 +15,7 @@ export default function Action() {
             {t("oneStep")}
           </h2>
           <button
-            onClick={() => router.push(`/company-list`)}
+            onClick={() => router.push(`/cleaning-companies`)}
             className="bg-blue-300 mt-6 rounded-full py-3 px-6 text-lg font-medium text-white hover:bg-blue-200 transition duration-300"
           >
             {t("applyNow")}

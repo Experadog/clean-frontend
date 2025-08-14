@@ -33,7 +33,7 @@ export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
             </div>
           </div>
           <div>
-            <Link href={`/company-list`}>
+            <Link href={`/cleaning-companies`}>
               <button className="text-[#0162DD] border border-[#0162DD] hover:text-white hover:bg-[#0162DD] px-3 py-[10px] rounded-full transition duration-300 min-w-[89px] whitespace-nowrap text-xs font-semibold hidden mobile:block">
                 {t("placeAnOrder")}
               </button>
@@ -59,7 +59,7 @@ export default function Tabs({ tabs, activeTab, setActiveTab }: TabsProps) {
             </li>
           ))}
         </ul>
-        <Link href={`/company-list`}>
+        <Link href={`/cleaning-companies`}>
           <button className="text-[#0162DD] border border-[#0162DD] hover:text-white hover:bg-[#0162DD] px-[30px] py-[12px] rounded-full transition duration-300 min-w-[190px] whitespace-nowrap text-[14px] font-semibold mobile:hidden">
             {t("placeAnOrder")}
           </button>

@@ -1,4 +1,4 @@
-import { CategoryType } from "@/app/[locale]/company-list/types";
+import { CategoryType } from "@/app/[locale]/cleaning-companies/types";
 import Icon from '@/components/UI/icon/icon';
 import { Locale } from '@/i18n/routing';
 import { useParams } from 'next/navigation';
