@@ -1,6 +1,6 @@
 "use client";
 import { FavoriteType } from "@/app/[locale]/[slug]/types";
-import { CompanyItemType } from "@/app/[locale]/company-list/types";
+import { CompanyItemType } from "@/app/[locale]/cleaning-companies/types";
 import { api } from "@/app/axios";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { useRouter } from "@/i18n/routing";
@@ -43,7 +43,7 @@ export default function TopCompanies({ topCompanies }: TopCompaniesProps) {
   });
 
   const handleNavigate = () => {
-    router.push(`/company-list`);
+    router.push(`/cleaning-companies`);
   }
 
   return (

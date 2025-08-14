@@ -20,7 +20,7 @@ const navArray = [
     name_en: "Services",
     icon: "/star_icon.svg",
     active_icon: "/star_active_icon.svg",
-    path: `/company-list`,
+    path: `/cleaning-companies`,
     requiresAuth: false,
   },
   {

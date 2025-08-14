@@ -96,7 +96,7 @@ export default function AllServicesPage() {
                   onClick={() => {
                     if (service.category_id) {
                       Cookies.set("categoryId", String(service.category_id));
-                      router.push("/company-list");
+                      router.push("/cleaning-companies");
                     } else {
                       alert("Категория не найдена для этой услуги.");
                     }

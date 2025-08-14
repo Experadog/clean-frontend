@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /account
+Disallow: /reservation
+Allow: /
+Allow: /ru$
+Allow: /ru/all-cleaning-services$
+Allow: /ru/cleaning-companies$
+Allow: /ru/$

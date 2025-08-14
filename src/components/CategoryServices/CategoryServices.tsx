@@ -76,7 +76,7 @@ export default function CategoryServices({
     // localStorage.setItem("categoryId", JSON.stringify(categoryId));
     Cookies.set("categoryId", JSON.stringify(categoryId));
 
-    router.push(`/company-list`);
+    router.push(`/cleaning-companies`);
   };
 
   return (

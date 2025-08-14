@@ -123,7 +123,7 @@ export default function MainSearch({ allServices, onSearch }: Props) {
     const baseDomain = isLocalhost ? `localhost${port}` : "clean.kg";
     const localeFromCookie = Cookies.get("NEXT_LOCALE");
     const currentLocale = localeFromCookie || resolvedLocale || "ky";
-    const fullPath = `/${currentLocale}/company-list`;
+    const fullPath = `/${currentLocale}/cleaning-companies`;
 
     if (hasSubdomain) {
       window.location.href = `${protocol}//${baseDomain}${fullPath}`;
