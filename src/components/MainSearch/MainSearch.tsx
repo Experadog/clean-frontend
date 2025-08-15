@@ -217,7 +217,6 @@ export default function MainSearch({ allServices, onSearch }: Props) {
                 height={20}
                 src={"/search_icon.svg"}
                 alt={"search_icon"}
-                priority
               />
             </button>
           </div>
@@ -242,7 +241,6 @@ export default function MainSearch({ allServices, onSearch }: Props) {
               height={14}
               src="/geo_icon.svg"
               alt="select city"
-              priority
             />
           </button>
 
@@ -275,7 +273,7 @@ export default function MainSearch({ allServices, onSearch }: Props) {
           className="tablet:block relative cursor-pointer z-20 hidden w-8"
         >
           <div className="rounded-full shadow px-[7px] py-[9px] w-8 h-8 flex items-center justify-center">
-            <Image width={19} height={14} src={`/${currentLocale}_language_icon.svg`} alt="lang" className="min-w-[19px] min-h-[14px]" priority />
+            <Image width={19} height={14} src={`/${currentLocale}_language_icon.svg`} alt="lang" className="min-w-[19px] min-h-[14px]" />
           </div>
           {languageIsOpen && (
             <ul className="flex items-center flex-col bg-white absolute rounded-[10px] top-10 left-[-7px] w-[46px] border shadow-md">

@@ -67,10 +67,12 @@ export default function AfterBeforeSlide({
         <div className="absolute inset-0 rounded-2xl overflow-hidden">
           <Image
             src={after_photo || "/fallback.jpg"}
-            alt="before"
+            alt="After"
             width={1000}
             height={1000}
             className="w-full h-full object-cover rounded-2xl"
+            sizes="(max-width: 1024px) 100vw, 501px"
+            loading="lazy"
           />
         </div>
         <div
@@ -78,11 +80,13 @@ export default function AfterBeforeSlide({
           style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}
         >
           <Image
+            src={before_photo || "/fallback.jpg"}
+            alt="before"
             width={1000}
             height={1000}
-            src={before_photo || "/fallback.jpg"}
-            alt="foto"
             className="w-full h-full object-cover rounded-2xl"
+            sizes="(max-width: 1024px) 100vw, 501px"
+            loading="lazy"
           />
         </div>
 

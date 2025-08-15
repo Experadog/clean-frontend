@@ -132,7 +132,6 @@ export default function TopCompanyCard({
               alt="logo"
               width={84}
               height={84}
-              priority
             />
           </div>
           {certified_company && (
