@@ -149,14 +149,14 @@ export default function CategoryServices({
             className={`border hover:cursor-pointer rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden flex leftButton hover:bg-gray-75 transition duration-300 ${isBeginning ? "hidden" : "flex"
               }`}
           >
-            <Image width={12} height={12} src={"/prev_icon.svg"} alt="icon" priority />
+            <Image width={12} height={12} src={"/prev_icon.svg"} alt="icon" />
           </div>
           <div
             id="nav-button"
             className={`border hover:cursor-pointer rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center flex mobile:hidden rightButton hover:bg-gray-75 transition duration-300 ${isEnd ? "hidden" : "flex"
               }`}
           >
-            <Image width={12} height={12} src={"/next_icon.svg"} alt="icon" priority />
+            <Image width={12} height={12} src={"/next_icon.svg"} alt="icon" />
           </div>
         </div>
       </div>

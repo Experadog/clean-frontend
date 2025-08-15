@@ -22,7 +22,7 @@ export default function Action() {
           </button>
         </div>
         <div className="rounded-lg flex items-center justify-center">
-          <Image src="/roomClean.png" alt="room" width={458} height={350} priority />
+          <Image src="/roomClean.png" alt="room" width={458} height={350} />
         </div>
       </div>
     </div>

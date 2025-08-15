@@ -39,7 +39,8 @@ const lato = localFont({
 
 
 export const metadata = {
-  title: "Clean",
+  title: "Онлайн-бронирование клининга в Кыргызстане 🧹| Clean.kg – Быстро, надежно💙",
+  description: "Clean.kg – агрегатор клининговых услуг в Кыргызстане. Бронируйте уборку квартир, офисов, химчистку онлайн с гарантией качества!",
   icons: {
     icon: "/favicon.ico",
   },
