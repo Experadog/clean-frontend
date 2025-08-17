@@ -17,7 +17,7 @@ export type DetailCompany = {
     address: string;
     social_network: [];
     background_photo: string | StaticImageData;
-    equipment: []
+    equipment: string[]
     company_numbers: CompanyNumbersType[];
     certified_company: boolean;
     phone: string;

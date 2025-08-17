@@ -246,7 +246,7 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
 
   return (
     <>
-      <nav className="mt-5 mb-3 flex justify-between container">
+      <nav className="mt-5 mb-3 flex justify-between container" aria-label="Breadcrumb">
         {!companyData?.certified_company ? (
           <ul className="flex flex-row gap-3 laptop:hidden text-[#121212]">
             <button
@@ -256,7 +256,7 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
               <span>{t("home")}</span>
               <Icon icon="/chevron-right.svg" width={12} height={12} />
             </button>
-            <li>{companyData?.name}</li>
+            <h1>{companyData?.name}</h1>
           </ul>
         ) : (
           <></>
@@ -317,7 +317,7 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
                   width={156}
                   height={156}
                   src={companyData?.logo || "/preview_logo_image.png"}
-                  alt="logo"
+                  alt={companyData?.name ? `${companyData.name} — логотип` : "Логотип компании"}
                   unoptimized
                   className="rounded-full object-cover max-w-[156px] max-h-[156px]"
                   loading="lazy"

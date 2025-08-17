@@ -1,11 +1,194 @@
-import React from "react";
-
+import type { Metadata } from "next";
+import { getLocale } from "next-intl/server";
+import type { StaticImageData } from "next/image";
 import Company from "./company/company";
+import type { DetailCompany } from "./types";
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  return <Company slug={(await params).slug} />;
+const API_URL = process.env.NEXT_PUBLIC_API_URL!;
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://clean.kg";
+const SITE_NAME = "Clean.kg";
+
+async function fetchCompany(slug: string): Promise<DetailCompany | undefined> {
+  if (!API_URL) return undefined;
+  const res = await fetch(`${API_URL}/companies/${slug}/`, {
+    next: { revalidate: 60 },
+  });
+  if (!res.ok) return undefined;
+  return (await res.json()) as DetailCompany;
+}
+
+function toOgUrl(input?: string | StaticImageData): string | undefined {
+  if (!input) return undefined;
+  const src = typeof input === "string" ? input : input.src;
+  try {
+    return new URL(src, SITE_URL).toString();
+  } catch {
+    return typeof src === "string" ? src : undefined;
+  }
+}
+
+function pickLocalizedDescription(
+  company: DetailCompany | undefined,
+  locale: string
+): string | undefined {
+  if (!company) return undefined;
+  const rec = company as Record<string, unknown>;
+  const key = `description_${locale}`;
+  const v = rec[key];
+  if (typeof v === "string" && v.trim()) return v;
+  if (typeof company.description_ru === "string" && company.description_ru.trim()) return company.description_ru;
+  if (typeof company.description_en === "string" && company.description_en.trim()) return company.description_en;
+  if (typeof company.description === "string" && company.description.trim()) return company.description;
+  return undefined;
+}
+
+function extractSameAs(company?: DetailCompany): string[] | undefined {
+  // DetailCompany.social_network объявлен как [], обработаем безопасно
+  const raw = (company as { social_network?: unknown })?.social_network;
+  if (!Array.isArray(raw)) return undefined;
+
+  const links: string[] = [];
+  for (const item of raw) {
+    if (item && typeof item === "object") {
+      const link = (item as Record<string, unknown>).link;
+      if (typeof link === "string" && /^https?:\/\//i.test(link)) {
+        links.push(link);
+      }
+    }
+  }
+  return links.length ? links : undefined;
+}
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ slug: string }> }
+): Promise<Metadata> {
+  const locale = await getLocale().catch(() => "ru");
+  const { slug } = await params;
+  const company = await fetchCompany(slug);
+
+  const title = company?.name ?? "Company";
+  const descRaw = pickLocalizedDescription(company ?? undefined, locale);
+  const description =
+    descRaw && descRaw.length > 155 ? `${descRaw.slice(0, 152)}...` : descRaw;
+
+  const url = `${SITE_URL}/${locale}/cleaning-companies/${slug}`;
+  const ogLogo = toOgUrl(company?.logo);
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: url,
+      languages: {
+        ru: `${SITE_URL}/ru/cleaning-companies/${slug}`,
+        ky: `${SITE_URL}/ky/cleaning-companies/${slug}`,
+        en: `${SITE_URL}/en/cleaning-companies/${slug}`,
+        "x-default": `${SITE_URL}/ky/cleaning-companies/${slug}`,
+      },
+    },
+    openGraph: {
+      siteName: SITE_NAME,
+      title,
+      description: description ?? undefined,
+      type: "website",
+      url,
+      images: ogLogo ? [{ url: ogLogo, alt: `${title} — логотип` }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: description ?? undefined,
+      images: ogLogo ? [ogLogo] : undefined,
+    },
+    robots: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+    },
+  };
+}
+
+export default async function Page(
+  { params }: { params: Promise<{ slug: string }> }
+) {
+  const { slug } = await params;
+  const initialCompany = await fetchCompany(slug);
+  const locale = await getLocale().catch(() => "ru");
+  const ogLogo = toOgUrl(initialCompany?.logo);
+
+  // Phones
+  const telephones =
+    initialCompany?.company_numbers
+      ?.map((n) => n?.phone_number)
+      .filter((p): p is string => typeof p === "string" && p.trim().length > 0) ?? [];
+
+  // Social
+  const sameAs = extractSameAs(initialCompany);
+
+  // JSON-LD: LocalBusiness
+  const localBusiness = initialCompany
+    ? {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      name: initialCompany.name,
+      description: pickLocalizedDescription(initialCompany, locale),
+      image: ogLogo || undefined,
+      logo: ogLogo || undefined,
+      url: `${SITE_URL}/${locale}/cleaning-companies/${slug}`,
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": `${SITE_URL}/${locale}/cleaning-companies/${slug}`,
+      },
+      address: initialCompany.address
+        ? {
+          "@type": "PostalAddress",
+          streetAddress: initialCompany.address,
+        }
+        : undefined,
+      telephone: telephones.length ? telephones : undefined,
+      sameAs,
+    }
+    : null;
+
+  // JSON-LD: BreadcrumbList
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Clean.kg",
+        item: `${SITE_URL}/${locale}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Клининговые компании",
+        item: `${SITE_URL}/${locale}/cleaning-companies`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: initialCompany?.name ?? "Company",
+        item: `${SITE_URL}/${locale}/cleaning-companies/${slug}`,
+      },
+    ],
+  };
+
+  return (
+    <>
+      {localBusiness && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }}
+        />
+      )}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
+      />
+      <Company slug={slug} initialCompany={initialCompany ?? undefined} />
+    </>
+  );
 }
