@@ -1,12 +1,8 @@
-// src/shared/i18nCache.ts
-import { api } from '@/app/axios';
-import { AxiosRequestConfig } from 'axios';
+import { unstable_cache } from 'next/cache';
 
-export type Locale = 'ky' | 'ru' | 'en'; // Обнови, если используешь другие
+export type Locale = 'ky' | 'ru' | 'en';
 
-interface KeyValues {
-  [key: string]: string;
-}
+type KeyValues = Record<string, string>;
 
 interface TranslationItem {
   id: number;
@@ -14,99 +10,42 @@ interface TranslationItem {
   key_values: KeyValues;
 }
 
-interface CachedMessages {
-  timestamp: number;
-  messages: Record<string, string>;
+interface ApiResponse {
+  results: TranslationItem[];
 }
 
-// In-memory кеш
-const translationCache: Record<string, CachedMessages> = {};
-const CACHE_TTL = 5 * 60 * 1000; // 5 минут
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://api.v1.clean.kg/api/v1';
+const REVALIDATE_SECONDS = 300;
 
-async function fetchTranslations(locale: Locale): Promise<Record<string, string>> {
-  const response = await api.get(`/directories/translate/`, {
-    params: { locale, limit: 1000 },
-  } as AxiosRequestConfig);
+async function fetchTranslationsRaw(locale: Locale): Promise<Record<string, string>> {
+  const url = `${API_BASE}/directories/translate/?locale=${locale}&limit=1000`;
 
-  return response.data.results.reduce(
-    (acc: Record<string, string>, item: TranslationItem) => {
-      const key = `name_${locale}` as keyof KeyValues;
-      acc[item.name] = item.key_values[key];
-      return acc;
-    },
-    {}
-  );
-}
+  const res = await fetch(url, {
+  });
 
-export async function getCachedMessages(locale: Locale): Promise<Record<string, string>> {
-  const cached = translationCache[locale];
-  const now = Date.now();
-
-  // Возвращаем сразу кеш, даже если устарел
-  if (cached && now - cached.timestamp < CACHE_TTL * 10) {
-    // Обновляем в фоне
-    if (now - cached.timestamp > CACHE_TTL) {
-      fetchTranslations(locale)
-        .then((messages) => {
-          translationCache[locale] = {
-            timestamp: Date.now(),
-            messages,
-          };
-        })
-        .catch((err) => {
-          console.error(`[i18n] Background update failed for '${locale}':`, err);
-        });
-    }
-
-    return cached.messages;
+  if (!res.ok) {
+    throw new Error(`Failed to fetch translations: ${res.status}`);
   }
 
-  // Если совсем нет — только тогда блокируем
-  try {
-    const messages = await fetchTranslations(locale);
-    translationCache[locale] = {
-      timestamp: now,
-      messages,
-    };
-    return messages;
-  } catch (err) {
-    console.error(`[i18n] Failed to fetch translations for locale '${locale}':`, err);
-    return cached?.messages ?? {};
-  }
-}
+  const data = (await res.json()) as ApiResponse;
 
+  const map: Record<string, string> = {};
+  const valueKey = `name_${locale}` as const;
 
-// 🔁 Автоматическое обновление кеша каждые 5 минут
-const AUTO_REFRESH_INTERVAL = 5 * 60 * 1000;
-const AUTO_REFRESH_LOCALES: Locale[] = ['ky', 'ru', 'en']; // Добавь другие локали при необходимости
-
-setInterval(() => {
-  console.log('[i18n] Auto-refreshing translations cache...');
-  for (const locale of AUTO_REFRESH_LOCALES) {
-    fetchTranslations(locale)
-      .then((messages) => {
-        translationCache[locale] = {
-          timestamp: Date.now(),
-          messages,
-        };
-      })
-      .catch((err) => {
-        console.error(`[i18n] Auto-refresh failed for '${locale}':`, err);
-      });
-  }
-}, AUTO_REFRESH_INTERVAL);
-
-export async function preloadAllLocales() {
-  for (const locale of AUTO_REFRESH_LOCALES) {
-    try {
-      const messages = await fetchTranslations(locale);
-      translationCache[locale] = {
-        timestamp: Date.now(),
-        messages,
-      };
-      console.log(`[i18n] Preloaded '${locale}'`);
-    } catch (err) {
-      console.error(`[i18n] Preload failed for '${locale}':`, err);
+  for (const item of data.results) {
+    const s = item.key_values[valueKey];
+    if (typeof s === 'string') {
+      map[item.name] = s;
     }
   }
+  return map;
 }
+
+export const getMessagesCached = unstable_cache(
+  async (locale: Locale) => fetchTranslationsRaw(locale),
+  ['i18n-messages'],
+  {
+    tags: ['i18n'],
+    revalidate: REVALIDATE_SECONDS
+  }
+);

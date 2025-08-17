@@ -1,21 +1,15 @@
-import { preloadAllLocales } from "@/i18n/i18nCache";
 import type { Metadata } from "next";
 import "./globals.css";
 
-
-if (typeof window === "undefined") {
-  preloadAllLocales(); // Прелоад локалей на старте сервера
-}
-
 export const metadata: Metadata = {
-  title: "Clean",
-  description: "тейлоо кызматы",
+  metadataBase: new URL("https://clean.kg"),
+  icons: {
+    icon: [{ url: "/favicon.ico", sizes: "any" }],
+    apple: [{ url: "/apple-touch-icon.png" }],
+  },
+  manifest: "/site.webmanifest",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return children;
 }

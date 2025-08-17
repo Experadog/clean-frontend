@@ -1,0 +1,169 @@
+"use client";
+
+import { api } from "@/app/axios";
+import type { AllServiceType } from "@/app/types";
+import AllServicesSearch from "@/components/AllServicesSearch/AllServicesSearch";
+import Footer from "@/components/Footer/Footer";
+import { useReservationContext } from "@/Context/ReservationContext";
+import { useRouter } from "@/i18n/routing";
+import { useQuery } from "@tanstack/react-query";
+import Cookies from "js-cookie";
+import { useLocale, useTranslations } from "next-intl";
+import { Raleway } from "next/font/google";
+import Image from "next/image";
+import { useEffect, useMemo, useState } from "react";
+
+const raleway = Raleway({
+  variable: "--font-raleway",
+  subsets: ["cyrillic"],
+});
+
+type Locale = "ru" | "ky" | "en";
+
+interface Props {
+  locale: Locale;
+  initialCityId: number | null;
+  initialCityName: string | null;
+  initialServices: AllServiceType[];
+}
+
+interface ServicesAllResponse {
+  results: AllServiceType[];
+}
+
+export default function AllServicesClient({
+  initialCityId,
+  initialCityName,
+  initialServices,
+}: Props) {
+  const t = useTranslations();
+  const currentLocale = useLocale() as Locale;
+  const router = useRouter();
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const { city, setCity } = useReservationContext();
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (initialCityId && initialCityName) {
+      if (!city || city.id !== initialCityId) {
+        setCity({ id: initialCityId, name: initialCityName });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const fetchServices = async (term: string): Promise<ServicesAllResponse> => {
+    const res = await api.get<ServicesAllResponse>("/directories/services-all/", {
+      params: term ? { search: term } : {},
+    });
+    return res.data;
+  };
+
+  const isInitialState = searchTerm.trim() === "";
+
+  const { data, isFetching } = useQuery<ServicesAllResponse, Error>({
+    queryKey: ["services", searchTerm],
+    queryFn: () => fetchServices(searchTerm),
+    initialData: isInitialState ? { results: initialServices } : undefined,
+    placeholderData: (prev) => prev,
+    staleTime: 30_000,
+  });
+
+  const services = data?.results ?? [];
+
+  const getServiceName = useMemo(() => {
+    return (s: AllServiceType): string => {
+      switch (currentLocale) {
+        case "ru":
+          return s.name_ru ?? s.name_ky ?? s.name_en ?? "";
+        case "ky":
+          return s.name_ky ?? s.name_ru ?? s.name_en ?? "";
+        default:
+          return s.name_en ?? s.name_ru ?? s.name_ky ?? "";
+      }
+    };
+  }, [currentLocale]);
+
+  const cityName = city?.name || t("defaultCity");
+  const pageTitle = t("allServicesPageTitle", { city: cityName });
+  const pageDescription = t("allServicesPageDescription", { city: cityName });
+  const seoBlock = t.rich("allServicesPageSEOTextHtml", {
+    city: cityName,
+    p: (chunks) => <p>{chunks}</p>,
+    strong: (chunks) => <strong>{chunks}</strong>,
+  });
+
+  return (
+    <>
+      <div className="container">
+        <div className="py-9 tablet:py-5">
+          {/* Поиск */}
+          <AllServicesSearch onSearch={setSearchTerm} />
+
+          {/* Заголовок */}
+          <div className="flex flex-col gap-[15px] justify-center items-center py-9 tablet:py-7">
+            <h1 className="text-[40px] text-[#2C2738] tablet:text-[32px] mobile:text-[24px] font-medium leading-[52px] tablet:leading-[41px] mobile:leading-[32px] text-center">
+              {pageTitle}
+            </h1>
+            <p className="text-base text-[#404040] leading-6 text-center">
+              {pageDescription}
+            </p>
+          </div>
+
+          {/* Состояния */}
+          {isFetching && <p className="text-center py-4">{t("Loading")}...</p>}
+          {!isFetching && services.length === 0 && (
+            <p className="text-center py-8 text-lg text-gray-500">
+              {t("nothingFoundMatchingYourRequest")}
+            </p>
+          )}
+
+          {/* Сетка услуг */}
+          <ul className="grid grid-cols-6 gap-6 pt-10 tablet:pt-5 tablet:grid-cols-3 mobile:grid-cols-2">
+            {services.map((service) => {
+              const name = getServiceName(service);
+
+              return (
+                <li
+                  key={service.id}
+                  onClick={() => {
+                    if (service.category_id) {
+                      Cookies.set("categoryId", String(service.category_id));
+                      router.push("/cleaning-companies");
+                    } else {
+                      alert("Категория не найдена для этой услуги.");
+                    }
+                  }}
+                  className={`flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer ${raleway.variable}`}
+                >
+                  <Image
+                    src={service.icon ? service.icon : "/defaultServiceIcon.svg"}
+                    alt="icon"
+                    width={56}
+                    height={56}
+                    className="p-1 h-[56px] w-[56px]"
+                    unoptimized
+                    loading="lazy"
+                  />
+                  <h4 className="text-base text-center text-[#404040] font-semibold">
+                    {name}
+                  </h4>
+                  <span className="flex justify-between text-[#7B7B7B]">
+                    <p>{t("from")}</p>
+                    <p className="px-1">{service.min_price}</p>
+                    <p>{t("to")}</p>
+                    <p className="px-1 text-[#7B7B7B]">{service.max_price}</p>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        {/* SEO-текстовый блок */}
+        <div className="flex flex-col gap-2">{seoBlock}</div>
+      </div>
+      <Footer />
+    </>
+  );
+}

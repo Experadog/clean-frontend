@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /account
 Disallow: /reservation
 
-Sitemap: https://твой-домен/sitemap.xml
+Sitemap: https://clean.kg/sitemap.xml

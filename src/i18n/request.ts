@@ -1,17 +1,15 @@
-// src/shared/request.ts
 import { getRequestConfig } from 'next-intl/server';
-import { getCachedMessages } from './i18nCache';
+import { getMessagesCached } from './i18nCache';
 import { Locale, routing } from './routing';
 
 export default getRequestConfig(async ({ requestLocale }) => {
-  const resolvedLocale = await requestLocale;
-  const locale: Locale =
-    routing.locales.includes(resolvedLocale as Locale) ? (resolvedLocale as Locale) : routing.defaultLocale;
+  const resolved = await requestLocale;
 
-  const messages = await getCachedMessages(locale);
+  const locale: Locale = routing.locales.includes(resolved as Locale)
+    ? (resolved as Locale)
+    : routing.defaultLocale;
 
-  return {
-    locale,
-    messages,
-  };
+  const messages = await getMessagesCached(locale);
+
+  return { locale, messages };
 });

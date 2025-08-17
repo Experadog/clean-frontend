@@ -4,11 +4,8 @@ import Footer from "@/components/Footer/Footer";
 import Login from "@/components/Login/Login";
 import OTP from "@/components/OTP";
 import Registration from "@/components/Registration/Registration";
-import { useReservationContext } from "@/Context/ReservationContext";
 import { useQuery } from "@tanstack/react-query";
 import Cookies from "js-cookie";
-import { useLocale, useTranslations } from "next-intl";
-import Head from "next/head";
 import { useEffect, useState } from "react";
 import {
   getCategoriesCompany,
@@ -23,14 +20,13 @@ import Faqs from "../faqs/Faqs";
 import Gallery from "../galerry/Gallery";
 import Services from "../services/services";
 import Tools from "../tools/tools";
-import { CategoryType, FavoriteType, ServiceItemType } from "../types";
+import { CategoryType, DetailCompany, FavoriteType, ServiceItemType, SocialNetwork } from "../types";
 import WorkTimes from "../work-times/work-times";
 import CompanyComponent from "./companyComponent";
 
-export default function Company({ slug }: { slug: string }) {
-  const t = useTranslations();
-  const { city } = useReservationContext();
-  const currentLocale = useLocale();
+type Props = { slug: string; initialCompany?: DetailCompany };
+
+export default function Company({ slug, initialCompany }: Props) {
   const [isVisiblelLogin, setIsVisibleLogin] = useState(false);
   const [isVisibleRegister, setIsVisibleRegisters] = useState(false);
   const [isVisibleOpt, setIsVisibleOpt] = useState(false);
@@ -39,17 +35,19 @@ export default function Company({ slug }: { slug: string }) {
   }>({});
 
   const token =
-    // typeof window !== "undefined" ? localStorage.getItem("access") : null;
     typeof window !== "undefined" ? Cookies.get("access_token") : null;
 
-  const { data: companyData, isLoading: isCompanyLoading } = useQuery({
+  const { data: companyData, isLoading: isCompanyLoading } = useQuery<DetailCompany | undefined>({
     queryKey: ["company", slug],
     queryFn: () => api.get(`/companies/${slug}/`).then((res) => res.data),
     staleTime: 60 * 1000,
     enabled: !!slug,
+    initialData: initialCompany,          // ✅ берём с сервера
+    refetchOnMount: false,                // чтобы не дергать сеть лишний раз
+    refetchOnWindowFocus: false,
   });
 
-  const { data: socialData } = useQuery({
+  const { data: socialData } = useQuery<SocialNetwork[]>({
     queryKey: ["social-networks", companyData?.id],
     queryFn: () =>
       api
@@ -60,7 +58,7 @@ export default function Company({ slug }: { slug: string }) {
 
   const { data: categoriesData } = useQuery({
     queryKey: ["categories", companyData?.id],
-    queryFn: () => getCategoriesCompany(companyData?.id),
+    queryFn: () => getCategoriesCompany(companyData!.id),
     select: (data) => data.data,
     enabled: !!companyData?.id,
   });
@@ -70,26 +68,17 @@ export default function Company({ slug }: { slug: string }) {
       if (!companyData?.id || !categoriesData?.results?.length) return;
 
       const servicesMap: { [key: number]: ServiceItemType[] } = {};
-
       await Promise.all(
         categoriesData.results.map(async (category: CategoryType) => {
           try {
-            const response = await getServicesCompany(
-              companyData.id,
-              category.id
-            );
+            const response = await getServicesCompany(companyData.id, category.id);
             servicesMap[category.id] = response.data.results;
           } catch (err) {
-            console.error(
-              "Ошибка при получении услуг для категории",
-              category.id,
-              err
-            );
+            console.error("Ошибка при получении услуг для категории", category.id, err);
             servicesMap[category.id] = [];
           }
         })
       );
-
       setServicesByCategory(servicesMap);
     };
 
@@ -98,28 +87,28 @@ export default function Company({ slug }: { slug: string }) {
 
   const { data: galleryData } = useQuery({
     queryKey: ["gallery-company", companyData?.id],
-    queryFn: () => getGalleryCompany(companyData?.id),
+    queryFn: () => getGalleryCompany(companyData!.id),
     select: (data) => data.data,
     enabled: !!companyData?.id,
   });
 
   const { data: employersData } = useQuery({
     queryKey: ["employers", companyData?.id],
-    queryFn: () => getEmployersCompany(companyData?.id),
+    queryFn: () => getEmployersCompany(companyData!.id),
     select: (data) => data.data,
     enabled: !!companyData?.id,
   });
 
   const { data: workTimesData } = useQuery({
     queryKey: ["work-times", companyData?.id],
-    queryFn: () => getWorkTimesCompany(companyData?.id),
+    queryFn: () => getWorkTimesCompany(companyData!.id),
     select: (data) => data.data,
     enabled: !!companyData?.id,
   });
 
   const { data: faqsData } = useQuery({
-    queryKey: ["fags"],
-    queryFn: () => getFaqsCompany(companyData?.id),
+    queryKey: ["fags", companyData?.id],
+    queryFn: () => getFaqsCompany(companyData!.id),
     select: (data) => data.data,
     enabled: !!companyData?.id,
   });
@@ -131,40 +120,19 @@ export default function Company({ slug }: { slug: string }) {
       const response = await api.get("/favorites/", {
         headers: { Authorization: `Bearer ${token}` },
       });
-      return response.data.results;
+      return response.data.results as FavoriteType[];
     },
     enabled: Boolean(token),
+    initialData: [],
   });
-
-  // const { data: userData } = useQuery({
-  //   queryKey: ["user-me"],
-  //   queryFn: getUserApi,
-  //   select: (data) => data.data,
-  // });
-
-  const cityName = city?.name || t("defaultCity");
-  const pageTitle = t("companyPageTitle", { city: cityName })
-  const pageDescription = t("companyPageDescription", { city: cityName })
 
   return (
     <>
-      <Head>
-        <title>{pageTitle}</title>
-        <meta name="description" content={pageDescription} />
-        <meta property="og:title" content={pageTitle} />
-        <meta
-          property="og:description"
-          content={`${pageDescription}`}
-        />
-        <meta property="og:type" content="website" />
-        <meta property="og:locale" content={currentLocale} />
-        <meta name="robots" content="index, follow" />
-      </Head>
       <CompanyComponent
-        companyData={companyData}
+        companyData={companyData as DetailCompany}
         favoritesData={favoritesData}
-        isCompanyLoading={isCompanyLoading}
-        socialData={socialData}
+        isCompanyLoading={!!isCompanyLoading}
+        socialData={socialData || []}
         setIsVisibleLogin={setIsVisibleLogin}
       />
 
@@ -178,7 +146,7 @@ export default function Company({ slug }: { slug: string }) {
       <WorkTimes workTimesData={workTimesData?.results} />
       <Faqs faqsData={faqsData?.results} />
 
-      <Footer></Footer>
+      <Footer />
       <Registration
         isVisible={isVisibleRegister}
         setIsVisible={setIsVisibleRegisters}

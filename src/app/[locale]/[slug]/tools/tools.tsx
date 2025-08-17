@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 
-export default function Tools({ tools }: { tools: [] | undefined }) {
+export default function Tools({ tools }: { tools: string[] | undefined }) {
   const t = useTranslations();
 
   return (
