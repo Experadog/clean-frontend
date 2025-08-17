@@ -7,17 +7,28 @@ import { useRouter } from "@/i18n/routing";
 import { useQuery } from "@tanstack/react-query";
 import Cookies from "js-cookie";
 import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
 import Icon from "../UI/icon/icon";
 import TopCompanyCard from "./TopCompanyCard";
 
 type TopCompaniesProps = {
-  topCompanies: { companies: CompanyItemType[] }[];
+  allCompanies: CompanyItemType[];
+  initialCompanies: CompanyItemType[];
+  initialCityName: string | null;
 };
 
-export default function TopCompanies({ topCompanies }: TopCompaniesProps) {
+export default function TopCompanies({ allCompanies, initialCityName, initialCompanies }: TopCompaniesProps) {
   const t = useTranslations();
   const router = useRouter();
   const { city } = useReservationContext();
+
+  const [visible, setVisible] = useState<CompanyItemType[]>(initialCompanies);
+
+  useEffect(() => {
+    const clientCity = city?.name ?? null;
+    if (!clientCity || clientCity === initialCityName) return;
+    setVisible(allCompanies.filter(c => c?.city?.name === clientCity));
+  }, [city?.name, initialCityName, allCompanies]);
 
   const token =
     // typeof window !== "undefined" ? localStorage.getItem("access") : null;
@@ -46,6 +57,8 @@ export default function TopCompanies({ topCompanies }: TopCompaniesProps) {
     router.push(`/cleaning-companies`);
   }
 
+  const cards = useMemo(() => visible, [visible]);
+
   return (
     <div className="container tablet:px-[1rem] mobile:[1rem]">
       <div className="item-center flex justify-center mt-[124px] mobile:mt-12">
@@ -53,58 +66,54 @@ export default function TopCompanies({ topCompanies }: TopCompaniesProps) {
           {t("mainPageTitle1")}
         </h2>
       </div>
+
+      {/* desktop */}
       <div className="mt-8 flex flex-wrap gap-4 mobile:hidden">
-        {topCompanies.map((main: { companies: CompanyItemType[] }) =>
-          main.companies
-            .filter((company) => company?.city?.name === city?.name)
-            .map((company: CompanyItemType) => {
-              const isCompanyFavorite = favoritesData.some(
-                (fav) => fav.company === company.id
-              );
-              return (
-                <TopCompanyCard
-                  key={company.id}
-                  id={company.id}
-                  name={company.name}
-                  logo={company.logo}
-                  background_photo={company.background_photo}
-                  services={company.services}
-                  slug={company.slug}
-                  certified_company={company.certified_company}
-                  is_favorite={isCompanyFavorite}
-                  favoritesData={favoritesData}
-                />
-              );
-            })
-        )}
+        {cards.map((company) => {
+          const isCompanyFavorite = favoritesData.some(fav => fav.company === company.id);
+          return (
+            <TopCompanyCard
+              key={company.id}
+              id={company.id}
+              name={company.name}
+              logo={company.logo}
+              background_photo={company.background_photo}
+              services={company.services}
+              slug={company.slug}
+              certified_company={company.certified_company}
+              is_favorite={isCompanyFavorite}
+              favoritesData={favoritesData}
+            />
+          );
+        })}
       </div>
+
+      {/* mobile */}
       <div className="mt-14 flex-row justify-center flex-wrap gap-5 mobile:flex hidden">
-        {topCompanies.map((main: { companies: CompanyItemType[] }) =>
-          main.companies
-            .filter((company) => company?.city?.name === city?.name)
-            .map((company: CompanyItemType) => {
-              const isCompanyFavorite = favoritesData.some(
-                (fav) => fav.company === company.id
-              );
-              return (
-                <TopCompanyCard
-                  key={company.id}
-                  id={company.id}
-                  name={company.name}
-                  logo={company.logo}
-                  background_photo={company.background_photo}
-                  services={company.services}
-                  slug={company.slug}
-                  certified_company={company.certified_company}
-                  is_favorite={isCompanyFavorite}
-                  favoritesData={favoritesData}
-                />
-              );
-            })
-        )}
+        {cards.map((company) => {
+          const isCompanyFavorite = favoritesData.some(fav => fav.company === company.id);
+          return (
+            <TopCompanyCard
+              key={company.id}
+              id={company.id}
+              name={company.name}
+              logo={company.logo}
+              background_photo={company.background_photo}
+              services={company.services}
+              slug={company.slug}
+              certified_company={company.certified_company}
+              is_favorite={isCompanyFavorite}
+              favoritesData={favoritesData}
+            />
+          );
+        })}
       </div>
+
       <div className="flex items-center justify-center">
-        <button onClick={handleNavigate} className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300 whitespace-nowrap tablet:h-12">
+        <button
+          onClick={handleNavigate}
+          className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300 whitespace-nowrap tablet:h-12"
+        >
           <p className="text-lg tablet:text-base leading-6">{t("seeAll")}</p>
           <Icon icon={"/arrow_right.svg"} width={24} height={24} className="min-w-6 min-h-6" />
         </button>
