@@ -20,8 +20,6 @@ const lato = localFont({
   display: "swap",
 });
 
-export const dynamic = "force-dynamic";
-
 type Props = {
   children: ReactNode;
   params: { locale: Locale };
@@ -32,7 +30,7 @@ export function generateStaticParams() {
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
-  const { locale } = await params; 
+  const { locale } = await params;
   if (!routing.locales.includes(locale)) {
     console.error("locale not found");
   }
@@ -42,37 +40,39 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={locale}>
       <head>
+        <link rel="preconnect" href="https://storage.yandexcloud.net" crossOrigin="" />
+        <link rel="dns-prefetch" href="//storage.yandexcloud.net" />
         <link rel="canonical" href={`https://clean.kg/${locale}/`} />
         <link rel="alternate" hrefLang="ky" href="https://clean.kg/ky/" />
         <link rel="alternate" hrefLang="ru" href="https://clean.kg/ru/" />
         <link rel="alternate" hrefLang="en" href="https://clean.kg/en/" />
 
-        <Script id="yandex-metrika" strategy="afterInteractive">
+        <Script id="yandex-metrika" strategy="lazyOnload">
           {`(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-m[i].l=1*new Date();for (var j = 0; j < document.scripts.length; j++) {
-if (document.scripts[j].src === r) { return; }}
-k=e.createElement(t),a=e.getElementsByTagName(t)[0],
-k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-ym(103281843, "init", {webvisor:true, clickmap:true, trackLinks:true, accurateTrackBounce:true});`}
+            m[i].l=1*new Date();for (var j = 0; j < document.scripts.length; j++) {
+            if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],
+            k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+            (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+            ym(103281843, "init", {webvisor:true, clickmap:true, trackLinks:true, accurateTrackBounce:true});`}
         </Script>
 
-        <Script id="gtm-head" strategy="afterInteractive">
+        <Script id="gtm-head" strategy="lazyOnload">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-PK6PPX7H');`}
+            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+            })(window,document,'script','dataLayer','GTM-PK6PPX7H');`}
         </Script>
 
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-CTH98Y8GF2"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        <Script id="google-analytics" strategy="afterInteractive">
+        <Script id="google-analytics" strategy="lazyOnload">
           {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date()); gtag('config', 'G-CTH98Y8GF2');`}
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date()); gtag('config', 'G-CTH98Y8GF2');`}
         </Script>
       </head>
       <body className={`${lato.variable} antialiased bg-white min-w-80`}>

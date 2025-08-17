@@ -2,7 +2,6 @@
 import { getCityes } from "@/app/[locale]/account/api/api";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
 import { RefObject } from "react";
 import Icon from "../UI/icon/icon";
 
@@ -18,7 +17,6 @@ export interface CityProps {
 }
 
 export const Cities = ({ cityIsOpen, setCityIsOpen, cityRef }: IProps) => {
-  const t = useTranslations();
   const cities = useQuery({
     queryKey: ["cities"],
     queryFn: () => getCityes(),
@@ -33,7 +31,7 @@ export const Cities = ({ cityIsOpen, setCityIsOpen, cityRef }: IProps) => {
         onClick={() => setCityIsOpen(!cityIsOpen)}
         className="w-[120px] px-2 py-1 text-sm text-[#000] bg-white cursor-pointer flex gap-2 items-center"
       >
-        <span className="text-base whitespace-nowrap">{city?.name || `${t("selectCity")}`}</span>
+        <span className="text-base whitespace-nowrap">{city?.name || `Бишкек`}</span>
         <Icon icon="/bottom_icon.svg" width={10} height={6} />
       </div>
 
