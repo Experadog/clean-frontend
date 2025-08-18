@@ -12,6 +12,7 @@ async function fetchCompany(slug: string): Promise<DetailCompany | undefined> {
   if (!API_URL) return undefined;
   const res = await fetch(`${API_URL}/companies/${slug}/`, {
     next: { revalidate: 60 },
+    headers: { accept: "application/json" },
   });
   if (!res.ok) return undefined;
   return (await res.json()) as DetailCompany;
@@ -25,6 +26,17 @@ function toOgUrl(input?: string | StaticImageData): string | undefined {
   } catch {
     return typeof src === "string" ? src : undefined;
   }
+}
+
+function cleanText(input?: string): string | undefined {
+  if (!input) return undefined;
+  const txt = input.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return txt || undefined;
+}
+
+function truncate160(input?: string): string | undefined {
+  if (!input) return undefined;
+  return input.length > 160 ? `${input.slice(0, 157)}…` : input;
 }
 
 function pickLocalizedDescription(
@@ -43,7 +55,6 @@ function pickLocalizedDescription(
 }
 
 function extractSameAs(company?: DetailCompany): string[] | undefined {
-  // DetailCompany.social_network объявлен как [], обработаем безопасно
   const raw = (company as { social_network?: unknown })?.social_network;
   if (!Array.isArray(raw)) return undefined;
 
@@ -66,15 +77,20 @@ export async function generateMetadata(
   const { slug } = await params;
   const company = await fetchCompany(slug);
 
-  const title = company?.name ?? "Company";
-  const descRaw = pickLocalizedDescription(company ?? undefined, locale);
-  const description =
-    descRaw && descRaw.length > 155 ? `${descRaw.slice(0, 152)}...` : descRaw;
+  const cityName = company?.city?.name_ru || "";
+
+  const title = company?.name
+    ? `${company.name}: уборка квартир, домов и коммерческих помещений в городе ${cityName || "вашем городе"}`
+    : "Клининговые услуги в Кыргызстане — Clean.kg";
+
+  const descRaw = pickLocalizedDescription(company, locale);
+  const description = truncate160(cleanText(descRaw));
 
   const url = `${SITE_URL}/${locale}/cleaning-companies/${slug}`;
   const ogLogo = toOgUrl(company?.logo);
 
   return {
+    metadataBase: new URL(SITE_URL),
     title,
     description,
     alternates: {
@@ -92,7 +108,10 @@ export async function generateMetadata(
       description: description ?? undefined,
       type: "website",
       url,
-      images: ogLogo ? [{ url: ogLogo, alt: `${title} — логотип` }] : undefined,
+      images: ogLogo
+        ? [{ url: ogLogo, alt: `${company?.name ?? "Компания"} — логотип` }]
+        : undefined,
+      locale,
     },
     twitter: {
       card: "summary_large_image",
@@ -103,7 +122,11 @@ export async function generateMetadata(
     robots: {
       index: true,
       follow: true,
-      'max-image-preview': 'large',
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+      },
     },
   };
 }
@@ -116,22 +139,19 @@ export default async function Page(
   const locale = await getLocale().catch(() => "ru");
   const ogLogo = toOgUrl(initialCompany?.logo);
 
-  // Phones
   const telephones =
     initialCompany?.company_numbers
       ?.map((n) => n?.phone_number)
       .filter((p): p is string => typeof p === "string" && p.trim().length > 0) ?? [];
 
-  // Social
   const sameAs = extractSameAs(initialCompany);
 
-  // JSON-LD: LocalBusiness
   const localBusiness = initialCompany
     ? {
       "@context": "https://schema.org",
       "@type": "LocalBusiness",
       name: initialCompany.name,
-      description: pickLocalizedDescription(initialCompany, locale),
+      description: cleanText(pickLocalizedDescription(initialCompany, locale)),
       image: ogLogo || undefined,
       logo: ogLogo || undefined,
       url: `${SITE_URL}/${locale}/cleaning-companies/${slug}`,
@@ -150,7 +170,6 @@ export default async function Page(
     }
     : null;
 
-  // JSON-LD: BreadcrumbList
   const breadcrumbs = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -158,7 +177,7 @@ export default async function Page(
       {
         "@type": "ListItem",
         position: 1,
-        name: "Clean.kg",
+        name: SITE_NAME,
         item: `${SITE_URL}/${locale}`,
       },
       {

@@ -45,7 +45,7 @@ export default function AllServices() {
           </div>
           <button onClick={handleNavigate} className="border flex mobile:hidden justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300">
             <p className="text-lg text-[#1D1F1E]">{t("seeAll")}</p>
-            <Icon icon={"/arrow_right.svg"} width={24} height={24}></Icon>
+            <Icon icon={"/arrow_right.svg"} width={24} height={24} className="w-6 h-6"></Icon>
           </button>
         </div>
         <div className="grid grid-cols-6  gap-6 pt-10 tablet:grid-cols-3 mobile:grid-cols-2">
@@ -92,7 +92,7 @@ export default function AllServices() {
         <div className="flex items-center justify-center">
           <button onClick={handleNavigate} className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300 whitespace-nowrap tablet:h-12">
             <p className="text-lg tablet:text-base leading-6">{t("seeAll")}</p>
-            <Icon icon={"/arrow_right.svg"} width={24} height={24} className="min-w-6 min-h-6"></Icon>
+            <Icon icon={"/arrow_right.svg"} width={24} height={24} className="w-6 h-6"></Icon>
           </button>
         </div>
       </div>

@@ -347,7 +347,7 @@ export default function CleaningCompaniesClient({
                 aria-expanded={cityIsOpen}
                 className="rounded-full shadow px-[7px] py-[9px] w-8 h-8 flex items-center justify-center"
               >
-                <Image width={19} height={14} src="/geo_icon.svg" alt="select city" priority unoptimized />
+                <Image width={19} height={14} className="w-[19px] h-[14px]" src="/geo_icon.svg" alt="select city" priority unoptimized />
               </button>
 
               {cityIsOpen && (

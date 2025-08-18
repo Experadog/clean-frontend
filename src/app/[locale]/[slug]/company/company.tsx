@@ -42,8 +42,8 @@ export default function Company({ slug, initialCompany }: Props) {
     queryFn: () => api.get(`/companies/${slug}/`).then((res) => res.data),
     staleTime: 60 * 1000,
     enabled: !!slug,
-    initialData: initialCompany,          // ✅ берём с сервера
-    refetchOnMount: false,                // чтобы не дергать сеть лишний раз
+    initialData: initialCompany,
+    refetchOnMount: false,
     refetchOnWindowFocus: false,
   });
 

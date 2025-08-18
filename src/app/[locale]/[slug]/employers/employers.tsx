@@ -72,6 +72,7 @@ export default function Employers({ employersData }: EmployersProps) {
                       icon={"/arrow_right.svg"}
                       width={24}
                       height={24}
+                      className="min-w-6 min-h-6"
                     ></Icon>
                   </button>
                 </div>

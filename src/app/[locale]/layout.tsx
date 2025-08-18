@@ -42,6 +42,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       <head>
         <link rel="preconnect" href="https://storage.yandexcloud.net" crossOrigin="" />
         <link rel="dns-prefetch" href="//storage.yandexcloud.net" />
+        <link rel="dns-prefetch" href="https://mc.yandex.ru" />
         <link rel="canonical" href={`https://clean.kg/${locale}/`} />
         <link rel="alternate" hrefLang="ky" href="https://clean.kg/ky/" />
         <link rel="alternate" hrefLang="ru" href="https://clean.kg/ru/" />

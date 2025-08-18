@@ -157,7 +157,7 @@ export default function Header() {
         <div className="container mx-auto">
           <div className="flex justify-between items-center py-4">
             <button onClick={onNavigateMain}>
-              <Image height={40} width={90} src="/logo_main.svg" alt="logo" />
+              <Image height={40} width={90} src="/logo_main.svg" alt="logo" className="w-[90px] h-[40px]" />
             </button>
 
             {!isReservationPath ? (

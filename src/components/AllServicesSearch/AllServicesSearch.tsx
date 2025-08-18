@@ -121,6 +121,7 @@ export default function AllServicesSearch({ onSearch }: { onSearch?: (value: str
               height={14}
               src="/geo_icon.svg"
               alt="select city"
+              className="w-[19px] h-[14px]"
             />
           </button>
 
