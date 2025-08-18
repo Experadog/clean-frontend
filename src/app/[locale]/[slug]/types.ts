@@ -6,6 +6,14 @@ export type FavoriteType = {
     company: number;
 };
 
+export interface City {
+    id: number;
+    name: string;
+    name_ru?: string;
+    name_ky?: string;
+    name_en?: string;
+}
+
 export type DetailCompany = {
     id: number;
     name: string;
@@ -15,6 +23,7 @@ export type DetailCompany = {
     description_ru: string;
     logo: string | StaticImageData;
     address: string;
+    city?: City;
     social_network: [];
     background_photo: string | StaticImageData;
     equipment: string[]

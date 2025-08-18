@@ -125,7 +125,7 @@ export default function CategoryServices({ categories }: { categories: CategoryI
             >
               {result.map((item) => (
                 <SwiperSlide
-                  style={{ width: 95 }}
+                  style={{ width: 95, minHeight:rowMinHeight }}
                   key={item.id}
                   className="border hover:cursor-pointer border-white hover:border hover:border-[#0162DD] rounded-2xl"
                   onClick={() => onNavigateCompanyByCategoryId(item.id)}

@@ -16,6 +16,7 @@ import Icon from "../UI/icon/icon";
 
 interface CompanyCardProps extends CompanyItemType {
   favoritesData: FavoriteType[];
+  priorityBg?: boolean;
 }
 
 export default function TopCompanyCard({
@@ -28,6 +29,7 @@ export default function TopCompanyCard({
   certified_company,
   favoritesData,
   is_favorite,
+  priorityBg = false,
 }: CompanyCardProps) {
   const queryClient = useQueryClient();
   const t = useTranslations();
@@ -99,36 +101,53 @@ export default function TopCompanyCard({
       onClick={onNavigateCompany}
       className="z-[11] rounded-2xl w-[23%] tablet:w-[47%] mobile:w-full border hover:cursor-pointer transform transition-transform duration-300 hover:scale-105"
     >
+      {/* === Верхняя картинка как настоящий <Image> вместо background-image === */}
       <div
-        className="relative flex justify-center flex-1 pb-16 bg-cover bg-no-repeat bg-center rounded-xl w-full h-[158px]"
-        style={{
-          backgroundImage: background_photo
-            ? `url(${background_photo})`
-            : "url('/default_background_company.png')",
-        }}
+        className="relative flex justify-center rounded-xl w-full h-[158px]"
+        // нейтральная подложка, если фон ещё не загрузился
+        style={{ backgroundColor: "#F2F2F2" }}
       >
+        {/* Маска только для фона */}
+        <div className="absolute inset-0 rounded-xl overflow-hidden pointer-events-none">
+          <Image
+            src={background_photo || "/default_background_company.png"}
+            alt=""
+            fill
+            className="object-cover object-center transition-opacity duration-200 ease-out"
+            sizes="(min-width:1280px) 23vw, (min-width:768px) 47vw, 100vw"
+            priority={priorityBg}
+            fetchPriority={priorityBg ? "high" : "auto"}
+            placeholder="blur"
+            blurDataURL="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='20'%3E%3Crect width='100%25' height='100%25' fill='%23F2F2F2'/%3E%3C/svg%3E"
+            onLoadingComplete={(el) => {
+              el.style.opacity = "1";
+            }}
+            style={{ opacity: 0.001 }}
+          />
+        </div>
+
+        {/* Кнопка избранного поверх маски */}
         <button
           onClick={(e) => {
             e.stopPropagation();
             toggleFavorite();
           }}
-          className="absolute top-4 right-4 z-[12]"
+          className="absolute top-4 right-4 z-[2]"
         >
           <Icon
-            icon={
-              isFavorite ? "/favorite_icon_active.svg" : "/favorite_icon.svg"
-            }
+            icon={is_favorite ? "/favorite_icon_active.svg" : "/favorite_icon.svg"}
             width={24}
             height={24}
             className="w-6 h-6"
           />
         </button>
 
-        <div className="absolute top-[73%]">
+        {/* Логотип поверх, наполовину «снаружи» — НЕ обрезается */}
+        <div className="absolute top-[73%] left-1/2 -translate-x-1/2 z-[2]">
           <div className="border-2 h-20 w-20 flex justify-center rounded-full bg-white">
             <Image
               className="rounded-full object-fill w-20 max-h-20"
-              src={logo ? logo : "/logo_default.png"}
+              src={logo || "/logo_default.png"}
               alt="logo"
               width={84}
               height={84}

@@ -1,9 +1,8 @@
-import Icon from "@/components/UI/icon/icon";
-import React from "react";
-import { Link } from "@/i18n/routing";
-import Image from "next/image";
 import { useReservationContext } from "@/Context/ReservationContext";
 import SomCurrencyIcon from "@/app/[locale]/icons/SomCurrencyIcon";
+import Icon from "@/components/UI/icon/icon";
+import { Link } from "@/i18n/routing";
+import Image from "next/image";
 
 type HeaderType = {
     setReservationModal: (val: boolean) => void;
@@ -18,7 +17,7 @@ export default function Header({
     return (
         <div className="justify-between py-3 px-4 tablet:flex hidden mobile:flex ">
             <Link className="flex-1" href={`/`}>
-                <Image height={40} width={90} src="/logo_main.svg" alt="logo" />
+                <Image height={40} width={90} src="/logo_main.svg" alt="logo" className="w-[90px] h-[40px]" />
             </Link>
             <button
                 onClick={() => setReservationModal(!reservationModalVisible)}
@@ -27,7 +26,7 @@ export default function Header({
                 <p>
                     {totalCleaningAreaPrice > 0 ? totalCleaningAreaPrice : "0"}
                 </p>
-                <SomCurrencyIcon/>
+                <SomCurrencyIcon />
                 <Icon
                     icon={
                         !reservationModalVisible

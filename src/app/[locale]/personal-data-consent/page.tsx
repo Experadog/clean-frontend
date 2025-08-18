@@ -1,46 +1,76 @@
-"use client";
-import { getPersonalDataConsent } from "@/api";
-import { useLocale } from "next-intl";
-import { useEffect, useState } from "react";
+import type { Metadata } from "next";
+import { getLocale } from "next-intl/server";
 
-export default function PersonalDataConsentPage() {
-  const locale = useLocale();
-  const [content, setContent] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+const API_URL = process.env.NEXT_PUBLIC_API_URL!; // напр. https://clean.kg/api/v1
+export const revalidate = 21600;
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const { data } = await getPersonalDataConsent();
-        const item = data?.results?.[0];
+type DocItem = {
+  id: number;
+  created: string;
+  modified: string;
+  text?: string;
+  text_ru?: string;
+  text_ky?: string;
+  text_en?: string;
+};
 
-        if (!item) {
-          setError("Согласие не найдено");
-        } else {
-          const localizedText = item[`text_${locale}`] || item.text_ky || "";
-          setContent(localizedText);
-        }
-      } catch (err) {
-        console.error(err);
-        setError("Ошибка загрузки согласия на обработку персональных данных");
-      } finally {
-        setLoading(false);
-      }
+type ApiResp = {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: DocItem[];
+};
+
+async function fetchConsent(): Promise<DocItem | null> {
+  try {
+    const res = await fetch(`${API_URL}/pages/soglasie/?limit=1`, {
+      next: { revalidate },
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) {
+      console.error("Consent fetch failed:", res.status);
+      return null;
     }
+    const data = (await res.json()) as ApiResp;
+    return data.results?.[0] ?? null;
+  } catch (e) {
+    console.error("Consent fetch error:", e);
+    return null;
+  }
+}
 
-    fetchData();
-  }, [locale]);
+function getLocalized(item: DocItem | null, locale: string): string {
+  if (!item) return "";
+  const map: Record<string, string | undefined> = {
+    ru: item.text_ru,
+    ky: item.text_ky,
+    en: item.text_en,
+  };
+  return map[locale] || item.text || "";
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: "Согласие на обработку персональных данных — Clean.kg",
+    description: "Документ о согласии на обработку персональных данных.",
+    robots: { index: true, follow: true },
+  };
+}
+
+export default async function PersonalDataConsentPage() {
+  const locale = await getLocale().catch(() => "ru");
+  const doc = await fetchConsent();
+  const html = getLocalized(doc, locale);
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 py-6">
-      {loading && <p>Загрузка...</p>}
-      {error && <p className="text-red-500">{error}</p>}
-      {content && (
-        <div
+      {html ? (
+        <article
           className="prose max-w-none"
-          dangerouslySetInnerHTML={{ __html: content }}
+          dangerouslySetInnerHTML={{ __html: html }}
         />
+      ) : (
+        <p className="text-red-500">Согласие не найдено</p>
       )}
     </div>
   );

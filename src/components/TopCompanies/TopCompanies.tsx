@@ -11,6 +11,15 @@ import { useEffect, useMemo, useState } from "react";
 import Icon from "../UI/icon/icon";
 import TopCompanyCard from "./TopCompanyCard";
 
+declare global {
+  interface Window {
+    requestIdleCallback: (callback: IdleRequestCallback, options?: IdleRequestOptions) => IdleRequestId;
+    cancelIdleCallback: (id: IdleRequestId) => void;
+  }
+}
+
+type IdleRequestId = number;
+
 type TopCompaniesProps = {
   allCompanies: CompanyItemType[];
   initialCompanies: CompanyItemType[];
@@ -23,6 +32,23 @@ export default function TopCompanies({ allCompanies, initialCityName, initialCom
   const { city } = useReservationContext();
 
   const [visible, setVisible] = useState<CompanyItemType[]>(initialCompanies);
+  const [enableFavQuery, setEnableFavQuery] = useState(false);
+
+  useEffect(() => {
+    const idle = "requestIdleCallback" in window
+      ? (window as Window).requestIdleCallback
+      : (cb: () => void) => setTimeout(cb, 800);
+
+    const id: IdleRequestId | ReturnType<typeof setTimeout> = idle(() => setEnableFavQuery(true));
+
+    return () => {
+      if ("cancelIdleCallback" in window) {
+        (window as Window).cancelIdleCallback(id as IdleRequestId);
+      } else {
+        clearTimeout(id as ReturnType<typeof setTimeout>);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const clientCity = city?.name ?? null;
@@ -45,12 +71,14 @@ export default function TopCompanies({ allCompanies, initialCityName, initialCom
           headers: { Authorization: `Bearer ${token}` },
         });
         return response.data.results;
-      } catch (err) {
-        console.error("Error fetching favorites:", err);
+      } catch {
         return [];
       }
     },
-    enabled: isAuthenticated,
+    enabled: enableFavQuery && isAuthenticated,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   const handleNavigate = () => {
@@ -68,8 +96,8 @@ export default function TopCompanies({ allCompanies, initialCityName, initialCom
       </div>
 
       {/* desktop */}
-      <div className="mt-8 flex flex-wrap gap-4 mobile:hidden">
-        {cards.map((company) => {
+      <div className="mt-8 flex flex-wrap justify-center gap-4 mobile:hidden">
+        {cards.map((company, idx) => {
           const isCompanyFavorite = favoritesData.some(fav => fav.company === company.id);
           return (
             <TopCompanyCard
@@ -83,6 +111,7 @@ export default function TopCompanies({ allCompanies, initialCityName, initialCom
               certified_company={company.certified_company}
               is_favorite={isCompanyFavorite}
               favoritesData={favoritesData}
+              priorityBg={idx < 4}
             />
           );
         })}
@@ -115,7 +144,7 @@ export default function TopCompanies({ allCompanies, initialCityName, initialCom
           className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300 whitespace-nowrap tablet:h-12"
         >
           <p className="text-lg tablet:text-base leading-6">{t("seeAll")}</p>
-          <Icon icon={"/arrow_right.svg"} width={24} height={24} className="min-w-6 min-h-6" />
+          <Icon icon={"/arrow_right.svg"} width={24} height={24} className="w-6 h-6" />
         </button>
       </div>
     </div>

@@ -241,6 +241,7 @@ export default function MainSearch({ allServices, onSearch }: Props) {
               height={14}
               src="/geo_icon.svg"
               alt="select city"
+              className="w-[19px] h-[14px]"
             />
           </button>
 

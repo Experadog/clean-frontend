@@ -1,4 +1,5 @@
 "use client";
+
 import { usePathname } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
@@ -9,8 +10,10 @@ export default function Footer() {
   const pathName = usePathname();
   const t = useTranslations();
 
-  if (pathName.includes("reservation")) return null;
+  // 🔗 корневой домен
+  const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://clean.kg";
 
+  if (pathName.includes("reservation")) return null;
 
   return (
     <footer className="flex flex-col mt-10 bg-footer">
@@ -19,7 +22,7 @@ export default function Footer() {
           <ul className="flex flex-wrap gap-4 items-start text-sm text-gray-700 tablet:flex-col [&>li]:flex [&>li]:items-center [&>li]:gap-4">
             <li className="before:content-['•'] before:mx-2 first:before:content-none tablet:before:content-none hover:text-[#1A78F2]">
               <Link
-                href={`/${locale}/privacy-policy`}
+                href={`${SITE_URL}/${locale}/privacy-policy`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -28,7 +31,7 @@ export default function Footer() {
             </li>
             <li className="before:content-['•'] before:mx-2 first:before:content-none tablet:before:content-none hover:text-[#1A78F2]">
               <Link
-                href={`/${locale}/personal-data-consent`}
+                href={`${SITE_URL}/${locale}/personal-data-consent`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -37,7 +40,7 @@ export default function Footer() {
             </li>
             {/* <li className="before:content-['•'] before:mx-2 first:before:content-none tablet:before:content-none hover:text-[#1A78F2]">
               <Link
-                href={`/${locale}/customer-offer`}
+                href={`${SITE_URL}/${locale}/customer-offer`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -46,7 +49,7 @@ export default function Footer() {
             </li>
             <li className="before:content-['•'] before:mx-2 first:before:content-none tablet:before:content-none hover:text-[#1A78F2]">
               <Link
-                href={`/${locale}/contractor-offer`}
+                href={`${SITE_URL}/${locale}/contractor-offer`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -55,29 +58,19 @@ export default function Footer() {
             </li> */}
           </ul>
 
-
           <ul className="flex flex-row gap-3 items-center">
             <li>
-              <Link
-                href={`https://www.facebook.com/cleancrm/`}
-                target="_blank"
-              >
+              <Link href="https://www.facebook.com/cleancrm/" target="_blank">
                 <Icon icon={"/facebook_icon.svg"} width={30} height={30} />
               </Link>
             </li>
             <li>
-              <Link
-                href={`https://wa.me/996702608090/`}
-                target="_blank"
-              >
+              <Link href="https://wa.me/996702608090/" target="_blank">
                 <Icon icon={"/whatsapp_icon.svg"} width={30} height={30} />
               </Link>
             </li>
             <li>
-              <Link
-                href={`https://www.instagram.com/clean_crm/`}
-                target="_blank"
-              >
+              <Link href="https://www.instagram.com/clean_crm/" target="_blank">
                 <Icon icon={"/instagram_icon.svg"} width={30} height={30} />
               </Link>
             </li>
