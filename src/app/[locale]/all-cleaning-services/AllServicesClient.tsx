@@ -40,6 +40,7 @@ export default function AllServicesClient({
   const currentLocale = useLocale() as Locale;
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [faqOpen, setFaqOpen] = useState(false);
   const { city, setCity } = useReservationContext();
 
   useEffect(() => {
@@ -161,7 +162,21 @@ export default function AllServicesClient({
         </div>
 
         {/* SEO-текстовый блок */}
-        <div className="flex flex-col gap-2">{seoBlock}</div>
+        <div className="flex flex-col items-center pt-9 tablet:pt-7">
+          <button
+            type="button"
+            onClick={() => setFaqOpen((prev) => !prev)}
+            className="text-lg font-medium text-blue-600 hover:underline focus:outline-none"
+          >
+            {t("frequentlyAskedQuestions")}
+          </button>
+
+          {faqOpen && (
+            <div className="mt-4 max-w-4xl w-full text-center">
+              {seoBlock}
+            </div>
+          )}
+        </div>
       </div>
       <Footer />
     </>
