@@ -87,11 +87,13 @@ export default function TopCompanies({ allCompanies, initialCityName, initialCom
 
   const cards = useMemo(() => visible, [visible]);
 
+  console.log('initialCityName', initialCityName)
+
   return (
     <div className="container tablet:px-[1rem] mobile:[1rem]">
       <div className="item-center flex justify-center mt-[124px] mobile:mt-12">
         <h2 className="text-[32px] font-medium text-black-100 text-center mobile:text-2xl">
-          {t("mainPageTitle1")}
+          {t("mainPageTitle1", { city: initialCityName || t("defaultCity", { default: "вашем городе" }) })}
         </h2>
       </div>
 

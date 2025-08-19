@@ -56,6 +56,7 @@ export default function CleaningCompaniesClient({
   const [openedCategoryId, setOpenedCategoryId] = useState<number | null>(null);
   const [languageIsOpen, setLanguageOpen] = useState(false);
   const [cityIsOpen, setCityIsOpen] = useState(false);
+  const [faqOpen, setFaqOpen] = useState(false);
 
   const { resolvedLocale, languageMap, city, setCity } = useReservationContext();
 
@@ -540,7 +541,21 @@ export default function CleaningCompaniesClient({
         </div>
 
         {/* SEO-блок */}
-        <div className="flex jusitfy-center pt-9 tablet:pt-7">{seoBlockPlain}</div>
+        <div className="flex flex-col items-center pt-9 tablet:pt-7">
+          <button
+            type="button"
+            onClick={() => setFaqOpen((prev) => !prev)}
+            className="text-lg font-medium text-blue-600 hover:underline focus:outline-none"
+          >
+            {t("frequentlyAskedQuestions")}
+          </button>
+
+          {faqOpen && (
+            <div className="mt-4 max-w-4xl w-full text-center">
+              {seoBlockPlain}
+            </div>
+          )}
+        </div>
       </div>
 
       <Footer />
