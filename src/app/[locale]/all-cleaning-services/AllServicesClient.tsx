@@ -88,11 +88,7 @@ export default function AllServicesClient({
   const cityName = city?.name || t("defaultCity");
   const pageTitle = t("allServicesPageTitle", { city: cityName });
   const pageDescription = t("allServicesPageDescription", { city: cityName });
-  const seoBlock = t.rich("allServicesPageSEOTextHtml", {
-    city: cityName,
-    p: (chunks) => <p>{chunks}</p>,
-    strong: (chunks) => <strong>{chunks}</strong>,
-  });
+  const seoBlock = t("allServicesPageSEOTextHtml", { city: cityName });
 
   return (
     <>
