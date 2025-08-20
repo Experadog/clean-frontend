@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import type { StaticImageData } from "next/image";
 import Company from "./company/company";
-import type { DetailCompany } from "./types";
+import type { City, DetailCompany } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL!;
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://clean.kg";
@@ -54,6 +54,36 @@ function pickLocalizedDescription(
   return undefined;
 }
 
+function pickLocalizedCity(
+  company: DetailCompany | undefined,
+  localeRaw: string
+): string | undefined {
+  if (!company?.city) return undefined;
+
+  const city = company.city as City;
+
+  const locale = (localeRaw || 'ru').toLowerCase().split('-')[0] as 'ru' | 'ky' | 'en';
+
+  const keyMap: Record<typeof locale, keyof City> = {
+    ru: 'name_ru',
+    ky: 'name_ky',
+    en: 'name_en',
+  };
+
+  const key = keyMap[locale] ?? 'name_ru';
+  const val = city[key];
+
+  if (typeof val === 'string' && val.trim()) return val;
+
+  // fallbacks по приоритету
+  if (city.name_ru?.trim()) return city.name_ru;
+  if (city.name_ky?.trim()) return city.name_ky;
+  if (city.name_en?.trim()) return city.name_en;
+  if (city.name?.trim()) return city.name;
+
+  return undefined;
+}
+
 function extractSameAs(company?: DetailCompany): string[] | undefined {
   const raw = (company as { social_network?: unknown })?.social_network;
   if (!Array.isArray(raw)) return undefined;
@@ -77,7 +107,7 @@ export async function generateMetadata(
   const { slug } = await params;
   const company = await fetchCompany(slug);
 
-  const cityName = company?.city?.name_ru || "";
+  const cityName = pickLocalizedCity(company, locale) || "";
 
   const title = company?.name
     ? `${company.name}: уборка квартир, домов и коммерческих помещений в городе ${cityName || "вашем городе"}`

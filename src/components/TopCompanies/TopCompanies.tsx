@@ -6,7 +6,7 @@ import { useReservationContext } from "@/Context/ReservationContext";
 import { useRouter } from "@/i18n/routing";
 import { useQuery } from "@tanstack/react-query";
 import Cookies from "js-cookie";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import Icon from "../UI/icon/icon";
 import TopCompanyCard from "./TopCompanyCard";
@@ -19,27 +19,45 @@ declare global {
 }
 
 type IdleRequestId = number;
+type Locale = "ru" | "ky" | "en";
+const normalizeLocale = (l: string): Locale => (l.toLowerCase().split("-")[0] as Locale);
 
 type TopCompaniesProps = {
   allCompanies: CompanyItemType[];
   initialCompanies: CompanyItemType[];
+  /** id стартового города (из cookie на сервере) */
+  initialCityId: number | null;
+  /** локализованные имена стартового города, собранные на сервере */
+  selectedCityNames?: { ru: string; ky: string; en: string };
+  /** имя для первого SSR-показа (любой валидный вариант) */
   initialCityName: string | null;
 };
 
-export default function TopCompanies({ allCompanies, initialCityName, initialCompanies }: TopCompaniesProps) {
+export default function TopCompanies({
+  allCompanies,
+  initialCompanies,
+  initialCityId,
+  selectedCityNames,
+  initialCityName,
+}: TopCompaniesProps) {
   const t = useTranslations();
   const router = useRouter();
   const { city } = useReservationContext();
+  const currentLocale = normalizeLocale(useLocale());
 
   const [visible, setVisible] = useState<CompanyItemType[]>(initialCompanies);
   const [enableFavQuery, setEnableFavQuery] = useState(false);
 
+  // Ленивая активация запроса избранного
   useEffect(() => {
-    const idle = "requestIdleCallback" in window
-      ? (window as Window).requestIdleCallback
-      : (cb: () => void) => setTimeout(cb, 800);
+    const idle =
+      "requestIdleCallback" in window
+        ? (window as Window).requestIdleCallback
+        : (cb: () => void) => setTimeout(cb, 800);
 
-    const id: IdleRequestId | ReturnType<typeof setTimeout> = idle(() => setEnableFavQuery(true));
+    const id: IdleRequestId | ReturnType<typeof setTimeout> = idle(() =>
+      setEnableFavQuery(true)
+    );
 
     return () => {
       if ("cancelIdleCallback" in window) {
@@ -50,16 +68,26 @@ export default function TopCompanies({ allCompanies, initialCityName, initialCom
     };
   }, []);
 
+  // Фильтрация по ID города (чтобы переводы не влияли)
   useEffect(() => {
-    const clientCity = city?.name ?? null;
-    if (!clientCity || clientCity === initialCityName) return;
-    setVisible(allCompanies.filter(c => c?.city?.name === clientCity));
-  }, [city?.name, initialCityName, allCompanies]);
+    const clientCityId = city?.id ?? null;
 
-  const token =
-    // typeof window !== "undefined" ? localStorage.getItem("access") : null;
-    typeof window !== "undefined" ? Cookies.get("access") : null;
+    if (clientCityId && clientCityId !== initialCityId) {
+      setVisible(allCompanies.filter((c) => c?.city?.id === clientCityId));
+      return;
+    }
+    if (clientCityId && clientCityId === initialCityId) {
+      setVisible(initialCompanies);
+      return;
+    }
+    // города нет в контексте — оставляем SSR-снимок
+    if (!clientCityId) {
+      setVisible(initialCompanies);
+    }
+  }, [city?.id, initialCityId, allCompanies, initialCompanies]);
 
+  // Токен и избранное
+  const token = typeof window !== "undefined" ? Cookies.get("access") : null;
   const isAuthenticated = Boolean(token);
 
   const { data: favoritesData = [] } = useQuery<FavoriteType[]>({
@@ -83,24 +111,32 @@ export default function TopCompanies({ allCompanies, initialCityName, initialCom
 
   const handleNavigate = () => {
     router.push(`/cleaning-companies`);
-  }
+  };
 
   const cards = useMemo(() => visible, [visible]);
 
-  console.log('initialCityName', initialCityName)
+  // Локализованное имя города для заголовка:
+  // - если в контексте выбран другой город, доверяем city.name (оно уже локализовано при выборе)
+  // - если стартовый город, берём имя из selectedCityNames[locale] (SSR-список)
+  const displayCityName =
+    city?.id && city.id !== initialCityId
+      ? (city.name ?? t("defaultCity"))
+      : selectedCityNames?.[currentLocale] ??
+      initialCityName ??
+      t("defaultCity");
 
   return (
     <div className="container tablet:px-[1rem] mobile:[1rem]">
       <div className="item-center flex justify-center mt-[124px] mobile:mt-12">
         <h2 className="text-[32px] font-medium text-black-100 text-center mobile:text-2xl">
-          {t("mainPageTitle1", { city: initialCityName || t("defaultCity", { default: "вашем городе" }) })}
+          {t("mainPageTitle1", { city: displayCityName })}
         </h2>
       </div>
 
       {/* desktop */}
       <div className="mt-8 flex flex-wrap justify-center gap-4 mobile:hidden">
         {cards.map((company, idx) => {
-          const isCompanyFavorite = favoritesData.some(fav => fav.company === company.id);
+          const isCompanyFavorite = favoritesData.some((fav) => fav.company === company.id);
           return (
             <TopCompanyCard
               key={company.id}
@@ -122,7 +158,7 @@ export default function TopCompanies({ allCompanies, initialCityName, initialCom
       {/* mobile */}
       <div className="mt-14 flex-row justify-center flex-wrap gap-5 mobile:flex hidden">
         {cards.map((company) => {
-          const isCompanyFavorite = favoritesData.some(fav => fav.company === company.id);
+          const isCompanyFavorite = favoritesData.some((fav) => fav.company === company.id);
           return (
             <TopCompanyCard
               key={company.id}

@@ -1,4 +1,3 @@
-// SERVER COMPONENT
 import { CompanyItemType } from "@/app/[locale]/cleaning-companies/types";
 import { cookies } from "next/headers";
 import TopCompanies from "./TopCompanies";
@@ -33,24 +32,48 @@ async function getTopCompanies(): Promise<{ companies: CompanyItemType[] }[]> {
 
 export default async function TopCompaniesServer() {
   const bundles = await getTopCompanies();
+  const allCompanies: CompanyItemType[] = bundles.flatMap((b) => b?.companies ?? []);
 
-  // плоский список всех компаний
-  const allCompanies: CompanyItemType[] = bundles.flatMap(b => b?.companies ?? []);
-
-  // город из cookies (сервер!)
+  // город из cookies (сервер)
   const cityCookie = (await cookies()).get("selected_city")?.value;
-  const { name: cityName } = parseCityCookie(cityCookie);
+  const { id: initialCityId, name: cookieCityName } = parseCityCookie(cityCookie);
 
-  // снимок для SSR/первого рендера
-  const initialCompanies = cityName
-    ? allCompanies.filter(c => c?.city?.name === cityName)
-    : allCompanies;
+  // попытаемся получить локализованные имена города по ID из данных компаний
+  const sampleCity =
+    (typeof initialCityId === "number" &&
+      allCompanies.find((c) => c?.city?.id === initialCityId)?.city) ||
+    null;
+
+  const selectedCityNames = sampleCity
+    ? {
+      ru: sampleCity.name_ru || sampleCity.name || "",
+      ky: sampleCity.name_ky || sampleCity.name || "",
+      en: sampleCity.name_en || sampleCity.name || "",
+    }
+    : {
+      // если по id найти не смогли — используем cookie name как fallback для всех локалей
+      ru: cookieCityName || "",
+      ky: cookieCityName || "",
+      en: cookieCityName || "",
+    };
+
+  // имя для первого SSR-показа (любой валидный вариант)
+  const initialCityName =
+    selectedCityNames.ru || selectedCityNames.en || selectedCityNames.ky || null;
+
+  // стартовый набор компаний — фильтруем по ID (не по имени)
+  const initialCompanies =
+    typeof initialCityId === "number"
+      ? allCompanies.filter((c) => c?.city?.id === initialCityId)
+      : allCompanies;
 
   return (
     <TopCompanies
       allCompanies={allCompanies}
       initialCompanies={initialCompanies}
-      initialCityName={cityName ?? null}
+      initialCityId={initialCityId}
+      selectedCityNames={selectedCityNames}
+      initialCityName={initialCityName}
     />
   );
 }
