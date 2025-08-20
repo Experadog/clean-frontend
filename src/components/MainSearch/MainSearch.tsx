@@ -17,8 +17,32 @@ type Props = {
   onSearch?: (value: string) => void;
 };
 
+// --- типы городов и util для локализации
+type CityDto = {
+  id: number;
+  name?: string;
+  name_ru?: string;
+  name_ky?: string;
+  name_en?: string;
+};
+type CitiesResponse = { results?: CityDto[] };
+type CoreLocale = "ru" | "ky" | "en";
+const normalizeLocale = (l: string): CoreLocale =>
+  (l.toLowerCase().split("-")[0] as CoreLocale);
+
+const cityLabel = (c: CityDto, locale: CoreLocale): string => {
+  const byLocale =
+    (locale === "ru" && c.name_ru) ||
+    (locale === "ky" && c.name_ky) ||
+    (locale === "en" && c.name_en);
+  return (byLocale || c.name_ru || c.name_ky || c.name_en || c.name || "").trim();
+};
+// --- /типы и util
+
 export default function MainSearch({ allServices, onSearch }: Props) {
-  const currentLocale = useLocale();
+  const rawLocale = useLocale();
+  const currentLocale = normalizeLocale(rawLocale);
+
   const [searchValue, setSearchValue] = useState("");
   const [showOptions, setShowOptions] = useState(false);
   const [debouncedValue, setDebouncedValue] = useState("");
@@ -26,7 +50,6 @@ export default function MainSearch({ allServices, onSearch }: Props) {
   const [cityIsOpen, setCityIsOpen] = useState(false);
 
   const { resolvedLocale, languageMap, city, setCity } = useReservationContext();
-
   const currentLanguageLabel = languageMap[resolvedLocale] || "Кыр";
 
   const t = useTranslations();
@@ -36,11 +59,11 @@ export default function MainSearch({ allServices, onSearch }: Props) {
   const cityRef = useRef<HTMLDivElement | null>(null);
   const languageRef = useRef<HTMLDivElement | null>(null);
 
-  // Запрос городов
-  const cities = useQuery({
+  // Города (получаем results с name_ru/name_ky/name_en)
+  const cities = useQuery<CitiesResponse>({
     queryKey: ["cities"],
-    queryFn: () => getCityes(),
-    select: (data) => data.data,
+    queryFn: async () => (await getCityes()).data as CitiesResponse,
+    staleTime: 5 * 60 * 1000,
   });
 
   useEffect(() => {
@@ -67,11 +90,9 @@ export default function MainSearch({ allServices, onSearch }: Props) {
     if (inputRef.current && !inputRef.current.contains(target)) {
       setShowOptions(false);
     }
-
     if (languageRef.current && !languageRef.current.contains(target)) {
       setLanguageOpen(false);
     }
-
     if (cityRef.current && !cityRef.current.contains(target)) {
       setCityIsOpen(false);
     }
@@ -122,8 +143,8 @@ export default function MainSearch({ allServices, onSearch }: Props) {
       : host.split(".").length > 2;
     const baseDomain = isLocalhost ? `localhost${port}` : "clean.kg";
     const localeFromCookie = Cookies.get("NEXT_LOCALE");
-    const currentLocale = localeFromCookie || resolvedLocale || "ky";
-    const fullPath = `/${currentLocale}/cleaning-companies`;
+    const lang = localeFromCookie || resolvedLocale || "ky";
+    const fullPath = `/${lang}/cleaning-companies`;
 
     if (hasSubdomain) {
       window.location.href = `${protocol}//${baseDomain}${fullPath}`;
@@ -223,7 +244,6 @@ export default function MainSearch({ allServices, onSearch }: Props) {
         </div>
       </form>
 
-
       <div className="flex items-center gap-2">
         {/* City dropdown — mobile only */}
         <div
@@ -247,25 +267,36 @@ export default function MainSearch({ allServices, onSearch }: Props) {
 
           {cityIsOpen && (
             <ul className="flex items-center flex-col bg-white absolute rounded-[10px] top-12 left-[-75px] w-[150px] border shadow-md max-h-64 overflow-y-auto">
-              {(cities?.data?.results ?? []).map((item: { id: number; name: string }) => (
-                <li key={item.id} className="w-full">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCity({ id: item.id, name: item.name });
-                      setCityIsOpen(false);
-                    }}
-                    className={`px-3 py-2 w-full text-left hover:bg-[#F3F3F3] cursor-pointer rounded-[10px] ${city?.id === item.id ? "bg-[#F3F3F3]" : "bg-white"
-                      }`}
-                  >
-                    {item.name}
-                  </button>
-                </li>
-              ))}
+              {(cities?.data?.results ?? []).map((item: CityDto) => {
+                const label = cityLabel(item, currentLocale);
+                const active = city?.id === item.id;
+                return (
+                  <li key={item.id} className="w-full">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const localized = cityLabel(item, currentLocale);
+                        setCity({ id: item.id, name: localized });
+                        // важно: кладём ЛОКАЛИЗОВАННОЕ имя в cookie, чтобы сервер видел тот же город
+                        Cookies.set(
+                          "selected_city",
+                          JSON.stringify({ id: item.id, name: localized }),
+                          { path: "/", expires: 365 }
+                        );
+                        setCityIsOpen(false);
+                      }}
+                      className={`px-3 py-2 w-full text-left hover:bg-[#F3F3F3] cursor-pointer rounded-[10px] ${active ? "bg-[#F3F3F3]" : "bg-white"
+                        }`}
+                      title={label}
+                    >
+                      {label}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>
-
 
         {/* Language dropdown — mobile only */}
         <div

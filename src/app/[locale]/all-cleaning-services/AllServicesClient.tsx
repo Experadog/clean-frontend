@@ -25,33 +25,57 @@ interface Props {
   initialCityId: number | null;
   initialCityName: string | null;
   initialServices: AllServiceType[];
+  selectedCityNames?: { ru: string; ky: string; en: string };
 }
 
 interface ServicesAllResponse {
   results: AllServiceType[];
 }
 
+const normalizeLocale = (l: string): Locale =>
+  (l.toLowerCase().split("-")[0] as Locale);
+
 export default function AllServicesClient({
   initialCityId,
   initialCityName,
   initialServices,
+  selectedCityNames,
 }: Props) {
   const t = useTranslations();
-  const currentLocale = useLocale() as Locale;
+  const currentLocale = normalizeLocale(useLocale());
   const router = useRouter();
+
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [faqOpen, setFaqOpen] = useState(false);
+
   const { city, setCity } = useReservationContext();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (initialCityId && initialCityName) {
-      if (!city || city.id !== initialCityId) {
-        setCity({ id: initialCityId, name: initialCityName });
-      }
+    if (!city && initialCityId) {
+      const localizedName =
+        selectedCityNames?.[currentLocale] ??
+        initialCityName ??
+        t("defaultCity");
+      setCity({ id: initialCityId, name: localizedName });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [city, initialCityId, initialCityName, selectedCityNames, currentLocale]);
+
+  useEffect(() => {
+    if (!city?.id || !initialCityId) return;
+    if (city.id !== initialCityId) return;
+
+    const localizedName =
+      selectedCityNames?.[currentLocale] ??
+      initialCityName ??
+      t("defaultCity");
+
+    if (city.name !== localizedName) {
+      setCity({ id: city.id, name: localizedName });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentLocale, selectedCityNames, initialCityName, initialCityId, city?.id]);
 
   const fetchServices = async (term: string): Promise<ServicesAllResponse> => {
     const res = await api.get<ServicesAllResponse>("/directories/services-all/", {
@@ -85,7 +109,12 @@ export default function AllServicesClient({
     };
   }, [currentLocale]);
 
-  const cityName = city?.name || t("defaultCity");
+  const cityName =
+    city?.name ??
+    selectedCityNames?.[currentLocale] ??
+    initialCityName ??
+    t("defaultCity");
+
   const pageTitle = t("allServicesPageTitle", { city: cityName });
   const pageDescription = t("allServicesPageDescription", { city: cityName });
   const seoBlock = t("allServicesPageSEOTextHtml", { city: cityName });
@@ -119,7 +148,6 @@ export default function AllServicesClient({
           <ul className="grid grid-cols-6 gap-6 pt-10 tablet:pt-5 tablet:grid-cols-3 mobile:grid-cols-2">
             {services.map((service) => {
               const name = getServiceName(service);
-
               return (
                 <li
                   key={service.id}

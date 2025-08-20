@@ -1,4 +1,5 @@
 "use client";
+
 import Footer from "@/components/Footer/Footer";
 import Icon from "@/components/UI/icon/icon";
 import { useReservationContext } from "@/Context/ReservationContext";
@@ -21,29 +22,52 @@ import { CategoryType, CompanyItemType, Locale } from "./types";
 interface CleaningCompaniesClientProps {
   initialCityId: number | null;
   initialCityName: string | null;
+  selectedCityNames?: { ru: string; ky: string; en: string };
   initialCategories: CategoryType[];
   initialCompanies: CompanyItemType[];
   initialCount: number;
   itemsPerPage: number;
 }
 
-type CompaniesResponse = {
-  count: number;
-  results: CompanyItemType[];
+type CompaniesResponse = { count: number; results: CompanyItemType[] };
+
+interface CitiesResponse {
+  results?: CityDto[];
+  count?: number;
+  next?: string | null;
+  previous?: string | null;
+}
+
+type CityDto = {
+  id: number;
+  name?: string;
+  name_ru?: string;
+  name_ky?: string;
+  name_en?: string;
 };
 
-type City = { id: number; name: string };
+const normalizeLocale = (l: string): Locale =>
+  (l.toLowerCase().split("-")[0] as Locale);
+
+const cityLabel = (c: CityDto, locale: Locale): string => {
+  const byLocale =
+    (locale === "ru" && c.name_ru) ||
+    (locale === "ky" && c.name_ky) ||
+    (locale === "en" && c.name_en);
+  return (byLocale || c.name_ru || c.name_ky || c.name_en || c.name || "").trim();
+};
 
 export default function CleaningCompaniesClient({
   initialCityId,
   initialCityName,
+  selectedCityNames,
   initialCategories,
   initialCompanies,
   initialCount,
   itemsPerPage,
 }: CleaningCompaniesClientProps) {
   const t = useTranslations();
-  const currentLocale = useLocale();
+  const currentLocale = normalizeLocale(useLocale());
   const pathname = usePathname();
 
   const [companies, setCompanies] = useState<CompanyItemType[]>(initialCompanies ?? []);
@@ -59,62 +83,116 @@ export default function CleaningCompaniesClient({
   const [faqOpen, setFaqOpen] = useState(false);
 
   const { resolvedLocale, languageMap, city, setCity } = useReservationContext();
-
-  // Гидратация города из серверных cookies
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (initialCityId && initialCityName) {
-      if (!city || city.id !== initialCityId) {
-        setCity({ id: initialCityId, name: initialCityName });
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const currentLanguageLabel = languageMap[resolvedLocale] || "Кыр";
 
-  const cityRef = useRef<HTMLDivElement | null>(null);
   const languageRef = useRef<HTMLLIElement | null>(null);
-  const cityId = city?.id ?? initialCityId ?? undefined;
+  const cityRef = useRef<HTMLDivElement | null>(null);
 
-  const isSearchActive = !!searchQuery.trim();
-  const isFilterActive = !!categoryId || !!serviceId;
-  const noResults = companies.length === 0;
+  const EMPTY_CITIES: CityDto[] = [];
 
-  // Городской список (для дропдауна)
-  const cities = useQuery<{ results: City[] }>({
+  const citiesQuery = useQuery<CitiesResponse, Error, CityDto[]>({
     queryKey: ["cities"],
-    queryFn: async () => (await getCityes()).data as { results: City[] },
-    staleTime: 10 * 60 * 1000,
+    queryFn: async () => {
+      const res = await getCityes();
+      return res.data as CitiesResponse;
+    },
+    select: (data) =>
+      Array.isArray(data?.results) ? (data.results as CityDto[]) : EMPTY_CITIES,
+
+    staleTime: 5 * 60 * 1000,
+    gcTime: 15 * 60 * 1000,
+    retry: 1,
+    enabled:
+      cityIsOpen ||
+      !!(
+        typeof window !== "undefined" &&
+        (window as unknown as { __cities_prefetched__?: boolean })
+          .__cities_prefetched__
+      ),
   });
 
-  // Если при заходе была cookie "categoryId" — применяем один раз
-  const getCookie = (key: string) => (typeof window !== "undefined" ? Cookies.get(key) : null);
+  const cities: CityDto[] = useMemo(() => {
+    return Array.isArray(citiesQuery.data) ? citiesQuery.data : EMPTY_CITIES;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [citiesQuery.data]);
 
   useEffect(() => {
-    const cookieValue = getCookie("categoryId");
-    const selectedId = cookieValue ? Number(cookieValue) : null;
-    if (!selectedId || categories.length === 0) return;
-
-    for (const parent of categories) {
-      const child = parent.children?.find((c) => c.id === selectedId);
-      if (child) {
-        setOpenedCategoryId(parent.id);
-        setService(child.id);
-        Cookies.remove("categoryId");
-        return;
-      }
+    if (cities.length > 0 && typeof window !== "undefined") {
+      (window as unknown as { __cities_prefetched__?: boolean }).__cities_prefetched__ = true;
     }
-    setCategory(selectedId);
-    setOpenedCategoryId(selectedId);
-    Cookies.remove("categoryId");
-  }, [categories]);
+  }, [cities.length]);
+
+  useEffect(() => {
+    if (cityIsOpen) {
+      citiesQuery.refetch();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cityIsOpen]);
+
+  const handleClickOutside = useCallback((e: MouseEvent) => {
+    const target = e.target as Node;
+    if (languageRef.current && !languageRef.current.contains(target)) {
+      setLanguageOpen(false);
+    }
+    if (cityRef.current && !cityRef.current.contains(target)) {
+      setCityIsOpen(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [handleClickOutside]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!city && initialCityId) {
+      const localized =
+        selectedCityNames?.[currentLocale] ??
+        initialCityName ??
+        t("defaultCity");
+      setCity({ id: initialCityId, name: localized });
+      Cookies.set("selected_city", JSON.stringify({ id: initialCityId, name: localized }), {
+        path: "/",
+        expires: 365,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [city, initialCityId, initialCityName, selectedCityNames, currentLocale]);
+
+  const displayCityName = useMemo(() => {
+    if (city?.id) {
+      const found = cities.find((c) => c.id === city.id);
+      const fromDict = found ? cityLabel(found, currentLocale) : null;
+      const fallback =
+        city?.name ||
+        selectedCityNames?.[currentLocale] ||
+        initialCityName ||
+        t("defaultCity");
+      return (fromDict || fallback || "").trim();
+    }
+    return (initialCityName || t("defaultCity")).trim();
+  }, [city?.id, cities, currentLocale, city?.name, selectedCityNames, initialCityName, t]);
+
+  useEffect(() => {
+    if (city?.id && displayCityName) {
+      Cookies.set("selected_city", JSON.stringify({ id: city.id, name: displayCityName }), {
+        path: "/",
+        expires: 365,
+      });
+    }
+  }, [city?.id, displayCityName]);
+
+  const cityId = city?.id ?? initialCityId ?? undefined;
 
   const queryClient = useQueryClient();
   const isFirstLoadRef = useRef(true);
   useEffect(() => {
     isFirstLoadRef.current = false;
   }, []);
+
+  const isSearchActive = !!searchQuery.trim();
+  const isFilterActive = !!categoryId || !!serviceId;
 
   const isInitialState =
     isFirstLoadRef.current &&
@@ -124,7 +202,7 @@ export default function CleaningCompaniesClient({
     !serviceId &&
     (cityId ?? null) === (initialCityId ?? null);
 
-  const initialDataForQuery: { results: CompanyItemType[]; count: number } | undefined =
+  const initialDataForQuery =
     isInitialState ? { results: initialCompanies, count: initialCount } : undefined;
 
   const { data: companiesData, dataUpdatedAt } = useQuery<
@@ -133,7 +211,15 @@ export default function CleaningCompaniesClient({
     { results: CompanyItemType[]; count: number },
     (string | number | null | undefined)[]
   >({
-    queryKey: ["companies", categoryId, serviceId, currentPage, cityId, searchQuery || undefined, itemsPerPage],
+    queryKey: [
+      "companies",
+      categoryId,
+      serviceId,
+      currentPage,
+      cityId,
+      searchQuery || undefined,
+      itemsPerPage,
+    ],
     queryFn: async () => {
       const res = await api.get<CompaniesResponse>("/companies/", {
         params: {
@@ -146,15 +232,17 @@ export default function CleaningCompaniesClient({
       });
       const raw = res.data;
       const results: CompanyItemType[] = Array.isArray(raw?.results) ? raw.results : [];
-      const count = typeof raw?.count === "number" ? raw.count : Array.isArray(raw?.results) ? raw.results.length : 0;
+      const count =
+        typeof raw?.count === "number"
+          ? raw.count
+          : Array.isArray(raw?.results)
+            ? raw.results.length
+            : 0;
       return { results, count };
     },
-
     placeholderData: (prev) => prev,
-
     initialData: initialDataForQuery,
     initialDataUpdatedAt: initialDataForQuery ? Date.now() : undefined,
-
     staleTime: 30_000,
     refetchOnWindowFocus: false,
   });
@@ -168,10 +256,10 @@ export default function CleaningCompaniesClient({
   }, [companiesData, dataUpdatedAt, isInitialState, initialCompanies]);
 
   const paginatedData = useMemo(() => companies || [], [companies]);
+  const noResults = paginatedData.length === 0;
 
-  // Избранное
+  // --- Избранное ---
   const token = typeof window !== "undefined" ? Cookies.get("access_token") : null;
-
   const { data: favoritesData = [] } = useQuery<FavoriteType[]>({
     queryKey: ["favorites"],
     queryFn: async () => {
@@ -185,7 +273,6 @@ export default function CleaningCompaniesClient({
     staleTime: 60_000,
   });
 
-  // Локализация названий категорий/сервисов
   const getLocalizedName = useCallback(
     (node?: { name_ru?: string; name_ky?: string; name_en?: string }) => {
       if (!node) return "";
@@ -201,10 +288,8 @@ export default function CleaningCompaniesClient({
     [currentLocale]
   );
 
-  // Имя выбранной категории/сервиса — для заголовка результатов
   const selectedCategoryName = useMemo(() => {
     if (!categories?.length) return null;
-
     if (serviceId) {
       for (const parent of categories) {
         const child = parent.children?.find((c) => c.id === serviceId);
@@ -229,30 +314,27 @@ export default function CleaningCompaniesClient({
     }
   }, [currentLocale]);
 
-  // Переключение языка
   const changeLanguage = (locale: string) => {
     setLanguageOpen(false);
     document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=${60 * 60 * 24 * 365}`;
-
     let newPath = replaceLocaleInPath(pathname, locale as Locale);
-
     const host = window.location.hostname;
     const isLocalhost = host.includes("localhost");
-    const subdomain = isLocalhost ? host.match(/^([^.]+)\.localhost$/)?.[1] ?? null : host.split(".").length > 2 ? host.split(".")[0] : null;
-
+    const subdomain = isLocalhost
+      ? host.match(/^([^.]+)\.localhost$/)?.[1] ?? null
+      : host.split(".").length > 2
+        ? host.split(".")[0]
+        : null;
     if (subdomain && locale === DEFAULT_LOCALE && !newPath.startsWith(`/${DEFAULT_LOCALE}`)) {
       newPath = `/${DEFAULT_LOCALE}${newPath}`;
     }
-
     if (newPath === pathname) {
       window.location.reload();
       return;
     }
-
     window.location.href = newPath;
   };
 
-  // Фильтры
   const onChangeService = (value: number) => {
     setService(Number(value));
     setCurrentPage(0);
@@ -273,16 +355,13 @@ export default function CleaningCompaniesClient({
     setCurrentPage(0);
     setSearchQuery("");
     if (typeof window !== "undefined") Cookies.remove("categoryId");
-
     queryClient.invalidateQueries({ queryKey: ["companies"], exact: false });
   };
 
   const totalPages = useMemo(() => {
     const countFromQuery = companiesData?.count;
-    const base = typeof countFromQuery === "number"
-      ? countFromQuery
-      : (isInitialState ? initialCount : 0);
-
+    const base =
+      typeof countFromQuery === "number" ? countFromQuery : isInitialState ? initialCount : 0;
     return Math.max(1, Math.ceil((base || 0) / itemsPerPage));
   }, [companiesData, itemsPerPage, isInitialState, initialCount]);
 
@@ -292,16 +371,13 @@ export default function CleaningCompaniesClient({
     }
   }, [totalPages, currentPage]);
 
-  const uiCurrentPage = currentPage;
-  const handlePageChange = useCallback((p: number) => {
-    setCurrentPage(p);
-  }, []);
+  const handlePageChange = useCallback((p: number) => setCurrentPage(p), []);
 
-  // SEO-тексты
-  const cityName = city?.name || t("defaultCity");
-  const pageTitle = t("companyListPageTitle", { city: cityName });
-  const pageDescription = t("companyListPageDescription", { city: cityName });
-  const seoBlockPlain = t("companyListPageSeo", { city: cityName });
+  const pageTitle = t("companyListPageTitle", { city: displayCityName });
+  const pageDescription = t("companyListPageDescription", { city: displayCityName });
+  const seoBlockPlain = t("companyListPageSeo", { city: displayCityName });
+
+  const uiCurrentPage = currentPage;
 
   return (
     <>
@@ -314,7 +390,7 @@ export default function CleaningCompaniesClient({
           <p className="text-base text-[#404040] leading-6 text-center">{pageDescription}</p>
         </div>
 
-        {/* Поиск (mobile) */}
+        {/* Поиск + Язык/Город */}
         <div className="flex items-center gap-2 justify-between mt-4">
           <div className="relative flex justify-center shadow-xl w-full tablet:shadow rounded-[1000px] bg-white">
             <div className="tablet:flex justify-between py-2 w-full hidden">
@@ -338,41 +414,62 @@ export default function CleaningCompaniesClient({
             </div>
           </div>
 
-          {/* Город/Язык (mobile) */}
+          {/* Город / Язык */}
           <div className="flex items-center gap-2">
-            {/* City dropdown — mobile only */}
-            <div ref={cityRef} className="tablet:block relative cursor-pointer z-20 hidden w-8">
+            {/* CITY DROPDOWN — виден и на мобиле, и на десктопе */}
+            <div ref={cityRef} className="relative cursor-pointer z-20 w-8">
               <button
                 type="button"
                 onClick={() => setCityIsOpen((v) => !v)}
                 aria-expanded={cityIsOpen}
                 className="rounded-full shadow px-[7px] py-[9px] w-8 h-8 flex items-center justify-center"
+                title={displayCityName}
               >
                 <Image width={19} height={14} className="w-[19px] h-[14px]" src="/geo_icon.svg" alt="select city" priority unoptimized />
               </button>
 
               {cityIsOpen && (
-                <ul className="flex items-center flex-col bg-white absolute rounded-[10px] top-12 left-[-75px] w-[150px] border shadow-md max-h-64 overflow-y-auto">
-                  {(cities?.data?.results ?? []).map((item: { id: number; name: string }) => (
-                    <li key={item.id} className="w-full">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCity({ id: item.id, name: item.name });
-                          setCityIsOpen(false);
-                        }}
-                        className={`px-3 py-2 w-full text-left hover:bg-[#F3F3F3] cursor-pointer rounded-[10px] ${city?.id === item.id ? "bg-[#F3F3F3]" : "bg-white"
-                          }`}
-                      >
-                        {item.name}
-                      </button>
+                <ul className="flex items-center flex-col bg-white absolute rounded-[10px] top-12 left-[-100px] tablet:left-[-110px] tablet:right-auto w-[180px] border shadow-md max-h-64 overflow-y-auto">
+                  {citiesQuery.isLoading || citiesQuery.isFetching && !citiesQuery.isFetched ? (
+                    <li className="w-full px-3 py-2 text-sm text-[#6B6B6B]">Loading…</li>
+                  ) : citiesQuery.isError ? (
+                    <li className="w-full px-3 py-2 text-sm text-red-600">Failed to load</li>
+                  ) : cities.length === 0 ? (
+                    <li className="w-full px-3 py-2 text-sm text-[#6B6B6B]">
+                      {t("notFound")}
                     </li>
-                  ))}
+                  ) : (
+                    cities.map((c) => {
+                      const text = cityLabel(c, currentLocale);
+                      const active = city?.id === c.id;
+                      return (
+                        <li key={c.id} className="w-full">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const localized = cityLabel(c, currentLocale);
+                              setCity({ id: c.id, name: localized });
+                              Cookies.set("selected_city", JSON.stringify({ id: c.id, name: localized }), {
+                                path: "/",
+                                expires: 365,
+                              });
+                              setCityIsOpen(false);
+                              setCurrentPage(0);
+                            }}
+                            className={`px-3 py-2 w-full text-left hover:bg-[#F3F3F3] cursor-pointer rounded-[10px] ${active ? "bg-[#F3F3F3] font-medium" : "bg-white"}`}
+                            title={text}
+                          >
+                            {text}
+                          </button>
+                        </li>
+                      );
+                    })
+                  )}
                 </ul>
               )}
             </div>
 
-            {/* Language dropdown — mobile only */}
+            {/* LANGUAGE DROPDOWN — tablet only */}
             <li
               ref={languageRef}
               onClick={() => setLanguageOpen(!languageIsOpen)}
@@ -387,8 +484,7 @@ export default function CleaningCompaniesClient({
                     <li
                       key={locale}
                       onClick={() => changeLanguage(locale)}
-                      className={`${currentLanguageLabel === languageMap[locale] ? "bg-[#F3F3F3]" : "bg-white"
-                        } flex items-center justify-center hover:bg-[#F3F3F3] cursor-pointer w-full rounded-[10px]`}
+                      className={`${currentLanguageLabel === languageMap[locale] ? "bg-[#F3F3F3]" : "bg-white"} flex items-center justify-center hover:bg-[#F3F3F3] cursor-pointer w-full rounded-[10px]`}
                     >
                       <div className="px-3 py-3">
                         <Icon width={22} height={16} icon={`/${locale}_language_icon.svg`} className="min-w-[22px] min-h-[16px]" />
@@ -416,7 +512,7 @@ export default function CleaningCompaniesClient({
             : `${t("searchResults")} ${companies.length}+`}
         </h3>
 
-        {/* Панель фильтров (mobile) */}
+        {/* Панель фильтров (tablet) */}
         <div className="hidden flex-col items-center tablet:flex gap-4">
           <button
             onClick={() => setCategoryVisible(true)}
@@ -437,7 +533,7 @@ export default function CleaningCompaniesClient({
         </div>
 
         <div className="flex flex-row tablet:flex-col gap-6">
-          {/* Левая колонка фильтров (desktop) */}
+          {/* Левая колонка (desktop) */}
           <div className="w-1/4 border border-[#0000001A] rounded-2xl p-6 tablet:hidden h-screen">
             <div className="max-w-[262px] relative">
               <input
@@ -533,7 +629,7 @@ export default function CleaningCompaniesClient({
         {/* Пагинация */}
         <div className="flex items-center justify-center">
           <Pagination
-            totalPages={totalPages}
+            totalPages={Math.max(1, Math.ceil((companiesData?.count ?? (isInitialState ? initialCount : 0)) / itemsPerPage))}
             currentPage={uiCurrentPage}
             onPageChange={handlePageChange}
             activeTab={0}
@@ -560,7 +656,7 @@ export default function CleaningCompaniesClient({
 
       <Footer />
 
-      {/* Модалка категорий (mobile) */}
+      {/* Модалка категорий (tablet) */}
       <CategoryModal
         categories={categories}
         categoryVisible={categoryVisible}

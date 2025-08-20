@@ -2,6 +2,7 @@ import type { AllServiceType } from "@/app/types";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
+import { City } from "../[slug]/types";
 import AllServicesClient from "./AllServicesClient";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +14,54 @@ const API =
 type Locale = "ru" | "ky" | "en";
 type Params = { locale: Locale };
 
-interface ServicesAllResponse {
-  results: AllServiceType[];
+interface CitiesResponse {
+  results: City[];
+}
+
+async function fetchCities(): Promise<City[]> {
+  const res = await fetch(`${API}/directories/cities/`, {
+    next: { revalidate: 300 },
+    headers: { accept: "application/json" },
+  });
+  if (!res.ok) return [];
+  const json = (await res.json()) as CitiesResponse;
+  return Array.isArray(json.results) ? json.results : [];
+}
+
+// локализованный вывод имени города
+function localizeCityName(city: City | undefined, locale: Locale): string | null {
+  if (!city) return null;
+  const map: Record<Locale, keyof City> = { ru: "name_ru", ky: "name_ky", en: "name_en" };
+  const key = map[locale];
+  const byLocale = (city[key] as string | undefined)?.trim();
+  if (byLocale) return byLocale;
+  // фолбэки
+  if (city.name_ru?.trim()) return city.name_ru.trim();
+  if (city.name_ky?.trim()) return city.name_ky.trim();
+  if (city.name_en?.trim()) return city.name_en.trim();
+  if (city.name?.trim()) return city.name.trim();
+  return null;
+}
+
+function resolveCityFromCookie(cities: City[], cookieValue: string | undefined): City | undefined {
+  if (!cookieValue) return undefined;
+  try {
+    const parsed = JSON.parse(cookieValue) as { id?: number; name?: string };
+    if (parsed?.id != null) {
+      return cities.find((c) => c.id === parsed.id);
+    }
+    if (parsed?.name) {
+      const target = parsed.name.trim().toLowerCase();
+      return cities.find((c) =>
+        [c.name, c.name_ru, c.name_ky, c.name_en]
+          .filter(Boolean)
+          .some((n) => (n as string).trim().toLowerCase() === target)
+      );
+    }
+  } catch {
+    // игнорируем невалидный JSON
+  }
+  return undefined;
 }
 
 export async function generateMetadata(
@@ -26,13 +73,18 @@ export async function generateMetadata(
   const cookieStore = await cookies();
   const cityCookie = cookieStore.get("selected_city")?.value;
 
-  let cityName = "Бишкек";
-  if (cityCookie) {
-    try {
-      const parsed = JSON.parse(cityCookie) as { id?: number; name?: string };
-      cityName = parsed?.name ?? cityName;
-    } catch { }
-  }
+  // 1) тянем справочник городов
+  const cities = await fetchCities();
+
+  // 2) выбираем город по куке (id/name) или дефолт (Бишкек)
+  const cityFromCookie = resolveCityFromCookie(cities, cityCookie);
+  const defaultCity =
+    cities.find((c) =>
+      ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || "").trim())
+    ) || cities[0];
+
+  const cityName =
+    localizeCityName(cityFromCookie ?? defaultCity, locale) || "Бишкек";
 
   const base = "https://clean.kg";
   const href = `${base}/${locale}/all-cleaning-services`;
@@ -72,24 +124,34 @@ export default async function Page(
   const cookieStore = await cookies();
   const cityCookie = cookieStore.get("selected_city")?.value;
 
-  let initialCityId: number | null = null;
-  let initialCityName: string | null = null;
+  const cities = await fetchCities();
 
-  if (cityCookie) {
-    try {
-      const parsed = JSON.parse(cityCookie) as { id?: number; name?: string };
-      initialCityId = parsed?.id ?? null;
-      initialCityName = parsed?.name ?? null;
-    } catch { }
-  }
+  const cityFromCookie = resolveCityFromCookie(cities, cityCookie);
+  const defaultCity =
+    cities.find((c) =>
+      ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || "").trim())
+    ) || cities[0];
+
+  const selectedCity = cityFromCookie ?? defaultCity;
+
+  const initialCityId = selectedCity?.id ?? null;
+
+  const selectedCityNames = selectedCity
+    ? {
+      ru: selectedCity.name_ru || selectedCity.name || "",
+      ky: selectedCity.name_ky || selectedCity.name || "",
+      en: selectedCity.name_en || selectedCity.name || "",
+    }
+    : { ru: "", ky: "", en: "" };
 
   let initialServices: AllServiceType[] = [];
   try {
     const res = await fetch(`${API}/directories/services-all/`, {
       next: { revalidate: 60 },
+      headers: { accept: "application/json" },
     });
     if (res.ok) {
-      const json = (await res.json()) as ServicesAllResponse;
+      const json = (await res.json()) as { results: AllServiceType[] };
       initialServices = json?.results ?? [];
     }
   } catch { }
@@ -98,7 +160,8 @@ export default async function Page(
     <AllServicesClient
       locale={locale}
       initialCityId={initialCityId}
-      initialCityName={initialCityName}
+      initialCityName={selectedCityNames[locale] || null}
+      selectedCityNames={selectedCityNames}
       initialServices={initialServices}
     />
   );

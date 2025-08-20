@@ -11,6 +11,9 @@ export type CompanyItemType = {
 };
 
 export type CityItemType = {
+  name_ru: string;
+  name_ky: string;
+  name_en: string;
   id: number;
   name: string;
 }
