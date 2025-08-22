@@ -417,7 +417,7 @@ export default function CleaningCompaniesClient({
           {/* Город / Язык */}
           <div className="flex items-center gap-2">
             {/* CITY DROPDOWN — виден и на мобиле, и на десктопе */}
-            <div ref={cityRef} className="relative cursor-pointer z-20 w-8">
+            <div ref={cityRef} className="relative cursor-pointer z-20 w-8 tablet:block hidden">
               <button
                 type="button"
                 onClick={() => setCityIsOpen((v) => !v)}
