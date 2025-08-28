@@ -1,97 +1,131 @@
 import type { MetadataRoute } from 'next';
+import { headers } from 'next/headers';
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.v1.clean.kg/api/v1';
+export const revalidate = 3600;
+
+const API_RAW = process.env.NEXT_PUBLIC_API_URL || 'https://api.v1.clean.kg/api/v1';
+const API_URL = API_RAW.replace(/\/+$/, '');
 
 const LOCALES = ['ru', 'ky', 'en'] as const;
+const X_DEFAULT: (typeof LOCALES)[number] = 'ky';
 
-// Страницы, которые индексируем (кроме /account и /reservation)
 const STATIC_PATHS = [
-  '', // корень локали
+  '',
   'cleaning-companies',
   'all-cleaning-services',
   'privacy-policy',
   'customer-offer',
   'contractor-offer',
   'personal-data-consent',
-];
+] as const;
 
-/** Hreflang-альтернативы для всех локалей */
-function withAlternates(url: string): { alternates: { languages: Record<string, string> } } {
-  const languages: Record<string, string> = {};
-  for (const l of LOCALES) {
-    languages[l] = url
-      .replace('/ru/', `/${l}/`)
-      .replace('/ky/', `/${l}/`)
-      .replace('/en/', `/${l}/`);
-  }
-  return { alternates: { languages } };
+const SLUG_RE = /^[a-z0-9-]+$/;
+
+async function getBaseUrl(): Promise<string> {
+  const h = await headers();
+  const host = h.get('x-forwarded-host') ?? h.get('host') ?? '';
+  const proto =
+    h.get('x-forwarded-proto') ??
+    (host && !host.includes('localhost') ? 'https' : 'http');
+
+  const safeHost = host || 'clean.kg';
+
+  return `${proto}://${safeHost}`.replace(/\/+$/, '');
 }
 
-/** Постранично тянем все слаги компаний */
-async function fetchAllCompaniesSlugs(limit = 2000): Promise<string[]> {
-  const slugs: string[] = [];
+async function fetchAllCompanySlugs(limit = 20000): Promise<string[]> {
+  const seen = new Set<string>();
   const pageSize = 200;
   let offset = 0;
-  while (true) {
-    const res = await fetch(`${API_URL}/companies/?limit=${pageSize}&offset=${offset}`, { next: { revalidate: 3600 } });
-    if (!res.ok) break;
-    const data = await res.json() as { results?: Array<{ slug?: string }>; next?: string | null };
-    const items = Array.isArray(data?.results) ? data.results : [];
-    for (const it of items) {
-      if (it?.slug) slugs.push(String(it.slug));
+
+  try {
+    for (let i = 0; i < Math.ceil(limit / pageSize) + 5; i++) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+
+      const res = await fetch(
+        `${API_URL}/companies/?limit=${pageSize}&offset=${offset}`,
+        {
+          headers: { accept: 'application/json' },
+          next: { revalidate: 3600 },
+          signal: ctrl.signal,
+        }
+      ).catch(() => undefined);
+
+      clearTimeout(timer);
+      if (!res || !res.ok) break;
+
+      const data = (await res.json()) as {
+        results?: Array<{ slug?: string }>;
+        next?: string | null;
+      };
+
+      const items = Array.isArray(data?.results) ? data.results : [];
+      for (const it of items) {
+        const s = String(it?.slug || '').trim().toLowerCase();
+        if (s && SLUG_RE.test(s)) seen.add(s);
+      }
+
+      if (!data?.next) break;
+      offset += pageSize;
+      if (seen.size >= limit) break;
     }
-    if (!data?.next) break;
-    offset += pageSize;
-    if (slugs.length >= limit) break;
+  } catch {
   }
-  return Array.from(new Set(slugs));
+
+  return Array.from(seen);
+}
+
+function makeAlternatesFromRu(baseUrl: string, ruPath: string) {
+  const languages: Record<string, string> = {};
+  for (const l of LOCALES) {
+    languages[l] = `${baseUrl}${ruPath.replace(/^\/ru(?=\/|$)/, `/${l}`)}`;
+  }
+  languages['x-default'] = `${baseUrl}${ruPath.replace(/^\/ru(?=\/|$)/, `/${X_DEFAULT}`)}`;
+  return { alternates: { languages } as { languages: Record<string, string> } };
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const baseUrl = await getBaseUrl();
   const now = new Date();
+
   const out: MetadataRoute.Sitemap = [];
 
-  // STATIC pages per locale
   for (const locale of LOCALES) {
     for (const p of STATIC_PATHS) {
       const path = p ? `/${locale}/${p}` : `/${locale}`;
-      const url = `${BASE_URL}${path}`;
+      const url = `${baseUrl}${path}`;
+      const ruPath = p ? `/ru/${p}` : `/ru`;
+
       out.push({
         url,
         lastModified: now,
         changeFrequency: p === 'cleaning-companies' ? 'daily' : 'weekly',
         priority: p === '' ? 0.9 : p === 'cleaning-companies' ? 0.8 : 0.6,
-        ...withAlternates(url),
+        ...makeAlternatesFromRu(baseUrl, ruPath),
       });
     }
   }
 
-  // DYNAMIC company pages
   try {
-    const slugs = await fetchAllCompaniesSlugs();
+    const slugs = await fetchAllCompanySlugs();
+
     for (const slug of slugs) {
       for (const locale of LOCALES) {
-        const baseRu = `${BASE_URL}/ru/${slug}`;
-        const url = `${BASE_URL}/${locale}/${slug}`;
+        const path = `/${locale}/cleaning-companies/${encodeURIComponent(slug)}`;
+        const url = `${baseUrl}${path}`;
+        const ruBase = `/ru/cleaning-companies/${encodeURIComponent(slug)}`;
+
         out.push({
           url,
           lastModified: now,
           changeFrequency: 'daily',
           priority: 0.7,
-          ...withAlternates(baseRu),
-        });
-        out.push({
-          url: `${url}/feedback`,
-          lastModified: now,
-          changeFrequency: 'weekly',
-          priority: 0.5,
-          ...withAlternates(`${baseRu}/feedback`),
+          ...makeAlternatesFromRu(baseUrl, ruBase),
         });
       }
     }
   } catch {
-    // пропускаем динамику, если API недоступно
   }
 
   return out;

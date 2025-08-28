@@ -35,6 +35,13 @@ interface ServicesAllResponse {
 const normalizeLocale = (l: string): Locale =>
   (l.toLowerCase().split("-")[0] as Locale);
 
+const slugify = (s?: string) =>
+  (s || "")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+
 export default function AllServicesClient({
   initialCityId,
   initialCityName,
@@ -152,12 +159,24 @@ export default function AllServicesClient({
                 <li
                   key={service.id}
                   onClick={() => {
-                    if (service.category_id) {
-                      Cookies.set("categoryId", String(service.category_id));
-                      router.push("/cleaning-companies");
-                    } else {
-                      alert("Категория не найдена для этой услуги.");
-                    }
+                    Cookies.set("categoryId", String(service.id));
+
+                    const qp = new URLSearchParams();
+
+                    const cityName =
+                      city?.name ??
+                      selectedCityNames?.[currentLocale] ??
+                      initialCityName ??
+                      t("defaultCity");
+
+                    if (cityName) qp.set("city", slugify(cityName));
+
+                    const subSlug = slugify(name);
+                    qp.set("subcategory", subSlug || String(service.id));
+
+                    qp.set("page", "0");
+
+                    router.push(`/cleaning-companies?${qp.toString()}`);
                   }}
                   className={`flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer ${raleway.variable}`}
                 >

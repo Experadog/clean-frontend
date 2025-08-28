@@ -10,8 +10,7 @@ export default function Footer() {
   const pathName = usePathname();
   const t = useTranslations();
 
-  // 🔗 корневой домен
-  const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://clean.kg";
+  const SITE_URL = "https://clean.kg";
 
   if (pathName.includes("reservation")) return null;
 

@@ -22,16 +22,49 @@ export interface CategoryItemType {
   name?: string;
 }
 
+function slugify(input?: string): string {
+  if (!input) return "";
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+function localizedName(cat: CategoryItemType, locale: Locale): string {
+  const byLocale =
+    (locale === "ru" && cat.name_ru) ||
+    (locale === "ky" && cat.name_ky) ||
+    (locale === "en" && cat.name_en) ||
+    cat.name_ky ||
+    cat.name_ru ||
+    cat.name_en ||
+    cat.name ||
+    "";
+  return byLocale.trim();
+}
+
+function getCityParamFromCookie(): string | number | undefined {
+  try {
+    const raw = Cookies.get("selected_city");
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw) as { id?: number; name?: string };
+    if (parsed?.name && parsed.name.trim()) return slugify(parsed.name);
+    if (typeof parsed?.id === "number") return parsed.id;
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export default function CategoryServices({ categories }: { categories: CategoryItemType[] }) {
   const router = useRouter();
   const params = useParams();
   const currentLocale: Locale = (params.locale as Locale) || "ky";
 
-  // до маунта показываем статичный список (12 элементов), чтобы не было CLS
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  // состояние стрелок (для скрытия/показа)
   const [isBeginning, setIsBeginning] = useState(true);
   const [isEnd, setIsEnd] = useState(false);
 
@@ -39,6 +72,23 @@ export default function CategoryServices({ categories }: { categories: CategoryI
     const name = category[`name_${currentLocale}` as keyof CategoryItemType];
     return (typeof name === "string" ? name : category.name_ky) || category.name_ky;
   }, [currentLocale]);
+
+  function findParentByChildId(categories: CategoryItemType[], childId: number) {
+    for (const p of categories) {
+      const child = p.children?.find(c => c.id === childId);
+      if (child) return { parent: p, child };
+    }
+    return { parent: undefined, child: undefined };
+  }
+
+  function findCategoryById(categories: CategoryItemType[], id: number) {
+    for (const p of categories) {
+      if (p.id === id) return p;
+      const ch = p.children?.find(c => c.id === id);
+      if (ch) return ch;
+    }
+    return undefined;
+  }
 
   const result = useMemo(() => {
     const make = (x: CategoryItemType): CategoryItemType => ({
@@ -54,15 +104,38 @@ export default function CategoryServices({ categories }: { categories: CategoryI
   }, [categories, getCategoryName]);
 
   const onNavigateCompanyByCategoryId = (categoryId: number) => {
+    // 1) сохраняем ID в куку, чтобы ничего не ломать
     Cookies.set("categoryId", JSON.stringify(categoryId));
-    router.push(`/cleaning-companies`);
+
+    // 2) собираем человекопонятные параметры
+    const cityParam = getCityParamFromCookie(); // слаг имени города или id (бэкап)
+
+    // определим: это подкатегория или родитель
+    const { parent, child } = findParentByChildId(categories, categoryId);
+
+    const qp = new URLSearchParams();
+
+    if (cityParam !== undefined) qp.set("city", String(cityParam));
+
+    if (child && parent) {
+      // клик по подкатегории
+      const subSlug = slugify(localizedName(child, currentLocale));
+      qp.set("subcategory", subSlug || String(child.id)); // слаг, fallback — id
+    } else {
+      // клик по родительской категории
+      const node = findCategoryById(categories, categoryId);
+      const catSlug = slugify(node ? localizedName(node, currentLocale) : "");
+      qp.set("category", catSlug || String(categoryId)); // слаг, fallback — id
+    }
+
+    qp.set("page", "0");
+
+    router.push(`/cleaning-companies?${qp.toString()}`);
   };
 
-  // фиксируем размеры карточек, как в слайдах
   const slideWidth = 95;
   const rowMinHeight = 110;
 
-  // навигация — обратно на классы, как у тебя было (кнопки снова работают стабильно)
   const navigation: NavigationOptions = {
     prevEl: ".leftButton",
     nextEl: ".rightButton",
@@ -73,7 +146,6 @@ export default function CategoryServices({ categories }: { categories: CategoryI
       <div className="container mx-auto">
         <div className="relative">
           {!mounted ? (
-            // SSR-пререндер: 12 карточек, те же габариты и скругления, что и в SwiperSlide
             <div className="flex overflow-hidden gap-[10px]" style={{ minHeight: rowMinHeight }}>
               {result.slice(0, 12).map((item) => (
                 <div
@@ -82,9 +154,7 @@ export default function CategoryServices({ categories }: { categories: CategoryI
                   className="border rounded-[20px] hover:cursor-pointer border-white hover:border hover:border-[#0162DD]"
                 >
                   <div className="flex flex-col justify-end items-center">
-                    <div
-                      className="h-11 w-11 tablet:w-6 tablet:h-6 tablet:min-w-6 tablet:min-h-6 pt-2 tablet:pt-0 flex items-center justify-center"
-                    >
+                    <div className="h-11 w-11 tablet:w-6 tablet:h-6 tablet:min-w-6 tablet:min-h-6 pt-2 tablet:pt-0 flex items-center justify-center">
                       <Image
                         src={item.icon || "/defaultServiceIcon.svg"}
                         alt="icon"
@@ -95,10 +165,7 @@ export default function CategoryServices({ categories }: { categories: CategoryI
                         loading="lazy"
                       />
                     </div>
-                    <p
-                      className="text-center flex flex-1 pt-2 pb-3 text-xs text-[#000000] line-clamp-2"
-                      style={{ minHeight: 32 }}
-                    >
+                    <p className="text-center flex flex-1 pt-2 pb-3 text-xs text-[#000000]" style={{ minHeight: 32 }}>
                       {item.name}
                     </p>
                   </div>
@@ -125,7 +192,7 @@ export default function CategoryServices({ categories }: { categories: CategoryI
             >
               {result.map((item) => (
                 <SwiperSlide
-                  style={{ width: 95, minHeight:rowMinHeight }}
+                  style={{ width: slideWidth, minHeight: rowMinHeight }}
                   key={item.id}
                   className="border hover:cursor-pointer border-white hover:border hover:border-[#0162DD] rounded-2xl"
                   onClick={() => onNavigateCompanyByCategoryId(item.id)}
@@ -147,22 +214,18 @@ export default function CategoryServices({ categories }: { categories: CategoryI
                     </p>
                   </div>
                 </SwiperSlide>
-
               ))}
             </Swiper>
           )}
 
-          {/* Кнопки навигации (классы совпадают с navigation.prevEl/nextEl) */}
           <div
-            className={`leftButton cursor-pointer border rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden absolute left-0 top-1/2 -translate-y-1/2 flex hover:bg-gray-75 transition duration-300 ${isBeginning ? "opacity-0 pointer-events-none" : ""
-              }`}
+            className={`leftButton cursor-pointer border rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden absolute left-0 top-1/2 -translate-y-1/2 flex hover:bg-gray-75 transition duration-300 ${isBeginning ? "opacity-0 pointer-events-none" : ""}`}
             aria-hidden
           >
             <Image width={12} height={12} src={"/prev_icon.svg"} alt="prev" />
           </div>
           <div
-            className={`rightButton cursor-pointer border rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden absolute right-0 top-1/2 -translate-y-1/2 flex hover:bg-gray-75 transition duration-300 ${isEnd ? "opacity-0 pointer-events-none" : ""
-              }`}
+            className={`rightButton cursor-pointer border rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden absolute right-0 top-1/2 -translate-y-1/2 flex hover:bg-gray-75 transition duration-300 ${isEnd ? "opacity-0 pointer-events-none" : ""}`}
             aria-hidden
           >
             <Image width={12} height={12} src={"/next_icon.svg"} alt="next" />
