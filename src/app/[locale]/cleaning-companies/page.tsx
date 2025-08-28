@@ -4,6 +4,8 @@ import { cookies } from "next/headers";
 import CleaningCompaniesClient from "./CleaningCompaniesClient";
 import type { CategoryType, CompanyItemType } from "./types";
 
+type Params = { locale: 'ru' | 'ky' | 'en' };
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -23,6 +25,91 @@ type City = {
   name_ky?: string;
   name_en?: string;
 };
+
+type RawSearchParams = Record<string, string | string[] | undefined>;
+type ParsedSearchParams = {
+  city?: string;
+  category?: string;
+  subcategory?: string;
+  q?: string;
+  page?: string;
+};
+
+function normalizeParams(sp: RawSearchParams): ParsedSearchParams {
+  const one = (v?: string | string[]) => Array.isArray(v) ? v[0] : v;
+  return {
+    city: one(sp.city),
+    category: one(sp.category),
+    subcategory: one(sp.subcategory),
+    q: one(sp.q),
+    page: one(sp.page),
+  };
+}
+
+function slugify(input?: string): string {
+  if (!input) return "";
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+function matchByAnyLocale<T extends { name_ru?: string; name_ky?: string; name_en?: string; name?: string }>(
+  item: T,
+  needle: string
+): boolean {
+  const s = slugify(needle);
+  return [item.name_ru, item.name_ky, item.name_en, item.name]
+    .filter(Boolean)
+    .some(n => slugify(String(n)) === s);
+}
+
+function resolveCityIdByParam(cities: City[], param?: string): number | null {
+  if (!param) return null;
+  // если уже число — оставляем совместимость
+  if (/^\d+$/.test(param)) return Number(param);
+  const found = cities.find(c => matchByAnyLocale(c, param));
+  return found ? found.id : null;
+}
+
+function resolveCategoryIdsByParams(
+  categories: CategoryType[],
+  category?: string,
+  subcategory?: string
+): {
+  categoryId: number | null;
+  subcategoryId: number | null;
+} {
+  // числовые значения поддерживаем для обратной совместимости
+  if (subcategory && /^\d+$/.test(subcategory)) return { categoryId: null, subcategoryId: Number(subcategory) };
+  if (category && /^\d+$/.test(category)) return { categoryId: Number(category), subcategoryId: null };
+
+  let catId: number | null = null;
+  let subId: number | null = null;
+
+  const subSlug = subcategory ? slugify(subcategory) : "";
+  const catSlug = category ? slugify(category) : "";
+
+  // ищем подкатегорию по локализованным именам
+  if (subSlug) {
+    for (const p of categories) {
+      const child = p.children?.find(ch => matchByAnyLocale(ch, subSlug));
+      if (child) {
+        subId = child.id;
+        break;
+      }
+    }
+  }
+
+  // если не нашли подкатегорию — ищем категорию
+  if (!subId && catSlug) {
+    const parent = categories.find(p => matchByAnyLocale(p, catSlug));
+    if (parent) catId = parent.id;
+  }
+
+  return { categoryId: catId, subcategoryId: subId };
+}
 
 async function safeJson<T>(url: string, fallback: T, init?: SafeInit): Promise<T> {
   const retries = init?.retries ?? 1;
@@ -86,10 +173,17 @@ function resolveCityFromCookie(cities: City[], cookieValue: string | undefined):
   return undefined;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata(
+  { params, searchParams }: {
+    params: Promise<Params>;
+    searchParams: Promise<RawSearchParams>;
+  }
+): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations();
-  const cityCookie = (await cookies()).get("selected_city")?.value;
 
+  // город для заголовков/описаний
+  const cityCookie = (await cookies()).get("selected_city")?.value;
   let cityName = "Бишкек";
   try {
     if (cityCookie) {
@@ -98,45 +192,78 @@ export async function generateMetadata(): Promise<Metadata> {
     }
   } catch { }
 
+  // если есть любые query-параметры — это «вариант» страницы → noindex
+  const sp = await searchParams;
+  const hasQuery = Object.keys(sp || {}).length > 0;
+
+  const BASE = "https://clean.kg";
+  const href = `${BASE}/${locale}/cleaning-companies`;
+
   return {
+    metadataBase: new URL(BASE),
     title: t("companyListPageTitle", { city: cityName }),
     description: t("companyListPageDescription", { city: cityName }),
     alternates: {
-      canonical: `https://clean.kg/ru/cleaning-companies`,
+      canonical: href, // канонический — ВСЕГДА без query
       languages: {
-        "x-default": "https://clean.kg/ky/cleaning-companies",
-        ru: "https://clean.kg/ru/cleaning-companies",
-        ky: "https://clean.kg/ky/cleaning-companies",
-        en: "https://clean.kg/en/cleaning-companies",
+        ru: `${BASE}/ru/cleaning-companies`,
+        ky: `${BASE}/ky/cleaning-companies`,
+        en: `${BASE}/en/cleaning-companies`,
+        "x-default": `${BASE}/ky/cleaning-companies`,
       },
     },
     openGraph: {
       title: t("companyListPageTitle", { city: cityName }),
       description: t("companyListPageDescription", { city: cityName }),
-      url: `https://clean.kg/ru/cleaning-companies`,
+      url: href, // без query
       type: "website",
+      locale,
     },
     twitter: {
       card: "summary",
       title: t("companyListPageTitle", { city: cityName }),
       description: t("companyListPageDescription", { city: cityName }),
     },
+    robots: hasQuery
+      ? {
+        index: false,
+        follow: true,
+        googleBot: { index: false, follow: true, "max-image-preview": "large" },
+      }
+      : {
+        index: true,
+        follow: true,
+        googleBot: { index: true, follow: true, "max-image-preview": "large" },
+      },
   };
 }
 
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}) {
+  const sp = normalizeParams((await searchParams) ?? {});
   const cookieStore = await cookies();
 
   // ГОРОДА
   const cities = await fetchCities();
+  const cityIdFromQuery = resolveCityIdByParam(cities, sp.city ?? undefined);
 
-  const cityFromCookie = resolveCityFromCookie(cities, cookieStore.get("selected_city")?.value);
+  const cityFromQuery = typeof cityIdFromQuery === "number"
+    ? cities.find(c => c.id === cityIdFromQuery)
+    : undefined;
+
+  const cityFromCookie = cityFromQuery
+    ? undefined
+    : resolveCityFromCookie(cities, cookieStore.get("selected_city")?.value);
+
   const defaultCity =
     cities.find((c) =>
       ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || c.name || "").trim())
     ) || cities[0];
 
-  const selectedCity = cityFromCookie ?? defaultCity;
+  const selectedCity = cityFromQuery ?? cityFromCookie ?? defaultCity;
 
   const initialCityId = selectedCity?.id ?? null;
   const selectedCityNames = selectedCity
@@ -164,12 +291,23 @@ export default async function Page() {
     { retries: 1, timeoutMs: 7000 }
   );
 
+  // человекопонятные параметры -> id
+  const { categoryId: categoryIdFromQuery, subcategoryId: subcategoryIdFromQuery } =
+    resolveCategoryIdsByParams(categoriesJson.results || [], sp.category, sp.subcategory);
+
+  const qFromQuery = sp.q?.trim() || undefined;
+  const pageFromQuery = sp.page ? Math.max(0, Number(sp.page)) : 0;
+
   const params = new URLSearchParams({
     limit: String(ITEMS_PER_PAGE),
-    offset: "0",
+    offset: String(pageFromQuery * ITEMS_PER_PAGE),
   });
   if (typeof initialCityId === "number") params.set("city", String(initialCityId));
-  if (typeof cookieCategoryId === "number") params.set("category_id", String(cookieCategoryId));
+
+  const effectiveCategory =
+    (subcategoryIdFromQuery ?? categoryIdFromQuery) ?? cookieCategoryId ?? null;
+  if (typeof effectiveCategory === "number") params.set("category_id", String(effectiveCategory));
+  if (qFromQuery) params.set("search", qFromQuery);
 
   const companiesJson = await safeJson<CompaniesResp>(
     `${API}/companies/?${params.toString()}`,
@@ -196,6 +334,10 @@ export default async function Page() {
       initialCompanies={initialCompanies}
       initialCount={initialCount}
       itemsPerPage={ITEMS_PER_PAGE}
+      initialCategoryId={categoryIdFromQuery ?? null}
+      initialServiceId={subcategoryIdFromQuery ?? null}
+      initialSearchQuery={qFromQuery || ""}
+      initialPage={pageFromQuery}
     />
   );
 }

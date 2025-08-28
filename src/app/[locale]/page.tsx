@@ -14,11 +14,72 @@ import { AllServiceType } from "../types";
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
+  const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://clean.kg").replace(/\/+$/, "");
+  const TITLE = "Онлайн-бронирование клининга в Кыргызстане 🧹 | Clean.kg – Быстро, надежно 💙";
+  const DESCRIPTION =
+    "Clean.kg – агрегатор клининговых услуг в Кыргызстане. Бронируйте уборку квартир, офисов, химчистку онлайн с гарантией качества!";
+
   return {
-    title: "Онлайн-бронирование клининга в Кыргызстане 🧹| Clean.kg – Быстро, надежно💙",
-    description:
-      "Clean.kg – агрегатор клининговых услуг в Кыргызстане. Бронируйте уборку квартир, офисов, химчистку онлайн с гарантией качества!",
-    icons: { icon: "/favicon.ico" },
+    metadataBase: new URL(SITE_URL),
+    title: TITLE,
+    description: DESCRIPTION,
+
+    alternates: {
+      canonical: SITE_URL,
+      languages: {
+        ru: `${SITE_URL}/ru`,
+        ky: `${SITE_URL}/ky`,
+        en: `${SITE_URL}/en`,
+        "x-default": `${SITE_URL}/ky`,
+      },
+    },
+
+    icons: {
+      icon: [
+        { url: "/favicon.ico" },
+        { url: "/icon-32x32.png", sizes: "32x32", type: "image/png" },
+        { url: "/icon-16x16.png", sizes: "16x16", type: "image/png" },
+      ],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+      shortcut: ["/favicon.ico"],
+    },
+    manifest: "/site.webmanifest",
+
+    openGraph: {
+      type: "website",
+      url: SITE_URL,
+      title: TITLE,
+      description: DESCRIPTION,
+      siteName: "Clean.kg",
+      images: [
+        {
+          url: `${SITE_URL}/og-default.png`,
+          width: 1200,
+          height: 630,
+          alt: "Clean.kg – агрегатор клининговых услуг",
+        },
+      ],
+      locale: "ru_RU",
+    },
+
+    twitter: {
+      card: "summary_large_image",
+      title: TITLE,
+      description: DESCRIPTION,
+      images: [`${SITE_URL}/og-default.png`],
+    },
+
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
   };
 }
 

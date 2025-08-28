@@ -65,18 +65,18 @@ function resolveCityFromCookie(cities: City[], cookieValue: string | undefined):
 }
 
 export async function generateMetadata(
-  { params }: { params: Promise<Params> }
+  { params, searchParams }: { params: Promise<Params>, searchParams: Promise<Record<string, string | string[] | undefined>> }
 ): Promise<Metadata> {
   const { locale } = await params;
+  const sp = await searchParams;
   const t = await getTranslations();
 
   const cookieStore = await cookies();
   const cityCookie = cookieStore.get("selected_city")?.value;
+  const hasQuery = Object.keys(sp || {}).length > 0;
 
-  // 1) тянем справочник городов
   const cities = await fetchCities();
 
-  // 2) выбираем город по куке (id/name) или дефолт (Бишкек)
   const cityFromCookie = resolveCityFromCookie(cities, cityCookie);
   const defaultCity =
     cities.find((c) =>
@@ -90,16 +90,21 @@ export async function generateMetadata(
   const href = `${base}/${locale}/all-cleaning-services`;
 
   return {
+    metadataBase: new URL(base),
+
     title: t("allServicesPageTitle", { city: cityName }),
     description: t("allServicesPageDescription", { city: cityName }),
+
     alternates: {
       canonical: href,
       languages: {
         ru: `${base}/ru/all-cleaning-services`,
         ky: `${base}/ky/all-cleaning-services`,
         en: `${base}/en/all-cleaning-services`,
+        "x-default": `${base}/ky/all-cleaning-services`,
       },
     },
+
     openGraph: {
       title: t("allServicesPageTitle", { city: cityName }),
       description: t("allServicesPageDescription", { city: cityName }),
@@ -112,7 +117,18 @@ export async function generateMetadata(
       title: t("allServicesPageTitle", { city: cityName }),
       description: t("allServicesPageDescription", { city: cityName }),
     },
-    robots: { index: true, follow: true },
+
+    robots: hasQuery
+      ? {
+        index: false,
+        follow: true,
+        googleBot: { index: false, follow: true, "max-image-preview": "large" },
+      }
+      : {
+        index: true,
+        follow: true,
+        googleBot: { index: true, follow: true, "max-image-preview": "large" },
+      },
   };
 }
 
