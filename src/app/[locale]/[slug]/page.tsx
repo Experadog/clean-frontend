@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import Company from "./company/company";
 import type { City, DetailCompany } from "./types";
 
+export const dynamic = "force-dynamic";
+
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "https://api.v1.clean.kg/api/v1").replace(/\/$/, "");
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://clean.kg";
 const SITE_NAME = "Clean.kg";

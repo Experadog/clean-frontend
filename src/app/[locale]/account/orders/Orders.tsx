@@ -3,21 +3,24 @@ import { useReservationContext } from "@/Context/ReservationContext";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { useState } from "react";
-import { getAppeals, getUserApi } from "../api/api";
+import { getOrders, getUserApi } from "../api/api";
 import DescriptionForPages from "../components/descriptionForPages/DescriptionForPages";
 import Table from "./Table";
 import Tabs from "./Tabs";
 
 const tabsByLocale: Record<string, string[]> = {
-  ru: ["Все", "В работе", "Завершенные", "Отказано"],
+  ru: ["Все", "В работе", "Передан бригаде", "На исполнении", "Завершен", "Успешно завершен", "Закрыт неуспешно"],
   ky: ["Баары", "Иштөөдө", "Аякталды", "Баш тартуу"],
   en: ["All", "In Work", "Completed", "Declined"],
 };
 
 const statusTabs = [
-  "new_appeal",
-  "transferred_to_order",
-  "closed_unsuccessfully",
+  "in_processing",
+  "transferred_brigade",
+  "execution",
+  "completed",
+  "successfully_completed",
+  "closed_unsuccessfully"
 ];
 
 export type User = {
@@ -37,8 +40,8 @@ export type User = {
 export default function Orders() {
 
   const { data } = useQuery({
-    queryKey: ["reservation"],
-    queryFn: () => getAppeals(),
+    queryKey: ["orders"],
+    queryFn: () => getOrders(),
     select: (data) => ({
       ...data,
       results: data.data.results.filter((order: { status: string }) => order.status !== "draft"),

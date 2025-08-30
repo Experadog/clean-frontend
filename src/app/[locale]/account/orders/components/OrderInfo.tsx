@@ -7,11 +7,11 @@ import {
 import { useCategoriesForAppeal, useTypesOfRooms } from "../../api/hook";
 import { CleaningAreaInput } from "../../appeal/components/CleaningAreaInput";
 import { DiscountInput } from "../../appeal/components/DiscountInput";
-import { AppealType } from "../../appeal/types";
+import { OrderType } from "../../appeal/types";
 import { User } from "../Orders";
 
 type CompanyType = {
-  data: AppealType | null;
+  data: OrderType | null;
   user?: User;
 };
 
@@ -51,7 +51,8 @@ export const OrderInfo = ({ data }: CompanyType) => {
             </label>
             <input
               className="border px-3 py-2 rounded-lg text-black bg-white"
-              value={data?.promocode ? data?.promocode : "-"}
+              // value={data?.reservation.promocode ? data?.reservation.promocode : "-"}
+              value={"-"}
               disabled
             />
           </div>
@@ -61,7 +62,7 @@ export const OrderInfo = ({ data }: CompanyType) => {
             </label>
             <input
               className="border px-3 py-2 rounded-lg text-black bg-white"
-              value={data?.date_time_of_cleaning ? formatDateLocalized(data?.date_time_of_cleaning, locale as Locale) : "-"}
+              value={data?.reservation.date_time_of_cleaning ? formatDateLocalized(data?.reservation.date_time_of_cleaning, locale as Locale) : "-"}
               disabled
             />
           </div>
@@ -72,7 +73,7 @@ export const OrderInfo = ({ data }: CompanyType) => {
             </label>
             <input
               className="border px-3 py-2 rounded-lg text-black bg-white"
-              value={data?.date_time_of_cleaning ? formatTime(data?.date_time_of_cleaning) : "-"}
+              value={data?.reservation.date_time_of_cleaning ? formatTime(data?.reservation.date_time_of_cleaning) : "-"}
               disabled
             />
           </div>
@@ -83,13 +84,13 @@ export const OrderInfo = ({ data }: CompanyType) => {
             </label>
             <input
               className="border px-3 py-2 rounded-lg text-black bg-white"
-              value={getLocalizedName(typesData?.results, data?.type_of_room, locale)}
+              value={getLocalizedName(typesData?.results, data?.reservation.type_of_room, locale)}
               disabled
             />
           </div>
         </div>
 
-        {data?.reservation_services.map((service, index) => (
+        {data?.reservation.reservation_services.map((service, index) => (
           <div
             key={service.id || index}
             className="border border-[#CCCCCC] rounded-2xl p-4 relative"
@@ -114,7 +115,7 @@ export const OrderInfo = ({ data }: CompanyType) => {
                   className="border px-3 py-2 rounded-lg text-black bg-white"
                   value={
                     service?.service
-                      ? (service.service[`name_${locale}` as keyof typeof service.service] ?? service.service.name_ky)
+                      ? (service.service_name)
                       : "-"
                   }
                   disabled
@@ -127,7 +128,7 @@ export const OrderInfo = ({ data }: CompanyType) => {
                 </label>
                 <input
                   className="border px-3 py-2 rounded-lg text-black bg-white"
-                  value={data?.regularity ? formatPeriod(data?.regularity, locale as Locale) : "-"}
+                  value={data?.reservation.regularity ? formatPeriod(data?.reservation.regularity, locale as Locale) : "-"}
                   disabled
                 />
               </div>

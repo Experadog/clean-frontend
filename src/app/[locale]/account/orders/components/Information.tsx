@@ -1,9 +1,9 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { AppealType, OrderTypesDataProps, TypesOfAppealsDataProps } from "../../appeal/types";
+import { OrderType, OrderTypesDataProps, TypesOfAppealsDataProps } from "../../appeal/types";
 
 type CompanyType = {
-  data: AppealType | null;
+  data: OrderType | null;
   orderTypesData: OrderTypesDataProps[] | undefined;
   typesOfAppealsData: TypesOfAppealsDataProps[] | undefined;
 };
@@ -12,11 +12,11 @@ export const Information = ({ data, orderTypesData, typesOfAppealsData }: Compan
   const t = useTranslations();
 
   const appealTypeName = typesOfAppealsData?.find(
-    (item) => item.id === data?.type_of_appeal
+    (item) => item.id === data?.reservation.type_of_appeal
   )?.name;
 
   const orderTypeName = orderTypesData?.find(
-    (item) => item.id === data?.order_type
+    (item) => item.id === data?.reservation.order_type
   )?.name;
 
   return (
@@ -43,13 +43,13 @@ export const Information = ({ data, orderTypesData, typesOfAppealsData }: Compan
               <Image
                 width={64}
                 height={64}
-                src={data?.company.logo ?? "/avatar.svg"}
+                src={data?.reservation.company.logo ?? "/avatar.svg"}
                 alt="Master cleaning"
                 className="rounded-full w-16 h-16 object-cover"
               />
             </div>
             <div>
-              <p className="font-semibold">{data?.company.name}</p>
+              <p className="font-semibold">{data?.reservation.company.name}</p>
               <p className="text-yellow-500 text-[16px]">☆☆☆☆☆ (0 {t("reviews")})</p>
             </div>
           </div>
@@ -66,8 +66,8 @@ export const Information = ({ data, orderTypesData, typesOfAppealsData }: Compan
             />
             <p className="text-gray-500 mr-[31px] whitespace-nowrap">
               {
-                data?.manager
-                  ? data?.manager?.first_name + " " + data?.manager?.last_name
+                data?.reservation.manager
+                  ? data?.reservation.manager?.first_name + " " + data?.reservation.manager?.last_name
                   : t("managerName")
               }
             </p>

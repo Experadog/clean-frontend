@@ -127,8 +127,14 @@ export type AppealType = {
   closed_unsuccessfully_description: string;
 }
 
-export type TableProps = {
+export type TablePropsForAppeals = {
   data: ReservationItemType[];
+  activeTab: number;
+  user: User;
+};
+
+export type TablePropsForOrders = {
+  data: OrdersItemType[];
   activeTab: number;
   user: User;
 };
@@ -162,3 +168,128 @@ export type ServicesAdditionalDetails = {
   selections: SelectionsType[],
 }
 
+export type OrdersItemType = {
+  id: number,
+  reservation: {
+    id: number,
+    date_time_of_cleaning: string,
+    reservation_services: {
+      id: 0,
+      service: string
+    }[],
+    phones: string,
+    first_name: string,
+    last_name: string,
+    patronymic: string,
+    price: string
+  },
+  status: string,
+}
+
+export type OrderType = {
+  id: number,
+  reservation: {
+    id: number,
+    created: string,
+    modified: string,
+    company: {
+      id: number,
+      name: string,
+      slug: string,
+      logo: string,
+      phone: string,
+      company_numbers: {
+        id: number,
+        phone_number: string
+      }[],
+      address: string,
+      working_hours: {
+        id: number,
+        day: string,
+        start_time: string,
+        end_time: string,
+        is_closed: true
+      }[],
+      description: string
+    },
+    address: {
+      id: number,
+      city: {
+        id: number,
+        name: string,
+        name_ru: string,
+        name_ky: string,
+        name_en: string
+      },
+      address: string,
+      house_number: string,
+      number_of_apartments: number,
+      entrance_number: number,
+      floor: number,
+      intercom_code: string,
+      is_default: true,
+      additional_information: string,
+      address_contact_persons: {
+        id: number,
+        first_name: string,
+        last_name: string,
+        middle_name: string,
+        contact_person: string,
+        phone: string
+      }[]
+    },
+    reservation_services: {
+      id: number,
+      service_name: string,
+      unit: string,
+      price: number,
+      category_id: number,
+      created: string,
+      modified: string,
+      cleaning_area: number,
+      discount_currency: number,
+      discount_percentage: number,
+      complexity_factor: number,
+      reservation: number,
+      service: number
+    }[],
+    date_time_of_cleaning: string,
+    first_name: string,
+    last_name: string,
+    patronymic: string,
+    phones: string,
+    manager: {
+      id: number,
+      first_name: string,
+      last_name: string,
+      avatar: string,
+      is_favorite: string
+    },
+    payment_method: string,
+    type_of_appeal: number,
+    order_type: number,
+    status: string,
+    regularity: PeriodKey,
+    additional_information: string,
+    type_of_room: number,
+    additionally: number[],
+    acceptance: true,
+    agreement: true,
+    price: number
+  },
+  status: string,
+  foreman: {
+    id: number,
+    first_name: string,
+    last_name: string,
+    avatar: string,
+    is_favorite: string
+  },
+  performers: {
+    id: number,
+    first_name: string,
+    last_name: string,
+    avatar: string,
+    is_favorite: string
+  }[]
+}

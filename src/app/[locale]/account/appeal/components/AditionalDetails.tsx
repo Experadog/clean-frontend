@@ -63,7 +63,7 @@ export const AditionalDetails = ({ data }: CompanyType) => {
         <div className="mt-[30px]">
           <p className="text-base text-[#767E8C] font-medium">{t("clientComment")}</p>
           <p className="text-sm text-[#000000] font-medium mt-3 p-6 border dorder-[#C1C9D2] rounded-xl">
-            {"Здесь будет комментарий клиента"}
+            {data?.address.additional_information ? data?.address.additional_information : "Здесь будет комментарий клиента"}
           </p>
         </div>
       </div>

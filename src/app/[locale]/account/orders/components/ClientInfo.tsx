@@ -1,10 +1,10 @@
 import { normalizePhoneNumber } from "@/utls";
 import { useTranslations } from "next-intl";
-import { AppealType } from "../../appeal/types";
+import { OrderType } from "../../appeal/types";
 import { User } from "../Orders";
 
 type CompanyType = {
-  data: AppealType | null;
+  data: OrderType | null;
   user: User;
 };
 
@@ -20,7 +20,7 @@ export const ClientInfo = ({ data }: CompanyType) => {
               {t("surname")}
             </label>
             <input
-              value={data?.last_name ? data?.last_name : t("surname")}
+              value={data?.reservation.last_name ? data?.reservation.last_name : t("surname")}
               placeholder={t("surname")}
               className="border px-3 py-2 rounded-lg text-black bg-white w-full"
               disabled
@@ -32,7 +32,7 @@ export const ClientInfo = ({ data }: CompanyType) => {
               {t("name")}
             </label>
             <input
-              value={data?.first_name ? data?.first_name : t("name")}
+              value={data?.reservation.first_name ? data?.reservation.first_name : t("name")}
               placeholder={t("name")}
               className="border px-3 py-2 rounded-lg text-black bg-white w-full"
               disabled
@@ -43,7 +43,7 @@ export const ClientInfo = ({ data }: CompanyType) => {
               {t("patronymic")}
             </label>
             <input
-              value={data?.patronymic ? data?.patronymic : t("patronymic")}
+              value={data?.reservation.patronymic ? data?.reservation.patronymic : t("patronymic")}
               placeholder={t("patronymic")}
               className="border px-3 py-2 rounded-lg text-black bg-white w-full"
               disabled
@@ -53,8 +53,8 @@ export const ClientInfo = ({ data }: CompanyType) => {
 
         <div className="grid grid-cols-3 tablet:grid-cols-1 gap-5 w-full">
           <div className="flex flex-col gap-4 w-full">
-            {Array.isArray(data?.phones) && data.phones.length > 0 ? (
-              data.phones.map((phoneObj, index) => (
+            {Array.isArray(data?.reservation.phones) && data.reservation.phones.length > 0 ? (
+              data.reservation.phones.map((phoneObj, index) => (
                 <div key={index} className="w-full">
                   <label
                     className="flex justify-between text-sm text-[#767E8C] mb-1 select-none"
@@ -107,15 +107,15 @@ export const ClientInfo = ({ data }: CompanyType) => {
           </label>
           <input
             value={
-              data?.address
+              data?.reservation.address
                 ? [
-                  data.address.city?.name,
-                  data.address.address && `${t("street")} ${data.address.address}`,
-                  data.address.house_number && `${t("houseSmall")} ${data.address.house_number}`,
-                  data.address.number_of_apartments && `${t("apartment")} ${data.address.number_of_apartments}`,
-                  data.address.entrance_number && `${t("entrance")}${data.address.entrance_number}`,
-                  data.address.floor && `${t("floorNumber")}${data.address.floor}`,
-                  data.address.intercom_code && `${t("intercom")} ${data.address.intercom_code}`,
+                  data.reservation.address.city?.name,
+                  data.reservation.address.address && `${t("street")} ${data.reservation.address.address}`,
+                  data.reservation.address.house_number && `${t("houseSmall")} ${data.reservation.address.house_number}`,
+                  data.reservation.address.number_of_apartments && `${t("apartment")} ${data.reservation.address.number_of_apartments}`,
+                  data.reservation.address.entrance_number && `${t("entrance")}${data.reservation.address.entrance_number}`,
+                  data.reservation.address.floor && `${t("floorNumber")}${data.reservation.address.floor}`,
+                  data.reservation.address.intercom_code && `${t("intercom")} ${data.reservation.address.intercom_code}`,
                 ]
                   .filter(Boolean)
                   .join(", ")
@@ -130,7 +130,7 @@ export const ClientInfo = ({ data }: CompanyType) => {
             {t("additionalInformation")}
           </label>
           <input
-            value={data?.additional_information ? data?.additional_information : t("additionalInformation")}
+            value={data?.reservation.additional_information ? data?.reservation.additional_information : t("additionalInformation")}
             disabled
             className="border px-6 py-7 rounded-lg text-black bg-white"
           />

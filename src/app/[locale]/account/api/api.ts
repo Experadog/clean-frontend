@@ -60,7 +60,21 @@ export const getAppeals = () => api.get("/reservation/", {
   }
 });
 
+export const getOrders = () => api.get("/orders/", {
+  headers: {
+    // Authorization: `Bearer ${localStorage.getItem("access")}`
+    Authorization: `Bearer ${Cookies.get("access_token")}`
+  }
+})
+
 export const getAppealsById = (id: number) => api.get(`/reservation/${id}/`, {
+  headers: {
+    // Authorization: `Bearer ${localStorage.getItem("access")}`
+    Authorization: `Bearer ${Cookies.get("access_token")}`
+  }
+});
+
+export const getOrderById = (id: number) => api.get(`/orders/${id}/`, {
   headers: {
     // Authorization: `Bearer ${localStorage.getItem("access")}`
     Authorization: `Bearer ${Cookies.get("access_token")}`
