@@ -1,9 +1,9 @@
 import { formatPhoneNumber } from "@/utls";
 import { useTranslations } from "next-intl";
-import { AppealType } from "../../appeal/types";
+import { OrderType } from "../../appeal/types";
 
 type ExecutorsType = {
-  data: AppealType | null;
+  data: OrderType | null;
 };
 
 export const Executors = ({ data }: ExecutorsType) => {
@@ -18,7 +18,7 @@ export const Executors = ({ data }: ExecutorsType) => {
         {t("pleaseWaitManagerAssigns")}
       </p>
       <button className="bg-[#0094EE] px-6 py-4 rounded-[48px] text-white transition duration-200 hover:scale-105 active:scale-90">
-        <span>{data?.company.phone ? formatPhoneNumber(data?.company.phone) : "Номер компании"}</span>
+        <span>{data?.reservation.company.phone ? formatPhoneNumber(data?.reservation.company.phone) : "Номер компании"}</span>
       </button>
     </div>
   );

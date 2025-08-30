@@ -1,11 +1,10 @@
-// import Icon from "@/components/UI/icon/icon";
 import { useLocale, useTranslations } from "next-intl";
 import { useServicesAdditionalDetails } from "../../api/hook";
-import { AppealType, SelectionsType, ServicesAdditionalDetails } from "../../appeal/types";
+import { OrderType, SelectionsType, ServicesAdditionalDetails } from "../../appeal/types";
 import { User } from "../Orders";
 
 type CompanyType = {
-  data: AppealType | null;
+  data: OrderType | null;
   user?: User;
 };
 
@@ -23,7 +22,7 @@ export const AditionalDetails = ({ data }: CompanyType) => {
     return (obj[key] as string) ?? (obj[`${baseKey}_ru`] as string) ?? "-";
   };
 
-  const selectedIds = data?.additionally ?? [];
+  const selectedIds = data?.reservation.additionally ?? [];
 
   return (
     <div className="px-6 py-8 tablet:pb-3 flex tablet:flex-col">
@@ -63,7 +62,7 @@ export const AditionalDetails = ({ data }: CompanyType) => {
         <div className="mt-[30px]">
           <p className="text-base text-[#767E8C] font-medium">{t("clientComment")}</p>
           <p className="text-sm text-[#000000] font-medium mt-3 p-6 border dorder-[#C1C9D2] rounded-xl">
-            {"Здесь будет комментарий клиента"}
+            {data?.reservation.address.additional_information ? data?.reservation.address.additional_information : "Здесь будет комментарий клиента"}
           </p>
         </div>
       </div>

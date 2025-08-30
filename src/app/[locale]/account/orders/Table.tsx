@@ -1,19 +1,15 @@
-import { Locale } from "@/i18n/routing";
 import { formatDateAndTime } from "@/utls/formatDateAndTime";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { useParams } from "next/navigation";
 import { useState } from "react";
 import Pagination from "../appeal/Pagination";
-import { ServiceNameType, TableProps } from "../appeal/types";
+import { TablePropsForOrders } from "../appeal/types";
 import ModalInfo from "./ModalInfo";
 import StatusBadge from "./StatusBadge";
 
-export default function Table({ data, activeTab, user }: TableProps) {
+export default function Table({ data, activeTab, user }: TablePropsForOrders) {
   const t = useTranslations();
   const locale = useLocale();
-  const params = useParams();
-  const currentLocale = params.locale as Locale;
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [isVisible, setIsVisible] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
@@ -22,8 +18,8 @@ export default function Table({ data, activeTab, user }: TableProps) {
   const sortedData = Array.isArray(data)
     ? [...data].sort((a, b) => {
       return (
-        new Date(b.date_time_of_cleaning).getTime() -
-        new Date(a.date_time_of_cleaning).getTime()
+        new Date(b.reservation.date_time_of_cleaning).getTime() -
+        new Date(a.reservation.date_time_of_cleaning).getTime()
       );
     })
     : [];
@@ -44,7 +40,7 @@ export default function Table({ data, activeTab, user }: TableProps) {
           <p className="text-[#000000]">№ {t("ordera")}</p>
           <p className="text-[#000000]">{t("dateTime")}</p>
           <p className="text-[#000000]">{t("service")}</p>
-          <p className="text-[#000000]">{t("company")}</p>
+          <p className="text-[#000000]">{t("client")}</p>
           <p className="text-[#000000]">{t("status")}</p>
           <p className="text-[#000000] text-center">{t("price")}</p>
           <p className="text-[#000000] text-center">{t("action")}</p>
@@ -53,9 +49,9 @@ export default function Table({ data, activeTab, user }: TableProps) {
         {/* Items */}
         {paginatedData?.map((item) => {
           const { formattedDate, timeBlock } = formatDateAndTime(
-            item.date_time_of_cleaning, locale
+            item.reservation.date_time_of_cleaning, locale
           );
-          const firstService = item.reservation_services[0];
+          const firstService = item.reservation.reservation_services[0];
           return (
             <div
               onClick={() => {
@@ -90,31 +86,15 @@ export default function Table({ data, activeTab, user }: TableProps) {
               </div>
 
               <div className="flex flex-col gap-[6px] laptop:justify-center laptop:items-center">
-                {/* <p className="block text-sm text-[#7D7D7D]">
-                  {t("duration")}... ~3{t("hours")}
-                </p> */}
                 {firstService && (
                   <p key={item.id} className="block text-sm laptop:text-center">
-                    {(firstService.service[
-                      `name_${currentLocale}`
-                    ] as keyof ServiceNameType) ?? firstService.service.name_ky}
+                    {firstService.service}
                   </p>
                 )}
               </div>
 
               <div className="flex flex-col gap-1 laptop:hidden">
-                <p>{item.company.name}</p>
-                {/* <div className="flex items center gap-1">
-                  <Image
-                    src="/star_feedback_in.svg"
-                    alt="star"
-                    width={12}
-                    height={12}
-                  />
-                  <p className="text-sm text-[#222222]">
-                    4.90 · 0 {t("reviews")}
-                  </p>
-                </div> */}
+                <p>{item.reservation.first_name + " " + item.reservation.last_name}</p>
               </div>
 
               <div className="laptop:hidden whitespace-nowrap">
@@ -124,19 +104,7 @@ export default function Table({ data, activeTab, user }: TableProps) {
               {firstService ? (
                 <div key={item.id} className="font-medium laptop:hidden flex justify-end">
                   <p>
-                    {item.reservation_services.reduce(
-                      (
-                        sum: number,
-                        serviceItem: { cleaning_area?: number; price?: number }
-                      ) => {
-                        if (!serviceItem.cleaning_area || !serviceItem.price)
-                          return sum;
-                        return (
-                          sum + serviceItem.cleaning_area * serviceItem.price
-                        );
-                      },
-                      0
-                    )}{" "}
+                    {item.reservation.price}{" "}
                     {t("som")}
                   </p>
                 </div>
@@ -163,7 +131,7 @@ export default function Table({ data, activeTab, user }: TableProps) {
       <ModalInfo
         setIsVisible={setIsVisible}
         isVisible={isVisible}
-        reservationId={selectedOrderId}
+        orderId={selectedOrderId}
         user={user}
       />
     </div>

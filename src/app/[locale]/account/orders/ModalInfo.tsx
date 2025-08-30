@@ -10,24 +10,24 @@ import { OrderInfo } from "./components/OrderInfo";
 // import { Review } from "./components/Review";
 import { useQuery } from "@tanstack/react-query";
 import SomCurrencyIcon from "../../icons/SomCurrencyIcon";
-import { getAppealsById } from "../api/api";
+import { getOrderById } from "../api/api";
 import { useOrderTypes, useTypesOfAppeals } from "../api/hook";
 import { AppealSidePanel } from "../appeal/components/AppealSidePanel";
-import DetailAppealReservation from "../appeal/components/DetailAppealReservation";
-import { AppealType } from "../appeal/types";
+import { OrderType } from "../appeal/types";
 import { User } from "./Orders";
+import DetailAppealReservation from "./components/DetailAppealReservation";
 
 interface ModalInfoProps {
   isVisible: boolean;
   setIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
-  reservationId: number | null;
+  orderId: number | null;
   user: User;
 }
 
 export default function ModalInfo({
   isVisible,
   setIsVisible,
-  reservationId,
+  orderId,
   user,
 }: ModalInfoProps) {
   const t = useTranslations();
@@ -39,13 +39,13 @@ export default function ModalInfo({
   const { data: typesOfAppealsResponse } = useTypesOfAppeals();
   const typesOfAppealsData = typesOfAppealsResponse?.results;
 
-  const { data, isLoading, error } = useQuery<AppealType>({
-    queryKey: ["appeal-detail", reservationId],
+  const { data, isLoading, error } = useQuery<OrderType>({
+    queryKey: ["order-detail", orderId],
     queryFn: () =>
-      reservationId
-        ? getAppealsById(reservationId).then((res) => res.data)
+      orderId
+        ? getOrderById(orderId).then((res) => res.data)
         : Promise.reject("No reservation ID"),
-    enabled: !!reservationId && isVisible,
+    enabled: !!orderId && isVisible,
   });
 
   const tabs = [
@@ -136,7 +136,7 @@ export default function ModalInfo({
     }
   };
 
-  if (!isVisible || !reservationId) return null;
+  if (!isVisible || !orderId) return null;
 
   return (
     <div
@@ -155,7 +155,7 @@ export default function ModalInfo({
             </button>
             <div className="tablet:border-l tablet:pl-2">
               <p className="text-2xl font-medium tablet:text-xs">
-                {t("appeal")} №{data?.id ?? ""}
+                {t("appeal")} №{data?.reservation.id ?? ""}
               </p>
               <p className="hidden tablet:block text-[#39434F] text-base font-semibold">
                 {t("myAppeals")}
@@ -168,7 +168,7 @@ export default function ModalInfo({
           >
             <span className="tablet:hidden block">{t("forPayment")}:</span>
             <span className="text-lg flex items-center gap-1">
-              {data?.price ? Math.round(data.price) : 0}
+              {data?.reservation.price}
               <SomCurrencyIcon />
             </span>
           </button>

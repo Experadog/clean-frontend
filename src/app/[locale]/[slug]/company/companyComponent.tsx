@@ -280,24 +280,28 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
       <div className="wrapper mx-auto laptop:px-0 mt-5 laptop:mt-0">
         <div className="rounded-t-[16px] laptop:rounded-none bg-white border border-[#E0DFDC] border-b-0 laptop:border-none">
           <div
-            className={`relative bg-cover bg-center flex items-center justify-start h-64 rounded-t-[16px] laptop:rounded-none ${isCompanyLoading ? "bg-gray-200 animate-pulse" : ""
-              }`}
-            style={{
-              backgroundImage: isCompanyLoading
-                ? "none"
-                : `url(${companyData?.background_photo ||
-                "/preview_background_image.svg"
-                })`,
-              backgroundSize: companyData?.background_photo
-                ? "cover"
-                : "63px 63px",
-              backgroundRepeat: "no-repeat",
-              backgroundColor: "#F2F2F2",
-            }}
+            className={`relative flex items-center justify-start h-64 rounded-t-[16px] laptop:rounded-none overflow-visible`}
+            style={{ backgroundColor: "#F2F2F2" }}
           >
+            {/* Баннер через Next/Image: грузится сразу */}
+            {!isCompanyLoading && (
+              <Image
+                src={companyData?.background_photo || "/preview_background_image.svg"}
+                alt={companyData?.name ? `${companyData.name} — баннер` : "Баннер компании"}
+                fill
+                sizes="100vw"
+                priority
+                loading="eager"
+                unoptimized
+                className={`${companyData?.background_photo ? "object-cover" : "object-contain p-6"} z-0 tablet:rounded-none rounded-t-[16px]`}
+              />
+            )}
+
+            {/* Плейсхолдер на время загрузки данных */}
+            {isCompanyLoading && <div className="absolute inset-0 bg-gray-200 animate-pulse" />}
             <button
               onClick={toggleFavorite}
-              className="flex absolute top-6 right-6 laptop:hidden"
+              className="flex absolute top-6 right-6 laptop:hidden z-10"
             >
               <Icon
                 icon={
@@ -309,18 +313,22 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
                 height={24}
               />
             </button>
-            <div className="rounded-full mx-8 w-[156px] h-[156px] border border-white bg-white absolute top-[67%] flex justify-center items-center">
+            <div
+              className="absolute left-8 bottom-0 translate-y-1/2 transform z-20 rounded-full w-[156px] h-[156px] tablet:max-h-[112px] tablet:max-w-[112px] border border-white bg-white flex justify-center items-center shadow-md"
+            >
               {isCompanyLoading ? (
                 <Skeleton circle width={156} height={156} />
               ) : (
                 <Image
+                  key={typeof companyData?.logo === "string" ? companyData.logo : "/preview_logo_image.png"}
                   width={156}
                   height={156}
                   src={companyData?.logo || "/preview_logo_image.png"}
                   alt={companyData?.name ? `${companyData.name} — логотип` : "Логотип компании"}
                   unoptimized
-                  className="rounded-full object-cover max-w-[156px] max-h-[156px]"
-                  loading="lazy"
+                  priority
+                  loading="eager"
+                  className="rounded-full object-cover max-w-[156px] max-h-[156px] tablet:max-h-[112px] tablet:max-w-[112px]"
                 />
               )}
             </div>
@@ -464,8 +472,6 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
                 <h2 className="text-[32px] text-black-200 leading-[45px] font-medium">
                   {companyData?.name}
                 </h2>
-
-                {companyData?.certified_company && (
                   <div
                     onMouseEnter={() => {
                       setIsSertifyModalOpenMobile(true);
@@ -486,7 +492,6 @@ export default function CompanyComponent({ companyData, favoritesData, isCompany
                       className={companyData?.certified_company ? "" : "grayscale opacity-70"}
                     />
                   </div>
-                )}
                 <div
                   className={`absolute z-50 max-w-[300px] bg-white border border-gray-200 rounded-[10px] shadow-md overflow-y-auto p-3 transition-opacity duration-500 top-[46px] left-0 ${isSertifyModalOpenMobile ? "opacity-100" : "opacity-0 pointer-events-none"
                     }`}

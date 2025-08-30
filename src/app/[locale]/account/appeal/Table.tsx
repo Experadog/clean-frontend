@@ -7,9 +7,9 @@ import { useState } from "react";
 import ModalInfo from "./ModalInfo";
 import Pagination from "./Pagination";
 import StatusBadge from "./StatusBadge";
-import { ServiceNameType, TableProps } from "./types";
+import { ServiceNameType, TablePropsForAppeals } from "./types";
 
-export default function Table({ data, activeTab, user }: TableProps) {
+export default function Table({ data, activeTab, user }: TablePropsForAppeals) {
   const t = useTranslations();
   const locale = useLocale();
   const params = useParams();

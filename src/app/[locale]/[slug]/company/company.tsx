@@ -8,6 +8,7 @@ import Registration from "@/components/Registration/Registration";
 import { useQuery } from "@tanstack/react-query";
 import Cookies from "js-cookie";
 import type { StaticImageData } from "next/image";
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import {
   getCategoriesCompany,
@@ -56,6 +57,37 @@ function absolutizeMedia(input?: string | StaticImageData | null): string {
       return DEFAULT_LOGO;
     }
   }
+}
+
+function PreloadImages({ logo, banner }: { logo?: string; banner?: string }) {
+  if (!logo && !banner) return null;
+  // Невидимо прогреваем сеть: priority + eager
+  return (
+    <div style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }} aria-hidden="true">
+      {logo ? (
+        <Image
+          src={logo}
+          alt=""
+          width={1}
+          height={1}
+          priority
+          loading="eager"
+          unoptimized
+        />
+      ) : null}
+      {banner ? (
+        <Image
+          src={banner}
+          alt=""
+          width={1}
+          height={1}
+          priority
+          loading="eager"
+          unoptimized
+        />
+      ) : null}
+    </div>
+  );
 }
 
 export type Props = { slug: string; initialCompany?: DetailCompany };
@@ -179,6 +211,12 @@ export default function Company({ slug, initialCompany }: Props) {
 
   return (
     <>
+      {companyData && (
+        <PreloadImages
+          logo={typeof companyData.logo === "string" ? companyData.logo : undefined}
+          banner={typeof companyData.background_photo === "string" ? companyData.background_photo : undefined}
+        />
+      )}
       {/* Лёгкий плейсхолдер, чтобы не рендерить компонент без данных */}
       {!companyData ? (
         <div className="container mx-auto py-10">
