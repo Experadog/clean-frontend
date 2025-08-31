@@ -59,12 +59,24 @@ export default function MainSearch({ allServices, onSearch }: Props) {
   const cityRef = useRef<HTMLDivElement | null>(null);
   const languageRef = useRef<HTMLDivElement | null>(null);
 
-  // Города (получаем results с name_ru/name_ky/name_en)
-  const cities = useQuery<CitiesResponse>({
-    queryKey: ["cities"],
-    queryFn: async () => (await getCityes()).data as CitiesResponse,
+  const citiesQuery = useQuery<CityDto[] | CitiesResponse, Error, CityDto[]>({
+    queryKey: ["cities", "main-search"],
+    queryFn: async () => (await getCityes()).data as CityDto[] | CitiesResponse,
+    select: (data) => {
+      if (Array.isArray(data)) return data;
+      if (Array.isArray(data?.results)) return data.results;
+      return [];
+    },
     staleTime: 5 * 60 * 1000,
+    gcTime: 15 * 60 * 1000,
+    retry: 1,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: false,
   });
+
+  useEffect(() => {
+    if (cityIsOpen) citiesQuery.refetch();
+  }, [cityIsOpen, citiesQuery]);
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedValue(searchValue), 200);
@@ -267,7 +279,11 @@ export default function MainSearch({ allServices, onSearch }: Props) {
 
           {cityIsOpen && (
             <ul className="flex items-center flex-col bg-white absolute rounded-[10px] top-12 left-[-75px] w-[150px] border shadow-md max-h-64 overflow-y-auto">
-              {(cities?.data?.results ?? []).map((item: CityDto) => {
+              {citiesQuery.isLoading ? (
+                <li className="px-3 py-2 text-sm text-[#6B6B6B] w-full">Loading…</li>
+              ) : citiesQuery.isError ? (
+                <li className="px-3 py-2 text-sm text-red-600 w-full">Failed to load</li>
+              ) : (citiesQuery.data ?? []).map((item: CityDto) => {
                 const label = cityLabel(item, currentLocale);
                 const active = city?.id === item.id;
                 return (
@@ -277,16 +293,12 @@ export default function MainSearch({ allServices, onSearch }: Props) {
                       onClick={() => {
                         const localized = cityLabel(item, currentLocale);
                         setCity({ id: item.id, name: localized });
-                        // важно: кладём ЛОКАЛИЗОВАННОЕ имя в cookie, чтобы сервер видел тот же город
-                        Cookies.set(
-                          "selected_city",
-                          JSON.stringify({ id: item.id, name: localized }),
-                          { path: "/", expires: 365 }
-                        );
+                        Cookies.set("selected_city", JSON.stringify({ id: item.id, name: localized }), {
+                          path: "/", expires: 365,
+                        });
                         setCityIsOpen(false);
                       }}
-                      className={`px-3 py-2 w-full text-left hover:bg-[#F3F3F3] cursor-pointer rounded-[10px] ${active ? "bg-[#F3F3F3]" : "bg-white"
-                        }`}
+                      className={`px-3 py-2 w-full text-left hover:bg-[#F3F3F3] cursor-pointer rounded-[10px] ${active ? "bg-[#F3F3F3]" : "bg-white"}`}
                       title={label}
                     >
                       {label}
