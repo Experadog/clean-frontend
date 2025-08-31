@@ -6,9 +6,8 @@ import type { CategoryType, CompanyItemType } from "./types";
 
 type Params = { locale: "ru" | "ky" | "en" };
 
-// ✅ пусть Next сам определит, что можно статически, что — динамически
 export const dynamic = "auto";
-export const revalidate = 120; // разумный TTL для страницы
+export const revalidate = 120;
 
 const API = (process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "")) || "https://api.v1.clean.kg/api/v1";
 const ITEMS_PER_PAGE = 18;
@@ -52,11 +51,45 @@ function resolveCityIdByParam(cities: City[], param?: string): number | null {
   return found ? found.id : null;
 }
 
+// NEW: распознаём id категории/услуги из урла
+function resolveCategoryIdsByParams(
+  categories: CategoryType[],
+  category?: string,
+  subcategory?: string
+): { categoryId: number | null; subcategoryId: number | null } {
+  const isNum = (v?: string) => !!v && /^\d+$/.test(v);
+  const s = (v?: string) => slugify(v || "");
+
+  // числовые варианты
+  if (isNum(subcategory)) return { categoryId: null, subcategoryId: Number(subcategory) };
+  if (isNum(category)) return { categoryId: Number(category), subcategoryId: null };
+
+  const subSlug = s(subcategory);
+  const catSlug = s(category);
+
+  if (subSlug) {
+    for (const p of categories) {
+      const ch = p.children?.find(c =>
+        [c.name_ru, c.name_ky, c.name_en].filter(Boolean).some(n => slugify(String(n)) === subSlug)
+      );
+      if (ch) return { categoryId: null, subcategoryId: ch.id };
+    }
+  }
+
+  if (catSlug) {
+    const p = categories.find(c =>
+      [c.name_ru, c.name_ky, c.name_en].filter(Boolean).some(n => slugify(String(n)) === catSlug)
+    );
+    if (p) return { categoryId: p.id, subcategoryId: null };
+  }
+
+  return { categoryId: null, subcategoryId: null };
+}
+
 async function fetchCities(): Promise<City[]> {
   try {
     const res = await fetch(`${API}/directories/cities/`, {
       headers: { accept: "application/json" },
-      // ✅ кешируем список городов
       next: { revalidate: 300 },
     });
     if (!res.ok) return [];
@@ -71,7 +104,6 @@ async function fetchCategories(): Promise<CategoriesResp> {
   try {
     const res = await fetch(`${API}/directories/categories/`, {
       headers: { accept: "application/json" },
-      // ✅ кешируем категории
       next: { revalidate: 300 },
     });
     if (!res.ok) return { results: [] };
@@ -95,13 +127,7 @@ function resolveCityFromCookie(cities: City[], cookieValue: string | undefined):
   return undefined;
 }
 
-export async function generateMetadata({
-  params,
-  searchParams,
-}: {
-  params: Promise<Params>;
-  searchParams: Promise<RawSearchParams>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<RawSearchParams>; }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations();
 
@@ -145,10 +171,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
   const sp = normalizeParams((await searchParams) ?? {});
   const cookieStore = await cookies();
 
-  // ✅ ПАРАЛЛЕЛЬНО грузим только то, что можно кешировать
   const [cities, categoriesResp] = await Promise.all([fetchCities(), fetchCategories()]);
 
-  // Выбираем город (для заголовков и фильтра в клиенте)
   const cityIdFromQuery = resolveCityIdByParam(cities, sp.city ?? undefined);
   const cityFromQuery = typeof cityIdFromQuery === "number" ? cities.find((c) => c.id === cityIdFromQuery) : undefined;
   const cityFromCookie = cityFromQuery ? undefined : resolveCityFromCookie(cities, cookieStore.get("selected_city")?.value);
@@ -169,6 +193,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
   const initialCityName =
     selectedCity?.name_ru || selectedCity?.name_en || selectedCity?.name_ky || selectedCity?.name || null;
 
+  const { categoryId, subcategoryId } = resolveCategoryIdsByParams(
+    categoriesResp.results || [],
+    sp.category,
+    sp.subcategory
+  );
+
+  const pageFromQuery = sp.page ? Math.max(0, Number(sp.page)) : 0;
+  const qFromQuery = sp.q?.trim() || "";
+
   const initialCompanies: CompanyItemType[] = [];
   const initialCount = 0;
 
@@ -181,10 +214,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
       initialCompanies={initialCompanies}
       initialCount={initialCount}
       itemsPerPage={ITEMS_PER_PAGE}
-      initialCategoryId={null}
-      initialServiceId={null}
-      initialSearchQuery=""
-      initialPage={0}
+      initialCategoryId={categoryId}
+      initialServiceId={subcategoryId}
+      initialSearchQuery={qFromQuery}
+      initialPage={pageFromQuery}
     />
   );
 }
