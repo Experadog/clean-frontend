@@ -162,7 +162,7 @@ export default function CategoryModal({
         </ul>
 
         {/* Action buttons */}
-        <div className="mt-4 flex gap-4">
+        <div className="mt-4 mb-20 flex gap-4">
           <button
             onClick={() => {
               setSelectedCategory(null);
