@@ -325,8 +325,31 @@ export default function CleaningCompaniesClient({
     !serviceId &&
     (cityId ?? null) === (initialCityId ?? null);
 
-  const initialDataForQuery =
-    isInitialState ? { results: initialCompanies, count: initialCount } : undefined;
+  const hasSeed = (initialCompanies?.length ?? 0) > 0 || (initialCount ?? 0) > 0;
+
+  /**
+   * === НОВОЕ ===
+   * Если в URL указан фильтр (category/subcategory), но он неразрешим по дереву категорий,
+   * считаем, что результат должен быть ПУСТЫМ и запрос к API не выполняем.
+   */
+  const rawCatParam = searchParams?.get("category") || null;
+  const rawSubParam = searchParams?.get("subcategory") || null;
+
+  const parsedFromUrl = useMemo(
+    () => idsFromSlugs(categories, rawCatParam, rawSubParam),
+    [categories, rawCatParam, rawSubParam]
+  );
+
+  const hasAnyFilterInUrl = !!(rawCatParam || rawSubParam);
+  const hasResolvableFilter = !!(parsedFromUrl.categoryId || parsedFromUrl.serviceId);
+  const noMatchFilter = hasAnyFilterInUrl && !hasResolvableFilter;
+
+  useEffect(() => {
+    if (noMatchFilter) {
+      setCompanies([]);
+      setCurrentPage(0);
+    }
+  }, [noMatchFilter]);
 
   const { data: companiesData, dataUpdatedAt } = useQuery<
     { results: CompanyItemType[]; count: number },
@@ -347,7 +370,7 @@ export default function CleaningCompaniesClient({
       const res = await api.get<CompaniesResponse>("/companies/", {
         params: {
           city: cityId,
-          category_id: categoryId || serviceId,
+          category_id: categoryId || serviceId || undefined,
           limit: itemsPerPage,
           offset: currentPage * itemsPerPage,
           search: searchQuery || undefined,
@@ -363,20 +386,28 @@ export default function CleaningCompaniesClient({
             : 0;
       return { results, count };
     },
-    placeholderData: (prev) => prev,
-    initialData: initialDataForQuery,
-    initialDataUpdatedAt: initialDataForQuery ? Date.now() : undefined,
-    staleTime: 30_000,
+
+    initialData: hasSeed ? { results: initialCompanies, count: initialCount } : undefined,
+    initialDataUpdatedAt: hasSeed ? Date.now() : undefined,
+    refetchOnMount: hasSeed ? false : "always",
+    staleTime: hasSeed ? 30_000 : 0,
     refetchOnWindowFocus: false,
+
+    // КЛЮЧЕВОЕ: не шлём запрос, если фильтр в URL неразрешим
+    enabled: !noMatchFilter,
   });
 
   useEffect(() => {
+    if (noMatchFilter) {
+      setCompanies([]);
+      return;
+    }
     if (companiesData?.results) {
       setCompanies(companiesData.results);
     } else if (isInitialState) {
       setCompanies(initialCompanies);
     }
-  }, [companiesData, dataUpdatedAt, isInitialState, initialCompanies]);
+  }, [companiesData, dataUpdatedAt, isInitialState, initialCompanies, noMatchFilter]);
 
   const paginatedData = useMemo(() => companies || [], [companies]);
   const noResults = paginatedData.length === 0;
@@ -534,11 +565,12 @@ export default function CleaningCompaniesClient({
   };
 
   const totalPages = useMemo(() => {
+    if (noMatchFilter) return 1; // пустой результат из-за несуществующей услуги
     const countFromQuery = companiesData?.count;
     const base =
       typeof countFromQuery === "number" ? countFromQuery : isInitialState ? initialCount : 0;
     return Math.max(1, Math.ceil((base || 0) / itemsPerPage));
-  }, [companiesData, itemsPerPage, isInitialState, initialCount]);
+  }, [noMatchFilter, companiesData, itemsPerPage, isInitialState, initialCount]);
 
   useEffect(() => {
     if (totalPages > 0 && currentPage > totalPages - 1) {
@@ -796,7 +828,7 @@ export default function CleaningCompaniesClient({
                       <h2 className="text-xl font-semibold mb-2">{t("notFound")}</h2>
                       <p>{t("noResultsSearch", { query: searchQuery })}</p>
                     </>
-                  ) : isFilterActive ? (
+                  ) : isFilterActive || noMatchFilter ? (
                     <>
                       <h2 className="text-xl font-semibold mb-2">{t("notFound")}</h2>
                       <p>{t("noResultsFilter")}</p>

@@ -14,7 +14,7 @@ type NavItem = {
   name_en: string;
   icon: string;
   active_icon: string;
-  path: string;             // без locale-префикса, напр. "/cleaning-companies"
+  path: string;
   requiresAuth: boolean;
 };
 
@@ -125,7 +125,6 @@ export default function BottomNav({ user, setLoginModal }: BottomNavProps) {
         const isActive = activeKey === item.path;
         const href = `/${locale}${item.path}`;
 
-        // если нет поддомена и не требуется авторизация — используем SPA <Link/>
         const isLocalhost =
           typeof window !== "undefined" && window.location.hostname.includes("localhost");
         const parts =

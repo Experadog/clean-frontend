@@ -1,6 +1,7 @@
 "use client";
+
 import { api } from "@/app/axios";
-import { AllServiceType } from "@/app/types";
+import type { AllServiceType } from "@/app/types";
 import { useRouter } from "@/i18n/routing";
 import { useQuery } from "@tanstack/react-query";
 import Cookies from "js-cookie";
@@ -15,21 +16,49 @@ const raleway = Raleway({
   subsets: ["cyrillic"],
 });
 
+type Locale = "ru" | "ky" | "en";
+const toLocale = (v?: string): Locale =>
+  v === "ru" || v === "en" || v === "ky" ? v : "ky";
+
+const slugify = (s?: string) =>
+  (s || "")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+
+type NameKeys = keyof Pick<AllServiceType, "name_ru" | "name_ky" | "name_en">;
+const NAME_KEY_BY_LOCALE: Record<Locale, NameKeys> = {
+  ru: "name_ru",
+  ky: "name_ky",
+  en: "name_en",
+};
+
 export default function AllServices() {
   const t = useTranslations();
   const params = useParams();
-  const currentLocale = params.locale as string;
+  const currentLocale = toLocale(params?.locale as string | undefined);
   const router = useRouter();
 
-  const { data } = useQuery({
-    queryKey: [],
-    queryFn: () => api.get("/directories/services-all/"),
-    select: (data) => data.data,
+  const { data: services = [] } = useQuery<
+    { results: AllServiceType[] },
+    Error,
+    AllServiceType[]
+  >({
+    queryKey: ["services-all"],
+    queryFn: async () => {
+      const res = await api.get<{ results: AllServiceType[] }>(
+        "/directories/services-all/"
+      );
+      return res.data;
+    },
+    select: (d) => (Array.isArray(d.results) ? d.results : []),
+    staleTime: 30_000,
   });
 
-  const handleNavigate = () => {
+  const handleNavigateAll = () => {
     router.push(`/all-cleaning-services`);
-  }
+  };
 
   return (
     <div className="container">
@@ -43,31 +72,57 @@ export default function AllServices() {
               {t("ourCompanyProvidesAFullRangeOfCleaningServices")}
             </p>
           </div>
-          <button onClick={handleNavigate} className="border flex mobile:hidden justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300">
+
+          <button
+            onClick={handleNavigateAll}
+            className="border flex mobile:hidden justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300"
+          >
             <p className="text-lg text-[#1D1F1E]">{t("seeAll")}</p>
-            <Icon icon={"/arrow_right.svg"} width={24} height={24} className="w-6 h-6"></Icon>
+            <Icon icon="/arrow_right.svg" width={24} height={24} className="w-6 h-6" />
           </button>
         </div>
-        <div className="grid grid-cols-6  gap-6 pt-10 tablet:grid-cols-3 mobile:grid-cols-2">
-          {data?.results.map((service: AllServiceType) => {
-            const name =
-              service[`name_${currentLocale}` as keyof AllServiceType] ?? service.name_ky;
+
+        <div className="grid grid-cols-6 gap-6 pt-10 tablet:grid-cols-3 mobile:grid-cols-2">
+          {services.map((service) => {
+            const nameKey = NAME_KEY_BY_LOCALE[currentLocale];
+            const localizedName =
+              service[nameKey] ??
+              service.name_ru ??
+              service.name_ky ??
+              service.name_en ??
+              "";
 
             return (
               <div
                 key={service.id}
                 onClick={() => {
-                  if (service.category_id) {
-                    Cookies.set("categoryId", String(service.category_id));
-                    router.push("/cleaning-companies");
-                  } else {
-                    alert("Категория не найдена для этой услуги.");
+                  Cookies.set("categoryId", String(service.id), {
+                    path: "/",
+                    expires: 365,
+                  });
+
+                  const qp = new URLSearchParams();
+
+                  const cityCookie = Cookies.get("selected_city");
+                  if (cityCookie) {
+                    try {
+                      const parsed = JSON.parse(cityCookie) as { name?: string };
+                      const citySlug = slugify(parsed?.name);
+                      if (citySlug) qp.set("city", citySlug);
+                    } catch {
+                    }
                   }
+
+                  const subSlug = slugify(localizedName) || String(service.id);
+                  qp.set("subcategory", subSlug);
+                  qp.set("page", "0");
+
+                  router.push(`/cleaning-companies?${qp.toString()}`);
                 }}
-                className="flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer"
+                className={`flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer ${raleway.variable}`}
               >
                 <Image
-                  src={service.icon ? service.icon : "/defaultServiceIcon.svg"}
+                  src={service.icon || "/defaultServiceIcon.svg"}
                   alt="icon"
                   width={56}
                   height={56}
@@ -76,9 +131,9 @@ export default function AllServices() {
                   loading="lazy"
                 />
                 <h4 className="text-base text-center text-[#404040] font-semibold">
-                  {name}
+                  {localizedName}
                 </h4>
-                <span className={`flex justify-between text-[#7B7B7B] ${raleway.variable}`}>
+                <span className="flex justify-between text-[#7B7B7B]">
                   <p>{t("from")}</p>
                   <p className="px-1">{service.min_price}</p>
                   <p>{t("to")}</p>
@@ -87,12 +142,15 @@ export default function AllServices() {
               </div>
             );
           })}
-
         </div>
+
         <div className="flex items-center justify-center">
-          <button onClick={handleNavigate} className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300 whitespace-nowrap tablet:h-12">
+          <button
+            onClick={handleNavigateAll}
+            className="border hidden w-[65%] mt-5 mb-8 mobile:flex justify-center items-center gap-2 border-black-600 rounded-[200px] px-6 py-4 hover:bg-gray-75 transition duration-300 whitespace-nowrap tablet:h-12"
+          >
             <p className="text-lg tablet:text-base leading-6">{t("seeAll")}</p>
-            <Icon icon={"/arrow_right.svg"} width={24} height={24} className="w-6 h-6"></Icon>
+            <Icon icon="/arrow_right.svg" width={24} height={24} className="w-6 h-6" />
           </button>
         </div>
       </div>
