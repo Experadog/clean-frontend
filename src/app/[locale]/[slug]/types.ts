@@ -1,6 +1,12 @@
 import { StaticImport } from "next/dist/shared/lib/get-img-props";
 import { StaticImageData } from "next/image";
 
+export type PageProps = {
+    params: {
+        slug: string;
+    };
+};
+
 export type FavoriteType = {
     id: number;
     company: number;
@@ -12,6 +18,7 @@ export interface City {
     name_ru?: string;
     name_ky?: string;
     name_en?: string;
+    slug?: string;
 }
 
 export type DetailCompany = {

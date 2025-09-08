@@ -92,24 +92,18 @@ export default function ModalInfo({
 
   const activeStatusIndex = (() => {
     switch (data?.status) {
-      case "new_appeal":
-        return 0;
       case "in_processing":
+        return 0;
+      case "transferred_brigade":
         return 1;
-      case "transferred_to_order":
+      case "execution":
         return 2;
-      case "closed_unsuccessfully":
+      case "completed":
         return 3;
-      // case "in_processing ":
-      //   return 0;
-      // case "transferred_brigade":
-      //   return 1;
-      // case "execution":
-      //   return 2;
-      // case "completed":
-      //   return 3;
-      // case "successfully_completed":
-      //   return 4;
+      case "successfully_completed":
+        return 4;
+      // case "closed_unsuccessfully":
+      //   return 5;
       default:
         return -1;
     }

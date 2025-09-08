@@ -5,7 +5,7 @@ import Icon from "@/components/UI/icon/icon";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { usePathname, useRouter } from "@/i18n/routing";
 import { DEFAULT_LOCALE, replaceLocaleInPath } from "@/utls/replaceLocaleInPath";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import Cookies from "js-cookie";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -18,7 +18,12 @@ import CategoryItem from "./components/CategoryItem/CategoryItem";
 import CategoryModal from "./components/CategoryModal/CategoryModal";
 import CompanyCard from "./components/CompanyCard/CompanyCard";
 import Pagination from "./components/Pagination/Pagination";
-import { CategoryType, CompanyItemType, Locale } from "./types";
+import { CategoryChildren, CategoryType, CompanyItemType, Locale } from "./types";
+
+const clearServiceMemory = () => {
+  ["pref_service_id", "pref_service_slug", "pref_category_id", "pref_category_slug", "categoryId"]
+    .forEach(k => { try { Cookies.remove(k, { path: "/" }); } catch { } });
+};
 
 interface CleaningCompaniesClientProps {
   initialCityId: number | null;
@@ -32,6 +37,9 @@ interface CleaningCompaniesClientProps {
   initialServiceId?: number | null;
   initialSearchQuery?: string;
   initialPage?: number;
+  initialCitySlug?: string | null;
+  initialServiceFromCookie?: boolean;
+  initialServiceSlug?: string | null;
 }
 
 type CompaniesResponse = { count: number; results: CompanyItemType[] };
@@ -49,6 +57,26 @@ type CityDto = {
   name_ru?: string;
   name_ky?: string;
   name_en?: string;
+  slug?: string;
+};
+
+type ServiceDto = {
+  id: number;
+  name?: string;
+  name_ru?: string;
+  name_ky?: string;
+  name_en?: string;
+  description_ru?: string;
+  description_ky?: string;
+  description_en?: string;
+  slug?: string;
+};
+
+type FiltersOverride = {
+  categoryId?: number | null;
+  serviceId?: number | null;
+  cityId?: number | null;
+  citySlug?: string | null;
 };
 
 function slugify(input?: string): string {
@@ -58,88 +86,25 @@ function slugify(input?: string): string {
 
 function catSlugById(categories: CategoryType[], id?: number | null): string | null {
   if (!id) return null;
-  const parent = categories.find(c => c.id === id);
+  const parent = categories.find((c) => c.id === id);
   if (!parent) return null;
-  const name = parent.name_ru || parent.name_ky || parent.name_en || "";
-  return slugify(name);
+  const base = parent.slug || parent.name_ru || parent.name_ky || parent.name_en || "";
+  return slugify(base);
 }
 
 function subSlugById(categories: CategoryType[], id?: number | null): string | null {
   if (!id) return null;
   for (const p of categories) {
-    const ch = p.children?.find(c => c.id === id);
+    const ch = p.children?.find((c) => c.id === id);
     if (ch) {
-      const name = ch.name_ru || ch.name_ky || ch.name_en || "";
-      return slugify(name);
+      const base = ch.slug || ch.name_ru || ch.name_ky || ch.name_en || "";
+      return slugify(base);
     }
   }
   return null;
 }
 
-function idsFromSlugs(
-  categories: CategoryType[],
-  cat?: string | null,
-  sub?: string | null
-): {
-  categoryId: number | null;
-  serviceId: number | null;
-  openedCategoryId: number | null;
-} {
-  const norm = (v?: string | null) =>
-    (v ?? "").toString().trim().toLowerCase();
-
-  const rawCat = norm(cat);
-  const rawSub = norm(sub);
-
-  const isNum = (v: string) => /^\d+$/.test(v);
-  const slug = (s: string) => s.toLowerCase().trim().replace(/\s+/g, "-").replace(/-+/g, "-");
-
-  // 1) если sub — числовой id подкатегории
-  if (rawSub && isNum(rawSub)) {
-    const subId = Number(rawSub);
-    for (const p of categories) {
-      const ch = p.children?.find(c => c.id === subId);
-      if (ch) return { categoryId: null, serviceId: ch.id, openedCategoryId: p.id };
-    }
-  }
-
-  // 2) если cat — числовой id категории
-  if (rawCat && isNum(rawCat)) {
-    const catId = Number(rawCat);
-    const p = categories.find(c => c.id === catId);
-    if (p) return { categoryId: p.id, serviceId: null, openedCategoryId: p.id };
-  }
-
-  const catSlug = rawCat ? slug(rawCat) : "";
-  const subSlug = rawSub ? slug(rawSub) : "";
-
-  // 3) субкатегория по слугу
-  if (subSlug) {
-    for (const p of categories) {
-      const ch = p.children?.find(c =>
-        [c.name_ru, c.name_ky, c.name_en]
-          .filter(Boolean)
-          .some(n => slug(String(n)) === subSlug)
-      );
-      if (ch) return { categoryId: null, serviceId: ch.id, openedCategoryId: p.id };
-    }
-  }
-
-  // 4) категория по слугу
-  if (catSlug) {
-    const p = categories.find(c =>
-      [c.name_ru, c.name_ky, c.name_en]
-        .filter(Boolean)
-        .some(n => slug(String(n)) === catSlug)
-    );
-    if (p) return { categoryId: p.id, serviceId: null, openedCategoryId: p.id };
-  }
-
-  return { categoryId: null, serviceId: null, openedCategoryId: null };
-}
-
-const normalizeLocale = (l: string): Locale =>
-  (l.toLowerCase().split("-")[0] as Locale);
+const normalizeLocale = (l: string): Locale => (l.toLowerCase().split("-")[0] as Locale);
 
 const cityLabel = (c: CityDto, locale: Locale): string => {
   const byLocale =
@@ -152,6 +117,7 @@ const cityLabel = (c: CityDto, locale: Locale): string => {
 export default function CleaningCompaniesClient({
   initialCityId,
   initialCityName,
+  initialCitySlug = null,
   selectedCityNames,
   initialCategories,
   initialCompanies,
@@ -159,8 +125,10 @@ export default function CleaningCompaniesClient({
   itemsPerPage,
   initialCategoryId = null,
   initialServiceId = null,
+  initialServiceSlug = null,
   initialSearchQuery = "",
   initialPage = 0,
+  initialServiceFromCookie = false,
 }: CleaningCompaniesClientProps) {
   const t = useTranslations();
   const currentLocale = normalizeLocale(useLocale());
@@ -179,10 +147,11 @@ export default function CleaningCompaniesClient({
   const [languageIsOpen, setLanguageOpen] = useState(false);
   const [cityIsOpen, setCityIsOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
-
+  const [suppressCategoryUI, setSuppressCategoryUI] = useState<boolean>(initialServiceFromCookie);
   const { resolvedLocale, languageMap, city, setCity } = useReservationContext();
   const currentLanguageLabel = languageMap[resolvedLocale] || "Кыр";
 
+  const prettyAppliedRef = useRef(false);
   const languageRef = useRef<HTMLLIElement | null>(null);
   const cityRef = useRef<HTMLDivElement | null>(null);
 
@@ -196,7 +165,6 @@ export default function CleaningCompaniesClient({
     },
     select: (data) =>
       Array.isArray(data?.results) ? (data.results as CityDto[]) : EMPTY_CITIES,
-
     staleTime: 5 * 60 * 1000,
     gcTime: 15 * 60 * 1000,
     retry: 1,
@@ -207,6 +175,21 @@ export default function CleaningCompaniesClient({
         (window as unknown as { __cities_prefetched__?: boolean })
           .__cities_prefetched__
       ),
+  });
+
+  const { data: servicesDict = [] } = useQuery<
+    { results: ServiceDto[] },
+    Error,
+    ServiceDto[]
+  >({
+    queryKey: ["services-dict"],
+    queryFn: async () => {
+      const res = await api.get<{ results: ServiceDto[] }>("/directories/services/");
+      return res.data;
+    },
+    select: (d) => (Array.isArray(d.results) ? d.results : []),
+    staleTime: 5 * 60 * 1000,
+    enabled: Boolean(initialServiceId || serviceId), // грузим только когда услуга реально нужна
   });
 
   const cities: CityDto[] = useMemo(() => {
@@ -221,6 +204,26 @@ export default function CleaningCompaniesClient({
   }, [cities.length]);
 
   useEffect(() => {
+    if (serviceId !== initialServiceId) setSuppressCategoryUI(false);
+  }, [serviceId, initialServiceId]);
+
+  useEffect(() => {
+    if (suppressCategoryUI) return; // НОВОЕ — важная защита
+    if (!openedCategoryId && initialServiceId && categories.length) {
+      for (const p of categories) {
+        if (p.children?.some((c) => c.id === initialServiceId)) {
+          setOpenedCategoryId(p.id);
+          break;
+        }
+      }
+    }
+    if (!openedCategoryId && initialCategoryId) {
+      setOpenedCategoryId(initialCategoryId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categories, initialServiceId, initialCategoryId, suppressCategoryUI]);
+
+  useEffect(() => {
     if (cityIsOpen) {
       citiesQuery.refetch();
     }
@@ -230,7 +233,7 @@ export default function CleaningCompaniesClient({
   useEffect(() => {
     if (!openedCategoryId && initialServiceId && categories.length) {
       for (const p of categories) {
-        if (p.children?.some(c => c.id === initialServiceId)) {
+        if (p.children?.some((c) => c.id === initialServiceId)) {
           setOpenedCategoryId(p.id);
           break;
         }
@@ -242,6 +245,8 @@ export default function CleaningCompaniesClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categories, initialServiceId, initialCategoryId]);
 
+
+
   const handleClickOutside = useCallback((e: MouseEvent) => {
     const target = e.target as Node;
     if (languageRef.current && !languageRef.current.contains(target)) {
@@ -252,10 +257,38 @@ export default function CleaningCompaniesClient({
     }
   }, []);
 
+  const parentIdOf = useCallback((id: number | null | undefined): number | null => {
+    if (!id) return null;
+    for (const p of categories) {
+      if (p.children?.some((c) => c.id === id)) return p.id;
+      if (p.id === id) return p.id;
+    }
+    return null;
+  }, [categories]);
+
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [handleClickOutside]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (initialServiceId) {
+      Cookies.remove("pref_service_id", { path: "/" });
+    }
+  }, [initialServiceId]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const v1 = Cookies.get("pref_service_id");
+    if (v1) Cookies.remove("pref_service_id", { path: "/" });
+
+    // const v2 = Cookies.get("pref_category_id");
+    // if (v2) Cookies.remove("pref_category_id", { path: "/" });
+
+    const v3 = Cookies.get("categoryId"); // вдруг где-то раньше писали
+    if (v3) Cookies.remove("categoryId", { path: "/" });
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -287,26 +320,125 @@ export default function CleaningCompaniesClient({
     return (initialCityName || t("defaultCity")).trim();
   }, [city?.id, cities, currentLocale, city?.name, selectedCityNames, initialCityName, t]);
 
-  const updateQuery = useCallback((patch: Record<string, string | number | null | undefined>) => {
-    const params = new URLSearchParams(searchParams?.toString() || "");
-    Object.entries(patch).forEach(([k, v]) => {
-      if (v === null || v === undefined || v === "") params.delete(k);
-      else params.set(k, String(v));
-    });
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  }, [router, pathname, searchParams]);
+  const getCitySlugById = useCallback(
+    (id?: number | null): string | null => {
+      if (!id) return null;
+
+      if (city?.id === id && city?.slug) {
+        return slugify(city.slug);
+      }
+
+      const dict = cities.find((ci) => ci.id === id);
+      if (dict?.slug) return slugify(dict.slug);
+
+      if (id === initialCityId && initialCitySlug) return slugify(initialCitySlug);
+
+      try {
+        const raw = Cookies.get("selected_city");
+        if (raw) {
+          const parsed = JSON.parse(raw) as { slug?: string };
+          if (parsed?.slug) return slugify(parsed.slug);
+        }
+      } catch {
+      }
+
+      return slugify(displayCityName) || null;
+    },
+    [city?.id, city?.slug, cities, initialCityId, initialCitySlug, displayCityName]
+  );
+
+  const buildPrettyPath = useCallback(
+    (pageZeroBased: number, override: FiltersOverride = {}): string => {
+      const base = `/${currentLocale}/cleaning-companies`;
+
+      const effCategoryId =
+        override.categoryId !== undefined ? override.categoryId : categoryId;
+      const effServiceId =
+        override.serviceId !== undefined ? override.serviceId : serviceId;
+      const effCityId =
+        override.cityId !== undefined ? override.cityId : (city?.id ?? initialCityId);
+
+      const citySlug = override.citySlug ?? getCitySlugById(effCityId);
+
+      const cookieServiceSlug =
+        effServiceId && typeof window !== "undefined"
+          ? Cookies.get("pref_service_slug") || null
+          : null;
+
+      const cookieCategorySlug =
+        effCategoryId && typeof window !== "undefined"
+          ? Cookies.get("pref_category_slug") || null
+          : null;
+
+      const isChild =
+        !!effCategoryId &&
+        categories.some(p => p.children?.some(c => c.id === effCategoryId));
+
+      if (effServiceId) {
+        const dictService = effServiceId
+          ? servicesDict.find(s => s.id === effServiceId)
+          : undefined;
+
+        const dictServiceSlug =
+          dictService?.slug ||
+          (dictService
+            ? slugify(
+              dictService.name_ru ||
+              dictService.name_ky ||
+              dictService.name_en ||
+              dictService.name || ""
+            )
+            : null);
+
+        const serviceSlug =
+          (cookieServiceSlug) ||
+          ((initialServiceId !== null && effServiceId === initialServiceId) ? initialServiceSlug : null) ||
+          dictServiceSlug ||
+          null;
+
+        const seg = citySlug && serviceSlug
+          ? `/${serviceSlug}-v-gorode-${citySlug}/`
+          : "/";
+
+        const pageSuffix = pageZeroBased > 0 ? `?page=${pageZeroBased + 1}` : "";
+        return `${base}${seg}${pageSuffix}`;
+      }
+
+      const sub = isChild
+        ? (subSlugById(categories, effCategoryId) || cookieCategorySlug)
+        : null;
+
+      const cat = !isChild
+        ? catSlugById(categories, effCategoryId)
+        : null;
+
+      const seg = citySlug && (sub || cat)
+        ? `/${(sub || cat)!}-v-gorode-${citySlug}/`
+        : "/";
+
+      const pageSuffix = pageZeroBased > 0 ? `?page=${pageZeroBased + 1}` : "";
+      return `${base}${seg}${pageSuffix}`;
+    },
+    [currentLocale, categoryId, serviceId, city?.id, initialCityId, getCitySlugById, categories, servicesDict, initialServiceId, initialServiceSlug]
+  );
+
+  const pushPretty = useCallback(
+    (pageZeroBased: number, override?: FiltersOverride) => {
+      const url = buildPrettyPath(pageZeroBased, override);
+      if (typeof window !== "undefined" && window.history?.replaceState) {
+        window.history.replaceState(null, "", url);
+      } else {
+        router.replace(url, { scroll: false });
+      }
+    },
+    [buildPrettyPath, router]
+  );
 
   useEffect(() => {
-    if (city?.id && displayCityName) {
-      Cookies.set("selected_city", JSON.stringify({ id: city.id, name: displayCityName }), {
-        path: "/",
-        expires: 365,
-      });
-      updateQuery({ city: slugify(displayCityName), page: 0 });
-    }
-  }, [city?.id, displayCityName, updateQuery]);
-
-  const cityId = city?.id ?? initialCityId ?? undefined;
+    if (typeof window === "undefined") return;
+    const v = Cookies.get("pref_service_id");
+    if (v) Cookies.remove("pref_service_id", { path: "/" });
+  }, []);
 
   const queryClient = useQueryClient();
   const isFirstLoadRef = useRef(true);
@@ -323,33 +455,9 @@ export default function CleaningCompaniesClient({
     !isSearchActive &&
     !categoryId &&
     !serviceId &&
-    (cityId ?? null) === (initialCityId ?? null);
+    (city?.id ?? initialCityId ?? null) === (initialCityId ?? null);
 
   const hasSeed = (initialCompanies?.length ?? 0) > 0 || (initialCount ?? 0) > 0;
-
-  /**
-   * === НОВОЕ ===
-   * Если в URL указан фильтр (category/subcategory), но он неразрешим по дереву категорий,
-   * считаем, что результат должен быть ПУСТЫМ и запрос к API не выполняем.
-   */
-  const rawCatParam = searchParams?.get("category") || null;
-  const rawSubParam = searchParams?.get("subcategory") || null;
-
-  const parsedFromUrl = useMemo(
-    () => idsFromSlugs(categories, rawCatParam, rawSubParam),
-    [categories, rawCatParam, rawSubParam]
-  );
-
-  const hasAnyFilterInUrl = !!(rawCatParam || rawSubParam);
-  const hasResolvableFilter = !!(parsedFromUrl.categoryId || parsedFromUrl.serviceId);
-  const noMatchFilter = hasAnyFilterInUrl && !hasResolvableFilter;
-
-  useEffect(() => {
-    if (noMatchFilter) {
-      setCompanies([]);
-      setCurrentPage(0);
-    }
-  }, [noMatchFilter]);
 
   const { data: companiesData, dataUpdatedAt } = useQuery<
     { results: CompanyItemType[]; count: number },
@@ -362,20 +470,25 @@ export default function CleaningCompaniesClient({
       categoryId,
       serviceId,
       currentPage,
-      cityId,
+      city?.id ?? initialCityId ?? undefined,
       searchQuery || undefined,
       itemsPerPage,
     ],
     queryFn: async () => {
-      const res = await api.get<CompaniesResponse>("/companies/", {
-        params: {
-          city: cityId,
-          category_id: categoryId || serviceId || undefined,
-          limit: itemsPerPage,
-          offset: currentPage * itemsPerPage,
-          search: searchQuery || undefined,
-        },
-      });
+      const params: Record<string, unknown> = {
+        city: city?.id ?? initialCityId ?? undefined,
+        limit: itemsPerPage,
+        offset: currentPage * itemsPerPage,
+        search: searchQuery || undefined,
+      };
+
+      if (serviceId) {
+        params["services__service_id"] = serviceId;
+      } else if (categoryId) {
+        params["category_id"] = categoryId;
+      }
+
+      const res = await api.get<CompaniesResponse>("/companies/", { params });
       const raw = res.data;
       const results: CompanyItemType[] = Array.isArray(raw?.results) ? raw.results : [];
       const count =
@@ -384,30 +497,30 @@ export default function CleaningCompaniesClient({
           : Array.isArray(raw?.results)
             ? raw.results.length
             : 0;
+
       return { results, count };
     },
 
-    initialData: hasSeed ? { results: initialCompanies, count: initialCount } : undefined,
-    initialDataUpdatedAt: hasSeed ? Date.now() : undefined,
+    placeholderData: keepPreviousData,
     refetchOnMount: hasSeed ? false : "always",
     staleTime: hasSeed ? 30_000 : 0,
     refetchOnWindowFocus: false,
-
-    // КЛЮЧЕВОЕ: не шлём запрос, если фильтр в URL неразрешим
-    enabled: !noMatchFilter,
+    enabled: true,
+    ...(hasSeed
+      ? {
+        initialData: { results: initialCompanies, count: initialCount },
+        initialDataUpdatedAt: Date.now(),
+      }
+      : {}),
   });
 
   useEffect(() => {
-    if (noMatchFilter) {
-      setCompanies([]);
-      return;
-    }
     if (companiesData?.results) {
       setCompanies(companiesData.results);
     } else if (isInitialState) {
       setCompanies(initialCompanies);
     }
-  }, [companiesData, dataUpdatedAt, isInitialState, initialCompanies, noMatchFilter]);
+  }, [companiesData, dataUpdatedAt, isInitialState, initialCompanies]);
 
   const paginatedData = useMemo(() => companies || [], [companies]);
   const noResults = paginatedData.length === 0;
@@ -442,6 +555,33 @@ export default function CleaningCompaniesClient({
     [currentLocale]
   );
 
+  const getLocalizedDesc = useCallback((node?: CategoryChildren) => {
+    if (!node) return "";
+    switch (currentLocale) {
+      case "ru": return node.description_ru ?? "";
+      case "ky": return node.description_ky ?? "";
+      default: return node.description_en ?? node.description_ru ?? "";
+    }
+  }, [currentLocale]);
+
+  const getServiceLocalizedName = useCallback((s?: ServiceDto) => {
+    if (!s) return "";
+    switch (currentLocale) {
+      case "ru": return s.name_ru ?? s.name ?? "";
+      case "ky": return s.name_ky ?? s.name_ru ?? s.name ?? "";
+      default: return s.name_en ?? s.name_ru ?? s.name ?? "";
+    }
+  }, [currentLocale]);
+
+  const getServiceLocalizedDesc = useCallback((s?: ServiceDto) => {
+    if (!s) return "";
+    switch (currentLocale) {
+      case "ru": return s.description_ru ?? "";
+      case "ky": return s.description_ky ?? "";
+      default: return s.description_en ?? s.description_ru ?? "";
+    }
+  }, [currentLocale]);
+
   const findParentIdByChild = useCallback((childId: number | null | undefined): number | null => {
     if (!childId) return null;
     for (const parent of categories) {
@@ -451,49 +591,247 @@ export default function CleaningCompaniesClient({
   }, [categories]);
 
   useEffect(() => {
-    const catParam = searchParams?.get("category") || null;
-    const subParam = searchParams?.get("subcategory") || null;
     const pageParam = searchParams?.get("page");
-
-    const { categoryId: catId, serviceId: subId, openedCategoryId: openId } =
-      idsFromSlugs(categories, catParam, subParam);
-
-    if (subParam && subId && subId !== serviceId) {
-      setService(subId);
-      setCategory(null);
-      setCurrentPage(pageParam ? Math.max(0, Number(pageParam)) : 0);
-      setOpenedCategoryId(openId);
-      return;
-    }
-
-    if (catParam && catId && catId !== categoryId) {
-      setCategory(catId);
-      setService(null);
-      setCurrentPage(pageParam ? Math.max(0, Number(pageParam)) : 0);
-      setOpenedCategoryId(openId);
-      return;
-    }
-
-    if (!catParam && !subParam && openedCategoryId !== null) {
-      setOpenedCategoryId(null);
+    if (pageParam) {
+      const p = Math.max(0, Number(pageParam) - 1);
+      if (!Number.isNaN(p) && p !== currentPage) setCurrentPage(p);
+    } else if (currentPage !== 0) {
+      setCurrentPage(0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, categories]);
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!categories.length) return;
+    if (openedCategoryId) return;
+
+    const tryOpen = (id: number | null | undefined) => {
+      const parent = parentIdOf(id ?? null);
+      if (parent) {
+        setOpenedCategoryId(parent);
+        return true;
+      }
+      return false;
+    };
+
+    if (tryOpen(categoryId)) return;
+
+    if (tryOpen(initialCategoryId)) return;
+
+    tryOpen(initialServiceId);
+  }, [categories, categoryId, initialCategoryId, initialServiceId, openedCategoryId, parentIdOf]);
+
+  useEffect(() => {
+    if (prettyAppliedRef.current) return;
+    if (!categories.length) return;
+    if (typeof window === "undefined") return;
+
+    const raw = Cookies.get("pref_category_id");
+    if (!raw) return;
+
+    Cookies.remove("pref_category_id", { path: "/" }); // одноразовая
+    const id = Number(raw);
+    if (Number.isNaN(id)) return;
+
+    const isParent = categories.some(p => p.id === id);
+    const parentByChild = categories.find(p => p.children?.some(c => c.id === id));
+
+    if (isParent) {
+      setCategory(id);
+      setService(null);
+      setOpenedCategoryId(id);
+      pushPretty(0, { categoryId: id, serviceId: null });
+    } else if (parentByChild) {
+      setCategory(id);          // id подкатегории
+      setService(null);
+      setOpenedCategoryId(parentByChild.id);
+      pushPretty(0, { categoryId: id, serviceId: null });
+    }
+
+    clearServiceMemory();       // в т.ч. pref_category_slug
+    prettyAppliedRef.current = true;
+  }, [categories, pushPretty]);
+
+  useEffect(() => {
+    if (prettyAppliedRef.current) return;
+
+    if (!categories.length) return;
+
+    const selectedServiceId = serviceId ?? initialServiceId ?? null;
+    if (!selectedServiceId) return;
+
+    const effectiveCityId = city?.id ?? initialCityId ?? null;
+    if (!effectiveCityId) return;
+
+    const alreadyPretty =
+      typeof window !== "undefined" &&
+      /\/cleaning-companies\/.+-v-gorode-/.test(window.location.pathname);
+    if (alreadyPretty) {
+      prettyAppliedRef.current = true;
+      return;
+    }
+
+    const parent = findParentIdByChild(selectedServiceId);
+    if (parent) setOpenedCategoryId(parent);
+
+    pushPretty(0, { serviceId: selectedServiceId, categoryId: null });
+
+    clearServiceMemory();
+
+    prettyAppliedRef.current = true;
+  }, [
+    categories.length,
+    serviceId,
+    initialServiceId,
+    city?.id,
+    initialCityId,
+    pushPretty,
+    findParentIdByChild,
+  ]);
+
+  const effectiveServiceId = serviceId ?? initialServiceId ?? null;
+
+  const serviceFromDict = useMemo(() => {
+    if (!effectiveServiceId) return undefined;
+    return servicesDict.find(s => s.id === effectiveServiceId);
+  }, [servicesDict, effectiveServiceId]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const isPretty = /\/cleaning-companies\/.+-v-gorode-/.test(window.location.pathname);
+    if (!isPretty) clearServiceMemory();
+  }, []);
 
   const selectedCategoryName = useMemo(() => {
-    if (!categories?.length) return null;
-    if (serviceId) {
-      for (const parent of categories) {
-        const child = parent.children?.find((c) => c.id === serviceId);
-        if (child) return getLocalizedName(child);
-      }
-    }
+    if (suppressCategoryUI) return null;
+    if (!categories?.length && !serviceFromDict) return null;
+
     if (categoryId) {
       const parent = categories.find((c) => c.id === categoryId);
       if (parent) return getLocalizedName(parent);
+      for (const p of categories) {
+        const child = p.children?.find((c) => c.id === categoryId);
+        if (child) return getLocalizedName(child);
+      }
     }
+
+    if (serviceId || initialServiceId) {
+      for (const parent of categories) {
+        const child = parent.children?.find((c) => c.id === (serviceId ?? initialServiceId));
+        if (child) return getLocalizedName(child);
+      }
+      // Фолбэк: услуга не найдена среди children — берём из /directories/services/
+      const name = getServiceLocalizedName(serviceFromDict);
+      return name || null;
+    }
+
     return null;
-  }, [categories, serviceId, categoryId, getLocalizedName]);
+  }, [
+    categories,
+    serviceId,
+    initialServiceId,
+    categoryId,
+    getLocalizedName,
+    suppressCategoryUI,
+    serviceFromDict,
+    getServiceLocalizedName
+  ]);
+
+  const titleSubjectName = useMemo(() => {
+    if (!categories?.length && !serviceFromDict) return null;
+
+    if (serviceId || initialServiceId) {
+      for (const p of categories) {
+        const ch = p.children?.find(c => c.id === (serviceId ?? initialServiceId));
+        if (ch) return getLocalizedName(ch);
+      }
+      const name = getServiceLocalizedName(serviceFromDict);
+      if (name) return name;
+    }
+
+    if (categoryId) {
+      const parent = categories.find(c => c.id === categoryId);
+      if (parent) return getLocalizedName(parent);
+      for (const p of categories) {
+        const ch = p.children?.find(c => c.id === categoryId);
+        if (ch) return getLocalizedName(ch);
+      }
+    }
+
+    return null;
+  }, [
+    categories,
+    serviceId,
+    initialServiceId,
+    categoryId,
+    getLocalizedName,
+    serviceFromDict,
+    getServiceLocalizedName
+  ]);
+
+  const descriptionSubjectText = useMemo(() => {
+    if (!categories?.length && !serviceFromDict) return null;
+
+    if (serviceId || initialServiceId) {
+      for (const p of categories) {
+        const ch = p.children?.find(c => c.id === (serviceId ?? initialServiceId));
+        if (ch) {
+          const d = getLocalizedDesc(ch);
+          return d?.trim() ? d : getLocalizedName(ch);
+        }
+      }
+      const d = getServiceLocalizedDesc(serviceFromDict);
+      if (d?.trim()) return d;
+      const name = getServiceLocalizedName(serviceFromDict);
+      return name || null;
+    }
+
+    if (categoryId) {
+      const parent = categories.find(c => c.id === categoryId);
+      if (parent) {
+        const d = getLocalizedDesc(parent);
+        return d?.trim() ? d : getLocalizedName(parent);
+      }
+      for (const p of categories) {
+        const ch = p.children?.find(c => c.id === categoryId);
+        if (ch) {
+          const d = getLocalizedDesc(ch);
+          return d?.trim() ? d : getLocalizedName(ch);
+        }
+      }
+    }
+
+    return null;
+  }, [
+    categories,
+    serviceId,
+    initialServiceId,
+    categoryId,
+    getLocalizedDesc,
+    getLocalizedName,
+    serviceFromDict,
+    getServiceLocalizedDesc,
+    getServiceLocalizedName
+  ]);
+
+  const composeTitle = useCallback((subject: string, locale: Locale, city: string) => {
+    switch (locale) {
+      case "ru": return `${subject} в городе ${city}`;
+      case "ky": return `${subject} ${city} шаарында`;
+      default: return `${subject} in ${city}`;
+    }
+  }, []);
+
+  const composeDescription = useCallback((subject: string, locale: Locale) => {
+    switch (locale) {
+      case "ru":
+        return `${subject}`;
+      case "ky":
+        return `${subject}`;
+      default:
+        return `${subject}`;
+    }
+  }, []);
 
   const byCategoryPhrase = useMemo(() => {
     switch (currentLocale) {
@@ -527,30 +865,21 @@ export default function CleaningCompaniesClient({
     window.location.href = newPath;
   };
 
-  const onChangeService = (value: number) => {
+  const onChangeSubcategory = (value: number) => {
     const v = Number(value);
-    setService(v);
+    setCategory(v);
+    setService(null);
     setCurrentPage(0);
-    if (typeof window !== "undefined") Cookies.set("categoryId", String(v));
-    setCategory(null);
-
-    const subSlug = subSlugById(categories, v);
-    const citySlug = slugify(displayCityName);
-    updateQuery({ subcategory: subSlug || null, category: null, page: 0, city: citySlug || null });
-
     setOpenedCategoryId(findParentIdByChild(v));
+    pushPretty(0, { categoryId: v, serviceId: null });
   };
 
   const onChangeCategory = (id: number) => {
     setCategory(id);
     setService(null);
     setCurrentPage(0);
-
-    const catSlug = catSlugById(categories, id);
-    const citySlug = slugify(displayCityName);
-    updateQuery({ category: catSlug || null, subcategory: null, page: 0, city: citySlug || null });
-
-    setOpenedCategoryId(id);
+    // setOpenedCategoryId(id);
+    pushPretty(0, { categoryId: id, serviceId: null });
   };
 
   const onResetFilter = () => {
@@ -559,44 +888,123 @@ export default function CleaningCompaniesClient({
     setOpenedCategoryId(null);
     setCurrentPage(0);
     setSearchQuery("");
-    if (typeof window !== "undefined") Cookies.remove("categoryId");
+
+    clearServiceMemory();
+
     queryClient.invalidateQueries({ queryKey: ["companies"], exact: false });
-    updateQuery({ category: null, subcategory: null, q: null, page: 0 });
+
+    const base = `/${currentLocale}/cleaning-companies/`;
+    if (typeof window !== "undefined" && window.history?.replaceState) {
+      window.history.replaceState(null, "", base);
+    } else {
+      router.replace(base, { scroll: false });
+    }
   };
 
-  const totalPages = useMemo(() => {
-    if (noMatchFilter) return 1; // пустой результат из-за несуществующей услуги
-    const countFromQuery = companiesData?.count;
-    const base =
-      typeof countFromQuery === "number" ? countFromQuery : isInitialState ? initialCount : 0;
-    return Math.max(1, Math.ceil((base || 0) / itemsPerPage));
-  }, [noMatchFilter, companiesData, itemsPerPage, isInitialState, initialCount]);
+  const lastCountRef = useRef<number | null>(hasSeed ? initialCount : null);
+  useEffect(() => {
+    if (typeof companiesData?.count === "number") {
+      lastCountRef.current = companiesData.count;
+    }
+  }, [companiesData?.count]);
 
   useEffect(() => {
-    if (totalPages > 0 && currentPage > totalPages - 1) {
-      setCurrentPage(Math.max(0, totalPages - 1));
+    if (typeof companiesData?.count === "number") {
+      const pages = Math.max(1, Math.ceil(companiesData.count / itemsPerPage));
+      if (currentPage > pages - 1) {
+        setCurrentPage(pages - 1);
+      }
     }
-  }, [totalPages, currentPage]);
+  }, [companiesData?.count, itemsPerPage, currentPage]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!city?.id) return;
+
+    const slug = getCitySlugById(city.id);
+    const target = buildPrettyPath(currentPage, { cityId: city.id, citySlug: slug });
+    const current = `${window.location.pathname}${window.location.search ?? ""}`;
+
+    if (current !== target && window.history?.replaceState) {
+      window.history.replaceState(null, "", target);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [city?.id, currentPage]);
 
   const handlePageChange = useCallback((p: number) => {
     setCurrentPage(p);
-    const citySlug = slugify(displayCityName);
-    const catSlug = catSlugById(categories, categoryId);
-    const subSlug = subSlugById(categories, serviceId);
-    updateQuery({
-      page: p,
-      city: citySlug || null,
-      category: catSlug || null,
-      subcategory: subSlug || null,
-      q: searchQuery || null
-    });
-  }, [updateQuery, displayCityName, categories, categoryId, serviceId, searchQuery]);
+    pushPretty(p, suppressCategoryUI ? { serviceId: null, categoryId: null } : undefined);
+  }, [pushPretty, suppressCategoryUI]);
 
-  const pageTitle = t("companyListPageTitle", { city: displayCityName });
-  const pageDescription = t("companyListPageDescription", { city: displayCityName });
+  const pageTitle = titleSubjectName
+    ? composeTitle(titleSubjectName, currentLocale, displayCityName)
+    : t("companyListPageTitle", { city: displayCityName });
+
+  const pageDescription = descriptionSubjectText
+    ? composeDescription(descriptionSubjectText, currentLocale)
+    : t("companyListPageDescription", { city: displayCityName });
+
   const seoBlockPlain = t("companyListPageSeo", { city: displayCityName });
 
+  const isChildId = (id: number | null) =>
+    !!id && categories.some(p => p.children?.some(c => c.id === id));
+
+  const subcategoryIdForUI = suppressCategoryUI
+    ? null
+    : (serviceId ?? (isChildId(categoryId) ? categoryId : null));
+
   const uiCurrentPage = currentPage;
+
+  function upsertMeta(attr: "name" | "property", key: string, content: string) {
+    if (typeof document === "undefined") return;
+    let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+    if (!tag) {
+      tag = document.createElement("meta");
+      tag.setAttribute(attr, key);
+      document.head.appendChild(tag);
+    }
+    tag.setAttribute("content", content);
+  }
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+
+    const cityPhrase =
+      currentLocale === "ru" ? ` в городе ${displayCityName}` :
+        currentLocale === "ky" ? ` ${displayCityName} шаарында` :
+          ` in ${displayCityName}`;
+
+    const subjectFallback =
+      titleSubjectName ||
+      (currentLocale === "ru" ? "Клининговые услуги" :
+        currentLocale === "ky" ? "Клининг кызматтары" :
+          "Cleaning services");
+
+    const lowPricesLabel =
+      currentLocale === "ru" ? "низкие цены" :
+        currentLocale === "ky" ? "арзан баалар" :
+          "low prices";
+
+    const metaTitle = `${subjectFallback}${cityPhrase} | ${lowPricesLabel} | clean.kg`;
+
+    const descSubject = (descriptionSubjectText && descriptionSubjectText.trim())
+      ? descriptionSubjectText.trim()
+      : subjectFallback;
+
+    const metaDescription = `${descSubject}${cityPhrase}`;
+
+    document.title = metaTitle;
+    upsertMeta("name", "description", metaDescription);
+    upsertMeta("property", "og:title", metaTitle);
+    upsertMeta("property", "og:description", metaDescription);
+    upsertMeta("name", "twitter:title", metaTitle);
+    upsertMeta("name", "twitter:description", metaDescription);
+  }, [
+    currentLocale,
+    displayCityName,
+    titleSubjectName,
+    descriptionSubjectText,
+  ]);
 
   return (
     <>
@@ -635,7 +1043,7 @@ export default function CleaningCompaniesClient({
 
           {/* Город / Язык */}
           <div className="flex items-center gap-2">
-            {/* CITY DROPDOWN — виден и на мобиле, и на десктопе */}
+            {/* CITY DROPDOWN */}
             <div ref={cityRef} className="relative cursor-pointer z-20 w-8 tablet:block hidden">
               <button
                 type="button"
@@ -649,7 +1057,7 @@ export default function CleaningCompaniesClient({
 
               {cityIsOpen && (
                 <ul className="flex items-center flex-col bg-white absolute rounded-[10px] top-12 left-[-100px] tablet:left-[-110px] tablet:right-auto w-[180px] border shadow-md max-h-64 overflow-y-auto">
-                  {citiesQuery.isLoading || citiesQuery.isFetching && !citiesQuery.isFetched ? (
+                  {citiesQuery.isLoading || (citiesQuery.isFetching && !citiesQuery.isFetched) ? (
                     <li className="w-full px-3 py-2 text-sm text-[#6B6B6B]">Loading…</li>
                   ) : citiesQuery.isError ? (
                     <li className="w-full px-3 py-2 text-sm text-red-600">Failed to load</li>
@@ -667,13 +1075,21 @@ export default function CleaningCompaniesClient({
                             type="button"
                             onClick={() => {
                               const localized = cityLabel(c, currentLocale);
-                              setCity({ id: c.id, name: localized });
-                              Cookies.set("selected_city", JSON.stringify({ id: c.id, name: localized }), {
-                                path: "/",
-                                expires: 365,
-                              });
+                              const slug = c.slug || slugify(localized);
+
+                              setCity({ id: c.id, name: localized, slug });
+                              Cookies.set("selected_city", JSON.stringify({
+                                id: c.id,
+                                name_ru: c.name_ru,
+                                name_ky: c.name_ky,
+                                name_en: c.name_en,
+                                name: c.name,
+                                slug,
+                              }), { path: "/", expires: 365 });
+
                               setCityIsOpen(false);
                               setCurrentPage(0);
+                              pushPretty(0, { cityId: c.id, citySlug: slug });
                             }}
                             className={`px-3 py-2 w-full text-left hover:bg-[#F3F3F3] cursor-pointer rounded-[10px] ${active ? "bg-[#F3F3F3] font-medium" : "bg-white"}`}
                             title={text}
@@ -780,9 +1196,9 @@ export default function CleaningCompaniesClient({
                 <CategoryItem
                   key={category.id}
                   categoryId={categoryId}
-                  onChangeCategory={onChangeCategory}
-                  onChangeService={onChangeService}
-                  serviceId={serviceId}
+                  onChangeCategory={(id) => { setSuppressCategoryUI(false); onChangeCategory(id); }}
+                  onChangeSubcategory={(v) => { setSuppressCategoryUI(false); onChangeSubcategory(v); }}
+                  subcategoryId={subcategoryIdForUI}
                   id={category.id}
                   name_ru={category.name_ru}
                   name_ky={category.name_ky}
@@ -828,7 +1244,7 @@ export default function CleaningCompaniesClient({
                       <h2 className="text-xl font-semibold mb-2">{t("notFound")}</h2>
                       <p>{t("noResultsSearch", { query: searchQuery })}</p>
                     </>
-                  ) : isFilterActive || noMatchFilter ? (
+                  ) : isFilterActive ? (
                     <>
                       <h2 className="text-xl font-semibold mb-2">{t("notFound")}</h2>
                       <p>{t("noResultsFilter")}</p>
@@ -851,7 +1267,6 @@ export default function CleaningCompaniesClient({
             totalPages={Math.max(1, Math.ceil((companiesData?.count ?? (isInitialState ? initialCount : 0)) / itemsPerPage))}
             currentPage={uiCurrentPage}
             onPageChange={handlePageChange}
-            activeTab={0}
           />
         </div>
 
@@ -883,7 +1298,7 @@ export default function CleaningCompaniesClient({
         categoryId={categoryId}
         serviceId={serviceId}
         onChangeCategory={onChangeCategory}
-        onChangeService={onChangeService}
+        onChangeService={onChangeSubcategory}
       />
     </>
   );

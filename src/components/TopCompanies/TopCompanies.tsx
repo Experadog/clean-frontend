@@ -127,7 +127,7 @@ export default function TopCompanies({
 
   return (
     <div className="container tablet:px-[1rem] mobile:[1rem]">
-      <div className="item-center flex justify-center mt-[124px] mobile:mt-12">
+      <div className="item-center flex justify-center mt-16 mobile:mt-10">
         <h2 className="text-[32px] font-medium text-black-100 text-center mobile:text-2xl">
           {t("mainPageTitle1", { city: displayCityName })}
         </h2>

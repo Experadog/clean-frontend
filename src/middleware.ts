@@ -8,7 +8,6 @@ const intlMiddleware = createMiddleware({
   localeDetection: false
 });
 
-// роуты, которые могут идти сразу после локали
 const ALLOWED_AFTER_LOCALE = new Set<string>([
   'cleaning-companies',
   'all-cleaning-services',
@@ -18,17 +17,23 @@ const ALLOWED_AFTER_LOCALE = new Set<string>([
   'api',
 ]);
 
-// валидный слаг компании
 const SLUG_RE = /^[a-z0-9-]+$/;
+
+const hasIndexKillingQuery = (url: URL) => {
+  const allowed = new Set(['page', 'pretty']);
+  for (const [k] of url.searchParams) {
+    if (!allowed.has(k)) return true;
+  }
+  return false;
+};
 
 export function middleware(req: NextRequest) {
   const url = req.nextUrl;
 
-  // пропускаем статические файлы
   if (url.pathname.includes('.')) return NextResponse.next();
 
   const host = req.headers.get('host') || '';
-  const subdomainMatch = host.match(/^([^\.]+)\.(localhost|clean\.kg)(:\d+)?$/);
+  const subdomainMatch = host.match(/^([^.]+)\.(localhost|clean\.kg)(:\d+)?$/);
 
   const pathname = url.pathname;
   const segments = pathname.split('/').filter(Boolean);
@@ -37,14 +42,12 @@ export function middleware(req: NextRequest) {
 
   const LOCALES = routing.locales as readonly string[];
 
-  // 1) если первый сегмент НЕ локаль — уводим на корень (ты так и хотел)
   if (segments.length >= 1 && !LOCALES.includes(first)) {
     const target = new URL('/', req.url);
     target.search = url.search;
     return NextResponse.redirect(target, 308);
   }
 
-  // 2) проверка «что после локали»: только разрешённые роуты или слаги
   if (LOCALES.includes(first) && typeof second === 'string') {
     const looksLikeAllowed = ALLOWED_AFTER_LOCALE.has(second) || SLUG_RE.test(second);
     if (!looksLikeAllowed) {
@@ -54,7 +57,23 @@ export function middleware(req: NextRequest) {
     }
   }
 
-  // 3) поддоменная компания: переписываем путь на /{locale}/{slug}/... (как было)
+  if (LOCALES.includes(first) && second === 'cleaning-companies') {
+    const rest = segments.slice(2);
+    if (rest.length > 0) {
+      const prettySeg = decodeURIComponent(rest.join('/')).replace(/\/+$/, '');
+      const rewriteUrl = url.clone();
+      rewriteUrl.pathname = `/${first}/cleaning-companies`;
+      const page = url.searchParams.get('page');
+      rewriteUrl.searchParams.set('pretty', prettySeg);
+      if (page) rewriteUrl.searchParams.set('page', page);
+      const res = NextResponse.rewrite(rewriteUrl);
+      if (hasIndexKillingQuery(rewriteUrl)) {
+        res.headers.set('x-robots-tag', 'noindex, follow');
+      }
+      return res;
+    }
+  }
+
   if (subdomainMatch && subdomainMatch[1] !== 'www') {
     const companySlug = subdomainMatch[1];
     const locale = (first as (typeof routing.locales)[number]) || 'ky';
@@ -66,18 +85,15 @@ export function middleware(req: NextRequest) {
     }
   }
 
-  // ---- ВАЖНО: теперь вызываем intl и ДОБАВЛЯЕМ заголовки, если нужно
   const res = intlMiddleware(req);
 
-  // 4) SEO: noindex для поддоменов (чтобы не было дублей компаний)
   if (subdomainMatch && subdomainMatch[1] !== 'www') {
     res.headers.set('x-robots-tag', 'noindex, follow');
   }
 
-  // 5) SEO: noindex для страниц-списков с query (search/filters) — чтобы не плодить дубли
   if (LOCALES.includes(first) && typeof second === 'string') {
-    const hasQuery = url.search && url.search.length > 1;
-    if (hasQuery && (second === 'all-cleaning-services' || second === 'cleaning-companies')) {
+    const isListing = second === 'all-cleaning-services' || second === 'cleaning-companies';
+    if (isListing && hasIndexKillingQuery(url)) {
       res.headers.set('x-robots-tag', 'noindex, follow');
     }
   }
@@ -85,7 +101,6 @@ export function middleware(req: NextRequest) {
   return res;
 }
 
-// ⬇️ добавили исключение для .well-known, чтобы не было 307 в логах
 export const config = {
   matcher: [
     '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|assets|images|\\.well-known).*)',

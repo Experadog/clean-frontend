@@ -19,6 +19,7 @@ export type AllServiceType = {
   min_price: number;
   max_price: number;
   category_id: number | null;
+  slug: string;
 };
 
 export enum RegularityEnums {

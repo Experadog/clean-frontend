@@ -34,11 +34,9 @@ export default async function TopCompaniesServer() {
   const bundles = await getTopCompanies();
   const allCompanies: CompanyItemType[] = bundles.flatMap((b) => b?.companies ?? []);
 
-  // город из cookies (сервер)
   const cityCookie = (await cookies()).get("selected_city")?.value;
   const { id: initialCityId, name: cookieCityName } = parseCityCookie(cityCookie);
 
-  // попытаемся получить локализованные имена города по ID из данных компаний
   const sampleCity =
     (typeof initialCityId === "number" &&
       allCompanies.find((c) => c?.city?.id === initialCityId)?.city) ||
@@ -51,17 +49,14 @@ export default async function TopCompaniesServer() {
       en: sampleCity.name_en || sampleCity.name || "",
     }
     : {
-      // если по id найти не смогли — используем cookie name как fallback для всех локалей
       ru: cookieCityName || "",
       ky: cookieCityName || "",
       en: cookieCityName || "",
     };
 
-  // имя для первого SSR-показа (любой валидный вариант)
   const initialCityName =
     selectedCityNames.ru || selectedCityNames.en || selectedCityNames.ky || null;
 
-  // стартовый набор компаний — фильтруем по ID (не по имени)
   const initialCompanies =
     typeof initialCityId === "number"
       ? allCompanies.filter((c) => c?.city?.id === initialCityId)

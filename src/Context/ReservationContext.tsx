@@ -36,6 +36,7 @@ type ServiceItem = {
 type FilterCity = {
   id: number;
   name: string;
+  slug?: string;
 };
 
 type ReservationType = {

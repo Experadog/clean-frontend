@@ -30,6 +30,7 @@ export type ServiceChildren = {
   name_ru: string;
   name_ky: string;
   name_en: string;
+  slug?: string;
   id: number;
   icon: string;
 }
@@ -37,20 +38,28 @@ export type ServiceChildren = {
 export type Locale = "ky" | "ru" | "en";
 
 export type CategoryChildren = {
+  service_id?: number;
+  slug?: string;
   name_ru: string;
   name_ky: string;
   name_en: string;
+  description_ru?: string;
+  description_ky?: string;
+  description_en?: string;
   id: number;
   icon: string;
 }
 
 export type CategoryType = {
   id: number;
+  slug?: string;
   icon: string;
-  serviceId: number | null | undefined;
+  subcategoryId: number | null | undefined;
   children?: CategoryChildren[];
-  onChangeService: (value: number) => void;
   name_ru: string;
   name_ky: string;
   name_en: string
+  description_ru?: string;
+  description_ky?: string;
+  description_en?: string;
 }
