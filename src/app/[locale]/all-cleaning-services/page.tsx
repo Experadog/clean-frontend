@@ -1,15 +1,13 @@
 import type { AllServiceType } from "@/app/types";
+import CityMetaSync from "@/components/Seo/CityMetaSync";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { City } from "../[slug]/types";
 import AllServicesClient from "./AllServicesClient";
 
 export const dynamic = "force-dynamic";
 
-const API =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
-  "https://api.v1.clean.kg/api/v1";
+const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "https://api.v1.clean.kg/api/v1";
 
 type Locale = "ru" | "ky" | "en";
 type Params = { locale: Locale };
@@ -28,21 +26,6 @@ async function fetchCities(): Promise<City[]> {
   return Array.isArray(json.results) ? json.results : [];
 }
 
-// локализованный вывод имени города
-function localizeCityName(city: City | undefined, locale: Locale): string | null {
-  if (!city) return null;
-  const map: Record<Locale, keyof City> = { ru: "name_ru", ky: "name_ky", en: "name_en" };
-  const key = map[locale];
-  const byLocale = (city[key] as string | undefined)?.trim();
-  if (byLocale) return byLocale;
-  // фолбэки
-  if (city.name_ru?.trim()) return city.name_ru.trim();
-  if (city.name_ky?.trim()) return city.name_ky.trim();
-  if (city.name_en?.trim()) return city.name_en.trim();
-  if (city.name?.trim()) return city.name.trim();
-  return null;
-}
-
 function resolveCityFromCookie(cities: City[], cookieValue: string | undefined): City | undefined {
   if (!cookieValue) return undefined;
   try {
@@ -58,77 +41,97 @@ function resolveCityFromCookie(cities: City[], cookieValue: string | undefined):
           .some((n) => (n as string).trim().toLowerCase() === target)
       );
     }
-  } catch {
-    // игнорируем невалидный JSON
-  }
+  } catch { }
   return undefined;
 }
 
-export async function generateMetadata(
-  { params, searchParams }: { params: Promise<Params>, searchParams: Promise<Record<string, string | string[] | undefined>> }
-): Promise<Metadata> {
+function cityNameByLocale(city?: City, locale: Locale = "ru"): string {
+  const ru = (city?.name_ru?.trim() || city?.name?.trim() || city?.name_en?.trim() || city?.name_ky?.trim() || "Бишкек");
+  const ky = (city?.name_ky?.trim() || city?.name?.trim() || city?.name_ru?.trim() || city?.name_en?.trim() || "Бишкек");
+  const en = (city?.name_en?.trim() || city?.name?.trim() || city?.name_ru?.trim() || city?.name_ky?.trim() || "Bishkek");
+  if (locale === "ky") return ky;
+  if (locale === "en") return en;
+  return ru;
+}
+
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<Params>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
   const { locale } = await params;
   const sp = await searchParams;
-  const t = await getTranslations();
+
+  const BASE = "https://clean.kg";
+  const HREF = {
+    ru: `${BASE}/ru/all-cleaning-services`,
+    ky: `${BASE}/ky/all-cleaning-services`,
+    en: `${BASE}/en/all-cleaning-services`,
+  }[locale];
+
+  const hasQuery = Object.keys(sp || {}).length > 0;
 
   const cookieStore = await cookies();
   const cityCookie = cookieStore.get("selected_city")?.value;
-  const hasQuery = Object.keys(sp || {}).length > 0;
 
   const cities = await fetchCities();
-
   const cityFromCookie = resolveCityFromCookie(cities, cityCookie);
   const defaultCity =
-    cities.find((c) =>
-      ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || "").trim())
-    ) || cities[0];
+    cities.find((c) => ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || c.name || "").trim())) ||
+    cities[0];
 
-  const cityName =
-    localizeCityName(cityFromCookie ?? defaultCity, locale) || "Бишкек";
+  const city = cityFromCookie ?? defaultCity;
 
-  const base = "https://clean.kg";
-  const href = `${base}/${locale}/all-cleaning-services`;
+  const cityRu = cityNameByLocale(city, "ru");
+  const cityKy = cityNameByLocale(city, "ky");
+  const cityEn = cityNameByLocale(city, "en");
+
+  const TITLE = {
+    ru: `Все клининговые услуги в городе ${cityRu} – Генеральная уборка, мойка окон, химчистка, дезинфекция`,
+    ky: `${cityKy} шаарындагы бардык клининг кызматтары – Генералдык тазалоо, терезе жуу, химтазалоо, дезинфекция`,
+    en: `All cleaning services in ${cityEn} – Deep cleaning, window washing, dry cleaning, disinfection`,
+  }[locale];
+
+  const DESCRIPTION = {
+    ru: `Онлайн-платформа для заказа клининговых услуг в городе ${cityRu} и Кыргызстане: уборка, химчистка, мойка окон, дезинфекция для всех типов помещений`,
+    ky: `${cityKy} шаарында жана Кыргызстан боюнча клининг кызматтарын онлайн заказ кылуу: тазалоо, химтазалоо, терезе жуу, дезинфекция – бардык түрдөгү жайлар үчүн`,
+    en: `Online platform to book cleaning services in ${cityEn} and across Kyrgyzstan: cleaning, dry cleaning, window washing, disinfection for all types of premises`,
+  }[locale];
 
   return {
-    metadataBase: new URL(base),
-
-    title: t("allServicesPageTitle", { city: cityName }),
-    description: t("allServicesPageDescription", { city: cityName }),
+    metadataBase: new URL(BASE),
+    title: TITLE,
+    description: DESCRIPTION,
 
     alternates: {
-      canonical: href,
+      canonical: HREF,
       languages: {
-        ru: `${base}/ru/all-cleaning-services`,
-        ky: `${base}/ky/all-cleaning-services`,
-        en: `${base}/en/all-cleaning-services`,
-        "x-default": `${base}/ky/all-cleaning-services`,
+        ru: `${BASE}/ru/all-cleaning-services`,
+        ky: `${BASE}/ky/all-cleaning-services`,
+        en: `${BASE}/en/all-cleaning-services`,
+        "x-default": `${BASE}/ru/all-cleaning-services`,
       },
     },
 
     openGraph: {
-      title: t("allServicesPageTitle", { city: cityName }),
-      description: t("allServicesPageDescription", { city: cityName }),
-      url: href,
+      title: TITLE,
+      description: DESCRIPTION,
+      url: HREF,
       type: "website",
-      locale,
+      locale: locale === "ru" ? "ru_RU" : locale === "ky" ? "ky_KG" : "en_US",
     },
+
     twitter: {
       card: "summary",
-      title: t("allServicesPageTitle", { city: cityName }),
-      description: t("allServicesPageDescription", { city: cityName }),
+      title: TITLE,
+      description: DESCRIPTION,
     },
 
     robots: hasQuery
-      ? {
-        index: false,
-        follow: true,
-        googleBot: { index: false, follow: true, "max-image-preview": "large" },
-      }
-      : {
-        index: true,
-        follow: true,
-        googleBot: { index: true, follow: true, "max-image-preview": "large" },
-      },
+      ? { index: false, follow: true, googleBot: { index: false, follow: true, "max-image-preview": "large" } }
+      : { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   };
 }
 
@@ -173,12 +176,15 @@ export default async function Page(
   } catch { }
 
   return (
-    <AllServicesClient
-      locale={locale}
-      initialCityId={initialCityId}
-      initialCityName={selectedCityNames[locale] || null}
-      selectedCityNames={selectedCityNames}
-      initialServices={initialServices}
-    />
+    <>
+      <CityMetaSync page="all-services" />
+      <AllServicesClient
+        locale={locale}
+        initialCityId={initialCityId}
+        initialCityName={selectedCityNames[locale] || null}
+        selectedCityNames={selectedCityNames}
+        initialServices={initialServices}
+      />
+    </>
   );
 }

@@ -20,41 +20,7 @@ export interface CategoryItemType {
   icon: string;
   children?: CategoryItemType[];
   name?: string;
-}
-
-function slugify(input?: string): string {
-  if (!input) return "";
-  return input
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
-}
-
-function localizedName(cat: CategoryItemType, locale: Locale): string {
-  const byLocale =
-    (locale === "ru" && cat.name_ru) ||
-    (locale === "ky" && cat.name_ky) ||
-    (locale === "en" && cat.name_en) ||
-    cat.name_ky ||
-    cat.name_ru ||
-    cat.name_en ||
-    cat.name ||
-    "";
-  return byLocale.trim();
-}
-
-function getCityParamFromCookie(): string | number | undefined {
-  try {
-    const raw = Cookies.get("selected_city");
-    if (!raw) return undefined;
-    const parsed = JSON.parse(raw) as { id?: number; name?: string };
-    if (parsed?.name && parsed.name.trim()) return slugify(parsed.name);
-    if (typeof parsed?.id === "number") return parsed.id;
-    return undefined;
-  } catch {
-    return undefined;
-  }
+  slug?: string;
 }
 
 export default function CategoryServices({ categories }: { categories: CategoryItemType[] }) {
@@ -75,19 +41,10 @@ export default function CategoryServices({ categories }: { categories: CategoryI
 
   function findParentByChildId(categories: CategoryItemType[], childId: number) {
     for (const p of categories) {
-      const child = p.children?.find(c => c.id === childId);
+      const child = p.children?.find((c) => c.id === childId);
       if (child) return { parent: p, child };
     }
     return { parent: undefined, child: undefined };
-  }
-
-  function findCategoryById(categories: CategoryItemType[], id: number) {
-    for (const p of categories) {
-      if (p.id === id) return p;
-      const ch = p.children?.find(c => c.id === id);
-      if (ch) return ch;
-    }
-    return undefined;
   }
 
   const result = useMemo(() => {
@@ -100,38 +57,32 @@ export default function CategoryServices({ categories }: { categories: CategoryI
       name_ky: "",
       name_en: "",
     });
-    return categories.flatMap(item => [make(item), ...(item.children?.map(make) ?? [])]);
+    return categories.flatMap((item) => [make(item), ...(item.children?.map(make) ?? [])]);
   }, [categories, getCategoryName]);
 
-  const onNavigateCompanyByCategoryId = (categoryId: number) => {
-    // 1) сохраняем ID в куку, чтобы ничего не ломать
-    Cookies.set("categoryId", JSON.stringify(categoryId));
+  const toSlug = (s: string) =>
+    s.toLowerCase().trim()
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "");
 
-    // 2) собираем человекопонятные параметры
-    const cityParam = getCityParamFromCookie(); // слаг имени города или id (бэкап)
+  const onNavigateCompanyByCategoryId = useCallback((categoryOrChildId: number) => {
+    const { parent, child } = findParentByChildId(categories, categoryOrChildId);
 
-    // определим: это подкатегория или родитель
-    const { parent, child } = findParentByChildId(categories, categoryId);
-
-    const qp = new URLSearchParams();
-
-    if (cityParam !== undefined) qp.set("city", String(cityParam));
+    ["pref_service_id", "pref_service_slug", "pref_category_id", "categoryId"].forEach(k =>
+      Cookies.remove(k, { path: "/" })
+    );
 
     if (child && parent) {
-      // клик по подкатегории
-      const subSlug = slugify(localizedName(child, currentLocale));
-      qp.set("subcategory", subSlug || String(child.id)); // слаг, fallback — id
+      Cookies.set("pref_category_id", String(child.id), { path: "/", expires: 1 / 24 });
+      const sSlug = child.slug || toSlug(getCategoryName(child));
+      Cookies.set("pref_category_slug", sSlug, { path: "/", expires: 1 / 24 });
     } else {
-      // клик по родительской категории
-      const node = findCategoryById(categories, categoryId);
-      const catSlug = slugify(node ? localizedName(node, currentLocale) : "");
-      qp.set("category", catSlug || String(categoryId)); // слаг, fallback — id
+      Cookies.set("pref_category_id", String(categoryOrChildId), { path: "/", expires: 1 / 24 });
     }
 
-    qp.set("page", "0");
-
-    router.push(`/cleaning-companies?${qp.toString()}`);
-  };
+    router.push("/cleaning-companies");
+  }, [categories, router, getCategoryName]);
 
   const slideWidth = 95;
   const rowMinHeight = 110;

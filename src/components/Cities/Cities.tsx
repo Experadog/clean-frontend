@@ -24,6 +24,7 @@ export interface CityItem {
   name_ru?: string;
   name_ky?: string;
   name_en?: string;
+  slug?: string;
 }
 
 export const Cities = ({ cityIsOpen, setCityIsOpen, cityRef }: IProps) => {
@@ -59,7 +60,7 @@ export const Cities = ({ cityIsOpen, setCityIsOpen, cityRef }: IProps) => {
 
   const handlePick = (item: CityItem) => {
     const localized = label(item);
-    setCity({ id: item.id, name: localized });
+    setCity({ id: item.id, name: localized, slug: item.slug || localized });
 
     Cookies.set(
       "selected_city",
@@ -69,6 +70,7 @@ export const Cities = ({ cityIsOpen, setCityIsOpen, cityRef }: IProps) => {
         name_ky: item.name_ky,
         name_en: item.name_en,
         name: item.name,
+        slug: item.slug || localized,
       }),
       { expires: 365, path: "/" }
     );

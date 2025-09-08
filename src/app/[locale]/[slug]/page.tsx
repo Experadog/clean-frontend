@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { StaticImageData } from "next/image";
 import { redirect } from "next/navigation";
 import Company from "./company/company";
@@ -11,9 +11,22 @@ const API_URL = (process.env.NEXT_PUBLIC_API_URL || "https://api.v1.clean.kg/api
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://clean.kg";
 const SITE_NAME = "Clean.kg";
 
-// Плейсхолдеры в /public
 const DEFAULT_LOGO = "/preview_logo_image.png";
 const DEFAULT_BANNER = "/preview_background_image.svg";
+
+type Locale = "ru" | "ky" | "en";
+
+function cityNameByLocale(
+  city?: { name?: string; name_ru?: string; name_ky?: string; name_en?: string },
+  locale: Locale = "ru"
+): string {
+  const ru = (city?.name_ru?.trim() || city?.name?.trim() || city?.name_en?.trim() || city?.name_ky?.trim() || "Бишкек");
+  const ky = (city?.name_ky?.trim() || city?.name?.trim() || city?.name_ru?.trim() || city?.name_en?.trim() || "Бишкек");
+  const en = (city?.name_en?.trim() || city?.name?.trim() || city?.name_ru?.trim() || city?.name_ky?.trim() || "Bishkek");
+  if (locale === "ky") return ky;
+  if (locale === "en") return en;
+  return ru;
+}
 
 async function fetchWithRetry<T>(
   url: string,
@@ -61,18 +74,15 @@ async function fetchCompany(slug: string): Promise<DetailCompany | undefined> {
   return res.data;
 }
 
-/** Делает любой input (string | StaticImageData | null | undefined) валидной https-строкой. */
 function absolutizeMedia(input?: string | StaticImageData | null): string {
   const raw = !input ? "" : typeof input === "string" ? input : input.src;
   if (!raw) return DEFAULT_LOGO;
 
-  // Уже абсолютный URL?
   try {
     const u = new URL(raw);
     if (u.protocol === "http:") u.protocol = "https:";
     return u.toString();
   } catch {
-    // Относительный → собираем относительно API, затем приводим к https
     try {
       const base = (process.env.NEXT_PUBLIC_API_URL || "https://api.v1.clean.kg/api/v1").replace(/\/$/, "");
       const u = new URL(raw.replace(/^\/+/, "/"), base + "/");
@@ -110,32 +120,6 @@ function pickLocalizedDescription(
   return undefined;
 }
 
-function pickLocalizedCity(
-  company: DetailCompany | undefined,
-  localeRaw: string
-): string | undefined {
-  if (!company?.city) return undefined;
-
-  const city = company.city as City;
-  const locale = (localeRaw || "ru").toLowerCase().split("-")[0] as "ru" | "ky" | "en";
-
-  const keyMap: Record<typeof locale, keyof City> = {
-    ru: "name_ru",
-    ky: "name_ky",
-    en: "name_en",
-  };
-
-  const key = keyMap[locale] ?? "name_ru";
-  const val = city[key];
-
-  if (typeof val === "string" && val.trim()) return val;
-  if (city.name_ru?.trim()) return city.name_ru;
-  if (city.name_ky?.trim()) return city.name_ky;
-  if (city.name_en?.trim()) return city.name_en;
-  if (city.name?.trim()) return city.name;
-  return undefined;
-}
-
 function extractSameAs(company?: DetailCompany): string[] | undefined {
   const raw = (company as { social_network?: unknown })?.social_network;
   if (!Array.isArray(raw)) return undefined;
@@ -151,84 +135,116 @@ function extractSameAs(company?: DetailCompany): string[] | undefined {
   return links.length ? links : undefined;
 }
 
-// ---------- metadata ----------
 export async function generateMetadata(
   { params }: { params: Promise<{ slug: string }> }
 ): Promise<Metadata> {
-  const locale = await getLocale().catch(() => "ru");
   const { slug } = await params;
+  const locale = (await getLocale().catch(() => "ru")) as Locale;
+  const t = await getTranslations({ locale });
+
   const company = await fetchCompany(slug);
 
   const defaultTitle = "Клининговые услуги в Кыргызстане — Clean.kg";
-  const defaultDescription = "Найдите проверенные клининговые компании и услуги уборки по всему Кыргызстану на Clean.kg.";
+  const defaultDescription = company?.description;
 
-  if (company) {
-    const cityName = pickLocalizedCity(company, locale) || "";
-    const title = company.name
-      ? `${company.name}: уборка квартир, домов и коммерческих помещений в городе ${cityName || "вашем городе"}`
-      : defaultTitle;
-
-    const descRaw = pickLocalizedDescription(company, locale);
-    const description = truncate160(cleanText(descRaw)) ?? defaultDescription;
-
-    const url = `${SITE_URL}/${locale}/cleaning-companies/${slug}`;
-    const ogLogo = absolutizeMedia(company.logo); // уже валидный https-string
-
+  if (!company) {
     return {
       metadataBase: new URL(SITE_URL),
-      title,
-      description,
-      alternates: {
-        canonical: url,
-        languages: {
-          ru: `${SITE_URL}/ru/cleaning-companies/${slug}`,
-          ky: `${SITE_URL}/ky/cleaning-companies/${slug}`,
-          en: `${SITE_URL}/en/cleaning-companies/${slug}`,
-          "x-default": `${SITE_URL}/ky/cleaning-companies/${slug}`,
-        },
-      },
-      openGraph: {
-        siteName: SITE_NAME,
-        title,
-        description,
-        type: "website",
-        url,
-        images: ogLogo ? [{ url: ogLogo, alt: `${company.name} — логотип` }] : undefined,
-        locale,
-      },
-      twitter: {
-        card: "summary_large_image",
-        title,
-        description,
-        images: ogLogo ? [ogLogo] : undefined,
-      },
+      title: defaultTitle,
+      description: defaultDescription,
+      openGraph: undefined,
+      twitter: undefined,
       robots: {
-        index: true,
-        follow: true,
-        googleBot: { index: true, follow: true, "max-image-preview": "large" },
+        index: false,
+        follow: false,
+        googleBot: { index: false, follow: false, "max-image-preview": "none" },
       },
     };
   }
 
+  const cityName = cityNameByLocale(company.city as City, locale);
+  const descRaw = pickLocalizedDescription(company, locale) ?? company.description ?? "";
+  const descPlain = cleanText(descRaw) || "";
+
+  const fallbackTitle = {
+    ru: `${company.name || "Clean.kg"}: ${descPlain} в городе ${cityName} | Clean.kg`,
+    ky: `${company.name || "Clean.kg"}: ${descPlain} ${cityName} шаарында | Clean.kg`,
+    en: `${company.name || "Clean.kg"}: ${descPlain} in ${cityName} | Clean.kg`,
+  }[locale as Locale];
+
+  const fallbackDescription = {
+    ru: `${descPlain} в городе ${cityName}`,
+    ky: `${descPlain} ${cityName} шаарында`,
+    en: `${descPlain} in ${cityName}`,
+  }[locale as Locale];
+
+  const rawTitle = t("companyPageTitle", {
+    name: company.name ?? "",
+    description: descPlain,
+    city: cityName,
+  });
+  const rawDescriptionText = t("companyPageDescription", {
+    name: company.name ?? "",
+    description: descPlain,
+    city: cityName,
+  });
+
+  const isMissing = (val: string, key: string) =>
+    !val || val === key || val === `seo.${key}`;
+
+  const title = isMissing(rawTitle, "companyPageTitle") ? fallbackTitle : rawTitle;
+  const descriptionText = isMissing(rawDescriptionText, "companyPageDescription")
+    ? fallbackDescription
+    : rawDescriptionText;
+
+  const description = truncate160(cleanText(descriptionText)) ?? defaultDescription;
+
+  const url = `${SITE_URL}/${locale}/cleaning-companies/${slug}`;
+  const ogLogo = absolutizeMedia(company.logo);
+  const ogLocale = locale === "ru" ? "ru_RU" : locale === "ky" ? "ky_KG" : "en_US";
+
   return {
     metadataBase: new URL(SITE_URL),
-    title: defaultTitle,
-    description: defaultDescription,
-    openGraph: undefined,
-    twitter: undefined,
+    title,
+    description,
+    alternates: {
+      canonical: url,
+      languages: {
+        ru: `${SITE_URL}/ru/cleaning-companies/${slug}`,
+        ky: `${SITE_URL}/ky/cleaning-companies/${slug}`,
+        en: `${SITE_URL}/en/cleaning-companies/${slug}`,
+        "x-default": `${SITE_URL}/ru/cleaning-companies/${slug}`,
+      },
+    },
+    openGraph: {
+      siteName: SITE_NAME,
+      title,
+      description,
+      type: "website",
+      url,
+      images: ogLogo ? [{ url: ogLogo, alt: `${company.name} — логотип` }] : undefined,
+      locale: ogLocale,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ogLogo ? [ogLogo] : undefined,
+    },
     robots: {
-      index: false,
-      follow: false,
-      googleBot: { index: false, follow: false, "max-image-preview": "none" },
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-image-preview": "large" },
     },
   };
 }
 
-// ---------- page ----------
 export default async function Page(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
+
+
   const locale = await getLocale().catch(() => "ru");
 
   const initialCompanyRaw = await fetchCompany(slug);
@@ -236,10 +252,8 @@ export default async function Page(
     redirect(`/${locale}`);
   }
 
-  // Сбор строго типизированного объекта
   const initialCompany: DetailCompany = {
     ...initialCompanyRaw,
-    // логотип/баннер всегда строка (валидный https-URL), что совместимо с string | StaticImageData
     logo: absolutizeMedia(initialCompanyRaw.logo) || DEFAULT_LOGO,
     background_photo: absolutizeMedia(initialCompanyRaw.background_photo) || DEFAULT_BANNER,
   };
@@ -282,8 +296,14 @@ export default async function Page(
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
+      />
       <Company slug={slug} initialCompany={initialCompany} />
     </>
   );

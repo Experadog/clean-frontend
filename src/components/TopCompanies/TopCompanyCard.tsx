@@ -4,8 +4,8 @@ import {
   deleteFavorites,
 } from "@/app/[locale]/account/api/api";
 import {
-  CategoryChildren,
   CompanyItemType,
+  ServiceChildren,
 } from "@/app/[locale]/cleaning-companies/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Cookies from "js-cookie";
@@ -187,14 +187,14 @@ export default function TopCompanyCard({
               <button
                 title={String(
                   service[
-                  `name_${currentLocale}` as keyof CategoryChildren
+                  `name_${currentLocale}` as keyof ServiceChildren
                   ] ?? (service.name_ky as string)
                 )}
                 key={service.id}
                 className="rounded-[100px] text-[#000000] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-3 max-w-[129px]"
               >
                 {service[
-                  `name_${currentLocale}` as keyof CategoryChildren
+                  `name_${currentLocale}` as keyof ServiceChildren
                 ] ?? service.name_ky}
               </button>
             );

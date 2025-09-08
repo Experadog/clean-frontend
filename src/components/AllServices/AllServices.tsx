@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { Raleway } from "next/font/google";
 import Image from "next/image";
 import { useParams } from "next/navigation";
+import { useMemo } from "react";
 import Icon from "../UI/icon/icon";
 
 const raleway = Raleway({
@@ -20,19 +21,20 @@ type Locale = "ru" | "ky" | "en";
 const toLocale = (v?: string): Locale =>
   v === "ru" || v === "en" || v === "ky" ? v : "ky";
 
-const slugify = (s?: string) =>
-  (s || "")
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
-
 type NameKeys = keyof Pick<AllServiceType, "name_ru" | "name_ky" | "name_en">;
 const NAME_KEY_BY_LOCALE: Record<Locale, NameKeys> = {
   ru: "name_ru",
   ky: "name_ky",
   en: "name_en",
 };
+
+const toSlug = (s: string) =>
+  s
+    .toLowerCase()
+    .trim()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 
 export default function AllServices() {
   const t = useTranslations();
@@ -55,6 +57,19 @@ export default function AllServices() {
     select: (d) => (Array.isArray(d.results) ? d.results : []),
     staleTime: 30_000,
   });
+
+  const getServiceName = useMemo(() => {
+    return (s: AllServiceType): string => {
+      switch (currentLocale) {
+        case "ru":
+          return s.name_ru ?? s.name_ky ?? s.name_en ?? "";
+        case "ky":
+          return s.name_ky ?? s.name_ru ?? s.name_en ?? "";
+        default:
+          return s.name_en ?? s.name_ru ?? s.name_ky ?? "";
+      }
+    };
+  }, [currentLocale]);
 
   const handleNavigateAll = () => {
     router.push(`/all-cleaning-services`);
@@ -96,28 +111,14 @@ export default function AllServices() {
               <div
                 key={service.id}
                 onClick={() => {
-                  Cookies.set("categoryId", String(service.id), {
-                    path: "/",
-                    expires: 365,
-                  });
+                  Cookies.set("pref_service_id", String(service.id), { path: "/", expires: 1 / 24 });
 
-                  const qp = new URLSearchParams();
+                  const sSlug =
+                    (service as AllServiceType).slug || toSlug(getServiceName(service));
 
-                  const cityCookie = Cookies.get("selected_city");
-                  if (cityCookie) {
-                    try {
-                      const parsed = JSON.parse(cityCookie) as { name?: string };
-                      const citySlug = slugify(parsed?.name);
-                      if (citySlug) qp.set("city", citySlug);
-                    } catch {
-                    }
-                  }
+                  Cookies.set("pref_service_slug", sSlug, { path: "/", expires: 1 / 24 });
 
-                  const subSlug = slugify(localizedName) || String(service.id);
-                  qp.set("subcategory", subSlug);
-                  qp.set("page", "0");
-
-                  router.push(`/cleaning-companies?${qp.toString()}`);
+                  router.push("/cleaning-companies");
                 }}
                 className={`flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer ${raleway.variable}`}
               >

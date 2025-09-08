@@ -12,7 +12,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { CategoryChildren, CompanyItemType } from "../../types";
+import { CompanyItemType, ServiceChildren } from "../../types";
 
 interface CompanyCardProps extends CompanyItemType {
   favoritesData: FavoriteType[];
@@ -166,14 +166,14 @@ export default function CompanyCard({
                   <button
                     title={String(
                       service[
-                      `name_${currentLocale}` as keyof CategoryChildren
+                      `name_${currentLocale}` as keyof ServiceChildren
                       ] ?? (service.name_ky as string)
                     )}
                     key={service.id}
                     className="rounded-[100px] text-[#000000] whitespace-nowrap overflow-hidden truncate text-ellipsis bg-gray-600 text-xs px-3 py-3 max-w-[129px]"
                   >
                     {service[
-                      `name_${currentLocale}` as keyof CategoryChildren
+                      `name_${currentLocale}` as keyof ServiceChildren
                     ] ?? service.name_ky}
                   </button>
                 );

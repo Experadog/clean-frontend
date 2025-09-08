@@ -35,12 +35,13 @@ interface ServicesAllResponse {
 const normalizeLocale = (l: string): Locale =>
   (l.toLowerCase().split("-")[0] as Locale);
 
-const slugify = (s?: string) =>
-  (s || "")
+const toSlug = (s: string) =>
+  s
     .toLowerCase()
     .trim()
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 
 export default function AllServicesClient({
   initialCityId,
@@ -159,24 +160,14 @@ export default function AllServicesClient({
                 <li
                   key={service.id}
                   onClick={() => {
-                    Cookies.set("categoryId", String(service.id));
+                    Cookies.set("pref_service_id", String(service.id), { path: "/", expires: 1 / 24 });
 
-                    const qp = new URLSearchParams();
+                    const sSlug =
+                      (service as AllServiceType).slug || toSlug(getServiceName(service));
 
-                    const cityName =
-                      city?.name ??
-                      selectedCityNames?.[currentLocale] ??
-                      initialCityName ??
-                      t("defaultCity");
+                    Cookies.set("pref_service_slug", sSlug, { path: "/", expires: 1 / 24 });
 
-                    if (cityName) qp.set("city", slugify(cityName));
-
-                    const subSlug = slugify(name);
-                    qp.set("subcategory", subSlug || String(service.id));
-
-                    qp.set("page", "0");
-
-                    router.push(`/cleaning-companies?${qp.toString()}`);
+                    router.push("/cleaning-companies");
                   }}
                   className={`flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer ${raleway.variable}`}
                 >

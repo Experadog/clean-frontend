@@ -1,21 +1,15 @@
-import { useEffect } from "react";
 
 type PaginationProps = {
   totalPages: number;
   currentPage: number;
   onPageChange: (page: number) => void;
-  activeTab: number;
 };
 
 export default function Pagination({
   totalPages,
   currentPage,
   onPageChange,
-  activeTab,
 }: PaginationProps) {
-  useEffect(() => {
-    onPageChange(0);
-  }, [activeTab, onPageChange]);
 
   if (totalPages === 0) {
     return <></>;
@@ -59,8 +53,8 @@ export default function Pagination({
             key={page}
             onClick={() => handlePageClick(Number(page))}
             className={`px-3 py-1 rounded-[130px] text-black-100 hover:bg-[#E9F3FF] hover:text-[#2F80ED] hover:border hover:border-[#2F80ED] transition duration-300 ${currentPage === page
-                ? "bg-[#E9F3FF] text-[#2F80ED] border-[#2F80ED] border"
-                : "border border-[#C9C9C9]"
+              ? "bg-[#E9F3FF] text-[#2F80ED] border-[#2F80ED] border"
+              : "border border-[#C9C9C9]"
               }`}
           >
             {Number(page) + 1}
