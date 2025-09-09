@@ -104,6 +104,20 @@ export default function AllServicesClient({
 
   const services = data?.results ?? [];
 
+  const getCitySlug = () => {
+    try {
+      const raw = Cookies.get("selected_city");
+      if (raw) {
+        const parsed = JSON.parse(raw) as { slug?: string; name?: string; name_ru?: string; name_ky?: string; name_en?: string };
+        if (parsed.slug) return toSlug(parsed.slug);
+        const name = parsed.name_ru || parsed.name_ky || parsed.name_en || parsed.name;
+        if (name) return toSlug(name);
+      }
+    } catch { }
+    const fallback = (city?.name ?? selectedCityNames?.[currentLocale] ?? initialCityName ?? t("defaultCity")) as string;
+    return toSlug(fallback);
+  };
+
   const getServiceName = useMemo(() => {
     return (s: AllServiceType): string => {
       switch (currentLocale) {
@@ -162,12 +176,11 @@ export default function AllServicesClient({
                   onClick={() => {
                     Cookies.set("pref_service_id", String(service.id), { path: "/", expires: 1 / 24 });
 
-                    const sSlug =
-                      (service as AllServiceType).slug || toSlug(getServiceName(service));
-
+                    const sSlug = (service as AllServiceType).slug || toSlug(getServiceName(service));
                     Cookies.set("pref_service_slug", sSlug, { path: "/", expires: 1 / 24 });
 
-                    router.push("/cleaning-companies");
+                    const citySlug = getCitySlug();
+                    router.push(`/${currentLocale}/cleaning-companies/${sSlug}-v-gorode-${citySlug}/`);
                   }}
                   className={`flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer ${raleway.variable}`}
                 >
