@@ -32,16 +32,24 @@ interface ServicesAllResponse {
   results: AllServiceType[];
 }
 
-const normalizeLocale = (l: string): Locale =>
-  (l.toLowerCase().split("-")[0] as Locale);
+const normalizeLocale = (l: string): Locale => (l.toLowerCase().split("-")[0] as Locale);
 
 const toSlug = (s: string) =>
-  s
-    .toLowerCase()
-    .trim()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+  s.toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+
+// один стандартный хелпер с поддержкой fallback
+function citySlugFromCookie(fallbackName?: string): string {
+  try {
+    const raw = Cookies.get("selected_city");
+    if (raw) {
+      const parsed = JSON.parse(raw) as { slug?: string; name?: string; name_ru?: string; name_ky?: string; name_en?: string };
+      if (parsed.slug) return toSlug(parsed.slug);
+      const byName = parsed.name_ru || parsed.name_ky || parsed.name_en || parsed.name;
+      if (byName) return toSlug(byName);
+    }
+  } catch { }
+  return fallbackName ? toSlug(fallbackName) : "bishkek";
+}
 
 export default function AllServicesClient({
   initialCityId,
@@ -49,8 +57,8 @@ export default function AllServicesClient({
   initialServices,
   selectedCityNames,
 }: Props) {
-  const t = useTranslations();
   const currentLocale = normalizeLocale(useLocale());
+  const t = useTranslations();
   const router = useRouter();
 
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -103,20 +111,6 @@ export default function AllServicesClient({
   });
 
   const services = data?.results ?? [];
-
-  const getCitySlug = () => {
-    try {
-      const raw = Cookies.get("selected_city");
-      if (raw) {
-        const parsed = JSON.parse(raw) as { slug?: string; name?: string; name_ru?: string; name_ky?: string; name_en?: string };
-        if (parsed.slug) return toSlug(parsed.slug);
-        const name = parsed.name_ru || parsed.name_ky || parsed.name_en || parsed.name;
-        if (name) return toSlug(name);
-      }
-    } catch { }
-    const fallback = (city?.name ?? selectedCityNames?.[currentLocale] ?? initialCityName ?? t("defaultCity")) as string;
-    return toSlug(fallback);
-  };
 
   const getServiceName = useMemo(() => {
     return (s: AllServiceType): string => {
@@ -175,12 +169,26 @@ export default function AllServicesClient({
                   key={service.id}
                   onClick={() => {
                     Cookies.set("pref_service_id", String(service.id), { path: "/", expires: 1 / 24 });
-
-                    const sSlug = (service as AllServiceType).slug || toSlug(getServiceName(service));
+                    const sSlug = service.slug || toSlug(getServiceName(service));
                     Cookies.set("pref_service_slug", sSlug, { path: "/", expires: 1 / 24 });
 
-                    const citySlug = getCitySlug();
-                    router.push(`/${currentLocale}/cleaning-companies/${sSlug}-v-gorode-${citySlug}/`);
+                    const fallbackCityName = cityName;
+                    const citySlug = citySlugFromCookie(fallbackCityName);
+                    const seg = `/${sSlug}-v-gorode-${citySlug}/`;
+
+                    const host = window.location.hostname;
+                    const isLocalhost = host.includes("localhost");
+                    const hasSubdomain = isLocalhost ? host.split(".").length > 1 : host.split(".").length > 2;
+
+                    if (hasSubdomain) {
+                      const protocol = window.location.protocol;
+                      const port = window.location.port ? `:${window.location.port}` : "";
+                      const baseDomain = isLocalhost ? `localhost${port}` : "clean.kg";
+                      window.location.href = `${protocol}//${baseDomain}/${currentLocale}/cleaning-companies${seg}`;
+                    } else {
+                      // router из next-intl сам префиксует локаль
+                      router.push(`/cleaning-companies${seg}`);
+                    }
                   }}
                   className={`flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer ${raleway.variable}`}
                 >
