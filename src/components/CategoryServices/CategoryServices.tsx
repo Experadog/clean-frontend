@@ -1,4 +1,5 @@
 "use client";
+
 import { useRouter } from "@/i18n/routing";
 import Cookies from "js-cookie";
 import Image from "next/image";
@@ -23,6 +24,31 @@ export interface CategoryItemType {
   slug?: string;
 }
 
+/* ---------- helpers (вне компонента, чтобы не плодить зависимости) ---------- */
+const toSlug = (s: string) =>
+  s.toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+
+// Берём slug города из cookie selected_city; если нет — пытаемся по имени; крайний фолбэк — bishkek
+function getCitySlug(): string {
+  try {
+    const raw = Cookies.get("selected_city");
+    if (raw) {
+      const parsed = JSON.parse(raw) as {
+        slug?: string;
+        name?: string;
+        name_ru?: string;
+        name_ky?: string;
+        name_en?: string;
+      };
+      if (parsed.slug) return toSlug(parsed.slug);
+      const byName = parsed.name_ru || parsed.name_ky || parsed.name_en || parsed.name;
+      if (byName) return toSlug(byName);
+    }
+  } catch { }
+  return "bishkek";
+}
+/* --------------------------------------------------------------------------- */
+
 export default function CategoryServices({ categories }: { categories: CategoryItemType[] }) {
   const router = useRouter();
   const params = useParams();
@@ -34,13 +60,16 @@ export default function CategoryServices({ categories }: { categories: CategoryI
   const [isBeginning, setIsBeginning] = useState(true);
   const [isEnd, setIsEnd] = useState(false);
 
-  const getCategoryName = useCallback((category: CategoryItemType): string => {
-    const name = category[`name_${currentLocale}` as keyof CategoryItemType];
-    return (typeof name === "string" ? name : category.name_ky) || category.name_ky;
-  }, [currentLocale]);
+  const getCategoryName = useCallback(
+    (category: CategoryItemType): string => {
+      const name = category[`name_${currentLocale}` as keyof CategoryItemType];
+      return (typeof name === "string" ? name : category.name_ky) || category.name_ky;
+    },
+    [currentLocale]
+  );
 
-  function findParentByChildId(categories: CategoryItemType[], childId: number) {
-    for (const p of categories) {
+  function findParentByChildId(list: CategoryItemType[], childId: number) {
+    for (const p of list) {
       const child = p.children?.find((c) => c.id === childId);
       if (child) return { parent: p, child };
     }
@@ -60,29 +89,34 @@ export default function CategoryServices({ categories }: { categories: CategoryI
     return categories.flatMap((item) => [make(item), ...(item.children?.map(make) ?? [])]);
   }, [categories, getCategoryName]);
 
-  const toSlug = (s: string) =>
-    s.toLowerCase().trim()
-      .replace(/[^\p{L}\p{N}]+/gu, "-")
-      .replace(/-+/g, "-")
-      .replace(/^-|-$/g, "");
+  const onNavigateCompanyByCategoryId = useCallback(
+    (categoryOrChildId: number) => {
+      const { parent, child } = findParentByChildId(categories, categoryOrChildId);
 
-  const onNavigateCompanyByCategoryId = useCallback((categoryOrChildId: number) => {
-    const { parent, child } = findParentByChildId(categories, categoryOrChildId);
+      ["pref_service_id", "pref_service_slug", "pref_category_id", "categoryId"].forEach((k) =>
+        Cookies.remove(k, { path: "/" })
+      );
 
-    ["pref_service_id", "pref_service_slug", "pref_category_id", "categoryId"].forEach(k =>
-      Cookies.remove(k, { path: "/" })
-    );
+      let targetSlug = "";
 
-    if (child && parent) {
-      Cookies.set("pref_category_id", String(child.id), { path: "/", expires: 1 / 24 });
-      const sSlug = child.slug || toSlug(getCategoryName(child));
-      Cookies.set("pref_category_slug", sSlug, { path: "/", expires: 1 / 24 });
-    } else {
-      Cookies.set("pref_category_id", String(categoryOrChildId), { path: "/", expires: 1 / 24 });
-    }
+      if (child && parent) {
+        Cookies.set("pref_category_id", String(child.id), { path: "/", expires: 1 / 24 });
+        const sSlug = child.slug || toSlug(getCategoryName(child));
+        Cookies.set("pref_category_slug", sSlug, { path: "/", expires: 1 / 24 });
+        targetSlug = sSlug;
+      } else {
+        Cookies.set("pref_category_id", String(categoryOrChildId), { path: "/", expires: 1 / 24 });
+        const parentCat = categories.find((p) => p.id === categoryOrChildId);
+        const pSlug = parentCat?.slug || (parentCat ? toSlug(getCategoryName(parentCat)) : "");
+        Cookies.set("pref_category_slug", pSlug, { path: "/", expires: 1 / 24 });
+        targetSlug = pSlug;
+      }
 
-    router.push("/cleaning-companies");
-  }, [categories, router, getCategoryName]);
+      const citySlug = getCitySlug();
+      router.push(`/${currentLocale}/cleaning-companies/${targetSlug}-v-gorode-${citySlug}/`);
+    },
+    [categories, currentLocale, getCategoryName, router]
+  );
 
   const slideWidth = 95;
   const rowMinHeight = 110;
@@ -170,13 +204,15 @@ export default function CategoryServices({ categories }: { categories: CategoryI
           )}
 
           <div
-            className={`leftButton cursor-pointer border rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden absolute left-0 top-1/2 -translate-y-1/2 flex hover:bg-gray-75 transition duration-300 ${isBeginning ? "opacity-0 pointer-events-none" : ""}`}
+            className={`leftButton cursor-pointer border rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden absolute left-0 top-1/2 -translate-y-1/2 flex hover:bg-gray-75 transition duration-300 ${isBeginning ? "opacity-0 pointer-events-none" : ""
+              }`}
             aria-hidden
           >
             <Image width={12} height={12} src={"/prev_icon.svg"} alt="prev" />
           </div>
           <div
-            className={`rightButton cursor-pointer border rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden absolute right-0 top-1/2 -translate-y-1/2 flex hover:bg-gray-75 transition duration-300 ${isEnd ? "opacity-0 pointer-events-none" : ""}`}
+            className={`rightButton cursor-pointer border rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden absolute right-0 top-1/2 -translate-y-1/2 flex hover:bg-gray-75 transition duration-300 ${isEnd ? "opacity-0 pointer-events-none" : ""
+              }`}
             aria-hidden
           >
             <Image width={12} height={12} src={"/next_icon.svg"} alt="next" />

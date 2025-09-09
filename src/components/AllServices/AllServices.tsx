@@ -18,8 +18,7 @@ const raleway = Raleway({
 });
 
 type Locale = "ru" | "ky" | "en";
-const toLocale = (v?: string): Locale =>
-  v === "ru" || v === "en" || v === "ky" ? v : "ky";
+const toLocale = (v?: string): Locale => (v === "ru" || v === "en" || v === "ky" ? v : "ky");
 
 type NameKeys = keyof Pick<AllServiceType, "name_ru" | "name_ky" | "name_en">;
 const NAME_KEY_BY_LOCALE: Record<Locale, NameKeys> = {
@@ -36,22 +35,36 @@ const toSlug = (s: string) =>
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
 
+// город берём из cookie selected_city; если нет — фолбэк
+const getCitySlug = (): string => {
+  try {
+    const raw = Cookies.get("selected_city");
+    if (raw) {
+      const parsed = JSON.parse(raw) as {
+        slug?: string;
+        name?: string;
+        name_ru?: string;
+        name_ky?: string;
+        name_en?: string;
+      };
+      if (parsed.slug) return toSlug(parsed.slug);
+      const byName = parsed.name_ru || parsed.name_ky || parsed.name_en || parsed.name;
+      if (byName) return toSlug(byName);
+    }
+  } catch { }
+  return "bishkek";
+};
+
 export default function AllServices() {
   const t = useTranslations();
   const params = useParams();
   const currentLocale = toLocale(params?.locale as string | undefined);
   const router = useRouter();
 
-  const { data: services = [] } = useQuery<
-    { results: AllServiceType[] },
-    Error,
-    AllServiceType[]
-  >({
+  const { data: services = [] } = useQuery<{ results: AllServiceType[] }, Error, AllServiceType[]>({
     queryKey: ["services-all"],
     queryFn: async () => {
-      const res = await api.get<{ results: AllServiceType[] }>(
-        "/directories/services-all/"
-      );
+      const res = await api.get<{ results: AllServiceType[] }>("/directories/services-all/");
       return res.data;
     },
     select: (d) => (Array.isArray(d.results) ? d.results : []),
@@ -72,7 +85,8 @@ export default function AllServices() {
   }, [currentLocale]);
 
   const handleNavigateAll = () => {
-    router.push(`/all-cleaning-services`);
+    // можно явно с префиксом локали
+    router.push(`/${currentLocale}/all-cleaning-services`);
   };
 
   return (
@@ -101,24 +115,20 @@ export default function AllServices() {
           {services.map((service) => {
             const nameKey = NAME_KEY_BY_LOCALE[currentLocale];
             const localizedName =
-              service[nameKey] ??
-              service.name_ru ??
-              service.name_ky ??
-              service.name_en ??
-              "";
+              service[nameKey] ?? service.name_ru ?? service.name_ky ?? service.name_en ?? "";
 
             return (
               <div
                 key={service.id}
                 onClick={() => {
+                  // оставляем ваши одноразовые куки
                   Cookies.set("pref_service_id", String(service.id), { path: "/", expires: 1 / 24 });
-
-                  const sSlug =
-                    (service as AllServiceType).slug || toSlug(getServiceName(service));
-
+                  const sSlug = (service as AllServiceType).slug || toSlug(getServiceName(service));
                   Cookies.set("pref_service_slug", sSlug, { path: "/", expires: 1 / 24 });
 
-                  router.push("/cleaning-companies");
+                  // сразу пушим «претти»-путь
+                  const citySlug = getCitySlug();
+                  router.push(`/${currentLocale}/cleaning-companies/${sSlug}-v-gorode-${citySlug}/`);
                 }}
                 className={`flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer ${raleway.variable}`}
               >
