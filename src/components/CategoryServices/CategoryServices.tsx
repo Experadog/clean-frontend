@@ -2,8 +2,8 @@
 
 import { useRouter } from "@/i18n/routing";
 import Cookies from "js-cookie";
+import { useLocale } from "next-intl";
 import Image from "next/image";
-import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "swiper/css";
 import "swiper/css/navigation";
@@ -24,12 +24,16 @@ export interface CategoryItemType {
   slug?: string;
 }
 
-/* ---------- helpers (вне компонента, чтобы не плодить зависимости) ---------- */
+// --- helper'ы вне компонента, чтобы не попадали в deps хуков
 const toSlug = (s: string) =>
-  s.toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  s
+    .toLowerCase()
+    .trim()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 
-// Берём slug города из cookie selected_city; если нет — пытаемся по имени; крайний фолбэк — bishkek
-function getCitySlug(): string {
+function citySlugFromCookie(): string {
   try {
     const raw = Cookies.get("selected_city");
     if (raw) {
@@ -47,12 +51,10 @@ function getCitySlug(): string {
   } catch { }
   return "bishkek";
 }
-/* --------------------------------------------------------------------------- */
 
 export default function CategoryServices({ categories }: { categories: CategoryItemType[] }) {
   const router = useRouter();
-  const params = useParams();
-  const currentLocale: Locale = (params.locale as Locale) || "ky";
+  const currentLocale = (useLocale().toLowerCase().split("-")[0] as Locale) || "ky";
 
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -93,6 +95,7 @@ export default function CategoryServices({ categories }: { categories: CategoryI
     (categoryOrChildId: number) => {
       const { parent, child } = findParentByChildId(categories, categoryOrChildId);
 
+      // одноразовые куки — чистим
       ["pref_service_id", "pref_service_slug", "pref_category_id", "categoryId"].forEach((k) =>
         Cookies.remove(k, { path: "/" })
       );
@@ -100,11 +103,13 @@ export default function CategoryServices({ categories }: { categories: CategoryI
       let targetSlug = "";
 
       if (child && parent) {
+        // подкатегория
         Cookies.set("pref_category_id", String(child.id), { path: "/", expires: 1 / 24 });
         const sSlug = child.slug || toSlug(getCategoryName(child));
         Cookies.set("pref_category_slug", sSlug, { path: "/", expires: 1 / 24 });
         targetSlug = sSlug;
       } else {
+        // родительская категория
         Cookies.set("pref_category_id", String(categoryOrChildId), { path: "/", expires: 1 / 24 });
         const parentCat = categories.find((p) => p.id === categoryOrChildId);
         const pSlug = parentCat?.slug || (parentCat ? toSlug(getCategoryName(parentCat)) : "");
@@ -112,8 +117,24 @@ export default function CategoryServices({ categories }: { categories: CategoryI
         targetSlug = pSlug;
       }
 
-      const citySlug = getCitySlug();
-      router.push(`/${currentLocale}/cleaning-companies/${targetSlug}-v-gorode-${citySlug}/`);
+      const citySlug = citySlugFromCookie();
+      const seg = targetSlug && citySlug ? `/${targetSlug}-v-gorode-${citySlug}/` : "/"
+
+      // субдомен? — уходим на основной домен с явной локалью
+      const host = window.location.hostname;
+      const isLocalhost = host.includes("localhost");
+      const hasSubdomain = isLocalhost ? host.split(".").length > 1 : host.split(".").length > 2;
+
+      if (hasSubdomain) {
+        const protocol = window.location.protocol;
+        const port = window.location.port ? `:${window.location.port}` : "";
+        const baseDomain = isLocalhost ? `localhost${port}` : "clean.kg";
+        window.location.href = `${protocol}//${baseDomain}/${currentLocale}/cleaning-companies${seg}`;
+        return;
+      }
+
+      // NB: next-intl router сам префиксует локаль
+      router.push(`/cleaning-companies${seg}`);
     },
     [categories, currentLocale, getCategoryName, router]
   );
@@ -163,7 +184,7 @@ export default function CategoryServices({ categories }: { categories: CategoryI
               navigation={navigation}
               slidesPerView="auto"
               spaceBetween={10}
-              watchOverflow={true}
+              watchOverflow
               onInit={(swiper) => {
                 swiper.navigation.update();
                 setIsBeginning(swiper.isBeginning);
@@ -204,15 +225,13 @@ export default function CategoryServices({ categories }: { categories: CategoryI
           )}
 
           <div
-            className={`leftButton cursor-pointer border rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden absolute left-0 top-1/2 -translate-y-1/2 flex hover:bg-gray-75 transition duration-300 ${isBeginning ? "opacity-0 pointer-events-none" : ""
-              }`}
+            className={`leftButton cursor-pointer border rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden absolute left-0 top-1/2 -translate-y-1/2 flex hover:bg-gray-75 transition duration-300 ${isBeginning ? "opacity-0 pointer-events-none" : ""}`}
             aria-hidden
           >
             <Image width={12} height={12} src={"/prev_icon.svg"} alt="prev" />
           </div>
           <div
-            className={`rightButton cursor-pointer border rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden absolute right-0 top-1/2 -translate-y-1/2 flex hover:bg-gray-75 transition duration-300 ${isEnd ? "opacity-0 pointer-events-none" : ""
-              }`}
+            className={`rightButton cursor-pointer border rounded-full border-gray-300 w-[27px] h-[27px] justify-center items-center mobile:hidden absolute right-0 top-1/2 -translate-y-1/2 flex hover:bg-gray-75 transition duration-300 ${isEnd ? "opacity-0 pointer-events-none" : ""}`}
             aria-hidden
           >
             <Image width={12} height={12} src={"/next_icon.svg"} alt="next" />
