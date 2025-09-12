@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
+import { headers } from "next/headers";
 import type { StaticImageData } from "next/image";
 import { redirect } from "next/navigation";
 import Company from "./company/company";
@@ -8,13 +9,82 @@ import type { City, DetailCompany } from "./types";
 export const dynamic = "force-dynamic";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "https://api.v1.clean.kg/api/v1").replace(/\/$/, "");
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://clean.kg";
+const SITE_URL = "https://clean.kg";
 const SITE_NAME = "Clean.kg";
 
 const DEFAULT_LOGO = "/preview_logo_image.png";
 const DEFAULT_BANNER = "/preview_background_image.svg";
 
 type Locale = "ru" | "ky" | "en";
+
+type DetailCompanyLocalized = DetailCompany & {
+  description?: string;
+  description_ru?: string;
+  description_en?: string;
+  description_ky?: string;
+};
+
+function getDescByLocale(
+  company: DetailCompanyLocalized,
+  locale: Locale
+): string | undefined {
+  const map: Record<Locale, string | undefined> = {
+    ru: company.description_ru,
+    ky: company.description_ky,
+    en: company.description_en,
+  };
+  const v = map[locale];
+  return v && v.trim() ? v : undefined;
+}
+
+function pickDescriptionExact(
+  company?: DetailCompanyLocalized,
+  locale?: Locale
+): string | undefined {
+  if (!company || !locale) return undefined;
+  return getDescByLocale(company, locale);
+}
+
+function pickDescriptionBest(
+  company?: DetailCompanyLocalized,
+  locale?: Locale
+): string | undefined {
+  if (!company) return undefined;
+  const order: Locale[] = [locale ?? "ru", "ru", "en", "ky"];
+  for (const l of order) {
+    const v = getDescByLocale(company, l);
+    if (v) return v;
+  }
+  return company.description?.trim() || undefined;
+}
+
+function shortLocale(loc: string | undefined): Locale {
+  const s = (loc || "ru").toLowerCase().split("-")[0];
+  return (s === "ru" || s === "ky" || s === "en") ? s : "ru";
+}
+
+async function getCompanyBase() {
+  const h = await headers();
+
+  const xfHost = h.get("x-forwarded-host");
+  const hostHdr = h.get("host");
+  const rawHost = (xfHost ?? hostHdr ?? "clean.kg").split(",")[0].trim();
+  const proto = (h.get("x-forwarded-proto") ?? "http").split(",")[0].trim() || "http";
+
+  const hostNoPort = rawHost.replace(/:\d+$/, "");
+
+  const isCleanKgTenant =
+    /\.clean\.kg$/i.test(hostNoPort) && !/^(?:www\.)?clean\.kg$/i.test(hostNoPort);
+
+  const isLocalTenant = /^[^.]+\.localhost(?::\d+)?$/i.test(rawHost);
+
+  const isTenant = isCleanKgTenant || isLocalTenant;
+
+  const hostForBase = isLocalTenant ? rawHost : hostNoPort;
+  const base = `${proto}://${hostForBase}`;
+
+  return { base, isTenant };
+}
 
 function cityNameByLocale(
   city?: { name?: string; name_ru?: string; name_ky?: string; name_en?: string },
@@ -105,21 +175,6 @@ function truncate160(input?: string): string | undefined {
   return input.length > 160 ? `${input.slice(0, 157)}…` : input;
 }
 
-function pickLocalizedDescription(
-  company: DetailCompany | undefined,
-  locale: string
-): string | undefined {
-  if (!company) return undefined;
-  const rec = company as Record<string, unknown>;
-  const key = `description_${locale}`;
-  const v = rec[key];
-  if (typeof v === "string" && v.trim()) return v;
-  if (typeof company.description_ru === "string" && company.description_ru.trim()) return company.description_ru;
-  if (typeof company.description_en === "string" && company.description_en.trim()) return company.description_en;
-  if (typeof company.description === "string" && company.description.trim()) return company.description;
-  return undefined;
-}
-
 function extractSameAs(company?: DetailCompany): string[] | undefined {
   const raw = (company as { social_network?: unknown })?.social_network;
   if (!Array.isArray(raw)) return undefined;
@@ -136,10 +191,10 @@ function extractSameAs(company?: DetailCompany): string[] | undefined {
 }
 
 export async function generateMetadata(
-  { params }: { params: Promise<{ slug: string }> }
+  { params }: { params: Promise<{ locale: string; slug: string }> }
 ): Promise<Metadata> {
-  const { slug } = await params;
-  const locale = (await getLocale().catch(() => "ru")) as Locale;
+  const { slug, locale: routeLocale } = await params;
+  const locale = shortLocale(routeLocale);                 // ← из URL
   const t = await getTranslations({ locale });
 
   const company = await fetchCompany(slug);
@@ -152,105 +207,101 @@ export async function generateMetadata(
       metadataBase: new URL(SITE_URL),
       title: defaultTitle,
       description: defaultDescription,
-      openGraph: undefined,
-      twitter: undefined,
       robots: {
-        index: false,
-        follow: false,
+        index: false, follow: false,
         googleBot: { index: false, follow: false, "max-image-preview": "none" },
       },
     };
   }
 
   const cityName = cityNameByLocale(company.city as City, locale);
-  const descRaw = pickLocalizedDescription(company, locale) ?? company.description ?? "";
-  const descPlain = cleanText(descRaw) || "";
+
+  // Описание ТОЛЬКО текущего языка — для title
+  const descExact = cleanText(pickDescriptionExact(company, locale)) || "";
+
+  // Лучшее доступное описание — для <meta name="description">
+  const metaDescRaw = pickDescriptionBest(company, locale) ?? "";
+  const metaDesc = truncate160(cleanText(metaDescRaw));
 
   const fallbackTitle = {
-    ru: `${company.name || "Clean.kg"}: ${descPlain} в городе ${cityName} | Clean.kg`,
-    ky: `${company.name || "Clean.kg"}: ${descPlain} ${cityName} шаарында | Clean.kg`,
-    en: `${company.name || "Clean.kg"}: ${descPlain} in ${cityName} | Clean.kg`,
-  }[locale as Locale];
+    ru: `${company.name || "Clean.kg"}${descExact ? `: ${descExact}` : ""} в городе ${cityName} | Clean.kg`,
+    ky: `${company.name || "Clean.kg"}${descExact ? `: ${descExact}` : ""} ${cityName} шаарында | Clean.kg`,
+    en: `${company.name || "Clean.kg"}${descExact ? `: ${descExact}` : ""} in ${cityName} | Clean.kg`,
+  }[locale];
 
   const fallbackDescription = {
-    ru: `${descPlain} в городе ${cityName}`,
-    ky: `${descPlain} ${cityName} шаарында`,
-    en: `${descPlain} in ${cityName}`,
-  }[locale as Locale];
+    ru: `${descExact || (company.name ?? "")} в городе ${cityName}`,
+    ky: `${descExact || (company.name ?? "")} ${cityName} шаарында`,
+    en: `${descExact || (company.name ?? "")} in ${cityName}`,
+  }[locale];
 
+  // Если ключи в словаре отсутствуют — используем fallback
   const rawTitle = t("companyPageTitle", {
-    name: company.name ?? "",
-    description: descPlain,
-    city: cityName,
+    name: company.name ?? "", description: descExact, city: cityName,
   });
   const rawDescriptionText = t("companyPageDescription", {
-    name: company.name ?? "",
-    description: descPlain,
-    city: cityName,
+    name: company.name ?? "", description: descExact, city: cityName,
   });
-
-  const isMissing = (val: string, key: string) =>
-    !val || val === key || val === `seo.${key}`;
+  const isMissing = (val: string, key: string) => !val || val === key || val === `seo.${key}`;
 
   const title = isMissing(rawTitle, "companyPageTitle") ? fallbackTitle : rawTitle;
-  const descriptionText = isMissing(rawDescriptionText, "companyPageDescription")
-    ? fallbackDescription
-    : rawDescriptionText;
+  const description = truncate160(cleanText(
+    isMissing(rawDescriptionText, "companyPageDescription") ? fallbackDescription : rawDescriptionText
+  )) ?? metaDesc ?? defaultDescription;
 
-  const description = truncate160(cleanText(descriptionText)) ?? defaultDescription;
+  const { base, isTenant } = await getCompanyBase();
 
-  const url = `${SITE_URL}/${locale}/cleaning-companies/${slug}`;
+  const canonical = isTenant
+    ? `${base}/${locale}`
+    : `${SITE_URL}/${locale}/cleaning-companies/${slug}`;
+
+  const languages = isTenant
+    ? {
+      ru: `${base}/ru`,
+      ky: `${base}/ky`,
+      en: `${base}/en`,
+      "x-default": `${base}/ru`,
+    }
+    : {
+      ru: `${SITE_URL}/ru/cleaning-companies/${slug}`,
+      ky: `${SITE_URL}/ky/cleaning-companies/${slug}`,
+      en: `${SITE_URL}/en/cleaning-companies/${slug}`,
+      "x-default": `${SITE_URL}/ru/cleaning-companies/${slug}`,
+    };
+
   const ogLogo = absolutizeMedia(company.logo);
   const ogLocale = locale === "ru" ? "ru_RU" : locale === "ky" ? "ky_KG" : "en_US";
 
   return {
-    metadataBase: new URL(SITE_URL),
+    metadataBase: new URL(isTenant ? base : SITE_URL),
     title,
     description,
-    alternates: {
-      canonical: url,
-      languages: {
-        ru: `${SITE_URL}/ru/cleaning-companies/${slug}`,
-        ky: `${SITE_URL}/ky/cleaning-companies/${slug}`,
-        en: `${SITE_URL}/en/cleaning-companies/${slug}`,
-        "x-default": `${SITE_URL}/ru/cleaning-companies/${slug}`,
-      },
-    },
+    alternates: { canonical, languages },
     openGraph: {
       siteName: SITE_NAME,
-      title,
-      description,
+      title, description,
       type: "website",
-      url,
+      url: canonical,
       images: ogLogo ? [{ url: ogLogo, alt: `${company.name} — логотип` }] : undefined,
       locale: ogLocale,
     },
     twitter: {
       card: "summary_large_image",
-      title,
-      description,
+      title, description,
       images: ogLogo ? [ogLogo] : undefined,
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true, "max-image-preview": "large" },
-    },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   };
 }
 
 export default async function Page(
-  { params }: { params: Promise<{ slug: string }> }
+  { params }: { params: Promise<{ locale: string; slug: string }> }
 ) {
-  const { slug } = await params;
-
-
-  const locale = await getLocale().catch(() => "ru");
+  const { slug, locale: routeLocale } = await params;
+  const locale = shortLocale(routeLocale);
 
   const initialCompanyRaw = await fetchCompany(slug);
-  if (!initialCompanyRaw) {
-    redirect(`/${locale}`);
-  }
+  if (!initialCompanyRaw) redirect(`/${locale}`);
 
   const initialCompany: DetailCompany = {
     ...initialCompanyRaw,
@@ -260,26 +311,23 @@ export default async function Page(
 
   const ogLogo = absolutizeMedia(initialCompany.logo);
   const telephones =
-    initialCompany.company_numbers
-      ?.map((n) => n?.phone_number)
+    initialCompany.company_numbers?.map(n => n?.phone_number)
       .filter((p): p is string => typeof p === "string" && p.trim().length > 0) ?? [];
   const sameAs = extractSameAs(initialCompany);
+
+  const { base, isTenant } = await getCompanyBase();
+  const canonical = isTenant ? `${base}/${locale}` : `${SITE_URL}/${locale}/cleaning-companies/${slug}`;
 
   const localBusiness = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: initialCompany.name,
-    description: cleanText(pickLocalizedDescription(initialCompany, locale)),
+    description: cleanText(pickDescriptionExact(initialCompany, locale)),
     image: ogLogo || undefined,
     logo: ogLogo || undefined,
-    url: `${SITE_URL}/${locale}/cleaning-companies/${slug}`,
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": `${SITE_URL}/${locale}/cleaning-companies/${slug}`,
-    },
-    address: initialCompany.address
-      ? { "@type": "PostalAddress", streetAddress: initialCompany.address }
-      : undefined,
+    url: canonical,
+    mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+    address: initialCompany.address ? { "@type": "PostalAddress", streetAddress: initialCompany.address } : undefined,
     telephone: telephones.length ? telephones : undefined,
     sameAs,
   };
@@ -288,22 +336,16 @@ export default async function Page(
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_URL}/${locale}` },
+      { "@type": "ListItem", position: 1, name: SITE_NAME, item: isTenant ? `${base}/${locale}` : `${SITE_URL}/${locale}` },
       { "@type": "ListItem", position: 2, name: "Клининговые компании", item: `${SITE_URL}/${locale}/cleaning-companies` },
-      { "@type": "ListItem", position: 3, name: initialCompany.name, item: `${SITE_URL}/${locale}/cleaning-companies/${slug}` },
+      { "@type": "ListItem", position: 3, name: initialCompany.name, item: canonical },
     ],
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
       <Company slug={slug} initialCompany={initialCompany} />
     </>
   );
