@@ -74,11 +74,11 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { locale } = await params;
 
-  const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://clean.kg").replace(/\/+$/, "");
+  const SITE_URL = ("https://clean.kg").replace(/\/+$/, "");
   const HREF = {
-    ru: `${SITE_URL}/ru`,
-    ky: `${SITE_URL}/ky`,
-    en: `${SITE_URL}/en`,
+    ru: `${SITE_URL}/ru/`,
+    ky: `${SITE_URL}/ky/`,
+    en: `${SITE_URL}/en/`,
   }[locale];
 
   // динамичный город
@@ -122,10 +122,10 @@ export async function generateMetadata(
     alternates: {
       canonical: HREF,
       languages: {
-        ru: `${SITE_URL}/ru`,
-        ky: `${SITE_URL}/ky`,
-        en: `${SITE_URL}/en`,
-        "x-default": `${SITE_URL}/ru`,
+        ru: `${SITE_URL}/ru/`,
+        ky: `${SITE_URL}/ky/`,
+        en: `${SITE_URL}/en/`,
+        "x-default": `${SITE_URL}/ru/`,
       },
     },
 

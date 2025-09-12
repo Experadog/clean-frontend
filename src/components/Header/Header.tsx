@@ -6,6 +6,7 @@ import { Locale, usePathname } from "@/i18n/routing";
 import { logOutUser } from "@/utls/logOutUser";
 import { DEFAULT_LOCALE, replaceLocaleInPath } from "@/utls/replaceLocaleInPath";
 import { useQuery } from "@tanstack/react-query";
+import Cookies from "js-cookie";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
@@ -34,6 +35,22 @@ export default function Header() {
   const [cityIsOpen, setCityIsOpen] = useState(false);
   const [isDropdownOpen, setDropdownOpen] = useState(false);
   const hideHeaderPaths = ["/privacy-policy", "/personal-data-consent"];
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    const read = () => setAccessToken(Cookies.get("access_token") ?? null);
+    read();
+
+    window.addEventListener("focus", read);
+
+    const onAuthChanged = () => read();
+    window.addEventListener("clean:authChanged", onAuthChanged);
+
+    return () => {
+      window.removeEventListener("focus", read);
+      window.removeEventListener("clean:authChanged", onAuthChanged);
+    };
+  }, []);
 
   const languageRef = useRef<HTMLLIElement | null>(null);
   const cityRef = useRef<HTMLLIElement | null>(null);
@@ -91,9 +108,11 @@ export default function Header() {
   };
 
   const user = useQuery({
-    queryKey: ["user-me"],
+    queryKey: ["user-me", accessToken],
     queryFn: () => getUserApi(),
     select: (data) => data.data,
+    enabled: Boolean(accessToken),
+    retry: false,
   });
 
   const onRegistrationUser = () => {
@@ -111,6 +130,8 @@ export default function Header() {
   if (hideHeaderPaths.some((p) => pathname.includes(p))) {
     return null;
   }
+
+
 
   const onNavigateMain = () => {
     const isLocalhost = window.location.hostname.includes("localhost");

@@ -197,7 +197,7 @@ export default function Company({ slug, initialCompany }: Props) {
   });
 
   const { data: favoritesData = [] } = useQuery<FavoriteType[]>({
-    queryKey: ["favorites"],
+    queryKey: ["favorites", token],
     queryFn: async () => {
       if (!token) return [];
       const response = await api.get("/favorites/", {
@@ -207,6 +207,7 @@ export default function Company({ slug, initialCompany }: Props) {
     },
     enabled: Boolean(token),
     initialData: [],
+    retry: false,
   });
 
   return (
