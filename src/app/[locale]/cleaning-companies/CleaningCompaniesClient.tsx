@@ -528,7 +528,7 @@ export default function CleaningCompaniesClient({
   // --- Избранное ---
   const token = typeof window !== "undefined" ? Cookies.get("access_token") : null;
   const { data: favoritesData = [] } = useQuery<FavoriteType[]>({
-    queryKey: ["favorites"],
+    queryKey: ["favorites", token],
     queryFn: async () => {
       if (!token) return [];
       const response = await api.get("/favorites/", {
@@ -538,6 +538,7 @@ export default function CleaningCompaniesClient({
     },
     enabled: Boolean(token),
     staleTime: 60_000,
+    retry: false,
   });
 
   const getLocalizedName = useCallback(

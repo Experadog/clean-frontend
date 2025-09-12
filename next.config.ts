@@ -10,6 +10,18 @@ const nextConfig: NextConfig = {
       { protocol: 'http', hostname: 'storage.yandexcloud.net' },
     ],
   },
+  async rewrites() {
+    return [
+      {
+        source: '/:locale(ru|ky|en)/cleaning-companies/:pretty+/',
+        destination: '/:locale/cleaning-companies?pretty=:pretty*',
+      },
+      {
+        source: '/:locale(ru|ky|en)/cleaning-companies/:pretty+',
+        destination: '/:locale/cleaning-companies?pretty=:pretty*',
+      },
+    ];
+  }
 };
 
 export default withNextIntl(nextConfig);

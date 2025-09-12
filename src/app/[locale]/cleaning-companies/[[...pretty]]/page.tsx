@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import CleaningCompaniesClient from "./CleaningCompaniesClient";
-import type { CategoryChildren, CategoryType, CompanyItemType } from "./types";
+import CleaningCompaniesClient from "../CleaningCompaniesClient";
+import { CategoryChildren, CategoryType, CompanyItemType } from "../types";
 
-type Params = { locale: "ru" | "ky" | "en" };
+type Locale = "ru" | "ky" | "en";
+type Params = { locale: Locale; pretty?: string[] };
 
-export const dynamic = "auto";
+export const dynamic = "force-dynamic";
 export const revalidate = 120;
 
 const API = (process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "")) || "https://api.v1.clean.kg/api/v1";
@@ -29,6 +30,17 @@ type Service = {
   name_ky?: string;
   name_en?: string;
   slug?: string;
+  description_ru?: string;
+  description_ky?: string;
+  description_en?: string;
+};
+
+type NamedNode = {
+  slug?: string;
+  name?: string;
+  name_ru?: string;
+  name_ky?: string;
+  name_en?: string;
   description_ru?: string;
   description_ky?: string;
   description_en?: string;
@@ -162,8 +174,6 @@ function parsePrettySegment(seg?: string): { nameSlug?: string; citySlug?: strin
   return { nameSlug, citySlug };
 }
 
-type Locale = "ru" | "ky" | "en";
-
 function cityNameByLocale(city?: City, locale: Locale = "ru"): string {
   const ru = (city?.name_ru?.trim() || city?.name?.trim() || city?.name_en?.trim() || city?.name_ky?.trim() || "Бишкек");
   const ky = (city?.name_ky?.trim() || city?.name?.trim() || city?.name_ru?.trim() || city?.name_en?.trim() || "Бишкек");
@@ -193,187 +203,134 @@ function getNodeDescByLocale(
   return node.description_ru || node.description_ky || node.description_en || "";
 }
 
-export async function generateMetadata({
-  params,
-  searchParams,
-}: {
-  params: Promise<Params>;
-  searchParams: Promise<RawSearchParams>;
-}): Promise<Metadata> {
-  const { locale } = await params; // "ru" | "ky" | "en"
+/** ---------- METADATA ---------- */
+export async function generateMetadata(
+  { params, searchParams }: { params: Promise<Params>; searchParams: Promise<RawSearchParams> }
+): Promise<Metadata> {
+  const { locale, pretty } = await params;
   const sp = await searchParams;
-
   const BASE = "https://clean.kg";
 
-  const pretty = one(sp.pretty);
-  const page = one(sp.page);
-  const seg = pretty ? `/${encodeURIComponent(pretty)}` : "";
-  const pageSuffix = page && Number(page) > 1 ? `?page=${Number(page)}` : "";
+  const prettySeg = Array.isArray(pretty) && pretty.length ? pretty.join("/") : undefined;
+  const segFromUrl = prettySeg ? `/${prettySeg}/` : `/`;
+  const pageRaw = Array.isArray(sp.page) ? sp.page[0] : sp.page;
+  const pageSuffix = pageRaw && Number(pageRaw) > 1 ? `?page=${Number(pageRaw)}` : "";
+  const prettyRaw = prettySeg && !prettySeg.startsWith(":") ? prettySeg : undefined;
 
-  const hrefFor = (l: Locale) => `${BASE}/${l}/cleaning-companies${seg}${pageSuffix}`;
-  const canonical = hrefFor(locale);
-
-  // данные из API
   const [cities, categoriesResp, services] = await Promise.all([
     fetchCities(),
     fetchCategories(),
     fetchServices(),
   ]);
 
-  // текущий город: из pretty -> по cookie -> дефолт
-  const { nameSlug, citySlug } = parsePrettySegment(pretty || undefined);
-  const bySlug: City | undefined = citySlug
-    ? cities.find((c) => (c.slug ? slugify(c.slug) === slugify(citySlug) : false))
+  const SPLIT = "-v-gorode-";
+  let nameSlug: string | undefined;
+  let citySlug: string | undefined;
+  if (prettyRaw && prettyRaw.includes(SPLIT)) {
+    const i = prettyRaw.indexOf(SPLIT);
+    nameSlug = slugify(prettyRaw.slice(0, i));
+    citySlug = slugify(prettyRaw.slice(i + SPLIT.length));
+  }
+
+  const cityObj = citySlug
+    ? cities.find((c) =>
+      (c.slug && slugify(c.slug) === citySlug) ||
+      slugify(c.name_ru || c.name_en || c.name_ky || c.name) === citySlug
+    )
     : undefined;
 
-  let selectedCity: City | undefined = bySlug;
-  if (!selectedCity) {
-    try {
-      const cityCookie = (await cookies()).get("selected_city")?.value;
-      selectedCity = resolveCityFromCookie(cities, cityCookie);
-    } catch { /* no-op */ }
-  }
-  if (!selectedCity) {
-    selectedCity =
-      cities.find((c) => ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || c.name || "").trim())) ||
-      cities[0];
-  }
-
-  const cityName = cityNameByLocale(selectedCity, locale);
-
-  // вычисляем subject/description из услуги или категории (учитывая локаль)
-  let subjectName: string | null = null;
-  let subjectDesc: string | null = null;
+  let subjectNode: NamedNode | null = null;
 
   if (nameSlug) {
     const svcRef = resolveServiceIdByParam(services, nameSlug);
     if (svcRef.id) {
-      const svcObj = services.find(s => s.id === svcRef.id);
-      subjectName = getNodeNameByLocale(
-        { name_ru: svcObj?.name_ru, name_ky: svcObj?.name_ky, name_en: svcObj?.name_en, name: svcObj?.name },
-        locale
-      ) || null;
-      subjectDesc = getNodeDescByLocale(
-        { description_ru: svcObj?.description_ru, description_ky: svcObj?.description_ky, description_en: svcObj?.description_en },
-        locale
-      ) || null;
+      subjectNode = services.find((s) => s.id === svcRef.id) || null;
     }
-  }
-
-  if (!subjectName && nameSlug) {
-    const r = resolveCategoryIdsByParams(categoriesResp.results || [], nameSlug);
-    if (r.subcategoryId) {
-      for (const p of categoriesResp.results) {
-        const ch = p.children?.find(c => c.id === r.subcategoryId);
-        if (ch) {
-          subjectName = getNodeNameByLocale(ch, locale) || null;
-          subjectDesc = getNodeDescByLocale(ch as CategoryChildren, locale) || null;
-          break;
+    if (!subjectNode) {
+      const r = resolveCategoryIdsByParams(categoriesResp.results || [], nameSlug);
+      if (r.subcategoryId) {
+        for (const p of categoriesResp.results) {
+          const ch = p.children?.find((c) => c.id === r.subcategoryId) as CategoryChildren | undefined;
+          if (ch) {
+            subjectNode = ch;
+            break;
+          }
         }
-      }
-    } else if (r.categoryId) {
-      const parent = (categoriesResp.results || []).find(c => c.id === r.categoryId);
-      if (parent) {
-        subjectName = getNodeNameByLocale(parent, locale) || null;
-        subjectDesc = getNodeDescByLocale(parent as CategoryType, locale) || null;
+      } else if (r.categoryId) {
+        const parent = (categoriesResp.results || []).find((c) => c.id === r.categoryId) || null;
+        if (parent) {
+          subjectNode = parent;
+        }
       }
     }
   }
 
-  // одноразовые куки категории — тоже локализуем
-  if (!subjectName) {
-    try {
-      const cs = await cookies();
-      const prefCategoryIdRaw = cs.get("pref_category_id")?.value;
-      const prefCategorySlug = cs.get("pref_category_slug")?.value;
+  const nameSlugByLocale = (l: Locale) => {
+    if (!subjectNode) return null;
+    const pick =
+      (l === "ru" ? subjectNode.name_ru :
+        l === "ky" ? subjectNode.name_ky :
+          subjectNode.name_en) || subjectNode.name_ru || subjectNode.name_ky || subjectNode.name_en || subjectNode.name || "";
+    const base = subjectNode.slug || pick;
+    return slugify(base);
+  };
 
-      const s = (v?: string) => (v || "").toLowerCase().trim().replace(/\s+/g, "-").replace(/-+/g, "-");
+  const citySlugByLocale = (l: Locale) => {
+    if (!cityObj) return null;
+    const pick =
+      (l === "ru" ? cityObj.name_ru :
+        l === "ky" ? cityObj.name_ky :
+          cityObj.name_en) || cityObj.name_ru || cityObj.name_ky || cityObj.name_en || cityObj.name || "";
+    const base = cityObj.slug || pick;
+    return slugify(base);
+  };
 
-      const pickById = (id: number) => {
-        for (const p of categoriesResp.results || []) {
-          if (p.id === id) {
-            return {
-              name: getNodeNameByLocale(p, locale) || null,
-              desc: getNodeDescByLocale(p as CategoryType, locale) || null,
-            };
-          }
-          const ch = p.children?.find(c => c.id === id);
-          if (ch) {
-            return {
-              name: getNodeNameByLocale(ch, locale) || null,
-              desc: getNodeDescByLocale(ch as CategoryChildren, locale) || null,
-            };
-          }
-        }
-        return null;
-      };
-
-      const pickBySlug = (slug: string) => {
-        const needle = s(slug);
-        for (const p of categoriesResp.results || []) {
-          if ((p.slug && s(p.slug) === needle) ||
-            [p.name_ru, p.name_ky, p.name_en].filter(Boolean).some(n => s(String(n)) === needle)) {
-            return {
-              name: getNodeNameByLocale(p, locale) || null,
-              desc: getNodeDescByLocale(p as CategoryType, locale) || null,
-            };
-          }
-          const ch = p.children?.find(c =>
-            (c.slug && s(c.slug) === needle) ||
-            [c.name_ru, c.name_ky, c.name_en].filter(Boolean).some(n => s(String(n)) === needle)
-          );
-          if (ch) {
-            return {
-              name: getNodeNameByLocale(ch, locale) || null,
-              desc: getNodeDescByLocale(ch as CategoryChildren, locale) || null,
-            };
-          }
-        }
-        return null;
-      };
-
-      if (prefCategoryIdRaw && /^\d+$/.test(prefCategoryIdRaw)) {
-        const picked = pickById(Number(prefCategoryIdRaw));
-        if (picked) {
-          subjectName = picked.name;
-          subjectDesc = picked.desc;
-        }
-      }
-      if (!subjectName && prefCategorySlug) {
-        const picked = pickBySlug(prefCategorySlug);
-        if (picked) {
-          subjectName = picked.name;
-          subjectDesc = picked.desc;
-        }
-      }
-    } catch { /* no-op */ }
+  const segByLocale: Record<Locale, string> = { ru: segFromUrl, ky: segFromUrl, en: segFromUrl };
+  if (subjectNode && cityObj) {
+    (["ru", "ky", "en"] as const).forEach((l) => {
+      segByLocale[l] = `/${nameSlugByLocale(l)}-v-gorode-${citySlugByLocale(l)}/`;
+    });
   }
 
-  // локализованные фразы
-  const SUBJECT_FALLBACK = {
-    ru: "Клининговые услуги",
-    ky: "Клининг кызматтары",
-    en: "Cleaning services",
-  } as const;
+  const selectedCity =
+    cityObj ||
+    cities.find((c) => ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || c.name || "").trim())) ||
+    cities[0];
 
-  const LOW_PRICES = {
-    ru: "низкие цены",
-    ky: "арзан баалар",
-    en: "low prices",
-  } as const;
+  const cityName = cityNameByLocale(selectedCity, locale);
 
-  const cityPhrase =
-    locale === "ru" ? ` в городе ${cityName}` :
-      locale === "ky" ? ` ${cityName} шаарында` :
-        ` in ${cityName}`;
+  let subjectName: string | null = null;
+  let subjectDesc: string | null = null;
 
+  if (subjectNode) {
+    subjectName = getNodeNameByLocale(
+      { name_ru: subjectNode.name_ru, name_ky: subjectNode.name_ky, name_en: subjectNode.name_en, name: subjectNode.name },
+      locale
+    ) || null;
+
+    subjectDesc = getNodeDescByLocale(
+      { description_ru: subjectNode.description_ru, description_ky: subjectNode.description_ky, description_en: subjectNode.description_en },
+      locale
+    ) || null;
+  }
+
+  const SUBJECT_FALLBACK = { ru: "Клининговые услуги", ky: "Клининг кызматтары", en: "Cleaning services" } as const;
+  const LOW_PRICES = { ru: "низкие цены", ky: "арзан баалар", en: "low prices" } as const;
+
+  const cityPhrase = locale === "ru" ? ` в городе ${cityName}` : locale === "ky" ? ` ${cityName} шаарында` : ` in ${cityName}`;
   const SUBJECT = subjectName || SUBJECT_FALLBACK[locale];
   const TITLE = `${SUBJECT}${cityPhrase} | ${LOW_PRICES[locale]} | clean.kg`;
-
-  const descSubject = (subjectDesc && subjectDesc.trim()) ? subjectDesc.trim() : SUBJECT;
-  const DESCRIPTION = `${descSubject}${cityPhrase}`;
-
+  const DESCRIPTION = `${(subjectDesc?.trim() || SUBJECT)}${cityPhrase}`;
   const OG_LOCALE = locale === "ru" ? "ru_RU" : locale === "ky" ? "ky_KG" : "en_US";
+
+  const isValidPretty = Boolean(subjectNode && cityObj);
+
+  const seg = isValidPretty ? segByLocale[locale] : '/';
+
+  const canonical = `${BASE}/${locale}/cleaning-companies${seg}${pageSuffix}`;
+
+  const hrefFor = (l: Locale) =>
+    `${BASE}/${l}/cleaning-companies${isValidPretty ? segByLocale[l] : '/'}${pageSuffix}`;
 
   return {
     metadataBase: new URL(BASE),
@@ -394,33 +351,24 @@ export async function generateMetadata({
       url: canonical,
       type: "website",
       locale: OG_LOCALE,
+      alternateLocale: (["ru_RU", "ky_KG", "en_US"] as const).filter(l => l !== OG_LOCALE),
     },
-    twitter: {
-      card: "summary",
-      title: TITLE,
-      description: DESCRIPTION,
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true, "max-image-preview": "large" },
-    },
+    twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   };
 }
 
-export default async function Page({
-  searchParams,
-}: {
-  params: Promise<Params>;
-  searchParams: Promise<RawSearchParams>;
-}) {
+export default async function Page(
+  { params, searchParams }: { params: Promise<Params>; searchParams: Promise<RawSearchParams> }
+) {
+  const { pretty /*, locale если нужно*/ } = await params;
   const sp = await searchParams;
 
-  const [cities, categoriesResp, services] = await Promise.all([fetchCities(), fetchCategories(), fetchServices()]);
-
-  const rawSeg = one(sp.pretty) || undefined;
+  const prettySeg = Array.isArray(pretty) && pretty.length ? pretty.join("/") : undefined;
+  const rawSeg = prettySeg && !prettySeg.startsWith(":") ? prettySeg : undefined;
   const { nameSlug, citySlug } = parsePrettySegment(rawSeg);
 
+  const [cities, categoriesResp, services] = await Promise.all([fetchCities(), fetchCategories(), fetchServices()]);
   const cityIdFromPretty = citySlug ? resolveCityIdByParam(cities, citySlug) : null;
   const resolved = resolveCategoryIdsByParams(categoriesResp.results || [], nameSlug);
 

@@ -8,7 +8,7 @@ const API_URL = API_RAW.replace(/\/+$/, "");
 
 const LOCALES = ["ru", "ky", "en"] as const;
 type Locale = (typeof LOCALES)[number];
-const X_DEFAULT: Locale = "ky";
+const X_DEFAULT: Locale = "ru";
 
 type City = {
   id: number;
@@ -215,15 +215,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ky: prettyUrl(baseUrl, "ky", catSlug(cat, "ky"), citySlug(city, "ky")),
         en: prettyUrl(baseUrl, "en", catSlug(cat, "en"), citySlug(city, "en")),
       } as const;
-      for (const l of LOCALES) {
-        out.push({
-          url: urlsByLocale[l],
-          lastModified: now,
-          changeFrequency: "weekly",
-          priority: 0.7,
-          ...makeAlternatesForSubject(urlsByLocale as Record<Locale, string>),
-        });
-      }
+
+      // ОДИН push на пару, локейшн берём ru
+      out.push({
+        url: urlsByLocale.ru,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.7,
+        ...makeAlternatesForSubject(urlsByLocale as Record<Locale, string>),
+      });
     }
   }
 
@@ -236,15 +236,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ky: prettyUrl(baseUrl, "ky", childSlug(ch, "ky"), citySlug(city, "ky")),
           en: prettyUrl(baseUrl, "en", childSlug(ch, "en"), citySlug(city, "en")),
         } as const;
-        for (const l of LOCALES) {
-          out.push({
-            url: urlsByLocale[l],
-            lastModified: now,
-            changeFrequency: "weekly",
-            priority: 0.7,
-            ...makeAlternatesForSubject(urlsByLocale as Record<Locale, string>),
-          });
-        }
+        out.push({
+          url: urlsByLocale.ru,
+          lastModified: now,
+          changeFrequency: "weekly",
+          priority: 0.7,
+          ...makeAlternatesForSubject(urlsByLocale as Record<Locale, string>),
+        });
       }
     }
   }
@@ -257,15 +255,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ky: prettyUrl(baseUrl, "ky", serviceSlug(svc, "ky"), citySlug(city, "ky")),
         en: prettyUrl(baseUrl, "en", serviceSlug(svc, "en"), citySlug(city, "en")),
       } as const;
-      for (const l of LOCALES) {
-        out.push({
-          url: urlsByLocale[l],
-          lastModified: now,
-          changeFrequency: "weekly",
-          priority: 0.7,
-          ...makeAlternatesForSubject(urlsByLocale as Record<Locale, string>),
-        });
-      }
+      out.push({
+        url: urlsByLocale.ru,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.7,
+        ...makeAlternatesForSubject(urlsByLocale as Record<Locale, string>),
+      });
     }
   }
 

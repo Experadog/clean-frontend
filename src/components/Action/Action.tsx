@@ -7,6 +7,10 @@ export default function Action() {
   const router = useRouter();
   const t = useTranslations();
 
+  const handleNavigate = () => {
+    router.push(`/cleaning-companies`);
+  };
+
   return (
     <div className="container mx-auto px-4">
       <div className="rounded-3xl bg-gray-600 p-10 tablet:p-8 mobile:p-6 mt-12 grid grid-cols-2 tablet:grid-cols-1 gap-3 tablet:gap-8 mobile:gap-4 items-center justify-center">
@@ -15,7 +19,7 @@ export default function Action() {
             {t("oneStep")}
           </h2>
           <button
-            onClick={() => router.push(`/cleaning-companies`)}
+            onClick={handleNavigate}
             className="bg-blue-300 mt-6 rounded-full py-3 px-6 text-lg font-medium text-white hover:bg-blue-200 transition duration-300"
           >
             {t("applyNow")}
