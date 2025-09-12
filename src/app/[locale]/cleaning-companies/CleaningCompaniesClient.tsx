@@ -397,7 +397,7 @@ export default function CleaningCompaniesClient({
           null;
 
         const seg = citySlug && serviceSlug
-          ? `/${serviceSlug}-v-gorode-${citySlug}/`
+          ? `/${serviceSlug}-v-gorode-${citySlug}`
           : "/";
 
         const pageSuffix = pageZeroBased > 0 ? `?page=${pageZeroBased + 1}` : "";
@@ -413,7 +413,7 @@ export default function CleaningCompaniesClient({
         : null;
 
       const seg = citySlug && (sub || cat)
-        ? `/${(sub || cat)!}-v-gorode-${citySlug}/`
+        ? `/${(sub || cat)!}-v-gorode-${citySlug}`
         : "/";
 
       const pageSuffix = pageZeroBased > 0 ? `?page=${pageZeroBased + 1}` : "";
@@ -699,7 +699,7 @@ export default function CleaningCompaniesClient({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const isPretty = /\/cleaning-companies\/.+-v-gorode-/.test(window.location.pathname);
+    const isPretty = /\/cleaning-companies\/.+-v-gorode-[^/?#]+$/.test(window.location.pathname);
     if (!isPretty) clearServiceMemory();
   }, []);
 
@@ -894,7 +894,7 @@ export default function CleaningCompaniesClient({
 
     queryClient.invalidateQueries({ queryKey: ["companies"], exact: false });
 
-    const base = `/${currentLocale}/cleaning-companies/`;
+    const base = `/${currentLocale}/cleaning-companies`;
     if (typeof window !== "undefined" && window.history?.replaceState) {
       window.history.replaceState(null, "", base);
     } else {

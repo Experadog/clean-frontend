@@ -162,7 +162,7 @@ function makeAlternatesForSubject(urlsByLocale: Record<Locale, string>) {
 }
 
 const prettyUrl = (base: string, l: Locale, nameSlug: string, citySlugStr: string) =>
-  `${base}/${l}/cleaning-companies/${nameSlug}-v-gorode-${citySlugStr}/`;
+  `${base}/${l}/cleaning-companies/${nameSlug}-v-gorode-${citySlugStr}`;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = await getBaseUrl();
@@ -174,7 +174,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 1–3. Корни локалей
   for (const locale of LOCALES) {
     out.push({
-      url: `${baseUrl}/${locale}/`,
+      url: `${baseUrl}/${locale}`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.9,
@@ -185,22 +185,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // (+) /cleaning-companies/ без фильтров — 3 языка
   for (const locale of LOCALES) {
     out.push({
-      url: `${baseUrl}/${locale}/cleaning-companies/`,
+      url: `${baseUrl}/${locale}/cleaning-companies`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.8,
-      ...makeAlternatesForSamePath(baseUrl, "/ru/cleaning-companies/"),
+      ...makeAlternatesForSamePath(baseUrl, "/ru/cleaning-companies"),
     });
   }
 
   // 13–15. /all-cleaning-services/ на всех языках
   for (const locale of LOCALES) {
     out.push({
-      url: `${baseUrl}/${locale}/all-cleaning-services/`,
+      url: `${baseUrl}/${locale}/all-cleaning-services`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.8,
-      ...makeAlternatesForSamePath(baseUrl, "/ru/all-cleaning-services/"),
+      ...makeAlternatesForSamePath(baseUrl, "/ru/all-cleaning-services"),
     });
   }
 
@@ -270,19 +270,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const slugs = await fetchAllCompanySlugs();
     for (const slug of slugs) {
       const urlsByLocale: Record<Locale, string> = {
-        ru: `${proto}://${slug}.clean.kg/ru/`,
-        ky: `${proto}://${slug}.clean.kg/ky/`, // важно: ky, не kg
-        en: `${proto}://${slug}.clean.kg/en/`,
+        ru: `${proto}://${slug}.clean.kg/ru`,
+        ky: `${proto}://${slug}.clean.kg/ky`, // важно: ky, не kg
+        en: `${proto}://${slug}.clean.kg/en`,
       };
-      for (const l of LOCALES) {
-        out.push({
-          url: urlsByLocale[l],
-          lastModified: now,
-          changeFrequency: "daily",
-          priority: 0.7,
-          ...makeAlternatesForSubject(urlsByLocale),
-        });
-      }
+      out.push({
+        url: urlsByLocale.ru,
+        lastModified: now,
+        changeFrequency: "daily",
+        priority: 0.7,
+        ...makeAlternatesForSubject(urlsByLocale),
+      });
     }
   } catch { }
 

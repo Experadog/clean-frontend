@@ -7,9 +7,6 @@ import { useEffect, useMemo } from "react";
 type Locale = "ru" | "ky" | "en";
 type PageKind = "home" | "all-services";
 
-// ВАЖНО: только прод-урл
-const SITE_URL = ("https://clean.kg").replace(/\/+$/, "");
-
 function readCityFromCookie(locale: Locale): string | null {
   try {
     const m = document.cookie.match(/(?:^|;\s*)selected_city=([^;]+)/);
@@ -28,20 +25,17 @@ function readCityFromCookie(locale: Locale): string | null {
   }
 }
 
-function upsertMeta(selector: string, attr: "content" | "href", value: string) {
-  const el = document.querySelector(selector) as HTMLMetaElement | HTMLLinkElement | null;
+function upsertMeta(selector: string, value: string) {
+  const el = document.querySelector(selector) as HTMLMetaElement | null;
   if (el) {
-    el.setAttribute(attr, value);
-  } else {
-    // Создаём только обычные <meta>, НО НЕ <link rel=...>
-    if (selector.startsWith('meta[')) {
-      const nameMatch = selector.match(/meta\[(name|property)="([^"]+)"\]/);
-      if (!nameMatch) return;
-      const m = document.createElement("meta");
-      m.setAttribute(nameMatch[1], nameMatch[2]);
-      m.setAttribute(attr, value);
-      document.head.appendChild(m);
-    }
+    el.setAttribute("content", value);
+  } else if (selector.startsWith('meta[')) {
+    const m = selector.match(/meta\[(name|property)="([^"]+)"\]/);
+    if (!m) return;
+    const tag = document.createElement("meta");
+    tag.setAttribute(m[1], m[2]);
+    tag.setAttribute("content", value);
+    document.head.appendChild(tag);
   }
 }
 
@@ -75,48 +69,6 @@ function makeAllServicesDesc(locale: Locale, city: string): string {
   }
 }
 
-// Удаляем/чинем только "плохие" клиентские теги, чтобы не было дублей localhost
-function cleanupHead(locale: Locale) {
-  const pageUrl = `${SITE_URL}/${locale}/`;
-
-  // 1) Canonical: оставляем только прод, удаляем localhost/нестабильные
-  const canonicals = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]'));
-  if (canonicals.length > 1) {
-    canonicals.forEach((lnk) => {
-      const href = lnk.getAttribute("href") || "";
-      if (!href.startsWith(SITE_URL)) lnk.remove();
-    });
-  } else if (canonicals.length === 1) {
-    const href = canonicals[0].getAttribute("href") || "";
-    if (!href.startsWith(SITE_URL)) {
-      canonicals[0].setAttribute("href", pageUrl);
-    }
-  }
-
-  // 2) hreflang: удаляем все alternate, которые не на прод-домен
-  const alternates = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="alternate"]'));
-  alternates.forEach((lnk) => {
-    const href = lnk.getAttribute("href") || "";
-    if (!href.startsWith(SITE_URL)) lnk.remove();
-  });
-
-  // 3) og:url / og:image / twitter:image — только прод и https
-  const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
-  if (ogUrl && !ogUrl.content.startsWith(SITE_URL)) ogUrl.setAttribute("content", pageUrl);
-
-  const fixHttpsImage = (sel: string) => {
-    const el = document.querySelector<HTMLMetaElement>(sel);
-    if (!el) return;
-    const v = el.content || "";
-    // если пусто/localhost/http — заменим на продовый дефолт
-    if (!/^https:\/\//i.test(v) || !v.startsWith(SITE_URL)) {
-      el.setAttribute("content", `${SITE_URL}/og-default.png`);
-    }
-  };
-  fixHttpsImage('meta[property="og:image"]');
-  fixHttpsImage('meta[name="twitter:image"]');
-}
-
 export default function CityMetaSync({ page }: { page: PageKind }) {
   const locale = (useLocale().split("-")[0] as Locale) || "ru";
   const { city } = useReservationContext();
@@ -130,32 +82,22 @@ export default function CityMetaSync({ page }: { page: PageKind }) {
   }, [city?.name, locale]);
 
   const { title, description } = useMemo(() => {
-    if (page === "all-services") {
-      return {
-        title: makeAllServicesTitle(locale, cityName),
-        description: makeAllServicesDesc(locale, cityName),
-      };
-    }
-    return {
-      title: makeHomeTitle(locale, cityName),
-      description: makeHomeDesc(locale, cityName),
-    };
+    return page === "all-services"
+      ? { title: makeAllServicesTitle(locale, cityName), description: makeAllServicesDesc(locale, cityName) }
+      : { title: makeHomeTitle(locale, cityName), description: makeHomeDesc(locale, cityName) };
   }, [page, locale, cityName]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
 
-    // Сначала подчистим дубли/localhost в <head>
-    cleanupHead(locale);
-
-    // Затем обновим ТОЛЬКО текстовые мета (title/description + og/tw text)
     document.title = title;
-    upsertMeta('meta[name="description"]', "content", description);
-    upsertMeta('meta[property="og:title"]', "content", title);
-    upsertMeta('meta[property="og:description"]', "content", description);
-    upsertMeta('meta[name="twitter:title"]', "content", title);
-    upsertMeta('meta[name="twitter:description"]', "content", description);
-  }, [title, description, locale]);
+    upsertMeta('meta[name="description"]', description);
+    upsertMeta('meta[property="og:title"]', title);
+    upsertMeta('meta[property="og:description"]', description);
+    upsertMeta('meta[name="twitter:title"]', title);
+    upsertMeta('meta[name="twitter:description"]', description);
+
+  }, [title, description]);
 
   return null;
 }
