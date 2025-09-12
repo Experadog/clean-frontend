@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL!; // напр. https://clean.kg/api/v1
-export const revalidate = 21600;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "https://clean.kg/api/v1").replace(/\/+$/, "");
 
 type DocItem = {
   id: number;

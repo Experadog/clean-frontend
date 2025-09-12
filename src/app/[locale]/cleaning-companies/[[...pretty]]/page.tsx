@@ -211,8 +211,14 @@ export async function generateMetadata(
   const sp = await searchParams;
   const BASE = "https://clean.kg";
 
-  const prettySeg = Array.isArray(pretty) && pretty.length ? pretty.join("/") : undefined;
-  const segFromUrl = prettySeg ? `/${prettySeg}/` : `/`;
+  const prettyFromParams = Array.isArray(pretty) && pretty.length ? pretty.join("/") : undefined;
+  const prettyFromQuery = sp?.pretty
+    ? (Array.isArray(sp.pretty) ? sp.pretty[0] : String(sp.pretty))
+    : undefined;
+
+  const prettySeg = prettyFromParams ?? prettyFromQuery;
+  const segFromUrl = prettySeg ? `/${prettySeg}` : ``;
+
   const pageRaw = Array.isArray(sp.page) ? sp.page[0] : sp.page;
   const pageSuffix = pageRaw && Number(pageRaw) > 1 ? `?page=${Number(pageRaw)}` : "";
   const prettyRaw = prettySeg && !prettySeg.startsWith(":") ? prettySeg : undefined;
@@ -288,7 +294,7 @@ export async function generateMetadata(
   const segByLocale: Record<Locale, string> = { ru: segFromUrl, ky: segFromUrl, en: segFromUrl };
   if (subjectNode && cityObj) {
     (["ru", "ky", "en"] as const).forEach((l) => {
-      segByLocale[l] = `/${nameSlugByLocale(l)}-v-gorode-${citySlugByLocale(l)}/`;
+      segByLocale[l] = `/${nameSlugByLocale(l)}-v-gorode-${citySlugByLocale(l)}`;
     });
   }
 
@@ -323,14 +329,13 @@ export async function generateMetadata(
   const DESCRIPTION = `${(subjectDesc?.trim() || SUBJECT)}${cityPhrase}`;
   const OG_LOCALE = locale === "ru" ? "ru_RU" : locale === "ky" ? "ky_KG" : "en_US";
 
-  const isValidPretty = Boolean(subjectNode && cityObj);
+  const isValidPretty = Boolean((subjectNode && cityObj) || (nameSlug && citySlug));
 
-  const seg = isValidPretty ? segByLocale[locale] : '/';
-
+  const seg = isValidPretty ? segByLocale[locale] : '';
   const canonical = `${BASE}/${locale}/cleaning-companies${seg}${pageSuffix}`;
 
   const hrefFor = (l: Locale) =>
-    `${BASE}/${l}/cleaning-companies${isValidPretty ? segByLocale[l] : '/'}${pageSuffix}`;
+    `${BASE}/${l}/cleaning-companies${isValidPretty ? segByLocale[l] : ''}${pageSuffix}`;
 
   return {
     metadataBase: new URL(BASE),
@@ -364,8 +369,14 @@ export default async function Page(
   const { pretty /*, locale если нужно*/ } = await params;
   const sp = await searchParams;
 
-  const prettySeg = Array.isArray(pretty) && pretty.length ? pretty.join("/") : undefined;
+  const prettyFromParams = Array.isArray(pretty) && pretty.length ? pretty.join("/") : undefined;
+  const prettyFromQuery = sp?.pretty
+    ? (Array.isArray(sp.pretty) ? sp.pretty[0] : String(sp.pretty))
+    : undefined;
+
+  const prettySeg = prettyFromParams ?? prettyFromQuery;
   const rawSeg = prettySeg && !prettySeg.startsWith(":") ? prettySeg : undefined;
+
   const { nameSlug, citySlug } = parsePrettySegment(rawSeg);
 
   const [cities, categoriesResp, services] = await Promise.all([fetchCities(), fetchCategories(), fetchServices()]);

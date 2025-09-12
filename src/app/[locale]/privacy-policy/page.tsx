@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL!; // https://clean.kg/api/v1
-export const revalidate = 21600;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "https://clean.kg/api/v1").replace(/\/+$/, "");
 
 type DocItem = {
   id: number;
@@ -13,28 +15,30 @@ type DocItem = {
   text_ky?: string;
   text_en?: string;
 };
-
-type ApiResp = {
-  count: number;
-  next: string | null;
-  previous: string | null;
-  results: DocItem[];
-};
+type ApiResp = { count: number; next: string | null; previous: string | null; results: DocItem[] };
 
 async function fetchPrivacy(): Promise<DocItem | null> {
+  const url = `${API_URL}/pages/privacy-policy/?limit=1`;
   try {
-    const res = await fetch(`${API_URL}/pages/privacy-policy/?limit=1`, {
-      next: { revalidate },
+    const controller = new AbortController();
+    const t = setTimeout(() => controller.abort(), 5000); // таймаут на всякий случай
+    const res = await fetch(url, {
       headers: { accept: "application/json" },
+      cache: "no-store",              // без кэша, раз страница динамическая
+      signal: controller.signal,
+    }).catch((e) => {
+      console.error("Privacy fetch network error:", e);
+      return null;
     });
-    if (!res.ok) {
-      console.error("Privacy fetch failed:", res.status);
+    clearTimeout(t);
+    if (!res || !res.ok) {
+      console.error("Privacy fetch status:", res?.status);
       return null;
     }
     const data = (await res.json()) as ApiResp;
     return data.results?.[0] ?? null;
   } catch (e) {
-    console.error("Privacy fetch error:", e);
+    console.error("Privacy fetch error (outer):", e);
     return null;
   }
 }
@@ -64,10 +68,7 @@ export default async function PrivacyPolicyPage() {
   return (
     <div className="w-full max-w-4xl mx-auto px-4 py-6">
       {html ? (
-        <article
-          className="prose max-w-none"
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        <article className="prose max-w-none" dangerouslySetInnerHTML={{ __html: html }} />
       ) : (
         <p className="text-red-500">Политика не найдена</p>
       )}
