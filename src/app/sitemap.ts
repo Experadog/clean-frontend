@@ -55,10 +55,10 @@ const s = (v?: string) =>
 
 async function getBaseUrl(): Promise<string> {
   const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
-  const proto = h.get("x-forwarded-proto") ?? (host && !host.includes("localhost") ? "https" : "http");
-  const safeHost = host || "clean.kg";
-  return `${proto}://${safeHost}`.replace(/\/+$/, "");
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "clean.kg";
+  const isLocal = /localhost(:\d+)?$/i.test(host);
+  const proto = isLocal ? "http" : "https";
+  return `${proto}://${host}`.replace(/\/+$/, "");
 }
 
 function cityNameByLocale(city: City, locale: Locale): string {
@@ -166,7 +166,6 @@ const prettyUrl = (base: string, l: Locale, nameSlug: string, citySlugStr: strin
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = await getBaseUrl();
-  const proto = baseUrl.startsWith("https") ? "https" : "http";
   const now = new Date();
 
   const out: MetadataRoute.Sitemap = [];
@@ -268,19 +267,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 16–18. Субдомены компаний (ru/ky/en) + hreflang
   try {
     const slugs = await fetchAllCompanySlugs();
+
     for (const slug of slugs) {
+      const BASE = `https://${slug}.clean.kg`;
       const urlsByLocale: Record<Locale, string> = {
-        ru: `${proto}://${slug}.clean.kg/ru`,
-        ky: `${proto}://${slug}.clean.kg/ky`, // важно: ky, не kg
-        en: `${proto}://${slug}.clean.kg/en`,
+        ru: `${BASE}/ru`,
+        ky: `${BASE}/ky`,
+        en: `${BASE}/en`,
       };
-      out.push({
-        url: urlsByLocale.ru,
-        lastModified: now,
-        changeFrequency: "daily",
-        priority: 0.7,
-        ...makeAlternatesForSubject(urlsByLocale),
-      });
+
+      for (const l of LOCALES) {
+        out.push({
+          url: urlsByLocale[l],
+          lastModified: now,
+          changeFrequency: "daily",
+          priority: 0.7,
+          ...makeAlternatesForSubject(urlsByLocale),
+        });
+      }
     }
   } catch { }
 
