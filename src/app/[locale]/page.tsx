@@ -118,6 +118,15 @@ export async function generateMetadata(
     metadataBase: new URL(SITE_URL),
     title: TITLE,
     description: DESCRIPTION,
+    alternates: {
+      canonical: HREF,
+      languages: {
+        ru: `${SITE_URL}/ru/`,
+        ky: `${SITE_URL}/ky/`,
+        en: `${SITE_URL}/en/`,
+        "x-default": `${SITE_URL}/ru/`,
+      },
+    },
     icons: {
       icon: [
         { url: "/favicon.ico" },
