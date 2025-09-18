@@ -163,6 +163,8 @@ export default async function Page(
     }
     : { ru: "", ky: "", en: "" };
 
+  const initialCitySlug = selectedCity?.slug || null;
+
   let initialServices: AllServiceType[] = [];
   try {
     const res = await fetch(`${API}/directories/services-all/`, {
@@ -184,6 +186,7 @@ export default async function Page(
         initialCityName={selectedCityNames[locale] || null}
         selectedCityNames={selectedCityNames}
         initialServices={initialServices}
+        initialCitySlug={initialCitySlug}
       />
     </>
   );

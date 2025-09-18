@@ -250,6 +250,7 @@ export default function MainSearch({ allServices, onSearch }: Props) {
                 height={20}
                 src={"/search_icon.svg"}
                 alt={"search_icon"}
+                className="w-5 h-5"
               />
             </button>
           </div>

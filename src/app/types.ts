@@ -16,6 +16,9 @@ export type AllServiceType = {
   name_ru: string;
   name_en: string;
   name_ky: string;
+  description_ru : string
+  description_en : string
+  description_ky : string  
   min_price: number;
   max_price: number;
   category_id: number | null;

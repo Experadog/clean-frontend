@@ -139,9 +139,6 @@ export default function CategoryServices({ categories }: { categories: CategoryI
     [categories, currentLocale, getCategoryName, router]
   );
 
-  const slideWidth = 95;
-  const rowMinHeight = 110;
-
   const navigation: NavigationOptions = {
     prevEl: ".leftButton",
     nextEl: ".rightButton",
@@ -152,22 +149,20 @@ export default function CategoryServices({ categories }: { categories: CategoryI
       <div className="container mx-auto">
         <div className="relative">
           {!mounted ? (
-            <div className="flex overflow-hidden gap-[10px]" style={{ minHeight: rowMinHeight }}>
+            <div className="flex overflow-hidden gap-[10px] min-h-[110px] tablet:min-h-[90px]">
               {result.slice(0, 12).map((item) => (
                 <div
                   key={item.id}
-                  style={{ width: slideWidth }}
-                  className="border rounded-[20px] hover:cursor-pointer border-white hover:border hover:border-[#0162DD]"
+                  className="w-[95px] h-[110px] tablet:w-[84px] tablet:h-[90px] border rounded-[20px] hover:cursor-pointer border-white hover:border hover:border-[#0162DD] flex"
                 >
-                  <div className="flex flex-col justify-end items-center">
-                    <div className="h-11 w-11 tablet:w-6 tablet:h-6 tablet:min-w-6 tablet:min-h-6 pt-2 tablet:pt-0 flex items-center justify-center">
+                  <div className="flex flex-col justify-center items-center pt-2">
+                    <div className="h-11 w-11 tablet:w-6 tablet:h-6 tablet:min-w-6 tablet:min-h-6  flex items-center justify-center relative">
                       <Image
-                        src={item.icon || "/defaultServiceIcon.svg"}
+                        src={(item.icon || "/defaultServiceIcon.svg").replace(/^http:\/\//, "https://")}
                         alt="icon"
-                        width={44}
-                        height={44}
-                        className="w-full h-full"
-                        unoptimized
+                        fill
+                        sizes="44px"
+                        className="object-contain"
                         loading="lazy"
                       />
                     </div>
@@ -194,30 +189,30 @@ export default function CategoryServices({ categories }: { categories: CategoryI
                 setIsBeginning(swiper.isBeginning);
                 setIsEnd(swiper.isEnd);
               }}
-              style={{ minHeight: rowMinHeight }}
+              className="min-h-[110px] tablet:min-h-[90px]"
             >
               {result.map((item) => (
                 <SwiperSlide
-                  style={{ width: slideWidth, minHeight: rowMinHeight }}
                   key={item.id}
-                  className="border hover:cursor-pointer border-white hover:border hover:border-[#0162DD] rounded-2xl"
+                  className="!w-auto"
                   onClick={() => onNavigateCompanyByCategoryId(item.id)}
                 >
-                  <div className="flex flex-col justify-end items-center">
-                    <div className="h-11 w-11 tablet:w-6 tablet:h-6 tablet:min-w-6 tablet:min-h-6 pt-2 tablet:pt-0 flex items-center justify-center">
-                      <Image
-                        src={item.icon ? item.icon : "/defaultServiceIcon.svg"}
-                        alt="icon"
-                        width={44}
-                        height={44}
-                        className="w-full h-full"
-                        unoptimized
-                        loading="lazy"
-                      />
+                  <div className="w-[95px] h-[110px] tablet:w-[84px] tablet:h-[90px] border hover:cursor-pointer border-white hover:border hover:border-[#0162DD] rounded-2xl">
+                    <div className="flex flex-col justify-center items-center pt-2">
+                      <div className="relative h-11 w-11 tablet:w-6 tablet:h-6 tablet:min-w-6 tablet:min-h-6 flex items-center justify-center">
+                        <Image
+                          src={(item.icon ? item.icon : "/defaultServiceIcon.svg").replace(/^http:\/\//, "https://")}
+                          alt="icon"
+                          fill
+                          sizes="44px"
+                          className="object-contain"
+                          loading="lazy"
+                        />
+                      </div>
+                      <p className="text-center flex flex-1 pt-2 pb-3 text-xs text-[#000000]">
+                        {item.name}
+                      </p>
                     </div>
-                    <p className="text-center flex flex-1 pt-2 pb-3 text-xs text-[#000000]">
-                      {item.name}
-                    </p>
                   </div>
                 </SwiperSlide>
               ))}

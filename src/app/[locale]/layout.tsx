@@ -17,7 +17,7 @@ export function generateStaticParams() {
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
-  const { locale } = params;
+  const { locale } = await params;
   const messages = await getMessagesCached(locale);
   const langTag = { ru: "ru-RU", ky: "ky-KG", en: "en-US" }[locale];
 

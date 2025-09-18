@@ -105,7 +105,7 @@ export default function BottomNav({ user, setLoginModal }: BottomNavProps) {
                 // иначе даём Link отработать как обычно (SPA переход)
               }}
             >
-              <Image width={24} height={24} alt="icon" src={isActive ? item.active_icon : item.icon} />
+              <Image width={24} height={24} alt="icon" className="w-6 h-6" src={isActive ? item.active_icon : item.icon} />
               {!isActive && <span className="text-[10px] font-normal text-[#000000]">{label}</span>}
             </Link>
           </div>

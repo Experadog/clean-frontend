@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { User } from "../../layout";
+import { User } from "../../clientLayout/layout";
 import { nav as navData } from "./utils";
 
 export default function Sidebar({
