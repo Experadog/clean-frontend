@@ -1,3 +1,4 @@
+// app/sitemap.ts
 import type { MetadataRoute } from "next";
 import { headers } from "next/headers";
 
@@ -50,7 +51,7 @@ const s = (v?: string) =>
     .toString()
     .trim()
     .toLowerCase()
-    .replace(/\s+/g, "-")
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/-+/g, "-");
 
 async function getBaseUrl(): Promise<string> {
@@ -105,7 +106,8 @@ async function fetchCategories(): Promise<Category[]> {
 
 async function fetchServices(): Promise<Service[]> {
   try {
-    const r = await fetch(`${API_URL}/directories/services/`, { headers: { accept: "application/json" }, next: { revalidate: 3600 } });
+    // можно оставить /directories/services/ (короткий справочник)
+    const r = await fetch(`${API_URL}/directories/services-all/`, { headers: { accept: "application/json" }, next: { revalidate: 3600 } });
     if (!r.ok) return [];
     const j = (await r.json()) as { results?: Service[] };
     return Array.isArray(j.results) ? j.results : [];
@@ -143,7 +145,7 @@ async function fetchAllCompanySlugs(limit = 20000): Promise<string[]> {
   return Array.from(seen);
 }
 
-// hreflang для эквивалентных страниц (корни, /cleaning-companies/, /all-cleaning-services/)
+// hreflang: одинаковые пути на разных локалях, когда URL-структура совпадает
 function makeAlternatesForSamePath(baseUrl: string, ruPath: string) {
   const languages: Record<string, string> = {};
   for (const l of LOCALES) {
@@ -153,7 +155,7 @@ function makeAlternatesForSamePath(baseUrl: string, ruPath: string) {
   return { alternates: { languages } as { languages: Record<string, string> } };
 }
 
-// hreflang для одного «субъект + город»
+// hreflang: для набора урлов одной сущности (разные локали — разные урлы)
 function makeAlternatesForSubject(urlsByLocale: Record<Locale, string>) {
   const languages: Record<string, string> = {};
   for (const l of LOCALES) languages[l] = urlsByLocale[l];
@@ -161,8 +163,13 @@ function makeAlternatesForSubject(urlsByLocale: Record<Locale, string>) {
   return { alternates: { languages } as { languages: Record<string, string> } };
 }
 
-const prettyUrl = (base: string, l: Locale, nameSlug: string, citySlugStr: string) =>
+// Путь для /cleaning-companies/*
+const prettyUrlCompanies = (base: string, l: Locale, nameSlug: string, citySlugStr: string) =>
   `${base}/${l}/cleaning-companies/${nameSlug}-v-gorode-${citySlugStr}`;
+
+// Путь для /all-cleaning-services/*
+const prettyUrlServices = (base: string, l: Locale, nameSlug: string, citySlugStr: string) =>
+  `${base}/${l}/all-cleaning-services/${nameSlug}-v-gorode-${citySlugStr}`;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = await getBaseUrl();
@@ -181,7 +188,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  // (+) /cleaning-companies/ без фильтров — 3 языка
+  // 4–6. /cleaning-companies (без фильтров)
   for (const locale of LOCALES) {
     out.push({
       url: `${baseUrl}/${locale}/cleaning-companies`,
@@ -192,7 +199,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  // 13–15. /all-cleaning-services/ на всех языках
+  // 7–9. /all-cleaning-services (без фильтров)
   for (const locale of LOCALES) {
     out.push({
       url: `${baseUrl}/${locale}/all-cleaning-services`,
@@ -203,19 +210,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  // 4–12. Категории / подкатегории / услуги × города — все три языка + hreflang
+  // 10+. Категории/подкатегории × Города → ТОЛЬКО ДЛЯ /cleaning-companies
   const [cities, categories, services] = await Promise.all([fetchCities(), fetchCategories(), fetchServices()]);
 
   // Категории
   for (const city of cities) {
     for (const cat of categories) {
       const urlsByLocale = {
-        ru: prettyUrl(baseUrl, "ru", catSlug(cat, "ru"), citySlug(city, "ru")),
-        ky: prettyUrl(baseUrl, "ky", catSlug(cat, "ky"), citySlug(city, "ky")),
-        en: prettyUrl(baseUrl, "en", catSlug(cat, "en"), citySlug(city, "en")),
+        ru: prettyUrlCompanies(baseUrl, "ru", catSlug(cat, "ru"), citySlug(city, "ru")),
+        ky: prettyUrlCompanies(baseUrl, "ky", catSlug(cat, "ky"), citySlug(city, "ky")),
+        en: prettyUrlCompanies(baseUrl, "en", catSlug(cat, "en"), citySlug(city, "en")),
       } as const;
 
-      // ОДИН push на пару, локейшн берём ru
       out.push({
         url: urlsByLocale.ru,
         lastModified: now,
@@ -231,10 +237,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const parent of categories) {
       for (const ch of parent.children || []) {
         const urlsByLocale = {
-          ru: prettyUrl(baseUrl, "ru", childSlug(ch, "ru"), citySlug(city, "ru")),
-          ky: prettyUrl(baseUrl, "ky", childSlug(ch, "ky"), citySlug(city, "ky")),
-          en: prettyUrl(baseUrl, "en", childSlug(ch, "en"), citySlug(city, "en")),
+          ru: prettyUrlCompanies(baseUrl, "ru", childSlug(ch, "ru"), citySlug(city, "ru")),
+          ky: prettyUrlCompanies(baseUrl, "ky", childSlug(ch, "ky"), citySlug(city, "ky")),
+          en: prettyUrlCompanies(baseUrl, "en", childSlug(ch, "en"), citySlug(city, "en")),
         } as const;
+
         out.push({
           url: urlsByLocale.ru,
           lastModified: now,
@@ -246,14 +253,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // Услуги
+  // УСЛУГИ × Города → ТЕПЕРЬ ТОЛЬКО ДЛЯ /all-cleaning-services
   for (const city of cities) {
     for (const svc of services) {
       const urlsByLocale = {
-        ru: prettyUrl(baseUrl, "ru", serviceSlug(svc, "ru"), citySlug(city, "ru")),
-        ky: prettyUrl(baseUrl, "ky", serviceSlug(svc, "ky"), citySlug(city, "ky")),
-        en: prettyUrl(baseUrl, "en", serviceSlug(svc, "en"), citySlug(city, "en")),
+        ru: prettyUrlServices(baseUrl, "ru", serviceSlug(svc, "ru"), citySlug(city, "ru")),
+        ky: prettyUrlServices(baseUrl, "ky", serviceSlug(svc, "ky"), citySlug(city, "ky")),
+        en: prettyUrlServices(baseUrl, "en", serviceSlug(svc, "en"), citySlug(city, "en")),
       } as const;
+
       out.push({
         url: urlsByLocale.ru,
         lastModified: now,
@@ -264,10 +272,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // 16–18. Субдомены компаний (ru/ky/en) + hreflang
+  // Субдомены компаний (ru/ky/en) + hreflang
   try {
     const slugs = await fetchAllCompanySlugs();
-
     for (const slug of slugs) {
       const BASE = `https://${slug}.clean.kg`;
       const urlsByLocale: Record<Locale, string> = {
@@ -275,7 +282,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ky: `${BASE}/ky`,
         en: `${BASE}/en`,
       };
-
       for (const l of LOCALES) {
         out.push({
           url: urlsByLocale[l],

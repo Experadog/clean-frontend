@@ -11,7 +11,7 @@ import Cookies from "js-cookie";
 import { useLocale, useTranslations } from "next-intl";
 import { Raleway } from "next/font/google";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 const raleway = Raleway({
   variable: "--font-raleway",
@@ -26,6 +26,7 @@ interface Props {
   initialCityName: string | null;
   initialServices: AllServiceType[];
   selectedCityNames?: { ru: string; ky: string; en: string };
+  initialCitySlug?: string | null;
 }
 
 interface ServicesAllResponse {
@@ -37,8 +38,7 @@ const normalizeLocale = (l: string): Locale => (l.toLowerCase().split("-")[0] as
 const toSlug = (s: string) =>
   s.toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
 
-// один стандартный хелпер с поддержкой fallback
-function citySlugFromCookie(fallbackName?: string): string {
+function citySlugFromCookie(fallbackName?: string, fallbackSlug?: string | null): string {
   try {
     const raw = Cookies.get("selected_city");
     if (raw) {
@@ -48,6 +48,7 @@ function citySlugFromCookie(fallbackName?: string): string {
       if (byName) return toSlug(byName);
     }
   } catch { }
+  if (fallbackSlug) return toSlug(fallbackSlug);
   return fallbackName ? toSlug(fallbackName) : "bishkek";
 }
 
@@ -56,6 +57,7 @@ export default function AllServicesClient({
   initialCityName,
   initialServices,
   selectedCityNames,
+  initialCitySlug,
 }: Props) {
   const currentLocale = normalizeLocale(useLocale());
   const t = useTranslations();
@@ -69,14 +71,19 @@ export default function AllServicesClient({
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!city && initialCityId) {
-      const localizedName =
-        selectedCityNames?.[currentLocale] ??
-        initialCityName ??
-        t("defaultCity");
-      setCity({ id: initialCityId, name: localizedName });
+      const localizedName = selectedCityNames?.[currentLocale] ?? initialCityName ?? t("defaultCity");
+      setCity({ id: initialCityId, name: localizedName, slug: initialCitySlug || toSlug(localizedName) });
+      Cookies.set("selected_city", JSON.stringify({
+        id: initialCityId,
+        name_ru: selectedCityNames?.ru,
+        name_ky: selectedCityNames?.ky,
+        name_en: selectedCityNames?.en,
+        name: localizedName,
+        slug: initialCitySlug || toSlug(localizedName),
+      }), { path: "/", expires: 365 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [city, initialCityId, initialCityName, selectedCityNames, currentLocale]);
+  }, [city, initialCityId, initialCityName, selectedCityNames, currentLocale, initialCitySlug]);
 
   useEffect(() => {
     if (!city?.id || !initialCityId) return;
@@ -125,6 +132,11 @@ export default function AllServicesClient({
     };
   }, [currentLocale]);
 
+  const go = useCallback((href: string) => {
+    try { router.prefetch(href, { locale: currentLocale }); } catch { }
+    router.replace(href, { locale: currentLocale, scroll: true });
+  }, [router, currentLocale]);
+
   const cityName =
     city?.name ??
     selectedCityNames?.[currentLocale] ??
@@ -138,6 +150,31 @@ export default function AllServicesClient({
   return (
     <>
       <div className="container">
+        <nav aria-label="breadcrumb" className="mt-4 mb-2">
+          <ol className="flex flex-wrap items-center text-sm text-gray-500 gap-1">
+            {/* Главная */}
+            <li>
+              <a
+                href={`/${currentLocale}`}
+                onClick={(e) => { e.preventDefault(); go("/"); }}
+                className="hover:text-blue-600 hover:underline"
+              >
+                {t("breadcrumbHome") ?? "Главная"}
+              </a>
+            </li>
+
+            <li className="px-1">/</li>
+
+            {/* Страница всех услуг */}
+            <li>
+              <a>
+                {t("breadcrumbAllServices") ?? "Все услуги"}
+              </a>
+            </li>
+          </ol>
+        </nav>
+
+
         <div className="py-9 tablet:py-5">
           {/* Поиск */}
           <AllServicesSearch onSearch={setSearchTerm} />
@@ -171,9 +208,7 @@ export default function AllServicesClient({
                     Cookies.set("pref_service_id", String(service.id), { path: "/", expires: 1 / 24 });
                     const sSlug = service.slug || toSlug(getServiceName(service));
                     Cookies.set("pref_service_slug", sSlug, { path: "/", expires: 1 / 24 });
-
-                    const fallbackCityName = cityName;
-                    const citySlug = citySlugFromCookie(fallbackCityName);
+                    const citySlug = citySlugFromCookie(cityName, initialCitySlug);
                     const seg = `/${sSlug}-v-gorode-${citySlug}/`;
 
                     const host = window.location.hostname;
@@ -184,10 +219,10 @@ export default function AllServicesClient({
                       const protocol = window.location.protocol;
                       const port = window.location.port ? `:${window.location.port}` : "";
                       const baseDomain = isLocalhost ? `localhost${port}` : "clean.kg";
-                      window.location.href = `${protocol}//${baseDomain}/${currentLocale}/cleaning-companies${seg}`;
+                      window.location.href = `${protocol}//${baseDomain}/${currentLocale}/all-cleaning-services${seg}`;
                     } else {
                       // router из next-intl сам префиксует локаль
-                      router.push(`/cleaning-companies${seg}`);
+                      router.push(`/all-cleaning-services${seg}`);
                     }
                   }}
                   className={`flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer ${raleway.variable}`}

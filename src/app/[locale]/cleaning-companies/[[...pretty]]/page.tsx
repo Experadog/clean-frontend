@@ -23,18 +23,6 @@ type City = {
   slug?: string;
 };
 
-type Service = {
-  id: number;
-  name?: string;
-  name_ru?: string;
-  name_ky?: string;
-  name_en?: string;
-  slug?: string;
-  description_ru?: string;
-  description_ky?: string;
-  description_en?: string;
-};
-
 type NamedNode = {
   slug?: string;
   name?: string;
@@ -124,33 +112,6 @@ async function fetchCategories(): Promise<CategoriesResp> {
   }
 }
 
-async function fetchServices(): Promise<Service[]> {
-  try {
-    const res = await fetch(`${API}/directories/services/`, {
-      headers: { accept: "application/json" },
-      next: { revalidate: 300 },
-    });
-    if (!res.ok) return [];
-    const json = (await res.json()) as { results?: Service[] };
-    return Array.isArray(json.results) ? json.results : [];
-  } catch {
-    return [];
-  }
-}
-
-function resolveServiceIdByParam(services: Service[], nameOrSlug?: string): { id: number | null; slug: string | null } {
-  if (!nameOrSlug) return { id: null, slug: null };
-  const needle = slugify(nameOrSlug);
-  const svc = services.find(s =>
-    (s.slug ? slugify(s.slug) === needle : false) ||
-    [s.name_ru, s.name_ky, s.name_en, s.name].filter(Boolean).some(n => slugify(String(n)) === needle)
-  );
-  if (!svc) return { id: null, slug: null };
-  const slug = svc.slug ? slugify(svc.slug) :
-    (svc.name_ru || svc.name_ky || svc.name_en || svc.name ? slugify(String(svc.name_ru || svc.name_ky || svc.name_en || svc.name)) : null);
-  return { id: svc.id, slug: slug ?? null };
-}
-
 function resolveCityFromCookie(cities: City[], cookieValue: string | undefined): City | undefined {
   if (!cookieValue) return undefined;
   try {
@@ -223,10 +184,9 @@ export async function generateMetadata(
   const pageSuffix = pageRaw && Number(pageRaw) > 1 ? `?page=${Number(pageRaw)}` : "";
   const prettyRaw = prettySeg && !prettySeg.startsWith(":") ? prettySeg : undefined;
 
-  const [cities, categoriesResp, services] = await Promise.all([
+  const [cities, categoriesResp] = await Promise.all([
     fetchCities(),
     fetchCategories(),
-    fetchServices(),
   ]);
 
   const SPLIT = "-v-gorode-";
@@ -248,26 +208,15 @@ export async function generateMetadata(
   let subjectNode: NamedNode | null = null;
 
   if (nameSlug) {
-    const svcRef = resolveServiceIdByParam(services, nameSlug);
-    if (svcRef.id) {
-      subjectNode = services.find((s) => s.id === svcRef.id) || null;
-    }
-    if (!subjectNode) {
-      const r = resolveCategoryIdsByParams(categoriesResp.results || [], nameSlug);
-      if (r.subcategoryId) {
-        for (const p of categoriesResp.results) {
-          const ch = p.children?.find((c) => c.id === r.subcategoryId) as CategoryChildren | undefined;
-          if (ch) {
-            subjectNode = ch;
-            break;
-          }
-        }
-      } else if (r.categoryId) {
-        const parent = (categoriesResp.results || []).find((c) => c.id === r.categoryId) || null;
-        if (parent) {
-          subjectNode = parent;
-        }
+    const r = resolveCategoryIdsByParams(categoriesResp.results || [], nameSlug);
+    if (r.subcategoryId) {
+      for (const p of categoriesResp.results) {
+        const ch = p.children?.find((c) => c.id === r.subcategoryId) as CategoryChildren | undefined;
+        if (ch) { subjectNode = ch; break; }
       }
+    } else if (r.categoryId) {
+      const parent = (categoriesResp.results || []).find((c) => c.id === r.categoryId) || null;
+      if (parent) subjectNode = parent;
     }
   }
 
@@ -366,7 +315,7 @@ export async function generateMetadata(
 export default async function Page(
   { params, searchParams }: { params: Promise<Params>; searchParams: Promise<RawSearchParams> }
 ) {
-  const { pretty /*, locale если нужно*/ } = await params;
+  const { pretty } = await params;
   const sp = await searchParams;
 
   const prettyFromParams = Array.isArray(pretty) && pretty.length ? pretty.join("/") : undefined;
@@ -379,7 +328,7 @@ export default async function Page(
 
   const { nameSlug, citySlug } = parsePrettySegment(rawSeg);
 
-  const [cities, categoriesResp, services] = await Promise.all([fetchCities(), fetchCategories(), fetchServices()]);
+  const [cities, categoriesResp] = await Promise.all([fetchCities(), fetchCategories()]);
   const cityIdFromPretty = citySlug ? resolveCityIdByParam(cities, citySlug) : null;
   const resolved = resolveCategoryIdsByParams(categoriesResp.results || [], nameSlug);
 
@@ -391,39 +340,7 @@ export default async function Page(
     subcategoryId = null;
   }
 
-  let initialServiceId: number | null = null;
-  let initialServiceSlug: string | null = null;
-
-  if (!categoryId && !subcategoryId) {
-    const svc = resolveServiceIdByParam(services, nameSlug);
-    if (svc.id) {
-      initialServiceId = svc.id;
-      initialServiceSlug = svc.slug;
-    }
-  }
-
-  let initialServiceFromCookie = false;
   const cookieStore = await cookies();
-
-  const prefServiceRaw = cookieStore.get("pref_service_id")?.value;
-  const prefServiceId = prefServiceRaw && /^\d+$/.test(prefServiceRaw) ? Number(prefServiceRaw) : null;
-
-  const prefCategoryRaw = cookieStore.get("pref_category_id")?.value;
-  const prefCategoryId = prefCategoryRaw && /^\d+$/.test(prefCategoryRaw) ? Number(prefCategoryRaw) : null;
-
-  if (!categoryId && typeof prefCategoryId === "number") {
-    categoryId = prefCategoryId;
-  }
-
-  if (!categoryId && typeof prefServiceId === "number") {
-    initialServiceId = prefServiceId;
-    initialServiceFromCookie = true;
-  }
-
-  if (!initialServiceId && !categoryId && typeof prefServiceId === "number") {
-    initialServiceId = prefServiceId;
-    initialServiceFromCookie = true;
-  }
 
   const cityFromCookie = resolveCityFromCookie(cities, cookieStore.get("selected_city")?.value);
   const defaultCity =
@@ -435,7 +352,6 @@ export default async function Page(
     defaultCity;
 
   const initialCitySlug = selectedCity?.slug || null;
-
   const initialCityId = selectedCity?.id ?? null;
   const selectedCityNames = selectedCity
     ? {
@@ -454,6 +370,13 @@ export default async function Page(
   const initialCompanies: CompanyItemType[] = [];
   const initialCount = 0;
 
+  const prefCategoryRaw = cookieStore.get("pref_category_id")?.value;
+  const prefCategoryId = prefCategoryRaw && /^\d+$/.test(prefCategoryRaw) ? Number(prefCategoryRaw) : null;
+
+  if (!categoryId && typeof prefCategoryId === "number") {
+    categoryId = prefCategoryId;
+  }
+
   return (
     <CleaningCompaniesClient
       initialCityId={initialCityId}
@@ -464,9 +387,6 @@ export default async function Page(
       initialCount={initialCount}
       itemsPerPage={ITEMS_PER_PAGE}
       initialCategoryId={categoryId ?? null}
-      initialServiceId={initialServiceId}
-      initialServiceSlug={initialServiceSlug ?? null}
-      initialServiceFromCookie={initialServiceFromCookie}
       initialSearchQuery={qFromQuery}
       initialPage={pageFromQuery}
       initialCitySlug={initialCitySlug}

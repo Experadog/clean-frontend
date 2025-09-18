@@ -119,10 +119,13 @@ export default function TopCompanyCard({
             fetchPriority={priorityBg ? "high" : "auto"}
             placeholder="blur"
             blurDataURL="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='20'%3E%3Crect width='100%25' height='100%25' fill='%23F2F2F2'/%3E%3C/svg%3E"
-            onLoadingComplete={(el) => {
-              el.style.opacity = "1";
-            }}
             style={{ opacity: 0.001 }}
+            onLoad={(e) => {
+              const img = e.currentTarget;
+              if (!img.src.startsWith("data:")) {
+                img.style.opacity = "1";
+              }
+            }}
           />
         </div>
 

@@ -123,7 +123,13 @@ export default function AllServicesSearch({ onSearch }: { onSearch?: (value: str
           </div>
           <div className="flex justify-end px-4">
             <button type="submit" className="w-12 h-12 tablet:w-8 tablet:h-8 bg-blue-100 rounded-full flex items-center justify-center hover:bg-blue-300 transition duration-300">
-              <Image width={20} height={20} src={"/search_icon.svg"} alt={"search_icon"} />
+              <Image
+                width={20}
+                height={20}
+                src={"/search_icon.svg"}
+                alt={"search_icon"}
+                className="w-5 h-5"
+              />
             </button>
           </div>
         </div>
