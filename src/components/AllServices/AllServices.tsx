@@ -114,7 +114,7 @@ export default function AllServices() {
                   Cookies.set("pref_service_slug", sSlug, { path: "/", expires: 1 / 24 });
 
                   const citySlug = citySlugFromCookie();
-                  const seg = `/${sSlug}-v-gorode-${citySlug}/`;
+                  const seg = `/${sSlug}-v-gorode-${citySlug}`;
 
                   const host = window.location.hostname;
                   const isLocalhost = host.includes("localhost");
@@ -124,9 +124,10 @@ export default function AllServices() {
                     const protocol = window.location.protocol;
                     const port = window.location.port ? `:${window.location.port}` : "";
                     const baseDomain = isLocalhost ? `localhost${port}` : "clean.kg";
+                    document.cookie = `NEXT_LOCALE=${currentLocale}; path=/; max-age=${60 * 60 * 24 * 365}`;
                     window.location.href = `${protocol}//${baseDomain}/${currentLocale}/all-cleaning-services${seg}`;
                   } else {
-                    router.push(`/all-cleaning-services${seg}`);
+                    router.push(`/all-cleaning-services${seg}`, { locale: currentLocale, scroll: true });
                   }
                 }}
                 className={`flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer ${raleway.variable}`}
