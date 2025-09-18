@@ -18,6 +18,15 @@ const raleway = Raleway({
 });
 
 type Locale = "ru" | "ky" | "en";
+
+type CityNamePack = {
+  slug?: string | null;
+  name?: string | null;
+  name_ru?: string | null;
+  name_ky?: string | null;
+  name_en?: string | null;
+};
+
 const toLocale = (v?: string): Locale => (v === "ru" || v === "en" || v === "ky" ? v : "ky");
 
 type NameKeys = keyof Pick<AllServiceType, "name_ru" | "name_ky" | "name_en">;
@@ -30,18 +39,36 @@ const NAME_KEY_BY_LOCALE: Record<Locale, NameKeys> = {
 const toSlug = (s: string) =>
   s.toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
 
-// один стандартный хелпер
-function citySlugFromCookie(fallbackName?: string): string {
+function citySlugFromCookie(
+  currentLocale: Locale,
+  fallback?: CityNamePack
+): string {
   try {
     const raw = Cookies.get("selected_city");
     if (raw) {
-      const parsed = JSON.parse(raw) as { slug?: string; name?: string; name_ru?: string; name_ky?: string; name_en?: string };
+      const parsed = JSON.parse(raw) as CityNamePack;
       if (parsed.slug) return toSlug(parsed.slug);
-      const byName = parsed.name_ru || parsed.name_ky || parsed.name_en || parsed.name;
-      if (byName) return toSlug(byName);
+      const localized =
+        (currentLocale === "ru" && (parsed.name_ru ?? parsed.name)) ||
+        (currentLocale === "ky" && (parsed.name_ky ?? parsed.name)) ||
+        (currentLocale === "en" && (parsed.name_en ?? parsed.name)) ||
+        null;
+      if (localized) return toSlug(localized);
+      const any = parsed.name_ru || parsed.name_ky || parsed.name_en || parsed.name;
+      if (any) return toSlug(any);
     }
   } catch { }
-  return fallbackName ? toSlug(fallbackName) : "bishkek";
+
+  if (fallback?.slug) return toSlug(fallback.slug);
+  const fallbackLoc =
+    (currentLocale === "ru" && (fallback?.name_ru ?? fallback?.name)) ||
+    (currentLocale === "ky" && (fallback?.name_ky ?? fallback?.name)) ||
+    (currentLocale === "en" && (fallback?.name_en ?? fallback?.name)) ||
+    null;
+  if (fallbackLoc) return toSlug(fallbackLoc);
+  const any = fallback?.name_ru || fallback?.name_ky || fallback?.name_en || fallback?.name;
+  if (any) return toSlug(any);
+  return "bishkek";
 }
 
 export default function AllServices() {
@@ -113,7 +140,13 @@ export default function AllServices() {
                   const sSlug = service.slug || toSlug(getServiceName(service));
                   Cookies.set("pref_service_slug", sSlug, { path: "/", expires: 1 / 24 });
 
-                  const citySlug = citySlugFromCookie();
+                  const citySlug = citySlugFromCookie(currentLocale, {
+                    slug: null,
+                    name: null,
+                    name_ru: undefined,
+                    name_ky: undefined,
+                    name_en: undefined
+                  });
                   const seg = `/${sSlug}-v-gorode-${citySlug}`;
 
                   const host = window.location.hostname;
@@ -127,7 +160,7 @@ export default function AllServices() {
                     document.cookie = `NEXT_LOCALE=${currentLocale}; path=/; max-age=${60 * 60 * 24 * 365}`;
                     window.location.href = `${protocol}//${baseDomain}/${currentLocale}/all-cleaning-services${seg}`;
                   } else {
-                    router.push(`/all-cleaning-services${seg}`, { locale: currentLocale, scroll: true });
+                    router.push(`/all-cleaning-services${seg}`, { scroll: true });
                   }
                 }}
                 className={`flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer ${raleway.variable}`}
