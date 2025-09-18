@@ -133,9 +133,9 @@ export default function AllServicesClient({
   }, [currentLocale]);
 
   const go = useCallback((href: string) => {
-    try { router.prefetch(href, { locale: currentLocale }); } catch { }
-    router.replace(href, { locale: currentLocale, scroll: true });
-  }, [router, currentLocale]);
+    try { router.prefetch(href); } catch { }
+    router.replace(href, { scroll: true });
+  }, [router]);
 
   const cityName =
     city?.name ??
@@ -156,7 +156,7 @@ export default function AllServicesClient({
             <li>
               <a
                 href={`/${currentLocale}`}
-                onClick={(e) => { e.preventDefault(); go("/"); }}
+                onClick={(e) => { e.preventDefault(); go(`/`); }}
                 className="hover:text-blue-600 hover:underline"
               >
                 {t("breadcrumbHome") ?? "Главная"}
@@ -222,8 +222,7 @@ export default function AllServicesClient({
                       document.cookie = `NEXT_LOCALE=${currentLocale}; path=/; max-age=${60 * 60 * 24 * 365}`;
                       window.location.href = `${protocol}//${baseDomain}/${currentLocale}/all-cleaning-services${seg}`;
                     } else {
-                      // router из next-intl сам префиксует локаль
-                      router.push(`/all-cleaning-services${seg}`, { locale: currentLocale, scroll: true });
+                      router.push(`/all-cleaning-services${seg}`, { scroll: true });
                     }
                   }}
                   className={`flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer ${raleway.variable}`}

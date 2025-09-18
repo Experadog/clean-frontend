@@ -172,9 +172,9 @@ export default function ServicesCompaniesClient({
   }, [city?.id, cities, currentLocale, city?.name, selectedCityNames, initialCityName, t]);
 
   const go = useCallback((href: string) => {
-    try { router.prefetch(href, { locale: currentLocale }); } catch { }
-    router.replace(href, { locale: currentLocale, scroll: true });
-  }, [router, currentLocale]);
+    try { router.prefetch(href); } catch { }
+    router.replace(href, { scroll: true });
+  }, [router]);
 
   const getCitySlugById = useCallback((id?: number | null): string | null => {
     if (id) {
@@ -237,10 +237,10 @@ export default function ServicesCompaniesClient({
   const pushPretty = useCallback(
     (pageZeroBased: number, override?: { cityId?: number | null; citySlug?: string | null }) => {
       const url = buildPrettyPath(pageZeroBased, override);
-      try { router.prefetch(url, { locale: currentLocale }); } catch { }
-      router.replace(url, { locale: currentLocale, scroll: false });
+      try { router.prefetch(url); } catch { }
+      router.replace(url, { scroll: false });
     },
-    [buildPrettyPath, router, currentLocale]
+    [buildPrettyPath, router]
   );
 
   // --- Компании (фильтруем только по услуге)
@@ -425,8 +425,8 @@ export default function ServicesCompaniesClient({
     const slug = getCitySlugById(city.id);
     const target = buildPrettyPath(currentPage, { cityId: city.id, citySlug: slug });
 
-    try { router.prefetch(target, { locale: currentLocale }); } catch { }
-    router.replace(target, { locale: currentLocale, scroll: false });
+    try { router.prefetch(target); } catch { }
+    router.replace(target, { scroll: false });
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [city?.id, currentPage, currentLocale]);
@@ -450,7 +450,7 @@ export default function ServicesCompaniesClient({
             <li>
               <a
                 href={`/${currentLocale}`}
-                onClick={(e) => { e.preventDefault(); go("/"); }}
+                onClick={(e) => { e.preventDefault(); go(`/`); }}
                 className="hover:text-blue-600 hover:underline"
               >
                 {t("breadcrumbHome") ?? "Главная"}
@@ -463,7 +463,7 @@ export default function ServicesCompaniesClient({
             <li>
               <a
                 href={`/${currentLocale}/all-cleaning-services`}
-                onClick={(e) => { e.preventDefault(); go("/all-cleaning-services"); }}
+                onClick={(e) => { e.preventDefault(); go(`/all-cleaning-services`); }}
                 className="hover:text-blue-600 hover:underline"
               >
                 {t("breadcrumbAllServices") ?? "Все услуги"}
@@ -506,7 +506,7 @@ export default function ServicesCompaniesClient({
                   '@type': 'ListItem',
                   position: 3,
                   name: serviceName || (t('service') as string),
-                  item: `/${currentLocale}${buildPrettyPath(currentPage)}` // путь уже со слагом
+                  item: buildPrettyPath(currentPage)
                 }
               ]
             })
