@@ -4,7 +4,6 @@ import Footer from "@/components/Footer/Footer";
 import Icon from "@/components/UI/icon/icon";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { usePathname, useRouter } from "@/i18n/routing";
-import { DEFAULT_LOCALE, replaceLocaleInPath } from "@/utls/replaceLocaleInPath";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Cookies from "js-cookie";
 import { useLocale, useTranslations } from "next-intl";
@@ -79,7 +78,8 @@ const cityLabel = (c: CityDto, locale: Locale): string => {
   return (byLocale || c.name_ru || c.name_ky || c.name_en || c.name || "").trim();
 };
 
-
+const LOCALE_PREFIX_RE = /^\/(?:ru|ky|en)(?=\/|$)/;
+const stripLeadingLocale = (p: string) => p.replace(LOCALE_PREFIX_RE, "");
 
 export default function ServicesCompaniesClient({
   initialCityId,
@@ -183,9 +183,11 @@ export default function ServicesCompaniesClient({
     return (initialCityName || t("defaultCity")).trim();
   }, [city?.id, cities, currentLocale, city?.name, selectedCityNames, initialCityName, t]);
 
+  // go(): всегда передаём путь БЕЗ локали
   const go = useCallback((href: string) => {
-    try { router.prefetch(href); } catch { }
-    router.replace(href, { locale: currentLocale, scroll: true });
+    const safe = stripLeadingLocale(href);
+    try { router.prefetch(safe); } catch { }
+    router.replace(safe, { locale: currentLocale, scroll: true });
   }, [router, currentLocale]);
 
   const getCitySlugById = useCallback((id?: number | null): string | null => {
@@ -234,9 +236,8 @@ export default function ServicesCompaniesClient({
         null;
 
       if (!serviceSlug || !citySlug) {
-        return typeof window !== "undefined"
-          ? `${window.location.pathname}${window.location.search ?? ""}`
-          : base;
+        const pageSuffix = pageZeroBased > 0 ? `?page=${pageZeroBased + 1}` : "";
+        return `${base}${pageSuffix}`;
       }
 
       const seg = `/${serviceSlug}-v-gorode-${citySlug}`;
@@ -247,17 +248,12 @@ export default function ServicesCompaniesClient({
   );
 
   const pushPretty = useCallback(
-    (
-      pageZeroBased: number,
-      override?: { cityId?: number | null; citySlug?: string | null },
-      opts?: { scrollTop?: boolean }
-    ) => {
-      const url = buildPrettyPath(pageZeroBased, override);
-      try { router.prefetch(url); } catch { }
-      router.replace(url, { locale: currentLocale, scroll: false });
-      if (opts?.scrollTop) {
-        scrollToResultsTop();
-      }
+    (pageZeroBased: number, override?: { cityId?: number | null; citySlug?: string | null }, opts?: { scrollTop?: boolean }) => {
+      const raw = buildPrettyPath(pageZeroBased, override);
+      const safe = stripLeadingLocale(raw);
+      try { router.prefetch(safe); } catch { }
+      router.replace(safe, { locale: currentLocale, scroll: false });
+      if (opts?.scrollTop) scrollToResultsTop();
     },
     [buildPrettyPath, router, currentLocale, scrollToResultsTop]
   );
@@ -415,26 +411,11 @@ export default function ServicesCompaniesClient({
   const pageDescription = (serviceDesc || serviceName) ||
     t("companyListPageDescription", { city: displayCityName });
 
-  // --- Смена языка
   const changeLanguage = (locale: string) => {
     setLanguageOpen(false);
     document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=${60 * 60 * 24 * 365}`;
-    let newPath = replaceLocaleInPath(pathname, locale as Locale);
-    const host = window.location.hostname;
-    const isLocalhost = host.includes("localhost");
-    const subdomain = isLocalhost
-      ? host.match(/^([^.]+)\.localhost$/)?.[1] ?? null
-      : host.split(".").length > 2
-        ? host.split(".")[0]
-        : null;
-    if (subdomain && locale === DEFAULT_LOCALE && !newPath.startsWith(`/${DEFAULT_LOCALE}`)) {
-      newPath = `/${DEFAULT_LOCALE}${newPath}`;
-    }
-    if (newPath === pathname) {
-      window.location.reload();
-      return;
-    }
-    window.location.href = newPath;
+    const p = pathname;
+    router.replace(p, { locale });
   };
 
   useEffect(() => {
