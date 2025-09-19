@@ -173,8 +173,8 @@ export default function ServicesCompaniesClient({
 
   const go = useCallback((href: string) => {
     try { router.prefetch(href); } catch { }
-    router.replace(href, { scroll: true });
-  }, [router]);
+    router.replace(href, { locale: currentLocale, scroll: true });
+  }, [router, currentLocale]);
 
   const getCitySlugById = useCallback((id?: number | null): string | null => {
     if (id) {
