@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import type { StaticImageData } from "next/image";
-import { redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import Company from "./company/company";
 import type { City, DetailCompany } from "./types";
 
@@ -301,7 +301,10 @@ export default async function Page(
   const locale = shortLocale(routeLocale);
 
   const initialCompanyRaw = await fetchCompany(slug);
-  if (!initialCompanyRaw) redirect(`/${locale}`);
+  // if (!initialCompanyRaw) redirect(`/${locale}`);
+  if (!initialCompanyRaw) {
+    notFound(); // <-- показываем твою страницу 404
+  }
 
   const initialCompany: DetailCompany = {
     ...initialCompanyRaw,

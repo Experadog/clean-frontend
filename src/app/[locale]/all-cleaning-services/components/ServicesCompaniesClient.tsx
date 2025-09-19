@@ -129,8 +129,12 @@ export default function ServicesCompaniesClient({
 
   const resultsTopRef = useRef<HTMLDivElement | null>(null);
   const scrollToResultsTop = useCallback(() => {
-    resultsTopRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
-    if (typeof window !== 'undefined') window.scrollTo({ top: resultsTopRef.current?.offsetTop ?? 0 });
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        resultsTopRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+        if (typeof window !== "undefined") window.scrollTo({ top: resultsTopRef.current?.offsetTop ?? 0 });
+      }, 0);
+    });
   }, []);
 
   useEffect(() => {
@@ -250,8 +254,10 @@ export default function ServicesCompaniesClient({
     ) => {
       const url = buildPrettyPath(pageZeroBased, override);
       try { router.prefetch(url); } catch { }
-      router.replace(url, { locale: currentLocale, scroll: Boolean(opts?.scrollTop) });
-      if (opts?.scrollTop) scrollToResultsTop();
+      router.replace(url, { locale: currentLocale, scroll: false });
+      if (opts?.scrollTop) {
+        scrollToResultsTop();
+      }
     },
     [buildPrettyPath, router, currentLocale, scrollToResultsTop]
   );
@@ -440,9 +446,20 @@ export default function ServicesCompaniesClient({
 
     try { router.prefetch(target); } catch { }
     router.replace(target, { locale: currentLocale, scroll: false });
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [city?.id, currentPage, currentLocale]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const flag = sessionStorage.getItem("forceScrollTop");
+      if (flag) {
+        sessionStorage.removeItem("forceScrollTop");
+        window.scrollTo({ top: 0 });
+        scrollToResultsTop();
+      }
+    } catch { }
+  }, [scrollToResultsTop]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -460,7 +477,6 @@ export default function ServicesCompaniesClient({
     pushPretty(p, undefined, { scrollTop: true });
   }, [pushPretty]);
 
-  // --- Рендер
   const noResults = (companies || []).length === 0;
   const uiCurrentPage = currentPage;
 
