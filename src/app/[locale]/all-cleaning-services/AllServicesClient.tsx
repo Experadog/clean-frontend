@@ -147,6 +147,18 @@ export default function AllServicesClient({
   const pageDescription = t("allServicesPageDescription", { city: cityName });
   const seoBlock = t("allServicesPageSEOTextHtml", { city: cityName });
 
+  const navigateToFiltered = useCallback((serviceId: number, serviceSlugCandidate: string) => {
+    Cookies.set("pref_service_id", String(serviceId), { path: "/", expires: 1 / 24 });
+    const sSlug = serviceSlugCandidate;
+    Cookies.set("pref_service_slug", sSlug, { path: "/", expires: 1 / 24 });
+
+    const citySlug = citySlugFromCookie(cityName, initialCitySlug);
+    const seg = `/${sSlug}-v-gorode-${citySlug}`;
+    try { router.prefetch(`/all-cleaning-services${seg}`); } catch { }
+    try { sessionStorage.setItem("forceScrollTop", "1"); } catch { }
+    router.replace(`/all-cleaning-services${seg}`, { locale: currentLocale, scroll: false });
+  }, [router, currentLocale, cityName, initialCitySlug]);
+
   return (
     <>
       <div className="container">
@@ -201,16 +213,12 @@ export default function AllServicesClient({
           <ul className="grid grid-cols-6 gap-6 pt-10 tablet:pt-5 tablet:grid-cols-3 mobile:grid-cols-2">
             {services.map((service) => {
               const name = getServiceName(service);
+              const sSlug = service.slug || toSlug(name);
               return (
                 <li
                   key={service.id}
                   onClick={() => {
-                    Cookies.set("pref_service_id", String(service.id), { path: "/", expires: 1 / 24 });
-                    const sSlug = service.slug || toSlug(getServiceName(service));
-                    Cookies.set("pref_service_slug", sSlug, { path: "/", expires: 1 / 24 });
-                    const citySlug = citySlugFromCookie(cityName, initialCitySlug);
-                    const seg = `/${sSlug}-v-gorode-${citySlug}`;
-                    router.push(`/all-cleaning-services${seg}`, { locale: currentLocale, scroll: true });
+                    navigateToFiltered(service.id, sSlug);
                   }}
                   className={`flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer ${raleway.variable}`}
                 >

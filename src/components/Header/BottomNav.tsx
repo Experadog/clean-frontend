@@ -59,6 +59,18 @@ export default function BottomNav({ user, setLoginModal }: BottomNavProps) {
     return normalized === "" ? "/" : normalized;
   }, [pathname, locale]);
 
+  const isItemActive = (itemPath: string) => {
+    if (itemPath === "/") return activeKey === "/";
+    if (itemPath === "/cleaning-companies") {
+      return (
+        activeKey === "/cleaning-companies" ||
+        activeKey.startsWith("/cleaning-companies/")
+      );
+    }
+
+    return activeKey === itemPath || activeKey.startsWith(`${itemPath}/`);
+  };
+
   return (
     <div
       className={`min-w-80 border px-4 tablet:flex hidden z-[25] bg-white drop-shadow-bottom-nav fixed w-full bottom-0 flex-row rounded-t-[26px] items-center justify-between h-[74px] transition-transform duration-300 ease-in-out
@@ -67,7 +79,7 @@ export default function BottomNav({ user, setLoginModal }: BottomNavProps) {
       {navArray.map((item) => {
         const labelMap: Record<Locale, string> = { ru: item.name_ru, ky: item.name_ky, en: item.name_en };
         const label = labelMap[locale];
-        const isActive = activeKey === item.path;
+        const isActive = isItemActive(item.path);
         const href = `/${locale}${item.path}`;
 
         return (
@@ -100,12 +112,12 @@ export default function BottomNav({ user, setLoginModal }: BottomNavProps) {
                 if (hasSubdomain) {
                   e.preventDefault();
                   const base = isLocalhost ? `localhost${port ? `:${port}` : ""}` : "clean.kg";
-                  window.location.href = `${protocol}//${base}${href}`;
+                  window.location.href = `${protocol}//${base}${href}/`;
                 }
                 // иначе даём Link отработать как обычно (SPA переход)
               }}
             >
-              <Image width={24} height={24} alt="icon" className="w-6 h-6" src={isActive ? item.active_icon : item.icon} />
+              <Image width={24} height={24} alt="icon" src={isActive ? item.active_icon : item.icon} />
               {!isActive && <span className="text-[10px] font-normal text-[#000000]">{label}</span>}
             </Link>
           </div>
