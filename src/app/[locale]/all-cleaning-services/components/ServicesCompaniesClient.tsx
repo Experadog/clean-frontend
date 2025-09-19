@@ -79,6 +79,8 @@ const cityLabel = (c: CityDto, locale: Locale): string => {
   return (byLocale || c.name_ru || c.name_ky || c.name_en || c.name || "").trim();
 };
 
+
+
 export default function ServicesCompaniesClient({
   initialCityId,
   initialCityName,
@@ -124,6 +126,12 @@ export default function ServicesCompaniesClient({
     () => (Array.isArray(citiesData.results) ? citiesData.results : []),
     [citiesData.results]
   );
+
+  const resultsTopRef = useRef<HTMLDivElement | null>(null);
+  const scrollToResultsTop = useCallback(() => {
+    resultsTopRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
+    if (typeof window !== 'undefined') window.scrollTo({ top: resultsTopRef.current?.offsetTop ?? 0 });
+  }, []);
 
   useEffect(() => {
     if (cityIsOpen) refetchCities();
@@ -235,12 +243,17 @@ export default function ServicesCompaniesClient({
   );
 
   const pushPretty = useCallback(
-    (pageZeroBased: number, override?: { cityId?: number | null; citySlug?: string | null }) => {
+    (
+      pageZeroBased: number,
+      override?: { cityId?: number | null; citySlug?: string | null },
+      opts?: { scrollTop?: boolean }
+    ) => {
       const url = buildPrettyPath(pageZeroBased, override);
       try { router.prefetch(url); } catch { }
-      router.replace(url, { scroll: false });
+      router.replace(url, { locale: currentLocale, scroll: Boolean(opts?.scrollTop) });
+      if (opts?.scrollTop) scrollToResultsTop();
     },
-    [buildPrettyPath, router]
+    [buildPrettyPath, router, currentLocale, scrollToResultsTop]
   );
 
   // --- Компании (фильтруем только по услуге)
@@ -357,7 +370,7 @@ export default function ServicesCompaniesClient({
       return;
     }
 
-    pushPretty(0);
+    pushPretty(0, undefined, { scrollTop: true });
     Cookies.remove("pref_service_id", { path: "/" });
     Cookies.remove("pref_service_slug", { path: "/" });
     prettyAppliedRef.current = true;
@@ -426,15 +439,25 @@ export default function ServicesCompaniesClient({
     const target = buildPrettyPath(currentPage, { cityId: city.id, citySlug: slug });
 
     try { router.prefetch(target); } catch { }
-    router.replace(target, { scroll: false });
+    router.replace(target, { locale: currentLocale, scroll: false });
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [city?.id, currentPage, currentLocale]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const prev = window.history.scrollRestoration;
+    try { window.history.scrollRestoration = 'manual'; } catch { }
+    window.scrollTo({ top: 0 });
+    return () => {
+      try { window.history.scrollRestoration = prev; } catch { }
+    };
+  }, []);
+
   // --- Пагинатор
   const handlePageChange = useCallback((p: number) => {
     setCurrentPage(p);
-    pushPretty(p);
+    pushPretty(p, undefined, { scrollTop: true });
   }, [pushPretty]);
 
   // --- Рендер
@@ -481,6 +504,7 @@ export default function ServicesCompaniesClient({
             </li>
           </ol>
         </nav>
+        <div ref={resultsTopRef} />
 
         {/* JSON-LD для хлебных крошек */}
         <script
