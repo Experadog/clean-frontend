@@ -43,9 +43,9 @@ export function middleware(req: NextRequest) {
   const LOCALES = routing.locales as readonly string[];
 
   if (segments.length >= 1 && !LOCALES.includes(first)) {
-    const target = new URL('/', req.url);
-    target.search = url.search;
-    return NextResponse.redirect(target, 308);
+    const withDefault = new URL(req.url);
+    withDefault.pathname = `/${routing.defaultLocale}${url.pathname}`;
+    return NextResponse.redirect(withDefault, 308);
   }
 
   if (LOCALES.includes(first) && typeof second === 'string') {
@@ -76,12 +76,19 @@ export function middleware(req: NextRequest) {
 
   if (subdomainMatch && subdomainMatch[1] !== 'www') {
     const companySlug = subdomainMatch[1];
-    const locale = (first as (typeof routing.locales)[number]) || 'ky';
-    const expectedPrefix = `/${locale}/${companySlug}`;
-    const strippedPath = pathname.replace(new RegExp(`^/${locale}`), '');
-    if (!pathname.startsWith(expectedPrefix)) {
-      url.pathname = `${expectedPrefix}${strippedPath || '/'}`;
-      return NextResponse.rewrite(url);
+    const locale = (first as (typeof routing.locales)[number]) || routing.defaultLocale;
+
+    const isGlobalListing =
+      segments[1] === 'all-cleaning-services' ||
+      segments[1] === 'cleaning-companies';
+
+    if (!isGlobalListing) {
+      const expectedPrefix = `/${locale}/${companySlug}`;
+      const strippedPath = pathname.replace(new RegExp(`^/${locale}`), '');
+      if (!pathname.startsWith(expectedPrefix)) {
+        url.pathname = `${expectedPrefix}${strippedPath || '/'}`;
+        return NextResponse.rewrite(url);
+      }
     }
   }
 

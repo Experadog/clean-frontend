@@ -134,8 +134,8 @@ export default function AllServicesClient({
 
   const go = useCallback((href: string) => {
     try { router.prefetch(href); } catch { }
-    router.replace(href, { scroll: true });
-  }, [router]);
+    router.replace(href, { locale: currentLocale, scroll: true });
+  }, [router, currentLocale]);
 
   const cityName =
     city?.name ??
@@ -210,7 +210,7 @@ export default function AllServicesClient({
                     Cookies.set("pref_service_slug", sSlug, { path: "/", expires: 1 / 24 });
                     const citySlug = citySlugFromCookie(cityName, initialCitySlug);
                     const seg = `/${sSlug}-v-gorode-${citySlug}`;
-                    router.push(`/all-cleaning-services${seg}`, { scroll: true });
+                    router.push(`/all-cleaning-services${seg}`, { locale: currentLocale, scroll: true });
                   }}
                   className={`flex flex-col gap-2 py-2 px-3 border border-[#EAEAEA] bg-[#F8FBFE] items-center justify-between rounded-xl transform transition-transform duration-300 hover:scale-105 hover:cursor-pointer ${raleway.variable}`}
                 >
