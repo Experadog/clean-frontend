@@ -58,6 +58,26 @@ export function middleware(req: NextRequest) {
 
   const LOCALES = routing.locales as readonly string[];
 
+  if (LOCALES.includes(first) && LOCALES.includes(second)) {
+    // /ru/ru/... -> /ru/...
+    const rest = segments.slice(2).join("/");
+    const u = new URL(req.url);
+    u.pathname = `/${first}${rest ? `/${rest}` : ""}`;
+    const r = NextResponse.redirect(u, 307);
+    r.headers.set("cache-control", "no-store, max-age=0");
+    return r;
+  }
+
+  if (LOCALES.includes(first) && second === "kg") {
+    // /ky/kg/... -> /ky/...
+    const rest = segments.slice(2).join("/");
+    const u = new URL(req.url);
+    u.pathname = `/${first}${rest ? `/${rest}` : ""}`;
+    const r = NextResponse.redirect(u, 307);
+    r.headers.set("cache-control", "no-store, max-age=0");
+    return r;
+  }
+
   // 1) если путь без локали — добавляем defaultLocale (307 + no-store)
   if (segments.length >= 1 && !LOCALES.includes(first)) {
     const withDefault = new URL(req.url);
