@@ -235,13 +235,16 @@ export default function ServicesCompaniesClient({
         dictServiceSlug ||
         null;
 
+      const pageSuffix = pageZeroBased > 0 ? `?page=${pageZeroBased + 1}` : "";
+
       if (!serviceSlug || !citySlug) {
-        const pageSuffix = pageZeroBased > 0 ? `?page=${pageZeroBased + 1}` : "";
+        if (typeof window !== "undefined") {
+          return `${window.location.pathname}${window.location.search ?? ""}`;
+        }
         return `${base}${pageSuffix}`;
       }
 
       const seg = `/${serviceSlug}-v-gorode-${citySlug}`;
-      const pageSuffix = pageZeroBased > 0 ? `?page=${pageZeroBased + 1}` : "";
       return `${base}${seg}${pageSuffix}`;
     },
     [city?.id, initialCityId, getCitySlugById, serviceId, servicesDict, initialServiceId, initialServiceSlug]
@@ -422,8 +425,15 @@ export default function ServicesCompaniesClient({
     if (typeof window === "undefined") return;
     if (!city?.id) return;
 
-    const slug = getCitySlugById(city.id);
-    const target = buildPrettyPath(currentPage, { cityId: city.id, citySlug: slug });
+    const current = `${window.location.pathname}${window.location.search ?? ""}`;
+    const target = buildPrettyPath(currentPage, { cityId: city.id, citySlug: getCitySlugById(city.id) ?? undefined });
+
+    const isPretty = /\/all-cleaning-services\/.+-v-gorode-/.test(current);
+    const willBePretty = /\/all-cleaning-services\/.+-v-gorode-/.test(target);
+
+    if (isPretty && !willBePretty) return;
+
+    if (stripLeadingLocale(current) === stripLeadingLocale(target)) return;
 
     try { router.prefetch(target); } catch { }
     router.replace(target, { locale: currentLocale, scroll: false });
