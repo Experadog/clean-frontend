@@ -1,3 +1,4 @@
+import typography from "@tailwindcss/typography";
 import type { Config } from "tailwindcss";
 
 const config: Config = {
@@ -10,6 +11,7 @@ const config: Config = {
   theme: {
     fontFamily: {
       gilroy: ['Gilroy', 'sans-serif'],
+      sans: ['var(--font-lato)', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif'],
     },
     screens: {
       'desktop': { 'max': '1440px' },
@@ -96,6 +98,7 @@ const config: Config = {
     },
   },
   plugins: [
+    typography,
   ],
 };
 export default config;

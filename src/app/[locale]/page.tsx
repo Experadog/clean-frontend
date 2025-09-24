@@ -1,5 +1,6 @@
 import Action from "@/components/Action/Action";
 import AllServices from "@/components/AllServices/AllServices";
+import Blog from "@/components/Blog/Blog";
 import ServerCategories from "@/components/CategoryServices/ServerCategories";
 import Footer from "@/components/Footer/Footer";
 import HowItIsWork from "@/components/HowItsWork/HowItIsWork";
@@ -70,32 +71,57 @@ function cityNameByLocale(city?: City, locale: string = "ru"): string {
 }
 
 export async function generateMetadata(
-  { params }: { params: Promise<{ locale: "ru" | "ky" | "en" }> }
+  {
+    params,
+    searchParams,
+  }: {
+    params: Promise<{ locale: "ru" | "ky" | "en" }>
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+  }
 ): Promise<Metadata> {
   const { locale } = await params;
+  const sp = (await searchParams) ?? {};
+
+  const raw = sp.city;
+  const cityFromQuery = Array.isArray(raw) ? raw[0] : raw;
 
   const SITE_URL = ("https://clean.kg").replace(/\/+$/, "");
-  const HREF = {
+  const HREF_BASE = {
     ru: `${SITE_URL}/ru/`,
     ky: `${SITE_URL}/ky/`,
     en: `${SITE_URL}/en/`,
   }[locale];
 
-  // динамичный город
   const cookieStore = await cookies();
   const cityCookie = cookieStore.get("selected_city")?.value;
+
   const cities = await fetchCities();
   const defaultCity =
     cities.find((c) => ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || c.name || "").trim())) ||
     cities[0];
 
-  const city = resolveCityFromCookie(cities, cityCookie) ?? defaultCity;
+  const city =
+    (cityFromQuery
+      ? (() => {
+        const needle = cityFromQuery.trim().toLowerCase();
+        return (
+          cities.find((c) => `${c.id}` === needle) ||
+          cities.find((c) => (c.slug || "").toLowerCase() === needle) ||
+          cities.find((c) =>
+            [c.name, c.name_ru, c.name_ky, c.name_en]
+              .filter(Boolean)
+              .some((n) => (n as string).trim().toLowerCase() === needle)
+          )
+        );
+      })()
+      : undefined) ||
+    resolveCityFromCookie(cities, cityCookie) ||
+    defaultCity;
 
   const cityRu = cityNameByLocale(city, "ru");
   const cityKy = cityNameByLocale(city, "ky");
   const cityEn = cityNameByLocale(city, "en");
 
-  // тексты по языкам
   const TITLE = {
     ru: `Профессиональная уборка квартир и домов в ${cityRu} | низкие цены | Clean.kg`,
     ky: `Батирлерди жана үйлөрдү ${cityKy} шаарында профессионалдуу тазалоо | арзан баалар | Clean.kg`,
@@ -114,12 +140,16 @@ export async function generateMetadata(
     en: `Clean.kg – your cleaning service in ${cityEn}`,
   }[locale];
 
+  const canonical = cityFromQuery
+    ? `${HREF_BASE}?city=${encodeURIComponent(cityFromQuery)}`
+    : HREF_BASE;
+
   return {
     metadataBase: new URL(SITE_URL),
     title: TITLE,
     description: DESCRIPTION,
     alternates: {
-      canonical: HREF,
+      canonical,
       languages: {
         ru: `${SITE_URL}/ru/`,
         ky: `${SITE_URL}/ky/`,
@@ -130,8 +160,8 @@ export async function generateMetadata(
     icons: {
       icon: [
         { url: "/favicon.ico" },
-        { url: "/icon-32x32.png", sizes: "32x32", type: "image/png" },
-        { url: "/icon-16x16.png", sizes: "16x16", type: "image/png" },
+        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+        { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       ],
       apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
       shortcut: ["/favicon.ico"],
@@ -140,13 +170,13 @@ export async function generateMetadata(
 
     openGraph: {
       type: "website",
-      url: HREF,
+      url: canonical,
       title: TITLE,
       description: DESCRIPTION,
       siteName: "Clean.kg",
       images: [
         {
-          url: `${SITE_URL}/og-default.png`,
+          url: `${SITE_URL}/openGraph.png`,
           width: 1200,
           height: 630,
           alt: OG_ALT,
@@ -159,7 +189,7 @@ export async function generateMetadata(
       card: "summary_large_image",
       title: TITLE,
       description: DESCRIPTION,
-      images: [`${SITE_URL}/og-default.png`],
+      images: [`${SITE_URL}/openGraph.png`],
     },
 
     robots: {
@@ -221,6 +251,7 @@ export default async function Page() {
       </Suspense>
 
       <QuestionsAnswers />
+      <Blog />
       <Action />
       <Footer />
     </>

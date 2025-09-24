@@ -75,6 +75,10 @@ export const Cities = ({ cityIsOpen, setCityIsOpen, cityRef }: IProps) => {
       { expires: 365, path: "/" }
     );
 
+    const url = new URL(window.location.href);
+    url.searchParams.set("city", item.slug || `${item.id}`);
+    window.history.replaceState({}, "", url.toString());
+
     setCityIsOpen(false);
   };
 

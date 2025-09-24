@@ -100,6 +100,8 @@ export default function AllServices() {
     };
   }, [currentLocale]);
 
+  const limitedServices = useMemo(() => services.slice(0, 18), [services]);
+
   const handleNavigateAll = () => {
     router.push(`/all-cleaning-services`, { locale: currentLocale, scroll: true });
   };
@@ -127,7 +129,7 @@ export default function AllServices() {
         </div>
 
         <div className="grid grid-cols-6 gap-6 pt-10 tablet:grid-cols-3 mobile:grid-cols-2">
-          {services.map((service) => {
+          {limitedServices.map((service) => {
             const nameKey = NAME_KEY_BY_LOCALE[currentLocale];
             const localizedName =
               service[nameKey] ?? service.name_ru ?? service.name_ky ?? service.name_en ?? "";

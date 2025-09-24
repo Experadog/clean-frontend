@@ -46,6 +46,12 @@ type Service = {
   name_en?: string;
 };
 
+type BlogItem = {
+  slug?: string;
+  updated_at?: string;
+  published_date?: string;
+};
+
 const s = (v?: string) =>
   (v || "")
     .toString()
@@ -91,6 +97,41 @@ async function fetchCities(): Promise<City[]> {
   } catch {
     return [];
   }
+}
+
+async function fetchAllBlogSlugs(limit = 20000): Promise<Array<{ slug: string; lastmod?: string }>> {
+  const out: Array<{ slug: string; lastmod?: string }> = [];
+  const pageSize = 200;
+  let offset = 0;
+
+  try {
+    for (let i = 0; i < Math.ceil(limit / pageSize) + 5; i++) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      const res = await fetch(`${API_URL}/blogs/?limit=${pageSize}&offset=${offset}`, {
+        headers: { accept: "application/json" },
+        next: { revalidate: 3600 },
+        signal: ctrl.signal,
+      }).catch(() => undefined);
+      clearTimeout(timer);
+
+      if (!res || !res.ok) break;
+      const data = (await res.json()) as { results?: BlogItem[]; next?: string | null };
+
+      const items = Array.isArray(data?.results) ? data.results : [];
+      for (const it of items) {
+        const slug = String(it?.slug || "").trim().toLowerCase();
+        if (!slug) continue;
+        const lastmod = it.updated_at || it.published_date;
+        out.push({ slug, lastmod });
+      }
+
+      if (!data?.next) break;
+      offset += pageSize;
+      if (out.length >= limit) break;
+    }
+  } catch { }
+  return out;
 }
 
 async function fetchCategories(): Promise<Category[]> {
@@ -210,6 +251,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
+  // 9.1 /blog (список статей) для каждой локали
+  for (const locale of LOCALES) {
+    out.push({
+      url: `${baseUrl}/${locale}/blog`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.8,
+      ...makeAlternatesForSamePath(baseUrl, "/ru/blog"),
+    });
+  }
+
   // 10+. Категории/подкатегории × Города → ТОЛЬКО ДЛЯ /cleaning-companies
   const [cities, categories, services] = await Promise.all([fetchCities(), fetchCategories(), fetchServices()]);
 
@@ -291,6 +343,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ...makeAlternatesForSubject(urlsByLocale),
         });
       }
+    }
+  } catch { }
+
+  try {
+    const blogItems = await fetchAllBlogSlugs();
+    for (const { slug, lastmod } of blogItems) {
+      const urlsByLocale: Record<Locale, string> = {
+        ru: `${baseUrl}/ru/blog/${slug}`,
+        ky: `${baseUrl}/ky/blog/${slug}`,
+        en: `${baseUrl}/en/blog/${slug}`,
+      };
+
+      const last = lastmod ? new Date(lastmod) : now;
+      const lastModified = isNaN(last.getTime()) ? now : last;
+
+      out.push({
+        url: urlsByLocale.ru,
+        lastModified,
+        changeFrequency: "weekly",
+        priority: 0.7,
+        ...makeAlternatesForSubject(urlsByLocale),
+      });
     }
   } catch { }
 

@@ -2,6 +2,7 @@
 
 import { usePathname } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
 import Link from "next/link";
 import Icon from "../UI/icon/icon";
 
@@ -14,9 +15,67 @@ export default function Footer() {
 
   if (pathName.includes("reservation")) return null;
 
+  const onNavigateMain = () => {
+    const isLocalhost = window.location.hostname.includes("localhost");
+    const protocol = window.location.protocol;
+    const port = window.location.port ? `:${window.location.port}` : "";
+
+    const hostParts = window.location.hostname.split(".");
+    const hasSubdomain = isLocalhost
+      ? hostParts.length > 1
+      : hostParts.length > 2;
+
+    const baseDomain = isLocalhost ? `localhost${port}` : "clean.kg";
+
+    const currentLocale = window.location.pathname.split("/")[1] || "ky";
+
+    if (hasSubdomain) {
+      window.location.href = `${protocol}//${baseDomain}/${currentLocale}`;
+    } else {
+      window.location.href = `/${currentLocale}`;
+    }
+  };
+
   return (
     <footer className="flex flex-col mt-10 bg-footer">
       <div className="container">
+        <div className="flex items-center justify-between gap-4 flex-wrap py-6">
+          <button onClick={onNavigateMain}>
+            <Image height={40} width={90} src="/logo_main.svg" alt="logo" className="w-[90px] h-[40px]" />
+          </button>
+          <ul className="flex flex-wrap gap-4 items-start text-sm text-gray-700 tablet:flex-col [&>li]:flex [&>li]:items-center [&>li]:gap-4">
+            <li className="before:content-['•'] before:mx-2 first:before:content-none tablet:before:content-none hover:text-[#1A78F2]">
+              <Link
+                href={`${SITE_URL}/${locale}/`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("breadcrumbHome")}
+              </Link>
+            </li>
+
+            <li className="before:content-['•'] before:mx-2 first:before:content-none tablet:before:content-none hover:text-[#1A78F2]">
+              <Link
+                href={`${SITE_URL}/${locale}/blog/`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("blogTitle")}
+              </Link>
+            </li>
+
+            <li className="before:content-['•'] before:mx-2 first:before:content-none tablet:before:content-none hover:text-[#1A78F2]">
+              <Link
+                href={`${SITE_URL}/${locale}/all-cleaning-services/`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("servicesCatalog")}
+              </Link>
+            </li>
+
+          </ul>
+        </div>
         <div className="flex flex-row border-t pt-10 pb-10 justify-between tablet:gap-4 tablet:flex-col">
           <ul className="flex flex-wrap gap-4 items-start text-sm text-gray-700 tablet:flex-col [&>li]:flex [&>li]:items-center [&>li]:gap-4">
             <li className="before:content-['•'] before:mx-2 first:before:content-none tablet:before:content-none hover:text-[#1A78F2]">
