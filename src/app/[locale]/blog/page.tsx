@@ -57,7 +57,7 @@ export async function generateMetadata({
         ? "Сиз тазалоо жөнүндө бардык макалаларды окуй аласыз | Clean.kg"
         : "You can read all articles about cleaning | Clean.kg";
 
-  const OG_IMAGE = `${BASE}/og/openGraph.png`;
+  const OG_IMAGE = `${BASE}/openGraph.png`;
 
   return {
     metadataBase: new URL(BASE),
@@ -79,14 +79,7 @@ export async function generateMetadata({
       url: HREF,
       type: "website",
       locale: locale === "ru" ? "ru_RU" : locale === "ky" ? "ky_KG" : "en_US",
-      images: [
-        {
-          url: OG_IMAGE,
-          width: 1200,
-          height: 630,
-          alt: TITLE,
-        },
-      ],
+      images: [{ url: OG_IMAGE }],
     },
     twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
   };

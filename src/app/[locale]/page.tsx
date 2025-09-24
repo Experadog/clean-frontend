@@ -134,15 +134,11 @@ export async function generateMetadata(
     en: `⭐ Professional cleaning of apartments, houses and offices in ${cityEn} | Clean.kg — your cleaning service in ${cityEn}, Kyrgyzstan!`,
   }[locale];
 
-  const OG_ALT = {
-    ru: `Clean.kg – ваш клининговый сервис в ${cityRu}`,
-    ky: `Clean.kg – сиздин клининг сервисиңиз ${cityKy} шаарында`,
-    en: `Clean.kg – your cleaning service in ${cityEn}`,
-  }[locale];
-
   const canonical = cityFromQuery
     ? `${HREF_BASE}?city=${encodeURIComponent(cityFromQuery)}`
     : HREF_BASE;
+
+  const OG_IMAGE = `${SITE_URL}/openGraph.png`;
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -174,22 +170,15 @@ export async function generateMetadata(
       title: TITLE,
       description: DESCRIPTION,
       siteName: "Clean.kg",
-      images: [
-        {
-          url: `${SITE_URL}/og/openGraph.png`,
-          width: 1200,
-          height: 630,
-          alt: OG_ALT,
-        },
-      ],
+      images: [{ url: OG_IMAGE }],
       locale: locale === "ru" ? "ru_RU" : locale === "ky" ? "ky_KG" : "en_US",
     },
 
     twitter: {
-      card: "summary_large_image",
+      card: "summary",
       title: TITLE,
       description: DESCRIPTION,
-      images: [`${SITE_URL}/og/openGraph.png`],
+      images: [{ url: OG_IMAGE }],
     },
 
     robots: {
