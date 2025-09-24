@@ -65,28 +65,50 @@ export async function generateMetadata({
   const sp = await searchParams;
 
   const BASE = "https://clean.kg";
-  const HREF = {
-    ru: `${BASE}/ru/all-cleaning-services`,
-    ky: `${BASE}/ky/all-cleaning-services`,
-    en: `${BASE}/en/all-cleaning-services`,
-  }[locale];
 
-  const hasQuery = Object.keys(sp || {}).length > 0;
+  const rawCity = sp?.city;
+  const cityFromQuery = Array.isArray(rawCity) ? rawCity[0] : rawCity;
 
   const cookieStore = await cookies();
   const cityCookie = cookieStore.get("selected_city")?.value;
 
   const cities = await fetchCities();
+
+  const slugify = (s?: string) =>
+    (s || "").toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+
+  const resolveCityByAny = (val?: string) => {
+    if (!val) return undefined;
+    const needle = slugify(val);
+    if (/^\d+$/.test(val)) {
+      const byId = cities.find((c) => c.id === Number(val));
+      if (byId) return byId;
+    }
+    const bySlug = cities.find((c) => c.slug && slugify(c.slug) === needle);
+    if (bySlug) return bySlug;
+    const byName = cities.find((c) =>
+      [c.name, c.name_ru, c.name_ky, c.name_en]
+        .filter(Boolean)
+        .some((n) => slugify(String(n)) === needle)
+    );
+    return byName;
+  };
+
   const cityFromCookie = resolveCityFromCookie(cities, cityCookie);
-  const defaultCity =
+
+  const fallbackCity =
     cities.find((c) => ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || c.name || "").trim())) ||
     cities[0];
 
-  const city = cityFromCookie ?? defaultCity;
+  // 2) итоговый город: ?city -> cookie -> дефолт
+  const selectedCity =
+    resolveCityByAny(cityFromQuery) ??
+    cityFromCookie ??
+    fallbackCity;
 
-  const cityRu = cityNameByLocale(city, "ru");
-  const cityKy = cityNameByLocale(city, "ky");
-  const cityEn = cityNameByLocale(city, "en");
+  const cityRu = cityNameByLocale(selectedCity, "ru");
+  const cityKy = cityNameByLocale(selectedCity, "ky");
+  const cityEn = cityNameByLocale(selectedCity, "en");
 
   const TITLE = {
     ru: `Все клининговые услуги в городе ${cityRu} – Генеральная уборка, мойка окон, химчистка, дезинфекция`,
@@ -100,39 +122,50 @@ export async function generateMetadata({
     en: `Online platform to book cleaning services in ${cityEn} and across Kyrgyzstan: cleaning, dry cleaning, window washing, disinfection for all types of premises`,
   }[locale];
 
+  const HREF_BASE = {
+    ru: `${BASE}/ru/all-cleaning-services`,
+    ky: `${BASE}/ky/all-cleaning-services`,
+    en: `${BASE}/en/all-cleaning-services`,
+  }[locale];
+
+  const cityParam = selectedCity?.slug || String(selectedCity?.id ?? "");
+  const canonical = cityParam ? `${HREF_BASE}?city=${encodeURIComponent(cityParam)}` : HREF_BASE;
+
+  const hrefFor = (l: Locale) => {
+    const base = `${BASE}/${l}/all-cleaning-services`;
+    return cityParam ? `${base}?city=${encodeURIComponent(cityParam)}` : base;
+  };
+
+  const hasQuery = Object.keys(sp || {}).length > 0;
   const OG_IMAGE = `${BASE}/openGraph.png`;
 
   return {
     metadataBase: new URL(BASE),
     title: TITLE,
     description: DESCRIPTION,
-
     alternates: {
-      canonical: HREF,
+      canonical,
       languages: {
-        ru: `${BASE}/ru/all-cleaning-services`,
-        ky: `${BASE}/ky/all-cleaning-services`,
-        en: `${BASE}/en/all-cleaning-services`,
-        "x-default": `${BASE}/ru/all-cleaning-services`,
+        ru: hrefFor("ru"),
+        ky: hrefFor("ky"),
+        en: hrefFor("en"),
+        "x-default": hrefFor("ru"),
       },
     },
-
     openGraph: {
       title: TITLE,
       description: DESCRIPTION,
-      url: HREF,
+      url: canonical,
       type: "website",
       locale: locale === "ru" ? "ru_RU" : locale === "ky" ? "ky_KG" : "en_US",
       images: [{ url: OG_IMAGE }],
     },
-
     twitter: {
       card: "summary",
       title: TITLE,
       description: DESCRIPTION,
       images: [OG_IMAGE],
     },
-
     robots: hasQuery
       ? { index: false, follow: true, googleBot: { index: false, follow: true, "max-image-preview": "large" } }
       : { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },

@@ -170,7 +170,7 @@ export async function generateMetadata(
       title: TITLE,
       description: DESCRIPTION,
       siteName: "Clean.kg",
-      images: [{ url: OG_IMAGE }],
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "Clean.kg" }],
       locale: locale === "ru" ? "ru_RU" : locale === "ky" ? "ky_KG" : "en_US",
     },
 
@@ -178,7 +178,7 @@ export async function generateMetadata(
       card: "summary",
       title: TITLE,
       description: DESCRIPTION,
-      images: [{ url: OG_IMAGE }],
+      images: [OG_IMAGE],
     },
 
     robots: {

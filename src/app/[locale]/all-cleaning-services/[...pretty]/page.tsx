@@ -90,37 +90,37 @@ const serviceMatchesSlug = (s: AllServiceMaybeName, slug: string) => {
   );
 };
 
-type ServiceNodeWithMedia = AllServiceType & {
-  icon?: string | null;
-  icon_url?: string | null;
-  image?: string | null;
-  image_url?: string | null;
-  iconSvg?: string | null;
-  icon_svg?: string | null;
-};
+// type ServiceNodeWithMedia = AllServiceType & {
+//   icon?: string | null;
+//   icon_url?: string | null;
+//   image?: string | null;
+//   image_url?: string | null;
+//   iconSvg?: string | null;
+//   icon_svg?: string | null;
+// };
 
-function absUrl(base: string, maybe?: string | null): string | null {
-  if (!maybe) return null;
-  if (/^https?:\/\//i.test(maybe)) return maybe;
-  return `${base}${maybe.startsWith("/") ? "" : "/"}${maybe}`;
-}
+// function absUrl(base: string, maybe?: string | null): string | null {
+//   if (!maybe) return null;
+//   if (/^https?:\/\//i.test(maybe)) return maybe;
+//   return `${base}${maybe.startsWith("/") ? "" : "/"}${maybe}`;
+// }
 
-function pickServiceIcon(node?: ServiceNodeWithMedia, BASE = "https://clean.kg"): string | null {
-  if (!node) return null;
-  const candidates = [
-    node.icon,
-    node.icon_url,
-    node.image,
-    node.image_url,
-    node.iconSvg,
-    node.icon_svg,
-  ].filter(Boolean) as string[];
-  for (const c of candidates) {
-    const u = absUrl(BASE, c);
-    if (u) return u;
-  }
-  return null;
-}
+// function pickServiceIcon(node?: ServiceNodeWithMedia, BASE = "https://clean.kg"): string | null {
+//   if (!node) return null;
+//   const candidates = [
+//     node.icon,
+//     node.icon_url,
+//     node.image,
+//     node.image_url,
+//     node.iconSvg,
+//     node.icon_svg,
+//   ].filter(Boolean) as string[];
+//   for (const c of candidates) {
+//     const u = absUrl(BASE, c);
+//     if (u) return u;
+//   }
+//   return null;
+// }
 
 /** ---------- METADATA ---------- */
 export async function generateMetadata(
@@ -213,9 +213,7 @@ export async function generateMetadata(
   const canonical = `${basePath}${isValidPretty ? segByLocale[locale] : ""}${pageSuffix}`;
   const hrefFor = (l: Locale) => `${BASE}/${l}/all-cleaning-services${isValidPretty ? segByLocale[l] : ""}${pageSuffix}`;
 
-  const ogImage =
-    (serviceObj ? pickServiceIcon(serviceObj as ServiceNodeWithMedia, BASE) : null) ||
-    `${BASE}/openGraph.png`;
+  const OG_IMAGE = `${BASE}/openGraph.png`;
 
   return {
     metadataBase: new URL(BASE),
@@ -237,14 +235,14 @@ export async function generateMetadata(
       type: "website",
       locale: OG_LOCALE,
       alternateLocale: (["ru_RU", "ky_KG", "en_US"] as const).filter((l) => l !== OG_LOCALE),
-      images: [
-        {
-          url: ogImage,
-          alt: SUBJECT,
-        },
-      ],
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "Clean.kg" }],
     },
-    twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [ogImage] },
+    twitter: {
+      card: "summary",
+      title: TITLE,
+      description: DESCRIPTION,
+      images: [OG_IMAGE],
+    },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   };
 }
