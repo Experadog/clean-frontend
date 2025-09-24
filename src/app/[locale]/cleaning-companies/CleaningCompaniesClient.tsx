@@ -249,6 +249,21 @@ export default function CleaningCompaniesClient({
     return (fromCtx || byLocale || "").trim();
   }, [city?.id, city?.name, cities, currentLocale, selectedCityNames, initialCityName, t]);
 
+  useEffect(() => {
+    if (!city?.id) return;
+
+    const dict = cities.find((c) => c.id === city.id);
+    const localized =
+      (dict && cityLabel(dict, currentLocale)) ||
+      selectedCityNames?.[currentLocale] ||
+      city.name ||
+      "";
+
+    if (localized && localized !== city.name) {
+      setCity({ id: city.id, name: localized, slug: city.slug });
+    }
+  }, [currentLocale, cities, city?.id, city?.name, city?.slug, selectedCityNames, setCity]);
+
   const go = useCallback((href: string) => {
     const safe = stripLeadingLocale(href);
     try { router.prefetch(safe); } catch { }
@@ -316,11 +331,8 @@ export default function CleaningCompaniesClient({
   const pushPretty = useCallback(
     (pageZeroBased: number, override?: FiltersOverride) => {
       const url = buildPrettyPath(pageZeroBased, override);
-      if (typeof window !== "undefined" && window.history?.replaceState) {
-        window.history.replaceState(null, "", url);
-      } else {
-        router.replace(url, { scroll: false });
-      }
+      router.replace(url, { scroll: false });
+      router.refresh();
     },
     [buildPrettyPath, router]
   );
@@ -634,34 +646,26 @@ export default function CleaningCompaniesClient({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (categoryId) return;
 
-    if (!categoryId) {
-      const id = city?.id ?? initialCityId;
-      const slug = getCitySlugById(id);
-      if (id && slug) {
-        const target = buildPrettyPath(0, { cityId: id, citySlug: slug });
-        const current = `${window.location.pathname}${window.location.search ?? ""}`;
-        if (current !== target && window.history?.replaceState) {
-          window.history.replaceState(null, "", target);
-        }
-      }
+    const id = city?.id ?? initialCityId;
+    const slug = getCitySlugById(id);
+    if (id && slug) {
+      const target = buildPrettyPath(0, { cityId: id, citySlug: slug });
+      router.replace(target, { scroll: false });
+      router.refresh();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [categoryId]);
+  }, [categoryId, city?.id, initialCityId, getCitySlugById, buildPrettyPath]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
     if (!city?.id) return;
-
     const slug = getCitySlugById(city.id);
     const target = buildPrettyPath(currentPage, { cityId: city.id, citySlug: slug });
-    const current = `${window.location.pathname}${window.location.search ?? ""}`;
-
-    if (current !== target && window.history?.replaceState) {
-      window.history.replaceState(null, "", target);
-    }
+    router.replace(target, { scroll: false });
+    router.refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [city?.id, currentPage]);
+  }, [city?.id, currentPage, getCitySlugById, buildPrettyPath]);
 
   const handlePageChange = useCallback((p: number) => {
     setCurrentPage(p);
@@ -849,6 +853,7 @@ export default function CleaningCompaniesClient({
                               setCityIsOpen(false);
                               setCurrentPage(0);
                               pushPretty(0, { cityId: c.id, citySlug: slug });
+                              router.refresh();
                             }}
                             className={`px-3 py-2 w-full text-left hover:bg-[#F3F3F3] cursor-pointer rounded-[10px] ${active ? "bg-[#F3F3F3] font-medium" : "bg-white"}`}
                             title={text}

@@ -2,6 +2,7 @@ import type { AllServiceType } from "@/app/types";
 import CityMetaSync from "@/components/Seo/CityMetaSync";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { City } from "../[slug]/types";
 import AllServicesClient from "./AllServicesClient";
 
@@ -54,6 +55,31 @@ function cityNameByLocale(city?: City, locale: Locale = "ru"): string {
   return ru;
 }
 
+const slugify = (s?: string) =>
+  (s || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+
+function resolveCityByAnys(cities: City[], val?: string): City | undefined {
+  if (!val) return undefined;
+  const needle = slugify(val);
+  if (/^\d+$/.test(val)) {
+    const byId = cities.find(c => c.id === Number(val));
+    if (byId) return byId;
+  }
+  const bySlug = cities.find(c => c.slug && slugify(c.slug) === needle);
+  if (bySlug) return bySlug;
+  const byName = cities.find(c =>
+    [c.name, c.name_ru, c.name_ky, c.name_en]
+      .filter(Boolean)
+      .some(n => slugify(String(n)) === needle)
+  );
+  return byName;
+}
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -74,18 +100,20 @@ export async function generateMetadata({
 
   const cities = await fetchCities();
 
-  const slugify = (s?: string) =>
-    (s || "").toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  // используем ВЕРХНИЙ slugify, не объявляем заново
 
   const resolveCityByAny = (val?: string) => {
     if (!val) return undefined;
     const needle = slugify(val);
+    // если пришёл id — найдём по id
     if (/^\d+$/.test(val)) {
       const byId = cities.find((c) => c.id === Number(val));
       if (byId) return byId;
     }
+    // потом по slug
     const bySlug = cities.find((c) => c.slug && slugify(c.slug) === needle);
     if (bySlug) return bySlug;
+    // потом по имени в любой локали
     const byName = cities.find((c) =>
       [c.name, c.name_ru, c.name_ky, c.name_en]
         .filter(Boolean)
@@ -100,11 +128,16 @@ export async function generateMetadata({
     cities.find((c) => ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || c.name || "").trim())) ||
     cities[0];
 
-  // 2) итоговый город: ?city -> cookie -> дефолт
+  // выбранный город: ?city -> cookie -> дефолт
   const selectedCity =
     resolveCityByAny(cityFromQuery) ??
     cityFromCookie ??
     fallbackCity;
+
+  // slug для ссылок/каноникалов
+  const citySlug =
+    selectedCity?.slug ||
+    slugify(selectedCity?.name_ru || selectedCity?.name_ky || selectedCity?.name_en || selectedCity?.name);
 
   const cityRu = cityNameByLocale(selectedCity, "ru");
   const cityKy = cityNameByLocale(selectedCity, "ky");
@@ -128,16 +161,17 @@ export async function generateMetadata({
     en: `${BASE}/en/all-cleaning-services`,
   }[locale];
 
-  const cityParam = selectedCity?.slug || String(selectedCity?.id ?? "");
-  const canonical = cityParam ? `${HREF_BASE}?city=${encodeURIComponent(cityParam)}` : HREF_BASE;
+  const canonical = citySlug ? `${HREF_BASE}?city=${encodeURIComponent(citySlug)}` : HREF_BASE;
 
   const hrefFor = (l: Locale) => {
     const base = `${BASE}/${l}/all-cleaning-services`;
-    return cityParam ? `${base}?city=${encodeURIComponent(cityParam)}` : base;
+    return citySlug ? `${base}?city=${encodeURIComponent(citySlug)}` : base;
   };
 
-  const hasQuery = Object.keys(sp || {}).length > 0;
   const OG_IMAGE = `${BASE}/openGraph.png`;
+
+  const entries = Object.entries(sp || {});
+  const hasForeignQuery = entries.some(([k]) => !["city", "page"].includes(k));
 
   return {
     metadataBase: new URL(BASE),
@@ -166,29 +200,64 @@ export async function generateMetadata({
       description: DESCRIPTION,
       images: [OG_IMAGE],
     },
-    robots: hasQuery
+    robots: hasForeignQuery
       ? { index: false, follow: true, googleBot: { index: false, follow: true, "max-image-preview": "large" } }
       : { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   };
 }
 
-export default async function Page(
-  { params }: { params: Promise<Params> }
-) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<Params>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { locale } = await params;
+  const sp = await searchParams;
 
+  const rawCity = sp?.city;
+  const cityFromQuery = Array.isArray(rawCity) ? rawCity[0] : rawCity;
+
+  // 1) если ?city отсутствует — определяем город на сервере и делаем SSR-редирект на slug
+  if (!cityFromQuery) {
+    const cookieStore = await cookies();
+    const cityCookie = cookieStore.get("selected_city")?.value;
+
+    const cities = await fetchCities();
+    const fallbackCity =
+      cities.find((c) => ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || c.name || "").trim())) ||
+      cities[0];
+
+    const selectedCity = resolveCityFromCookie(cities, cityCookie) || fallbackCity;
+
+    const citySlug =
+      selectedCity?.slug ||
+      slugify(selectedCity?.name_ru || selectedCity?.name_ky || selectedCity?.name_en || selectedCity?.name);
+
+    if (citySlug) {
+      redirect(`/${locale}/all-cleaning-services?city=${encodeURIComponent(citySlug)}`);
+    }
+    // если по какой-то причине нет slug — продолжаем без редиректа (ниже будет fallback)
+  }
+
+  // 2) обычный поток — собираем данные для страницы
   const cookieStore = await cookies();
   const cityCookie = cookieStore.get("selected_city")?.value;
 
   const cities = await fetchCities();
 
   const cityFromCookie = resolveCityFromCookie(cities, cityCookie);
+
   const defaultCity =
     cities.find((c) =>
       ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || "").trim())
     ) || cities[0];
 
-  const selectedCity = cityFromCookie ?? defaultCity;
+  const selectedCity =
+    resolveCityByAnys(cities, cityFromQuery)
+    ?? cityFromCookie
+    ?? defaultCity;
 
   const initialCityId = selectedCity?.id ?? null;
 
@@ -200,7 +269,9 @@ export default async function Page(
     }
     : { ru: "", ky: "", en: "" };
 
-  const initialCitySlug = selectedCity?.slug || null;
+  const initialCitySlug =
+    selectedCity?.slug ||
+    slugify(selectedCity?.name_ru || selectedCity?.name_ky || selectedCity?.name_en || selectedCity?.name || "");
 
   let initialServices: AllServiceType[] = [];
   try {
@@ -223,7 +294,7 @@ export default async function Page(
         initialCityName={selectedCityNames[locale] || null}
         selectedCityNames={selectedCityNames}
         initialServices={initialServices}
-        initialCitySlug={initialCitySlug}
+        initialCitySlug={initialCitySlug || null}
       />
     </>
   );

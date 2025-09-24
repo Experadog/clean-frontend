@@ -24,7 +24,6 @@ export interface CategoryItemType {
   slug?: string;
 }
 
-// --- helper'ы вне компонента, чтобы не попадали в deps хуков
 const toSlug = (s: string) =>
   s
     .toLowerCase()
@@ -95,7 +94,6 @@ export default function CategoryServices({ categories }: { categories: CategoryI
     (categoryOrChildId: number) => {
       const { parent, child } = findParentByChildId(categories, categoryOrChildId);
 
-      // одноразовые куки — чистим
       ["pref_service_id", "pref_service_slug", "pref_category_id", "categoryId"].forEach((k) =>
         Cookies.remove(k, { path: "/" })
       );
@@ -103,13 +101,11 @@ export default function CategoryServices({ categories }: { categories: CategoryI
       let targetSlug = "";
 
       if (child && parent) {
-        // подкатегория
         Cookies.set("pref_category_id", String(child.id), { path: "/", expires: 1 / 24 });
         const sSlug = child.slug || toSlug(getCategoryName(child));
         Cookies.set("pref_category_slug", sSlug, { path: "/", expires: 1 / 24 });
         targetSlug = sSlug;
       } else {
-        // родительская категория
         Cookies.set("pref_category_id", String(categoryOrChildId), { path: "/", expires: 1 / 24 });
         const parentCat = categories.find((p) => p.id === categoryOrChildId);
         const pSlug = parentCat?.slug || (parentCat ? toSlug(getCategoryName(parentCat)) : "");
@@ -118,9 +114,8 @@ export default function CategoryServices({ categories }: { categories: CategoryI
       }
 
       const citySlug = citySlugFromCookie();
-      const seg = targetSlug && citySlug ? `/${targetSlug}-v-gorode-${citySlug}/` : "/"
+      const seg = targetSlug && citySlug ? `/${targetSlug}-v-gorode-${citySlug}` : "/"
 
-      // субдомен? — уходим на основной домен с явной локалью
       const host = window.location.hostname;
       const isLocalhost = host.includes("localhost");
       const hasSubdomain = isLocalhost ? host.split(".").length > 1 : host.split(".").length > 2;
@@ -133,7 +128,6 @@ export default function CategoryServices({ categories }: { categories: CategoryI
         return;
       }
 
-      // NB: next-intl router сам префиксует локаль
       router.push(`/cleaning-companies${seg}`);
     },
     [categories, currentLocale, getCategoryName, router]

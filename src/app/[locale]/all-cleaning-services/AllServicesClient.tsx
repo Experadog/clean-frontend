@@ -72,22 +72,33 @@ export default function AllServicesClient({
   const { city, setCity } = useReservationContext();
 
   useEffect(() => {
-    if (!city?.id && !city?.slug && !initialCityId && !initialCitySlug) return;
+    // вычисляем slug один раз, без падения в id
+    const computedCitySlug =
+      (city?.slug && toSlug(String(city.slug))) ||
+      (initialCitySlug && toSlug(initialCitySlug)) ||
+      toSlug(selectedCityNames?.[currentLocale] ?? initialCityName ?? "Bishkek");
 
-    const citySlugOrId =
-      (city?.slug && String(city.slug)) ||
-      (city?.id != null ? String(city.id) :
-        (initialCitySlug || (initialCityId != null ? String(initialCityId) : "")));
-
-    if (!citySlugOrId) return;
+    if (!computedCitySlug) return;
 
     const params = new URLSearchParams(search?.toString());
-    params.set("city", citySlugOrId);
+    // если уже такой же — ничего не делаем
+    if (params.get("city") === computedCitySlug) return;
 
-    const url = `${pathname}?${params.toString()}`;
+    params.set("city", computedCitySlug);
+    const qs = params.toString();
+    const url = qs ? `${pathname}?${qs}` : pathname;
+
     router.replace(url, { locale: currentLocale, scroll: false });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [city?.id, city?.slug, initialCityId, initialCitySlug, pathname]);
+  }, [
+    city?.slug,
+    initialCitySlug,
+    selectedCityNames,
+    initialCityName,
+    currentLocale,
+    search,
+    pathname,
+    router,
+  ]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
