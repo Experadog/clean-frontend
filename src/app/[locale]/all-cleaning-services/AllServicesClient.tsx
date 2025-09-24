@@ -11,6 +11,7 @@ import Cookies from "js-cookie";
 import { useLocale, useTranslations } from "next-intl";
 import { Raleway } from "next/font/google";
 import Image from "next/image";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 const raleway = Raleway({
@@ -62,11 +63,31 @@ export default function AllServicesClient({
   const currentLocale = normalizeLocale(useLocale());
   const t = useTranslations();
   const router = useRouter();
+  const pathname = usePathname();
+  const search = useSearchParams();
 
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [faqOpen, setFaqOpen] = useState(false);
 
   const { city, setCity } = useReservationContext();
+
+  useEffect(() => {
+    if (!city?.id && !city?.slug && !initialCityId && !initialCitySlug) return;
+
+    const citySlugOrId =
+      (city?.slug && String(city.slug)) ||
+      (city?.id != null ? String(city.id) :
+        (initialCitySlug || (initialCityId != null ? String(initialCityId) : "")));
+
+    if (!citySlugOrId) return;
+
+    const params = new URLSearchParams(search?.toString());
+    params.set("city", citySlugOrId);
+
+    const url = `${pathname}?${params.toString()}`;
+    router.replace(url, { locale: currentLocale, scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [city?.id, city?.slug, initialCityId, initialCitySlug, pathname]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

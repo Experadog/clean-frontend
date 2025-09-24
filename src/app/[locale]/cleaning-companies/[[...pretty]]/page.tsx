@@ -173,28 +173,28 @@ type CategoryNodeWithMedia = (CategoryType | CategoryChildren | NamedNode) & {
   icon_svg?: string | null;
 };
 
-function absUrl(base: string, maybe: string | undefined | null): string | null {
-  if (!maybe) return null;
-  if (/^https?:\/\//i.test(maybe)) return maybe;
-  return `${base}${maybe.startsWith('/') ? '' : '/'}${maybe}`;
-}
+// function absUrl(base: string, maybe: string | undefined | null): string | null {
+//   if (!maybe) return null;
+//   if (/^https?:\/\//i.test(maybe)) return maybe;
+//   return `${base}${maybe.startsWith('/') ? '' : '/'}${maybe}`;
+// }
 
-function pickCategoryIcon(node?: CategoryNodeWithMedia, BASE = "https://clean.kg"): string | null {
-  if (!node) return null;
-  const candidates = [
-    node.icon,
-    node.icon_url,
-    node.image,
-    node.image_url,
-    node.iconSvg,
-    node.icon_svg,
-  ].filter(Boolean) as string[];
-  for (const c of candidates) {
-    const u = absUrl(BASE, c);
-    if (u) return u;
-  }
-  return null;
-}
+// function pickCategoryIcon(node?: CategoryNodeWithMedia, BASE = "https://clean.kg"): string | null {
+//   if (!node) return null;
+//   const candidates = [
+//     node.icon,
+//     node.icon_url,
+//     node.image,
+//     node.image_url,
+//     node.iconSvg,
+//     node.icon_svg,
+//   ].filter(Boolean) as string[];
+//   for (const c of candidates) {
+//     const u = absUrl(BASE, c);
+//     if (u) return u;
+//   }
+//   return null;
+// }
 
 /** ---------- METADATA ---------- */
 export async function generateMetadata(
@@ -248,9 +248,21 @@ export async function generateMetadata(
     return byName;
   };
 
+  const cookieStore = await cookies();
+  const cityCookie = cookieStore.get("selected_city")?.value;
+  const cityFromCookie = resolveCityFromCookie(cities, cityCookie);
+
+
+
   const cityFromPrettyObj = resolveCityByAny(citySlugFromPretty);
   const cityFromQueryObj = resolveCityByAny(cityFromQuery);
-  const cityObj = cityFromPrettyObj ?? cityFromQueryObj;
+  // const cityObj = cityFromPrettyObj ?? cityFromQueryObj;
+
+  const cityObj =
+    cityFromPrettyObj ??
+    cityFromQueryObj ??
+    cityFromCookie ??
+    (cities.find((c) => ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || c.name || "").trim())) || cities[0]);
 
   let subjectNode: CategoryNodeWithMedia | null = null;
   if (nameSlug) {
@@ -338,8 +350,8 @@ export async function generateMetadata(
   const canonical = `${BASE}/${locale}/cleaning-companies${seg}${pageSuffix}`;
   const hrefFor = (l: Locale) => `${BASE}/${l}/cleaning-companies${isValidPretty ? segByLocale[l] : ''}${pageSuffix}`;
 
-  const categoryIcon = pickCategoryIcon(subjectNode ?? undefined, BASE);
-  const OG_IMAGE = categoryIcon ?? `${BASE}/openGraph.png`;
+  // const categoryIcon = pickCategoryIcon(subjectNode ?? undefined, BASE);
+  const OG_IMAGE = `${BASE}/openGraph.png`;
 
   return {
     metadataBase: new URL(BASE),
@@ -361,13 +373,13 @@ export async function generateMetadata(
       type: "website",
       locale: OG_LOCALE,
       alternateLocale: (["ru_RU", "ky_KG", "en_US"] as const).filter(l => l !== OG_LOCALE),
-      images: [{ url: OG_IMAGE }],
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "Clean.kg" }],
     },
     twitter: {
       card: "summary",
       title: TITLE,
       description: DESCRIPTION,
-      images: [{ url: OG_IMAGE }],
+      images: [OG_IMAGE],
     },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   };
@@ -403,7 +415,10 @@ export default async function Page(
 
   const cookieStore = await cookies();
 
-  const cityFromCookie = resolveCityFromCookie(cities, cookieStore.get("selected_city")?.value);
+  const cityCookie = cookieStore.get("selected_city")?.value;
+
+  const cityFromCookie = resolveCityFromCookie(cities, cityCookie);
+
   const defaultCity =
     cities.find((c) => ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || c.name || "").trim())) || cities[0];
 
