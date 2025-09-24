@@ -339,7 +339,7 @@ export async function generateMetadata(
   const hrefFor = (l: Locale) => `${BASE}/${l}/cleaning-companies${isValidPretty ? segByLocale[l] : ''}${pageSuffix}`;
 
   const categoryIcon = pickCategoryIcon(subjectNode ?? undefined, BASE);
-  const ogImage = categoryIcon ?? `${BASE}/og/openGraph.png`;
+  const OG_IMAGE = categoryIcon ?? `${BASE}/openGraph.png`;
 
   return {
     metadataBase: new URL(BASE),
@@ -361,13 +361,13 @@ export async function generateMetadata(
       type: "website",
       locale: OG_LOCALE,
       alternateLocale: (["ru_RU", "ky_KG", "en_US"] as const).filter(l => l !== OG_LOCALE),
-      images: [{ url: ogImage, alt: SUBJECT }],
+      images: [{ url: OG_IMAGE }],
     },
     twitter: {
-      card: categoryIcon ? "summary" : "summary_large_image",
+      card: "summary",
       title: TITLE,
       description: DESCRIPTION,
-      images: [ogImage],
+      images: [{ url: OG_IMAGE }],
     },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   };
