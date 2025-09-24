@@ -164,6 +164,38 @@ function getNodeDescByLocale(
   return node.description_ru || node.description_ky || node.description_en || "";
 }
 
+type CategoryNodeWithMedia = (CategoryType | CategoryChildren | NamedNode) & {
+  icon?: string | null;
+  icon_url?: string | null;
+  image?: string | null;
+  image_url?: string | null;
+  iconSvg?: string | null;
+  icon_svg?: string | null;
+};
+
+function absUrl(base: string, maybe: string | undefined | null): string | null {
+  if (!maybe) return null;
+  if (/^https?:\/\//i.test(maybe)) return maybe;
+  return `${base}${maybe.startsWith('/') ? '' : '/'}${maybe}`;
+}
+
+function pickCategoryIcon(node?: CategoryNodeWithMedia, BASE = "https://clean.kg"): string | null {
+  if (!node) return null;
+  const candidates = [
+    node.icon,
+    node.icon_url,
+    node.image,
+    node.image_url,
+    node.iconSvg,
+    node.icon_svg,
+  ].filter(Boolean) as string[];
+  for (const c of candidates) {
+    const u = absUrl(BASE, c);
+    if (u) return u;
+  }
+  return null;
+}
+
 /** ---------- METADATA ---------- */
 export async function generateMetadata(
   { params, searchParams }: { params: Promise<Params>; searchParams: Promise<RawSearchParams> }
@@ -205,7 +237,7 @@ export async function generateMetadata(
     )
     : undefined;
 
-  let subjectNode: NamedNode | null = null;
+  let subjectNode: CategoryNodeWithMedia | null = null;
 
   if (nameSlug) {
     const r = resolveCategoryIdsByParams(categoriesResp.results || [], nameSlug);
@@ -225,7 +257,7 @@ export async function generateMetadata(
     const pick =
       (l === "ru" ? subjectNode.name_ru :
         l === "ky" ? subjectNode.name_ky :
-          subjectNode.name_en) || subjectNode.name_ru || subjectNode.name_ky || subjectNode.name_en || subjectNode.name || "";
+          subjectNode.name_en) || subjectNode.name_ru || subjectNode.name_ky || subjectNode.name_en || "";
     const base = subjectNode.slug || pick;
     return slugify(base);
   };
@@ -241,11 +273,19 @@ export async function generateMetadata(
   };
 
   const segByLocale: Record<Locale, string> = { ru: segFromUrl, ky: segFromUrl, en: segFromUrl };
-  if (subjectNode && cityObj) {
+
+  const hasValidPair = Boolean(subjectNode && cityObj);
+  if (hasValidPair) {
     (["ru", "ky", "en"] as const).forEach((l) => {
       segByLocale[l] = `/${nameSlugByLocale(l)}-v-gorode-${citySlugByLocale(l)}`;
     });
   }
+
+  // if (subjectNode && cityObj) {
+  //   (["ru", "ky", "en"] as const).forEach((l) => {
+  //     segByLocale[l] = `/${nameSlugByLocale(l)}-v-gorode-${citySlugByLocale(l)}`;
+  //   });
+  // }
 
   const selectedCity =
     cityObj ||
@@ -254,23 +294,24 @@ export async function generateMetadata(
 
   const cityName = cityNameByLocale(selectedCity, locale);
 
-  let subjectName: string | null = null;
-  let subjectDesc: string | null = null;
-
-  if (subjectNode) {
-    subjectName = getNodeNameByLocale(
-      { name_ru: subjectNode.name_ru, name_ky: subjectNode.name_ky, name_en: subjectNode.name_en, name: subjectNode.name },
-      locale
-    ) || null;
-
-    subjectDesc = getNodeDescByLocale(
-      { description_ru: subjectNode.description_ru, description_ky: subjectNode.description_ky, description_en: subjectNode.description_en },
-      locale
-    ) || null;
-  }
-
   const SUBJECT_FALLBACK = { ru: "Клининговые услуги", ky: "Клининг кызматтары", en: "Cleaning services" } as const;
   const LOW_PRICES = { ru: "низкие цены", ky: "арзан баалар", en: "low prices" } as const;
+
+  const subjectName =
+    subjectNode
+      ? getNodeNameByLocale(
+        { name_ru: subjectNode.name_ru, name_ky: subjectNode.name_ky, name_en: subjectNode.name_en },
+        locale
+      )
+      : null;
+
+  const subjectDesc =
+    subjectNode
+      ? getNodeDescByLocale(
+        { description_ru: subjectNode.description_ru, description_ky: subjectNode.description_ky, description_en: subjectNode.description_en },
+        locale
+      )
+      : null;
 
   const cityPhrase = locale === "ru" ? ` в городе ${cityName}` : locale === "ky" ? ` ${cityName} шаарында` : ` in ${cityName}`;
   const SUBJECT = subjectName || SUBJECT_FALLBACK[locale];
@@ -278,13 +319,17 @@ export async function generateMetadata(
   const DESCRIPTION = `${(subjectDesc?.trim() || SUBJECT)}${cityPhrase}`;
   const OG_LOCALE = locale === "ru" ? "ru_RU" : locale === "ky" ? "ky_KG" : "en_US";
 
+
+
   const isValidPretty = Boolean((subjectNode && cityObj) || (nameSlug && citySlug));
 
-  const seg = isValidPretty ? segByLocale[locale] : '';
+  const seg = hasValidPair ? segByLocale[locale] : '';
   const canonical = `${BASE}/${locale}/cleaning-companies${seg}${pageSuffix}`;
-
   const hrefFor = (l: Locale) =>
     `${BASE}/${l}/cleaning-companies${isValidPretty ? segByLocale[l] : ''}${pageSuffix}`;
+
+  const categoryIcon = pickCategoryIcon(subjectNode ?? undefined, BASE);
+  const ogImage = categoryIcon ?? `${BASE}/openGraph.png`;
 
   return {
     metadataBase: new URL(BASE),
@@ -306,8 +351,14 @@ export async function generateMetadata(
       type: "website",
       locale: OG_LOCALE,
       alternateLocale: (["ru_RU", "ky_KG", "en_US"] as const).filter(l => l !== OG_LOCALE),
+      images: [
+        {
+          url: ogImage,
+          alt: SUBJECT,
+        },
+      ],
     },
-    twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
+    twitter: { card: "summary", title: TITLE, description: DESCRIPTION, images: [ogImage], },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   };
 }

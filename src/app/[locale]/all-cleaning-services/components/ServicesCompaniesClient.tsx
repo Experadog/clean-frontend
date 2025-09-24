@@ -153,6 +153,40 @@ export default function ServicesCompaniesClient({
   });
 
   useEffect(() => {
+    if (!city?.id) return;
+
+    const localized =
+      selectedCityNames?.[currentLocale] ??
+      initialCityName ??
+      t("defaultCity");
+
+    if (city.name !== localized || !city.slug) {
+      const nextSlug = city.slug ?? (initialCitySlug || slugify(localized));
+
+      setCity({ id: city.id, name: localized, slug: nextSlug });
+
+      try {
+        const raw = Cookies.get("selected_city");
+        const prev = raw ? JSON.parse(raw) : {};
+        Cookies.set(
+          "selected_city",
+          JSON.stringify({
+            ...prev,
+            id: city.id,
+            name_ru: selectedCityNames?.ru ?? prev?.name_ru,
+            name_ky: selectedCityNames?.ky ?? prev?.name_ky,
+            name_en: selectedCityNames?.en ?? prev?.name_en,
+            name: localized,
+            slug: nextSlug,
+          }),
+          { path: "/", expires: 365 }
+        );
+      } catch { }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentLocale, selectedCityNames, initialCityName, initialCitySlug, city?.id]);
+
+  useEffect(() => {
     if (typeof window === "undefined") return;
     if (!city && initialCityId) {
       const localized = selectedCityNames?.[currentLocale] ?? initialCityName ?? t("defaultCity");
@@ -170,18 +204,19 @@ export default function ServicesCompaniesClient({
   }, [city, initialCityId, initialCityName, selectedCityNames, currentLocale, initialCitySlug]);
 
   const displayCityName = useMemo(() => {
+    const byLocale =
+      selectedCityNames?.[currentLocale] ??
+      initialCityName ??
+      t("defaultCity");
+
     if (city?.id) {
       const found = cities.find((c) => c.id === city.id);
       const fromDict = found ? cityLabel(found, currentLocale) : null;
-      const fallback =
-        city?.name ||
-        selectedCityNames?.[currentLocale] ||
-        initialCityName ||
-        t("defaultCity");
-      return (fromDict || fallback || "").trim();
+      return (fromDict || byLocale || "").trim();
     }
-    return (initialCityName || t("defaultCity")).trim();
-  }, [city?.id, cities, currentLocale, city?.name, selectedCityNames, initialCityName, t]);
+
+    return (byLocale || "").trim();
+  }, [city?.id, cities, currentLocale, selectedCityNames, initialCityName, t]);
 
   // go(): всегда передаём путь БЕЗ локали
   const go = useCallback((href: string) => {

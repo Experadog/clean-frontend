@@ -98,6 +98,9 @@ const cityLabel = (c: CityDto, locale: Locale): string => {
   return (byLocale || c.name_ru || c.name_ky || c.name_en || c.name || "").trim();
 };
 
+const LOCALE_PREFIX_RE = /^\/(?:ru|ky|en)(?=\/|$)/;
+const stripLeadingLocale = (p: string) => p.replace(LOCALE_PREFIX_RE, "");
+
 export default function CleaningCompaniesClient({
   initialCityId,
   initialCityName,
@@ -130,7 +133,7 @@ export default function CleaningCompaniesClient({
   const { resolvedLocale, languageMap, city, setCity } = useReservationContext();
   const currentLanguageLabel = languageMap[resolvedLocale] || "Кыр";
 
-  const prettyAppliedRef = useRef(false);
+  // const prettyAppliedRef = useRef(false);
   const languageRef = useRef<HTMLLIElement | null>(null);
   const cityRef = useRef<HTMLDivElement | null>(null);
 
@@ -187,11 +190,13 @@ export default function CleaningCompaniesClient({
   const parentIdOf = useCallback((id: number | null | undefined): number | null => {
     if (!id) return null;
     for (const p of categories) {
-      if (p.children?.some((c) => c.id === id)) return p.id;
+      if (p.children?.some(c => c.id === id)) return p.id;
       if (p.id === id) return p.id;
     }
     return null;
   }, [categories]);
+
+
 
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
@@ -213,7 +218,13 @@ export default function CleaningCompaniesClient({
         initialCityName ??
         t("defaultCity");
       setCity({ id: initialCityId, name: localized });
-      Cookies.set("selected_city", JSON.stringify({ id: initialCityId, name: localized }), {
+      Cookies.set("selected_city", JSON.stringify({
+        id: initialCityId,
+        name_ru: selectedCityNames?.ru,
+        name_ky: selectedCityNames?.ky,
+        name_en: selectedCityNames?.en,
+        name: localized,
+      }), {
         path: "/",
         expires: 365,
       });
@@ -222,45 +233,47 @@ export default function CleaningCompaniesClient({
   }, [city, initialCityId, initialCityName, selectedCityNames, currentLocale]);
 
   const displayCityName = useMemo(() => {
+    const byLocale =
+      selectedCityNames?.[currentLocale] ??
+      initialCityName ??
+      t("defaultCity");
+
     if (city?.id) {
       const found = cities.find((c) => c.id === city.id);
       const fromDict = found ? cityLabel(found, currentLocale) : null;
-      const fallback =
-        city?.name ||
-        selectedCityNames?.[currentLocale] ||
-        initialCityName ||
-        t("defaultCity");
-      return (fromDict || fallback || "").trim();
+      return (fromDict || byLocale || "").trim();
     }
-    return (initialCityName || t("defaultCity")).trim();
-  }, [city?.id, cities, currentLocale, city?.name, selectedCityNames, initialCityName, t]);
 
-  const getCitySlugById = useCallback(
-    (id?: number | null): string | null => {
-      if (!id) return null;
+    return (byLocale || "").trim();
+  }, [city?.id, cities, currentLocale, selectedCityNames, initialCityName, t]);
 
-      if (city?.id === id && city?.slug) {
-        return slugify(city.slug);
-      }
+  const go = useCallback((href: string) => {
+    const safe = stripLeadingLocale(href);
+    try { router.prefetch(safe); } catch { }
+    router.replace(safe, { locale: currentLocale, scroll: true });
+  }, [router, currentLocale]);
 
-      const dict = cities.find((ci) => ci.id === id);
+  const getCitySlugById = useCallback((id?: number | null): string | null => {
+    if (id) {
+      const dict = cities.find(ci => ci.id === id);
       if (dict?.slug) return slugify(dict.slug);
+      if (city?.id === id && city?.slug) return slugify(city.slug);
+    }
 
-      if (id === initialCityId && initialCitySlug) return slugify(initialCitySlug);
+    if (!id && city?.slug) return slugify(city.slug);
 
-      try {
-        const raw = Cookies.get("selected_city");
-        if (raw) {
-          const parsed = JSON.parse(raw) as { slug?: string };
-          if (parsed?.slug) return slugify(parsed.slug);
-        }
-      } catch {
+    try {
+      const raw = Cookies.get("selected_city");
+      if (raw) {
+        const parsed = JSON.parse(raw) as { slug?: string };
+        if (parsed?.slug) return slugify(parsed.slug);
       }
+    } catch { }
 
-      return slugify(displayCityName) || null;
-    },
-    [city?.id, city?.slug, cities, initialCityId, initialCitySlug, displayCityName]
-  );
+    if (initialCitySlug) return slugify(initialCitySlug);
+
+    return null;
+  }, [cities, city?.id, city?.slug, initialCitySlug]);
 
   const buildPrettyPath = useCallback(
     (pageZeroBased: number, override: FiltersOverride = {}): string => {
@@ -423,13 +436,13 @@ export default function CleaningCompaniesClient({
     }
   }, [currentLocale]);
 
-  const findParentIdByChild = useCallback((childId: number | null | undefined): number | null => {
-    if (!childId) return null;
-    for (const parent of categories) {
-      if (parent.children?.some((c) => c.id === childId)) return parent.id;
-    }
-    return null;
-  }, [categories]);
+  // const findParentIdByChild = useCallback((childId: number | null | undefined): number | null => {
+  //   if (!childId) return null;
+  //   for (const parent of categories) {
+  //     if (parent.children?.some((c) => c.id === childId)) return parent.id;
+  //   }
+  //   return null;
+  // }, [categories]);
 
   useEffect(() => {
     const pageParam = searchParams?.get("page");
@@ -442,53 +455,89 @@ export default function CleaningCompaniesClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
+  // useEffect(() => {
+  //   if (!categories.length) return;
+  //   if (openedCategoryId) return;
+
+  //   const tryOpen = (id: number | null | undefined) => {
+  //     const parent = parentIdOf(id ?? null);
+  //     if (parent) {
+  //       setOpenedCategoryId(parent);
+  //       return true;
+  //     }
+  //     return false;
+  //   };
+
+  //   if (tryOpen(categoryId)) return;
+
+  //   if (tryOpen(initialCategoryId)) return;
+
+  // }, [categories, categoryId, initialCategoryId, openedCategoryId, parentIdOf]);
+
+  // useEffect(() => {
+  //   if (prettyAppliedRef.current) return;
+  //   if (!categories.length) return;
+  //   if (typeof window === "undefined") return;
+
+  //   const raw = Cookies.get("pref_category_id");
+  //   if (!raw) return;
+
+  //   Cookies.remove("pref_category_id", { path: "/" }); // одноразовая
+  //   const id = Number(raw);
+  //   if (Number.isNaN(id)) return;
+
+  //   const isParent = categories.some(p => p.id === id);
+  //   const parentByChild = categories.find(p => p.children?.some(c => c.id === id));
+
+  //   if (isParent) {
+  //     setCategory(id);
+  //     setOpenedCategoryId(id);
+  //     pushPretty(0, { categoryId: id });
+  //   } else if (parentByChild) {
+  //     setCategory(id);
+  //     setOpenedCategoryId(parentByChild.id);
+  //     pushPretty(0, { categoryId: id });
+  //   }
+
+  //   clearServiceMemory();
+  //   prettyAppliedRef.current = true;
+  // }, [categories, pushPretty]);
+
+  const didInitOpenRef = useRef(false);
+
   useEffect(() => {
+    if (didInitOpenRef.current) return;
     if (!categories.length) return;
-    if (openedCategoryId) return;
 
-    const tryOpen = (id: number | null | undefined) => {
-      const parent = parentIdOf(id ?? null);
-      if (parent) {
-        setOpenedCategoryId(parent);
-        return true;
-      }
-      return false;
-    };
+    let selectedId: number | null = null;
 
-    if (tryOpen(categoryId)) return;
-
-    if (tryOpen(initialCategoryId)) return;
-
-  }, [categories, categoryId, initialCategoryId, openedCategoryId, parentIdOf]);
-
-  useEffect(() => {
-    if (prettyAppliedRef.current) return;
-    if (!categories.length) return;
-    if (typeof window === "undefined") return;
-
-    const raw = Cookies.get("pref_category_id");
-    if (!raw) return;
-
-    Cookies.remove("pref_category_id", { path: "/" }); // одноразовая
-    const id = Number(raw);
-    if (Number.isNaN(id)) return;
-
-    const isParent = categories.some(p => p.id === id);
-    const parentByChild = categories.find(p => p.children?.some(c => c.id === id));
-
-    if (isParent) {
-      setCategory(id);
-      setOpenedCategoryId(id);
-      pushPretty(0, { categoryId: id });
-    } else if (parentByChild) {
-      setCategory(id);
-      setOpenedCategoryId(parentByChild.id);
-      pushPretty(0, { categoryId: id });
+    const rawPref = Cookies.get("pref_category_id");
+    if (rawPref && !Number.isNaN(Number(rawPref))) {
+      selectedId = Number(rawPref);
     }
 
-    clearServiceMemory();
-    prettyAppliedRef.current = true;
-  }, [categories, pushPretty]);
+    // SSR/URL
+    if (!selectedId && (initialCategoryId ?? null)) {
+      selectedId = initialCategoryId!;
+    }
+
+    if (!selectedId && (categoryId ?? null)) {
+      selectedId = categoryId!;
+    }
+
+    if (selectedId) {
+      setCategory(selectedId);
+
+      const parent = parentIdOf(selectedId);
+      if (parent) setOpenedCategoryId(parent);
+
+      pushPretty(0, { categoryId: selectedId });
+    }
+
+    if (rawPref) Cookies.remove("pref_category_id", { path: "/" });
+
+    didInitOpenRef.current = true;
+  }, [categories.length, initialCategoryId, categoryId, parentIdOf, pushPretty, setCategory, setOpenedCategoryId]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -598,7 +647,7 @@ export default function CleaningCompaniesClient({
     const v = Number(value);
     setCategory(v);
     setCurrentPage(0);
-    setOpenedCategoryId(findParentIdByChild(v));
+    // setOpenedCategoryId(findParentIdByChild(v));
     pushPretty(0, { categoryId: v });
   };
 
@@ -732,6 +781,28 @@ export default function CleaningCompaniesClient({
   return (
     <>
       <div className="container mx-auto desktop:p-2 tablet:pl-4 tablet:pr-5">
+        <nav aria-label="breadcrumb" className="mt-4 mb-2">
+          <ol className="flex flex-wrap items-center text-sm text-gray-500 gap-1">
+            {/* Главная */}
+            <li>
+              <a
+                href={`/${currentLocale}`}
+                onClick={(e) => { e.preventDefault(); go(`/`); }}
+                className="hover:text-blue-600 hover:underline"
+              >
+                {t("breadcrumbHome") ?? "Главная"}
+              </a>
+            </li>
+
+            <li className="px-1">/</li>
+
+            {/* Страница всех услуг */}
+            <li>
+              {t("breadcrumbAllCompanies") ?? "Клининговые компании"}
+            </li>
+          </ol>
+        </nav>
+
         {/* Hero (desktop) */}
         <div className="tablet:hidden flex flex-col gap-[15px] justify-center items-center py-9 tablet:py-7">
           <h1 className="text-[40px] text-[#2C2738] tablet:text-[32px] mobile:text-[24px] font-medium leading-[52px] tablet:leading-[41px] mobile:leading-[32px] text-center">

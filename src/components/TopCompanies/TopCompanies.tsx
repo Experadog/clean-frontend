@@ -3,7 +3,7 @@ import { FavoriteType } from "@/app/[locale]/[slug]/types";
 import { CompanyItemType } from "@/app/[locale]/cleaning-companies/types";
 import { api } from "@/app/axios";
 import { useReservationContext } from "@/Context/ReservationContext";
-import { useRouter } from "@/i18n/routing";
+import { usePathname, useRouter } from "@/i18n/routing";
 import { useQuery } from "@tanstack/react-query";
 import Cookies from "js-cookie";
 import { useLocale, useTranslations } from "next-intl";
@@ -44,6 +44,8 @@ export default function TopCompanies({
   const router = useRouter();
   const { city } = useReservationContext();
   const currentLocale = normalizeLocale(useLocale());
+  const pathname = usePathname();
+  const isBlogPage = /(?:^|\/)blog(?:\/|$)/.test(pathname);
 
   const [visible, setVisible] = useState<CompanyItemType[]>(initialCompanies);
   const [enableFavQuery, setEnableFavQuery] = useState(false);
@@ -113,11 +115,11 @@ export default function TopCompanies({
     router.push(`/cleaning-companies`);
   };
 
-  const cards = useMemo(() => visible, [visible]);
+  const cards = useMemo(
+    () => (isBlogPage ? visible.slice(0, 4) : visible),
+    [visible, isBlogPage]
+  );
 
-  // Локализованное имя города для заголовка:
-  // - если в контексте выбран другой город, доверяем city.name (оно уже локализовано при выборе)
-  // - если стартовый город, берём имя из selectedCityNames[locale] (SSR-список)
   const displayCityName =
     city?.id && city.id !== initialCityId
       ? (city.name ?? t("defaultCity"))
@@ -129,7 +131,7 @@ export default function TopCompanies({
     <div className="container tablet:px-[1rem] mobile:[1rem]">
       <div className="item-center flex justify-center mt-16 mobile:mt-10">
         <h2 className="text-[32px] font-medium text-black-100 text-center mobile:text-2xl">
-          {t("mainPageTitle1", { city: displayCityName })}
+          {isBlogPage ? t("blogTopCompanies") : t("mainPageTitle1", { city: displayCityName })}
         </h2>
       </div>
 

@@ -33,7 +33,7 @@ export default function CategoryItem({
     switch (currentLocale) {
       case "ru": return name_ru;
       case "en": return name_en;
-      default:   return name_ky;
+      default: return name_ky;
     }
   };
 
@@ -44,7 +44,9 @@ export default function CategoryItem({
   const handleToggleOpen = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    if (children?.length) setOpenedCategoryId(isOpen ? null : id);
+    if (!children?.length) return;
+
+    setOpenedCategoryId(isOpen ? null : id);
   };
 
   return (
