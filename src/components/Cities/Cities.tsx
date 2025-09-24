@@ -5,6 +5,7 @@ import { useReservationContext } from "@/Context/ReservationContext";
 import { useQuery } from "@tanstack/react-query";
 import Cookies from "js-cookie";
 import { useLocale, useTranslations } from "next-intl";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { RefObject, useMemo } from "react";
 import Icon from "../UI/icon/icon";
 
@@ -31,6 +32,9 @@ export const Cities = ({ cityIsOpen, setCityIsOpen, cityRef }: IProps) => {
   const t = useTranslations();
   const currentLocale = normalizeLocale(useLocale());
   const { city, setCity } = useReservationContext();
+  const router = useRouter();
+  const pathname = usePathname();
+  const search = useSearchParams();
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["cities"],
@@ -75,9 +79,9 @@ export const Cities = ({ cityIsOpen, setCityIsOpen, cityRef }: IProps) => {
       { expires: 365, path: "/" }
     );
 
-    const url = new URL(window.location.href);
-    url.searchParams.set("city", item.slug || `${item.id}`);
-    window.history.replaceState({}, "", url.toString());
+    const params = new URLSearchParams(search?.toString());
+    params.set("city", item.slug || String(item.id));
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
 
     setCityIsOpen(false);
   };

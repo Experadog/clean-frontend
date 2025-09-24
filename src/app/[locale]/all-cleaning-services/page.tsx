@@ -100,6 +100,8 @@ export async function generateMetadata({
     en: `Online platform to book cleaning services in ${cityEn} and across Kyrgyzstan: cleaning, dry cleaning, window washing, disinfection for all types of premises`,
   }[locale];
 
+  const ogImage = `${BASE}/og/openGraph.png`;
+
   return {
     metadataBase: new URL(BASE),
     title: TITLE,
@@ -121,12 +123,14 @@ export async function generateMetadata({
       url: HREF,
       type: "website",
       locale: locale === "ru" ? "ru_RU" : locale === "ky" ? "ky_KG" : "en_US",
+      images: [{ url: ogImage, alt: ogImage }],
     },
 
     twitter: {
       card: "summary",
       title: TITLE,
       description: DESCRIPTION,
+      images: [ogImage],
     },
 
     robots: hasQuery

@@ -1,6 +1,5 @@
 import type { City } from "@/app/[locale]/[slug]/types";
 import type { AllServiceType } from "@/app/types";
-// import CityMetaSync from "@/components/Seo/CityMetaSync";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import ServicesCompaniesClient from "../components/ServicesCompaniesClient";
@@ -12,7 +11,6 @@ type Params = { locale: Locale; pretty?: string[] };
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "https://api.v1.clean.kg/api/v1";
 
-/** ---------- helpers ---------- */
 type RawSearchParams = Record<string, string | string[] | undefined>;
 
 const slugify = (s?: string) =>
@@ -82,7 +80,6 @@ function getServiceDescByLocale(s?: AllServiceType, locale: Locale = "ru") {
   return s.description_ru || s.description_en || s.description_ky || "";
 }
 
-/** дополнительные строго-типизированные помощники (вместо any) */
 type AllServiceMaybeName = AllServiceType & Partial<{ name: string }>;
 
 const serviceMatchesSlug = (s: AllServiceMaybeName, slug: string) => {
@@ -92,6 +89,38 @@ const serviceMatchesSlug = (s: AllServiceMaybeName, slug: string) => {
     [s.name_ru, s.name_en, s.name_ky, s.name].filter(Boolean).some((n) => slugify(String(n)) === target)
   );
 };
+
+type ServiceNodeWithMedia = AllServiceType & {
+  icon?: string | null;
+  icon_url?: string | null;
+  image?: string | null;
+  image_url?: string | null;
+  iconSvg?: string | null;
+  icon_svg?: string | null;
+};
+
+function absUrl(base: string, maybe?: string | null): string | null {
+  if (!maybe) return null;
+  if (/^https?:\/\//i.test(maybe)) return maybe;
+  return `${base}${maybe.startsWith("/") ? "" : "/"}${maybe}`;
+}
+
+function pickServiceIcon(node?: ServiceNodeWithMedia, BASE = "https://clean.kg"): string | null {
+  if (!node) return null;
+  const candidates = [
+    node.icon,
+    node.icon_url,
+    node.image,
+    node.image_url,
+    node.iconSvg,
+    node.icon_svg,
+  ].filter(Boolean) as string[];
+  for (const c of candidates) {
+    const u = absUrl(BASE, c);
+    if (u) return u;
+  }
+  return null;
+}
 
 /** ---------- METADATA ---------- */
 export async function generateMetadata(
@@ -104,18 +133,14 @@ export async function generateMetadata(
   const prettyFromParams = Array.isArray(pretty) && pretty.length ? pretty.join("/") : undefined;
   const prettyFromQuery = sp?.pretty ? (Array.isArray(sp.pretty) ? sp.pretty[0] : String(sp.pretty)) : undefined;
 
-  // сегмент из URL (route) или ?pretty
   const prettySeg = prettyFromParams ?? prettyFromQuery;
   const segFromUrl = prettySeg ? `/${prettySeg}` : ``;
 
-  // пагинация в canonical
   const pageRaw = Array.isArray(sp?.page) ? sp.page[0] : sp?.page;
   const pageSuffix = pageRaw && Number(pageRaw) > 1 ? `?page=${Number(pageRaw)}` : "";
 
-  // парсим service + city
   const { serviceSlug, citySlug } = parsePretty(prettySeg);
 
-  // данные
   const [cities, services] = await Promise.all([fetchCities(), fetchAllServices()]);
 
   const cityObj = citySlug
@@ -130,7 +155,6 @@ export async function generateMetadata(
     ? (services as AllServiceMaybeName[]).find((s) => serviceMatchesSlug(s, serviceSlug))
     : undefined;
 
-  // локализованные слаги для alternates
   const serviceSlugByLocale = (l: Locale) => {
     if (!serviceObj) return null;
     const pick =
@@ -189,6 +213,10 @@ export async function generateMetadata(
   const canonical = `${basePath}${isValidPretty ? segByLocale[locale] : ""}${pageSuffix}`;
   const hrefFor = (l: Locale) => `${BASE}/${l}/all-cleaning-services${isValidPretty ? segByLocale[l] : ""}${pageSuffix}`;
 
+  const ogImage =
+    (serviceObj ? pickServiceIcon(serviceObj as ServiceNodeWithMedia, BASE) : null) ||
+    `${BASE}/openGraph.png`;
+
   return {
     metadataBase: new URL(BASE),
     title: TITLE,
@@ -209,8 +237,14 @@ export async function generateMetadata(
       type: "website",
       locale: OG_LOCALE,
       alternateLocale: (["ru_RU", "ky_KG", "en_US"] as const).filter((l) => l !== OG_LOCALE),
+      images: [
+        {
+          url: ogImage,
+          alt: SUBJECT,
+        },
+      ],
     },
-    twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
+    twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [ogImage] },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   };
 }

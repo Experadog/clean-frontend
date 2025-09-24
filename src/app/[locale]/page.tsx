@@ -176,7 +176,7 @@ export async function generateMetadata(
       siteName: "Clean.kg",
       images: [
         {
-          url: `${SITE_URL}/openGraph.png`,
+          url: `${SITE_URL}/og/openGraph.png`,
           width: 1200,
           height: 630,
           alt: OG_ALT,
@@ -189,7 +189,7 @@ export async function generateMetadata(
       card: "summary_large_image",
       title: TITLE,
       description: DESCRIPTION,
-      images: [`${SITE_URL}/openGraph.png`],
+      images: [`${SITE_URL}/og/openGraph.png`],
     },
 
     robots: {

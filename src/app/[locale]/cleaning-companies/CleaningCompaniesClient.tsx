@@ -238,14 +238,16 @@ export default function CleaningCompaniesClient({
       initialCityName ??
       t("defaultCity");
 
+    const fromCtx = (city?.name || "").trim();
+
     if (city?.id) {
       const found = cities.find((c) => c.id === city.id);
       const fromDict = found ? cityLabel(found, currentLocale) : null;
-      return (fromDict || byLocale || "").trim();
+      return (fromDict || fromCtx || byLocale || "").trim();
     }
 
-    return (byLocale || "").trim();
-  }, [city?.id, cities, currentLocale, selectedCityNames, initialCityName, t]);
+    return (fromCtx || byLocale || "").trim();
+  }, [city?.id, city?.name, cities, currentLocale, selectedCityNames, initialCityName, t]);
 
   const go = useCallback((href: string) => {
     const safe = stripLeadingLocale(href);
@@ -436,14 +438,6 @@ export default function CleaningCompaniesClient({
     }
   }, [currentLocale]);
 
-  // const findParentIdByChild = useCallback((childId: number | null | undefined): number | null => {
-  //   if (!childId) return null;
-  //   for (const parent of categories) {
-  //     if (parent.children?.some((c) => c.id === childId)) return parent.id;
-  //   }
-  //   return null;
-  // }, [categories]);
-
   useEffect(() => {
     const pageParam = searchParams?.get("page");
     if (pageParam) {
@@ -454,54 +448,6 @@ export default function CleaningCompaniesClient({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
-
-  // useEffect(() => {
-  //   if (!categories.length) return;
-  //   if (openedCategoryId) return;
-
-  //   const tryOpen = (id: number | null | undefined) => {
-  //     const parent = parentIdOf(id ?? null);
-  //     if (parent) {
-  //       setOpenedCategoryId(parent);
-  //       return true;
-  //     }
-  //     return false;
-  //   };
-
-  //   if (tryOpen(categoryId)) return;
-
-  //   if (tryOpen(initialCategoryId)) return;
-
-  // }, [categories, categoryId, initialCategoryId, openedCategoryId, parentIdOf]);
-
-  // useEffect(() => {
-  //   if (prettyAppliedRef.current) return;
-  //   if (!categories.length) return;
-  //   if (typeof window === "undefined") return;
-
-  //   const raw = Cookies.get("pref_category_id");
-  //   if (!raw) return;
-
-  //   Cookies.remove("pref_category_id", { path: "/" }); // одноразовая
-  //   const id = Number(raw);
-  //   if (Number.isNaN(id)) return;
-
-  //   const isParent = categories.some(p => p.id === id);
-  //   const parentByChild = categories.find(p => p.children?.some(c => c.id === id));
-
-  //   if (isParent) {
-  //     setCategory(id);
-  //     setOpenedCategoryId(id);
-  //     pushPretty(0, { categoryId: id });
-  //   } else if (parentByChild) {
-  //     setCategory(id);
-  //     setOpenedCategoryId(parentByChild.id);
-  //     pushPretty(0, { categoryId: id });
-  //   }
-
-  //   clearServiceMemory();
-  //   prettyAppliedRef.current = true;
-  // }, [categories, pushPretty]);
 
   const didInitOpenRef = useRef(false);
 
@@ -516,7 +462,6 @@ export default function CleaningCompaniesClient({
       selectedId = Number(rawPref);
     }
 
-    // SSR/URL
     if (!selectedId && (initialCategoryId ?? null)) {
       selectedId = initialCategoryId!;
     }
