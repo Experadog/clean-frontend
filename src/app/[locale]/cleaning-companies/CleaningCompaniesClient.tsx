@@ -293,20 +293,22 @@ export default function CleaningCompaniesClient({
         !!effCategoryId &&
         categories.some(p => p.children?.some(c => c.id === effCategoryId));
 
-      const sub = isChild
-        ? subSlugById(categories, effCategoryId)
-        : null;
+      const sub = isChild ? subSlugById(categories, effCategoryId) : null;
+      const cat = !isChild ? catSlugById(categories, effCategoryId) : null;
 
-      const cat = !isChild
-        ? catSlugById(categories, effCategoryId)
-        : null;
+      const hasFilter = Boolean(sub || cat);
 
-      const seg = citySlug && (sub || cat)
-        ? `/${(sub || cat)!}-v-gorode-${citySlug}`
-        : "/";
+      if (hasFilter && citySlug) {
+        const seg = `/${(sub || cat)!}-v-gorode-${citySlug}`;
+        const qs = new URLSearchParams();
+        if (pageZeroBased > 0) qs.set("page", String(pageZeroBased + 1));
+        return `${base}${seg}${qs.toString() ? `?${qs.toString()}` : ""}`;
+      }
 
-      const pageSuffix = pageZeroBased > 0 ? `?page=${pageZeroBased + 1}` : "";
-      return `${base}${seg}${pageSuffix}`;
+      const qs = new URLSearchParams();
+      if (citySlug) qs.set("city", citySlug);
+      if (pageZeroBased > 0) qs.set("page", String(pageZeroBased + 1));
+      return `${base}${qs.toString() ? `?${qs.toString()}` : ""}`;
     },
     [currentLocale, categoryId, city?.id, initialCityId, getCitySlugById, categories]
   );
@@ -609,15 +611,9 @@ export default function CleaningCompaniesClient({
     setSearchQuery("");
 
     clearServiceMemory();
-
     queryClient.invalidateQueries({ queryKey: ["companies"], exact: false });
 
-    const base = `/${currentLocale}/cleaning-companies`;
-    if (typeof window !== "undefined" && window.history?.replaceState) {
-      window.history.replaceState(null, "", base);
-    } else {
-      router.replace(base, { scroll: false });
-    }
+    pushPretty(0);
   };
 
   const lastCountRef = useRef<number | null>(hasSeed ? initialCount : null);
@@ -635,6 +631,23 @@ export default function CleaningCompaniesClient({
       }
     }
   }, [companiesData?.count, itemsPerPage, currentPage]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    if (!categoryId) {
+      const id = city?.id ?? initialCityId;
+      const slug = getCitySlugById(id);
+      if (id && slug) {
+        const target = buildPrettyPath(0, { cityId: id, citySlug: slug });
+        const current = `${window.location.pathname}${window.location.search ?? ""}`;
+        if (current !== target && window.history?.replaceState) {
+          window.history.replaceState(null, "", target);
+        }
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categoryId]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

@@ -12,6 +12,7 @@ import CityMetaSync from "@/components/Seo/CityMetaSync";
 import TopCompaniesServer from "@/components/TopCompanies/TopCompaniesServer";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AllServiceType } from "../types";
 
@@ -69,6 +70,14 @@ function cityNameByLocale(city?: City, locale: string = "ru"): string {
   if (locale === "en") return en;
   return ru;
 }
+
+const toSlug = (s?: string) =>
+  (s || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 
 export async function generateMetadata(
   {
@@ -206,7 +215,39 @@ async function getAllServices(): Promise<AllServiceType[]> {
   return Array.isArray(json?.results) ? json.results : [];
 }
 
-export default async function Page() {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: "ru" | "ky" | "en" }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { locale } = await params;
+  const sp = await searchParams;
+
+  const rawCity = sp.city ? (Array.isArray(sp.city) ? sp.city[0] : sp.city) : undefined;
+  if (!rawCity) {
+    const cookieStore = await cookies();
+    const cityCookie = cookieStore.get("selected_city")?.value;
+
+    const cities = await fetchCities();
+    const defaultCity =
+      cities.find((c) =>
+        ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || c.name || "").trim())
+      ) || cities[0];
+
+    const resolvedCity =
+      resolveCityFromCookie(cities, cityCookie) || defaultCity;
+
+    const slug =
+      resolvedCity?.slug ||
+      toSlug(resolvedCity?.name_ru || resolvedCity?.name_ky || resolvedCity?.name_en || resolvedCity?.name || "");
+
+    if (slug) {
+      redirect(`/${locale}?city=${encodeURIComponent(slug)}`);
+    }
+  }
+
   const allServices = await getAllServices();
 
   return (

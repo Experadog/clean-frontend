@@ -321,6 +321,11 @@ export async function generateMetadata(
   const cityName = cityNameByLocale(selectedCity, locale);
 
   const SUBJECT_FALLBACK = { ru: "Клининговые услуги", ky: "Клининг кызматтары", en: "Cleaning services" } as const;
+  const DESCRIPTION_FALLBACK = {
+    ru: `Клининговые компании города ${cityName} – цены, отзывы и быстрый онлайн-заказ уборки`,
+    ky: `${cityName} шаарындагы тазалоочу компаниялар – баалар, сын-пикирлер жана тез онлайн тазалоо заказдары.`,
+    en: `Cleaning companies in ${cityName} – prices, reviews, and quick online cleaning orders.`
+  } as const;
   const LOW_PRICES = { ru: "низкие цены", ky: "арзан баалар", en: "low prices" } as const;
 
   const subjectName =
@@ -341,8 +346,8 @@ export async function generateMetadata(
 
   const cityPhrase = locale === "ru" ? ` в городе ${cityName}` : locale === "ky" ? ` ${cityName} шаарында` : ` in ${cityName}`;
   const SUBJECT = subjectName || SUBJECT_FALLBACK[locale];
-  const TITLE = `${SUBJECT}${cityPhrase} | ${LOW_PRICES[locale]} | clean.kg`;
-  const DESCRIPTION = `${(subjectDesc?.trim() || SUBJECT)}${cityPhrase}`;
+  const TITLE = `${SUBJECT}${cityPhrase} | ${LOW_PRICES[locale]} | Clean.kg`;
+  const DESCRIPTION = `${(subjectDesc?.trim() || DESCRIPTION_FALLBACK[locale])}`;
   const OG_LOCALE = locale === "ru" ? "ru_RU" : locale === "ky" ? "ky_KG" : "en_US";
 
   const isValidPretty = Boolean((subjectNode && cityObj) || (nameSlug && citySlugFromPretty));
