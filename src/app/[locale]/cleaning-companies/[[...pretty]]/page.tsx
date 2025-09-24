@@ -204,6 +204,8 @@ export async function generateMetadata(
   const sp = await searchParams;
   const BASE = "https://clean.kg";
 
+  const cityFromQuery = sp?.city ? (Array.isArray(sp.city) ? sp.city[0] : String(sp.city)) : undefined;
+
   const prettyFromParams = Array.isArray(pretty) && pretty.length ? pretty.join("/") : undefined;
   const prettyFromQuery = sp?.pretty
     ? (Array.isArray(sp.pretty) ? sp.pretty[0] : String(sp.pretty))
@@ -223,22 +225,34 @@ export async function generateMetadata(
 
   const SPLIT = "-v-gorode-";
   let nameSlug: string | undefined;
-  let citySlug: string | undefined;
+  let citySlugFromPretty: string | undefined;
   if (prettyRaw && prettyRaw.includes(SPLIT)) {
     const i = prettyRaw.indexOf(SPLIT);
     nameSlug = slugify(prettyRaw.slice(0, i));
-    citySlug = slugify(prettyRaw.slice(i + SPLIT.length));
+    citySlugFromPretty = slugify(prettyRaw.slice(i + SPLIT.length));
   }
 
-  const cityObj = citySlug
-    ? cities.find((c) =>
-      (c.slug && slugify(c.slug) === citySlug) ||
-      slugify(c.name_ru || c.name_en || c.name_ky || c.name) === citySlug
-    )
-    : undefined;
+  const resolveCityByAny = (val?: string) => {
+    if (!val) return undefined;
+    const needle = slugify(val);
+    if (/^\d+$/.test(val)) {
+      const byId = cities.find(c => c.id === Number(val));
+      if (byId) return byId;
+    }
+    const bySlug = cities.find(c => c.slug && slugify(c.slug) === needle);
+    if (bySlug) return bySlug;
+    const byName = cities.find(c =>
+      [c.name_ru, c.name_ky, c.name_en, c.name].filter(Boolean)
+        .some(n => slugify(String(n)) === needle)
+    );
+    return byName;
+  };
+
+  const cityFromPrettyObj = resolveCityByAny(citySlugFromPretty);
+  const cityFromQueryObj = resolveCityByAny(cityFromQuery);
+  const cityObj = cityFromPrettyObj ?? cityFromQueryObj;
 
   let subjectNode: CategoryNodeWithMedia | null = null;
-
   if (nameSlug) {
     const r = resolveCategoryIdsByParams(categoriesResp.results || [], nameSlug);
     if (r.subcategoryId) {
@@ -319,17 +333,13 @@ export async function generateMetadata(
   const DESCRIPTION = `${(subjectDesc?.trim() || SUBJECT)}${cityPhrase}`;
   const OG_LOCALE = locale === "ru" ? "ru_RU" : locale === "ky" ? "ky_KG" : "en_US";
 
-
-
-  const isValidPretty = Boolean((subjectNode && cityObj) || (nameSlug && citySlug));
-
+  const isValidPretty = Boolean((subjectNode && cityObj) || (nameSlug && citySlugFromPretty));
   const seg = hasValidPair ? segByLocale[locale] : '';
   const canonical = `${BASE}/${locale}/cleaning-companies${seg}${pageSuffix}`;
-  const hrefFor = (l: Locale) =>
-    `${BASE}/${l}/cleaning-companies${isValidPretty ? segByLocale[l] : ''}${pageSuffix}`;
+  const hrefFor = (l: Locale) => `${BASE}/${l}/cleaning-companies${isValidPretty ? segByLocale[l] : ''}${pageSuffix}`;
 
   const categoryIcon = pickCategoryIcon(subjectNode ?? undefined, BASE);
-  const ogImage = categoryIcon ?? `${BASE}/openGraph.png`;
+  const ogImage = categoryIcon ?? `${BASE}/og/openGraph.png`;
 
   return {
     metadataBase: new URL(BASE),
@@ -351,14 +361,14 @@ export async function generateMetadata(
       type: "website",
       locale: OG_LOCALE,
       alternateLocale: (["ru_RU", "ky_KG", "en_US"] as const).filter(l => l !== OG_LOCALE),
-      images: [
-        {
-          url: ogImage,
-          alt: SUBJECT,
-        },
-      ],
+      images: [{ url: ogImage, alt: SUBJECT }],
     },
-    twitter: { card: "summary", title: TITLE, description: DESCRIPTION, images: [ogImage], },
+    twitter: {
+      card: categoryIcon ? "summary" : "summary_large_image",
+      title: TITLE,
+      description: DESCRIPTION,
+      images: [ogImage],
+    },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   };
 }
