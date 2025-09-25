@@ -57,7 +57,7 @@ export async function generateMetadata({
         ? "Сиз тазалоо жөнүндө бардык макалаларды окуй аласыз | Clean.kg"
         : "You can read all articles about cleaning | Clean.kg";
 
-  const OG_IMAGE = `${BASE}/openGraph.png`;
+  const OG_IMAGE = `${BASE}/mainGraph.png`;
 
   return {
     metadataBase: new URL(BASE),

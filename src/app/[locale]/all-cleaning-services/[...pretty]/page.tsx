@@ -213,7 +213,7 @@ export async function generateMetadata(
   const canonical = `${basePath}${isValidPretty ? segByLocale[locale] : ""}${pageSuffix}`;
   const hrefFor = (l: Locale) => `${BASE}/${l}/all-cleaning-services${isValidPretty ? segByLocale[l] : ""}${pageSuffix}`;
 
-  const OG_IMAGE = `${BASE}/openGraph.png`;
+  const OG_IMAGE = `${BASE}/mainGraph.png`;
 
   return {
     metadataBase: new URL(BASE),

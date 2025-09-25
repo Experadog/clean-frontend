@@ -356,7 +356,7 @@ export async function generateMetadata(
   const hrefFor = (l: Locale) => `${BASE}/${l}/cleaning-companies${isValidPretty ? segByLocale[l] : ''}${pageSuffix}`;
 
   // const categoryIcon = pickCategoryIcon(subjectNode ?? undefined, BASE);
-  const OG_IMAGE = `${BASE}/openGraph.png`;
+  const OG_IMAGE = `${BASE}/mainGraph.png`;
 
   return {
     metadataBase: new URL(BASE),
