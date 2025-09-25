@@ -147,7 +147,7 @@ export async function generateMetadata(
     ? `${HREF_BASE}?city=${encodeURIComponent(cityFromQuery)}`
     : HREF_BASE;
 
-  const OG_IMAGE = `${SITE_URL}/openGraph.png`;
+  const OG_IMAGE = `${SITE_URL}/mainGraph.png`;
 
   return {
     metadataBase: new URL(SITE_URL),

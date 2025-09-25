@@ -61,6 +61,7 @@ function sanitizeHtmlToText(html: string, maxLen = 220): string {
     "&#39;": "'",
     "&laquo;": "«",
     "&raquo;": "»",
+    "&mdash;": "—",
     "&hellip;": "…",
   };
   s = s.replace(

@@ -4,6 +4,7 @@ import { Link, useRouter } from "@/i18n/routing";
 import { formatDateLong } from "@/utls/formatDateLong";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 import { BlogPost, Locale } from "../types";
 
 
@@ -35,14 +36,14 @@ export default function BlogIndexClient({ locale, posts, total, page, pageSize }
   const t = useTranslations();
   const router = useRouter();
   const currentLocale = (useLocale().split("-")[0] as Locale) || locale;
-
+  const topRef = useRef<HTMLDivElement | null>(null);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   const goPage = (p: number) => {
     const pClamped = Math.max(1, Math.min(p, totalPages));
     router.replace(`/blog${pClamped > 1 ? `?page=${pClamped}` : ""}`, {
       locale: currentLocale,
-      scroll: true,
+      scroll: false,
     });
   };
 
@@ -72,8 +73,20 @@ export default function BlogIndexClient({ locale, posts, total, page, pageSize }
     return items;
   };
 
+  useEffect(() => {
+    const el = topRef.current;
+    if (typeof window === "undefined") return;
+
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [page]);
+
   return (
     <>
+      <div ref={topRef} />
       <section className="py-10 bg-[#CCE9FB] flex flex-col items-center justify-center gap-5 h-[290px] bg-[url('/linesBg.png')]">
         <div className="container flex flex-col items-center justify-center gap-5">
           <h1 className="text-4xl text-[#1E293B] font-semibold">
@@ -142,16 +155,16 @@ export default function BlogIndexClient({ locale, posts, total, page, pageSize }
         <nav className="flex items-center justify-center my-20 tablet:my-12" aria-label="Pagination">
           <ul className="flex items-center gap-5 tablet:gap-3">
             {/* Prev */}
-            {/* <li>
+            <li>
               <button
                 onClick={() => goPage(page - 1)}
                 disabled={page <= 1}
-                className="flex items-center justify-center text-4xl text-[#1E293B] disabled:opacity-30 hover px-2 hover:bg-[#F6F6F6]"
+                className="flex items-start justify-center text-xl text-[#1E293B] disabled:opacity-30 hover px-2 hover:bg-[#F6F6F6] rounded-lg"
                 aria-label={"Назад"}
               >
-                ‹
+                ⟨
               </button>
-            </li> */}
+            </li>
 
             {/* Номера страниц */}
             {getPageItems(totalPages, page).map((it, idx) =>
@@ -179,16 +192,16 @@ export default function BlogIndexClient({ locale, posts, total, page, pageSize }
             )}
 
             {/* Next */}
-            {/* <li>
+            <li>
               <button
                 onClick={() => goPage(page + 1)}
                 disabled={page >= totalPages}
-                className="flex items-center justify-center text-4xl text-[#1E293B] disabled:opacity-30 hover px-2 hover:bg-[#F6F6F6]"
+                className="flex items-start justify-center text-xl text-[#1E293B] disabled:opacity-30 hover px-2 hover:bg-[#F6F6F6] rounded-lg"
                 aria-label={"Вперёд"}
               >
-                ›
+                ⟩
               </button>
-            </li> */}
+            </li>
           </ul>
         </nav>
       </div>

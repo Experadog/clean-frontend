@@ -8,7 +8,9 @@ import AllServicesClient from "./AllServicesClient";
 
 export const dynamic = "force-dynamic";
 
-const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "https://api.v1.clean.kg/api/v1";
+const API =
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
+  "https://api.v1.clean.kg/api/v1";
 
 type Locale = "ru" | "ky" | "en";
 type Params = { locale: Locale };
@@ -27,13 +29,14 @@ async function fetchCities(): Promise<City[]> {
   return Array.isArray(json.results) ? json.results : [];
 }
 
-function resolveCityFromCookie(cities: City[], cookieValue: string | undefined): City | undefined {
+function resolveCityFromCookie(
+  cities: City[],
+  cookieValue: string | undefined
+): City | undefined {
   if (!cookieValue) return undefined;
   try {
     const parsed = JSON.parse(cookieValue) as { id?: number; name?: string };
-    if (parsed?.id != null) {
-      return cities.find((c) => c.id === parsed.id);
-    }
+    if (parsed?.id != null) return cities.find((c) => c.id === parsed.id);
     if (parsed?.name) {
       const target = parsed.name.trim().toLowerCase();
       return cities.find((c) =>
@@ -42,19 +45,35 @@ function resolveCityFromCookie(cities: City[], cookieValue: string | undefined):
           .some((n) => (n as string).trim().toLowerCase() === target)
       );
     }
-  } catch { }
+  } catch {}
   return undefined;
 }
 
 function cityNameByLocale(city?: City, locale: Locale = "ru"): string {
-  const ru = (city?.name_ru?.trim() || city?.name?.trim() || city?.name_en?.trim() || city?.name_ky?.trim() || "Бишкек");
-  const ky = (city?.name_ky?.trim() || city?.name?.trim() || city?.name_ru?.trim() || city?.name_en?.trim() || "Бишкек");
-  const en = (city?.name_en?.trim() || city?.name?.trim() || city?.name_ru?.trim() || city?.name_ky?.trim() || "Bishkek");
+  const ru =
+    city?.name_ru?.trim() ||
+    city?.name?.trim() ||
+    city?.name_en?.trim() ||
+    city?.name_ky?.trim() ||
+    "Бишкек";
+  const ky =
+    city?.name_ky?.trim() ||
+    city?.name?.trim() ||
+    city?.name_ru?.trim() ||
+    city?.name_en?.trim() ||
+    "Бишкек";
+  const en =
+    city?.name_en?.trim() ||
+    city?.name?.trim() ||
+    city?.name_ru?.trim() ||
+    city?.name_ky?.trim() ||
+    "Bishkek";
   if (locale === "ky") return ky;
   if (locale === "en") return en;
   return ru;
 }
 
+// Оставляем один slugify — только для построения ссылок/каноникалов
 const slugify = (s?: string) =>
   (s || "")
     .toLowerCase()
@@ -63,19 +82,21 @@ const slugify = (s?: string) =>
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
 
-function resolveCityByAnys(cities: City[], val?: string): City | undefined {
-  if (!val) return undefined;
-  const needle = slugify(val);
-  if (/^\d+$/.test(val)) {
-    const byId = cities.find(c => c.id === Number(val));
-    if (byId) return byId;
-  }
-  const bySlug = cities.find(c => c.slug && slugify(c.slug) === needle);
+// Единый резолвер города (как на главной): id -> slug.toLowerCase() -> точное имя
+function findCityByAny(cities: City[], raw?: string): City | undefined {
+  if (!raw) return undefined;
+  const needle = raw.trim().toLowerCase();
+
+  const byId = cities.find((c) => String(c.id) === needle);
+  if (byId) return byId;
+
+  const bySlug = cities.find((c) => (c.slug || "").toLowerCase() === needle);
   if (bySlug) return bySlug;
-  const byName = cities.find(c =>
+
+  const byName = cities.find((c) =>
     [c.name, c.name_ru, c.name_ky, c.name_en]
       .filter(Boolean)
-      .some(n => slugify(String(n)) === needle)
+      .some((n) => String(n).trim().toLowerCase() === needle)
   );
   return byName;
 }
@@ -99,45 +120,28 @@ export async function generateMetadata({
   const cityCookie = cookieStore.get("selected_city")?.value;
 
   const cities = await fetchCities();
-
-  // используем ВЕРХНИЙ slugify, не объявляем заново
-
-  const resolveCityByAny = (val?: string) => {
-    if (!val) return undefined;
-    const needle = slugify(val);
-    // если пришёл id — найдём по id
-    if (/^\d+$/.test(val)) {
-      const byId = cities.find((c) => c.id === Number(val));
-      if (byId) return byId;
-    }
-    // потом по slug
-    const bySlug = cities.find((c) => c.slug && slugify(c.slug) === needle);
-    if (bySlug) return bySlug;
-    // потом по имени в любой локали
-    const byName = cities.find((c) =>
-      [c.name, c.name_ru, c.name_ky, c.name_en]
-        .filter(Boolean)
-        .some((n) => slugify(String(n)) === needle)
-    );
-    return byName;
-  };
-
   const cityFromCookie = resolveCityFromCookie(cities, cityCookie);
 
   const fallbackCity =
-    cities.find((c) => ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || c.name || "").trim())) ||
-    cities[0];
+    cities.find((c) =>
+      ["Бишкек", "Bishkek"].includes(
+        (c.name_ru || c.name_en || c.name || "").trim()
+      )
+    ) || cities[0];
 
-  // выбранный город: ?city -> cookie -> дефолт
+  // Выбранный город: ?city -> cookie -> дефолт
   const selectedCity =
-    resolveCityByAny(cityFromQuery) ??
-    cityFromCookie ??
-    fallbackCity;
+    findCityByAny(cities, cityFromQuery) ?? cityFromCookie ?? fallbackCity;
 
   // slug для ссылок/каноникалов
   const citySlug =
     selectedCity?.slug ||
-    slugify(selectedCity?.name_ru || selectedCity?.name_ky || selectedCity?.name_en || selectedCity?.name);
+    slugify(
+      selectedCity?.name_ru ||
+        selectedCity?.name_ky ||
+        selectedCity?.name_en ||
+        selectedCity?.name
+    );
 
   const cityRu = cityNameByLocale(selectedCity, "ru");
   const cityKy = cityNameByLocale(selectedCity, "ky");
@@ -161,14 +165,16 @@ export async function generateMetadata({
     en: `${BASE}/en/all-cleaning-services`,
   }[locale];
 
-  const canonical = citySlug ? `${HREF_BASE}?city=${encodeURIComponent(citySlug)}` : HREF_BASE;
+  const canonical = citySlug
+    ? `${HREF_BASE}?city=${encodeURIComponent(citySlug)}`
+    : HREF_BASE;
 
   const hrefFor = (l: Locale) => {
     const base = `${BASE}/${l}/all-cleaning-services`;
     return citySlug ? `${base}?city=${encodeURIComponent(citySlug)}` : base;
   };
 
-  const OG_IMAGE = `${BASE}/openGraph.png`;
+  const OG_IMAGE = `${BASE}/mainGraph.png`;
 
   const entries = Object.entries(sp || {});
   const hasForeignQuery = entries.some(([k]) => !["city", "page"].includes(k));
@@ -201,8 +207,20 @@ export async function generateMetadata({
       images: [OG_IMAGE],
     },
     robots: hasForeignQuery
-      ? { index: false, follow: true, googleBot: { index: false, follow: true, "max-image-preview": "large" } }
-      : { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+      ? {
+          index: false,
+          follow: true,
+          googleBot: {
+            index: false,
+            follow: true,
+            "max-image-preview": "large",
+          },
+        }
+      : {
+          index: true,
+          follow: true,
+          googleBot: { index: true, follow: true, "max-image-preview": "large" },
+        },
   };
 }
 
@@ -219,29 +237,39 @@ export default async function Page({
   const rawCity = sp?.city;
   const cityFromQuery = Array.isArray(rawCity) ? rawCity[0] : rawCity;
 
-  // 1) если ?city отсутствует — определяем город на сервере и делаем SSR-редирект на slug
+  // Если ?city отсутствует — резолвим и делаем SSR-редирект на slug
   if (!cityFromQuery) {
     const cookieStore = await cookies();
     const cityCookie = cookieStore.get("selected_city")?.value;
 
     const cities = await fetchCities();
     const fallbackCity =
-      cities.find((c) => ["Бишкек", "Bishkek"].includes((c.name_ru || c.name_en || c.name || "").trim())) ||
-      cities[0];
+      cities.find((c) =>
+        ["Бишкек", "Bishkek"].includes(
+          (c.name_ru || c.name_en || c.name || "").trim()
+        )
+      ) || cities[0];
 
     const selectedCity = resolveCityFromCookie(cities, cityCookie) || fallbackCity;
 
     const citySlug =
       selectedCity?.slug ||
-      slugify(selectedCity?.name_ru || selectedCity?.name_ky || selectedCity?.name_en || selectedCity?.name);
+      slugify(
+        selectedCity?.name_ru ||
+          selectedCity?.name_ky ||
+          selectedCity?.name_en ||
+          selectedCity?.name
+      );
 
     if (citySlug) {
-      redirect(`/${locale}/all-cleaning-services?city=${encodeURIComponent(citySlug)}`);
+      redirect(
+        `/${locale}/all-cleaning-services?city=${encodeURIComponent(citySlug)}`
+      );
     }
-    // если по какой-то причине нет slug — продолжаем без редиректа (ниже будет fallback)
+    // иначе идём дальше без редиректа
   }
 
-  // 2) обычный поток — собираем данные для страницы
+  // Обычный поток
   const cookieStore = await cookies();
   const cityCookie = cookieStore.get("selected_city")?.value;
 
@@ -255,23 +283,27 @@ export default async function Page({
     ) || cities[0];
 
   const selectedCity =
-    resolveCityByAnys(cities, cityFromQuery)
-    ?? cityFromCookie
-    ?? defaultCity;
+    findCityByAny(cities, cityFromQuery) ?? cityFromCookie ?? defaultCity;
 
   const initialCityId = selectedCity?.id ?? null;
 
   const selectedCityNames = selectedCity
     ? {
-      ru: selectedCity.name_ru || selectedCity.name || "",
-      ky: selectedCity.name_ky || selectedCity.name || "",
-      en: selectedCity.name_en || selectedCity.name || "",
-    }
+        ru: selectedCity.name_ru || selectedCity.name || "",
+        ky: selectedCity.name_ky || selectedCity.name || "",
+        en: selectedCity.name_en || selectedCity.name || "",
+      }
     : { ru: "", ky: "", en: "" };
 
   const initialCitySlug =
     selectedCity?.slug ||
-    slugify(selectedCity?.name_ru || selectedCity?.name_ky || selectedCity?.name_en || selectedCity?.name || "");
+    slugify(
+      selectedCity?.name_ru ||
+        selectedCity?.name_ky ||
+        selectedCity?.name_en ||
+        selectedCity?.name ||
+        ""
+    );
 
   let initialServices: AllServiceType[] = [];
   try {
@@ -283,7 +315,7 @@ export default async function Page({
       const json = (await res.json()) as { results: AllServiceType[] };
       initialServices = json?.results ?? [];
     }
-  } catch { }
+  } catch {}
 
   return (
     <>
