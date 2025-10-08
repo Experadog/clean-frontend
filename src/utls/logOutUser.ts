@@ -23,6 +23,8 @@ export const logOutUser = () => {
   Cookies.remove("csrftoken", cookieOptions);
   Cookies.remove("sessionid", cookieOptionsApiSubdomain);
 
+  window.dispatchEvent(new Event('clean:authChanged'));
+
   const isLocalhost = window.location.hostname.includes("localhost");
   const protocol = window.location.protocol;
   const port = window.location.port ? `:${window.location.port}` : "";

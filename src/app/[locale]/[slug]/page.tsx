@@ -8,7 +8,7 @@ import type { City, DetailCompany } from "./types";
 
 export const dynamic = "force-dynamic";
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "https://api.v1.clean.kg/api/v1").replace(/\/$/, "");
+const API_URL = process.env.API_URL
 const SITE_URL = "https://clean.kg";
 const SITE_NAME = "Clean.kg";
 
@@ -69,16 +69,19 @@ async function getCompanyBase() {
   const xfHost = h.get("x-forwarded-host");
   const hostHdr = h.get("host");
   const rawHost = (xfHost ?? hostHdr ?? "clean.kg").split(",")[0].trim();
-  const proto = (h.get("x-forwarded-proto") ?? "http").split(",")[0].trim() || "http";
-
   const hostNoPort = rawHost.replace(/:\d+$/, "");
 
   const isCleanKgTenant =
     /\.clean\.kg$/i.test(hostNoPort) && !/^(?:www\.)?clean\.kg$/i.test(hostNoPort);
-
   const isLocalTenant = /^[^.]+\.localhost(?::\d+)?$/i.test(rawHost);
-
   const isTenant = isCleanKgTenant || isLocalTenant;
+
+  const xfProto = (h.get("x-forwarded-proto") ?? "https").split(",")[0].trim().toLowerCase();
+
+  const proto =
+    /clean\.kg$/i.test(hostNoPort) ? "https" :
+      isLocalTenant ? (xfProto || "http") :
+        (xfProto || "https");
 
   const hostForBase = isLocalTenant ? rawHost : hostNoPort;
   const base = `${proto}://${hostForBase}`;
@@ -146,20 +149,24 @@ async function fetchCompany(slug: string): Promise<DetailCompany | undefined> {
 
 function absolutizeMedia(input?: string | StaticImageData | null): string {
   const raw = !input ? "" : typeof input === "string" ? input : input.src;
-  if (!raw) return DEFAULT_LOGO;
+  if (!raw) return `${SITE_URL}${DEFAULT_LOGO}`;
 
   try {
     const u = new URL(raw);
     if (u.protocol === "http:") u.protocol = "https:";
     return u.toString();
   } catch {
+    if (raw.startsWith("/")) {
+      return `${SITE_URL}${raw}`;
+    }
+
     try {
-      const base = (process.env.NEXT_PUBLIC_API_URL || "https://api.v1.clean.kg/api/v1").replace(/\/$/, "");
+      const base = process.env.API_URL
       const u = new URL(raw.replace(/^\/+/, "/"), base + "/");
       if (u.protocol === "http:") u.protocol = "https:";
       return u.toString();
     } catch {
-      return DEFAULT_LOGO;
+      return `${SITE_URL}${DEFAULT_LOGO}`;
     }
   }
 }
@@ -200,7 +207,7 @@ export async function generateMetadata(
   const company = await fetchCompany(slug);
 
   const defaultTitle = "Клининговые услуги в Кыргызстане — Clean.kg";
-  const defaultDescription = company?.description;
+  const defaultDescription = "Сравнивайте клининговые компании, выбирайте услуги и оформляйте заказ на Clean.kg.";
 
   if (!company) {
     return {
@@ -216,26 +223,22 @@ export async function generateMetadata(
 
   const cityName = cityNameByLocale(company.city as City, locale);
 
-  // Описание ТОЛЬКО текущего языка — для title
   const descExact = cleanText(pickDescriptionExact(company, locale)) || "";
-
-  // Лучшее доступное описание — для <meta name="description">
   const metaDescRaw = pickDescriptionBest(company, locale) ?? "";
-  const metaDesc = truncate160(cleanText(metaDescRaw));
+  const metaDesc = truncate160(cleanText(metaDescRaw)) ?? undefined;
 
   const fallbackTitle = {
-    ru: `${company.name || "Clean.kg"}${descExact ? `: ${descExact}` : ""} в городе ${cityName} | Clean.kg`,
-    ky: `${company.name || "Clean.kg"}${descExact ? `: ${descExact}` : ""} ${cityName} шаарында | Clean.kg`,
-    en: `${company.name || "Clean.kg"}${descExact ? `: ${descExact}` : ""} in ${cityName} | Clean.kg`,
+    ru: `${company.name}${descExact ? `: ${descExact}` : ""} в городе ${cityName} | Clean.kg`,
+    ky: `${company.name}${descExact ? `: ${descExact}` : ""} ${cityName} шаарында | Clean.kg`,
+    en: `${company.name}${descExact ? `: ${descExact}` : ""} in ${cityName} | Clean.kg`,
   }[locale];
 
   const fallbackDescription = {
-    ru: `${descExact || (company.name ?? "")} в городе ${cityName}`,
-    ky: `${descExact || (company.name ?? "")} ${cityName} шаарында`,
-    en: `${descExact || (company.name ?? "")} in ${cityName}`,
+    ru: (truncate160(cleanText(`${descExact || company.name || ""} в городе ${cityName}`)) ?? metaDesc ?? defaultDescription),
+    ky: (truncate160(cleanText(`${descExact || company.name || ""} ${cityName} шаарында`)) ?? metaDesc ?? defaultDescription),
+    en: (truncate160(cleanText(`${descExact || company.name || ""} in ${cityName}`)) ?? metaDesc ?? defaultDescription),
   }[locale];
 
-  // Если ключи в словаре отсутствуют — используем fallback
   const rawTitle = t("companyPageTitle", {
     name: company.name ?? "", description: descExact, city: cityName,
   });
@@ -244,10 +247,10 @@ export async function generateMetadata(
   });
   const isMissing = (val: string, key: string) => !val || val === key || val === `seo.${key}`;
 
-  const title = isMissing(rawTitle, "companyPageTitle") ? fallbackTitle : rawTitle;
-  const description = truncate160(cleanText(
-    isMissing(rawDescriptionText, "companyPageDescription") ? fallbackDescription : rawDescriptionText
-  )) ?? metaDesc ?? defaultDescription;
+  const title = cleanText(isMissing(rawTitle, "companyPageTitle") ? fallbackTitle : rawTitle) || fallbackTitle;
+  const description = truncate160(
+    cleanText(isMissing(rawDescriptionText, "companyPageDescription") ? fallbackDescription : rawDescriptionText)
+  ) || metaDesc || defaultDescription;
 
   const { base, isTenant } = await getCompanyBase();
 
@@ -279,18 +282,23 @@ export async function generateMetadata(
     alternates: { canonical, languages },
     openGraph: {
       siteName: SITE_NAME,
-      title, description,
+      title,
+      description,
       type: "website",
       url: canonical,
-      images: ogLogo ? [{ url: ogLogo, alt: `${company.name} — логотип` }] : undefined,
+      images: [{ url: ogLogo, alt: `${company.name} — логотип` }],
       locale: ogLocale,
     },
     twitter: {
       card: "summary_large_image",
-      title, description,
-      images: ogLogo ? [ogLogo] : undefined,
+      title,
+      description,
+      images: [ogLogo],
     },
-    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+    robots: {
+      index: true, follow: true,
+      googleBot: { index: true, follow: true, "max-image-preview": "large" }
+    },
   };
 }
 
@@ -301,9 +309,8 @@ export default async function Page(
   const locale = shortLocale(routeLocale);
 
   const initialCompanyRaw = await fetchCompany(slug);
-  // if (!initialCompanyRaw) redirect(`/${locale}`);
   if (!initialCompanyRaw) {
-    notFound(); // <-- показываем твою страницу 404
+    notFound();
   }
 
   const initialCompany: DetailCompany = {

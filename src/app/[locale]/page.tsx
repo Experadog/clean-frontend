@@ -18,9 +18,7 @@ import { AllServiceType } from "../types";
 
 export const revalidate = 60;
 
-const API =
-  (process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "")) ||
-  "https://api.v1.clean.kg/api/v1";
+const API = process.env.API_URL
 
 type City = {
   id: number;

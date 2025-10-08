@@ -8,7 +8,7 @@ import { useMemo } from "react";
 import { FavoriteType } from "../../[slug]/types";
 import CompanyCard from "../../cleaning-companies/components/CompanyCard/CompanyCard";
 import { CompanyItemType } from "../../cleaning-companies/types";
-import { getFavorites } from "../api/api";
+import { fetchFavorites } from "../api/api";
 import DescriptionForPages from "../components/descriptionForPages/DescriptionForPages";
 
 export default function Favorites() {
@@ -20,8 +20,7 @@ export default function Favorites() {
     isLoading: isLoadingFavorites,
   } = useQuery({
     queryKey: ["favorites"],
-    queryFn: getFavorites,
-    select: (data) => data.data.results,
+    queryFn: fetchFavorites,
   });
 
   const {

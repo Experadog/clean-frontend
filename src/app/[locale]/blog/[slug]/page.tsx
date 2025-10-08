@@ -8,8 +8,7 @@ import { BlogPost, Locale } from "../types";
 export const dynamic = "force-dynamic";
 
 const API =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
-  "https://api.v1.clean.kg/api/v1";
+  process.env.API_URL
 
 async function fetchPost(slug: string): Promise<BlogPost | null> {
   const res = await fetch(`${API}/blogs/${slug}/`, {

@@ -23,7 +23,7 @@ export default function NotFoundQuickLink({ locale, citySlug, categorySlug, titl
 
     document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=${60 * 60 * 24 * 365}`;
 
-    router.replace(`/${locale}/cleaning-companies/${categorySlug}-v-gorode-${citySlug}`, { scroll: true });
+    router.push(`/${locale}/cleaning-companies/${categorySlug}-v-gorode-${citySlug}`, { scroll: true });
   };
 
   return (

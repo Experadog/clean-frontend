@@ -1,7 +1,7 @@
 "use client";
 import { FavoriteType } from "@/app/[locale]/[slug]/types";
+import { fetchFavorites } from "@/app/[locale]/account/api/api";
 import { CompanyItemType } from "@/app/[locale]/cleaning-companies/types";
-import { api } from "@/app/axios";
 import { useReservationContext } from "@/Context/ReservationContext";
 import { usePathname, useRouter } from "@/i18n/routing";
 import { useQuery } from "@tanstack/react-query";
@@ -89,22 +89,12 @@ export default function TopCompanies({
   }, [city?.id, initialCityId, allCompanies, initialCompanies]);
 
   // Токен и избранное
-  const token = typeof window !== "undefined" ? Cookies.get("access") : null;
+  const token = typeof window !== "undefined" ? Cookies.get("access_token") : null;
   const isAuthenticated = Boolean(token);
 
   const { data: favoritesData = [] } = useQuery<FavoriteType[]>({
     queryKey: ["favorites"],
-    queryFn: async () => {
-      if (!token) return [];
-      try {
-        const response = await api.get("/favorites/", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        return response.data.results;
-      } catch {
-        return [];
-      }
-    },
+    queryFn: fetchFavorites,
     enabled: enableFavQuery && isAuthenticated,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
