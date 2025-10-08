@@ -31,7 +31,6 @@ export function middleware(req: NextRequest) {
   const url = req.nextUrl;
 
   // --- РАННИЙ ВЫХОД ДЛЯ MOBILE/PWA-ИКОНОК И МАНИФЕСТОВ ---
-  // (чтобы мобильники не улетали в 404 → redirect('/'))
   const skipPaths = [
     /^\/apple-touch-icon\.png$/i,
     /^\/manifest\.webmanifest$/i,
@@ -94,7 +93,7 @@ export function middleware(req: NextRequest) {
     if (!looksLikeAllowed) {
       const target = new URL(`/${first}`, req.url);
       target.search = url.search;
-      const res = NextResponse.redirect(target, 307);
+      const res = NextResponse.rewrite(target);
       res.headers.set('cache-control', 'no-store, max-age=0');
       return res;
     }

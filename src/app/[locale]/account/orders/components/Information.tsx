@@ -60,7 +60,7 @@ export const Information = ({ data, orderTypesData, typesOfAppealsData }: Compan
             <Image
               width={64}
               height={64}
-              src={"/avatar.svg"}
+              src={data?.reservation?.manager.avatar ?? "/avatar.svg"}
               alt="Master cleaning"
               className="rounded-full"
             />

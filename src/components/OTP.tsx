@@ -45,7 +45,7 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
   const { mutate } = useMutation({
     mutationKey: ["otp"],
     mutationFn: () => api.post("/users/activate/otp/", { code: otp.join("") }),
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       queryClient.invalidateQueries({
         queryKey: ["user-me"],
       });
@@ -61,6 +61,11 @@ export default function OTP({ otpModal, setOtpModal }: OtpType) {
 
       // localStorage.setItem("access", data.data.access);
       Cookies.set("access_token", data.data.access, cookieOptions);
+
+      await queryClient.invalidateQueries({ queryKey: ["user-me"] });
+      await queryClient.refetchQueries({ queryKey: ["user-me"], exact: true });
+
+      window.dispatchEvent(new Event('clean:authChanged'));
 
       setOtpModal(false);
       setOtp(Array(6).fill(""));

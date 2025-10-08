@@ -8,9 +8,7 @@ import AllServicesClient from "./AllServicesClient";
 
 export const dynamic = "force-dynamic";
 
-const API =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
-  "https://api.v1.clean.kg/api/v1";
+const API = process.env.API_URL
 
 type Locale = "ru" | "ky" | "en";
 type Params = { locale: Locale };
@@ -45,7 +43,7 @@ function resolveCityFromCookie(
           .some((n) => (n as string).trim().toLowerCase() === target)
       );
     }
-  } catch {}
+  } catch { }
   return undefined;
 }
 
@@ -138,9 +136,9 @@ export async function generateMetadata({
     selectedCity?.slug ||
     slugify(
       selectedCity?.name_ru ||
-        selectedCity?.name_ky ||
-        selectedCity?.name_en ||
-        selectedCity?.name
+      selectedCity?.name_ky ||
+      selectedCity?.name_en ||
+      selectedCity?.name
     );
 
   const cityRu = cityNameByLocale(selectedCity, "ru");
@@ -208,19 +206,19 @@ export async function generateMetadata({
     },
     robots: hasForeignQuery
       ? {
+        index: false,
+        follow: true,
+        googleBot: {
           index: false,
           follow: true,
-          googleBot: {
-            index: false,
-            follow: true,
-            "max-image-preview": "large",
-          },
-        }
-      : {
-          index: true,
-          follow: true,
-          googleBot: { index: true, follow: true, "max-image-preview": "large" },
+          "max-image-preview": "large",
         },
+      }
+      : {
+        index: true,
+        follow: true,
+        googleBot: { index: true, follow: true, "max-image-preview": "large" },
+      },
   };
 }
 
@@ -256,9 +254,9 @@ export default async function Page({
       selectedCity?.slug ||
       slugify(
         selectedCity?.name_ru ||
-          selectedCity?.name_ky ||
-          selectedCity?.name_en ||
-          selectedCity?.name
+        selectedCity?.name_ky ||
+        selectedCity?.name_en ||
+        selectedCity?.name
       );
 
     if (citySlug) {
@@ -289,20 +287,20 @@ export default async function Page({
 
   const selectedCityNames = selectedCity
     ? {
-        ru: selectedCity.name_ru || selectedCity.name || "",
-        ky: selectedCity.name_ky || selectedCity.name || "",
-        en: selectedCity.name_en || selectedCity.name || "",
-      }
+      ru: selectedCity.name_ru || selectedCity.name || "",
+      ky: selectedCity.name_ky || selectedCity.name || "",
+      en: selectedCity.name_en || selectedCity.name || "",
+    }
     : { ru: "", ky: "", en: "" };
 
   const initialCitySlug =
     selectedCity?.slug ||
     slugify(
       selectedCity?.name_ru ||
-        selectedCity?.name_ky ||
-        selectedCity?.name_en ||
-        selectedCity?.name ||
-        ""
+      selectedCity?.name_ky ||
+      selectedCity?.name_en ||
+      selectedCity?.name ||
+      ""
     );
 
   let initialServices: AllServiceType[] = [];
@@ -315,7 +313,7 @@ export default async function Page({
       const json = (await res.json()) as { results: AllServiceType[] };
       initialServices = json?.results ?? [];
     }
-  } catch {}
+  } catch { }
 
   return (
     <>

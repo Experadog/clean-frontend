@@ -5,8 +5,7 @@ import HeaderRoutes from "@/app/[locale]/reservation/components/Header/HeaderRou
 import { Locale, usePathname } from "@/i18n/routing";
 import { logOutUser } from "@/utls/logOutUser";
 import { DEFAULT_LOCALE, replaceLocaleInPath } from "@/utls/replaceLocaleInPath";
-import { useQuery } from "@tanstack/react-query";
-import Cookies from "js-cookie";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
@@ -35,22 +34,6 @@ export default function Header() {
   const [cityIsOpen, setCityIsOpen] = useState(false);
   const [isDropdownOpen, setDropdownOpen] = useState(false);
   const hideHeaderPaths = ["/privacy-policy", "/personal-data-consent"];
-  const [accessToken, setAccessToken] = useState<string | null>(null);
-
-  useEffect(() => {
-    const read = () => setAccessToken(Cookies.get("access_token") ?? null);
-    read();
-
-    window.addEventListener("focus", read);
-
-    const onAuthChanged = () => read();
-    window.addEventListener("clean:authChanged", onAuthChanged);
-
-    return () => {
-      window.removeEventListener("focus", read);
-      window.removeEventListener("clean:authChanged", onAuthChanged);
-    };
-  }, []);
 
   const languageRef = useRef<HTMLLIElement | null>(null);
   const cityRef = useRef<HTMLLIElement | null>(null);
@@ -108,12 +91,25 @@ export default function Header() {
   };
 
   const user = useQuery({
-    queryKey: ["user-me", accessToken],
+    queryKey: ["user-me"],
     queryFn: () => getUserApi(),
     select: (data) => data.data,
-    enabled: Boolean(accessToken),
     retry: false,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
+
+  const qc = useQueryClient();
+  useEffect(() => {
+    const handler = () => {
+      qc.invalidateQueries({ queryKey: ["user-me"] });
+      qc.refetchQueries({ queryKey: ["user-me"], exact: true });
+    };
+    window.addEventListener("clean:authChanged", handler);
+    return () => window.removeEventListener("clean:authChanged", handler);
+  }, [qc]);
 
   const onRegistrationUser = () => {
     setLoginModal(false);
@@ -131,20 +127,16 @@ export default function Header() {
     return null;
   }
 
-
-
   const onNavigateMain = () => {
     const isLocalhost = window.location.hostname.includes("localhost");
     const protocol = window.location.protocol;
     const port = window.location.port ? `:${window.location.port}` : "";
-
     const hostParts = window.location.hostname.split(".");
     const hasSubdomain = isLocalhost
       ? hostParts.length > 1
       : hostParts.length > 2;
 
     const baseDomain = isLocalhost ? `localhost${port}` : "clean.kg";
-
     const currentLocale = window.location.pathname.split("/")[1] || "ky";
 
     if (hasSubdomain) {

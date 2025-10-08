@@ -47,10 +47,9 @@ export default function TopCompanyCard({
       return response.data;
     },
     onSuccess: (newFavorite) => {
-      queryClient.setQueryData<FavoriteType[]>(["favorites"], (oldData = []) => [
-        ...oldData,
-        newFavorite,
-      ]);
+      queryClient.setQueryData<FavoriteType[]>(["favorites"], (old = []) =>
+        [...old, newFavorite,]
+      );
     },
   });
 
@@ -63,8 +62,8 @@ export default function TopCompanyCard({
       await deleteFavorites(favorite.id);
     },
     onSuccess: () => {
-      queryClient.setQueryData<FavoriteType[]>(["favorites"], (oldData = []) =>
-        oldData.filter((fav: FavoriteType) => fav.company !== id)
+      queryClient.setQueryData<FavoriteType[]>(["favorites"], (old = []) =>
+        old.filter((fav: FavoriteType) => fav.company !== id)
       );
     },
   });

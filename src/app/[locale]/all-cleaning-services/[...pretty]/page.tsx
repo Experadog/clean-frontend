@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 type Locale = "ru" | "ky" | "en";
 type Params = { locale: Locale; pretty?: string[] };
 
-const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "https://api.v1.clean.kg/api/v1";
+const API = process.env.API_URL
 
 type RawSearchParams = Record<string, string | string[] | undefined>;
 

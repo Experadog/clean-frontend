@@ -168,7 +168,7 @@ export const OrderInfo = ({ data }: CompanyType) => {
                     service.complexity_factor !== null &&
                       service.complexity_factor !== undefined &&
                       service.complexity_factor !== 0
-                      ? `${service.complexity_factor}%`
+                      ? `x${service.complexity_factor}`
                       : "-"
                   }
                   disabled

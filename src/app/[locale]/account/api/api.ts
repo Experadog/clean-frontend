@@ -2,6 +2,7 @@
 import { api } from "@/app/axios";
 import { ApiResponse } from "@/app/types";
 import Cookies from "js-cookie";
+import { FavoriteType } from "../../[slug]/types";
 import { ServicesAdditionalDetails } from "../appeal/types";
 import { AddressFormData } from "../types";
 
@@ -87,6 +88,15 @@ export const getFavorites = () => api.get("/favorites/", {
     Authorization: `Bearer ${Cookies.get("access_token")}`
   }
 });
+
+export async function fetchFavorites(): Promise<FavoriteType[]> {
+  const token = Cookies.get("access_token"); // ← единое имя токена!
+  if (!token) return [];
+  const res = await api.get("/favorites/", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return Array.isArray(res.data?.results) ? res.data.results : [];
+}
 
 export function createFavorites(company: number) {
   return api.post(`/favorites/`, { company }, {

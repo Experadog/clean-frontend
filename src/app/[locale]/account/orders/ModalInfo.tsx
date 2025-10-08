@@ -149,10 +149,10 @@ export default function ModalInfo({
             </button>
             <div className="tablet:border-l tablet:pl-2">
               <p className="text-2xl font-medium tablet:text-xs">
-                {t("appeal")} №{data?.reservation.id ?? ""}
+                {t("order")} №{data?.reservation.id ?? ""}
               </p>
               <p className="hidden tablet:block text-[#39434F] text-base font-semibold">
-                {t("myAppeals")}
+                {t("myOrders")}
               </p>
             </div>
           </div>
