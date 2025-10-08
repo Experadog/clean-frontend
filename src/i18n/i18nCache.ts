@@ -14,7 +14,7 @@ interface ApiResponse {
   results: TranslationItem[];
 }
 
-const API_BASE = process.env.API_URL
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://api.v1.clean.kg/api/v1';
 const REVALIDATE_SECONDS = 300;
 
 async function fetchTranslationsRaw(locale: Locale): Promise<Record<string, string>> {

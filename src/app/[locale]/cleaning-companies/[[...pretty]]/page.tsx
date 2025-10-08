@@ -9,7 +9,7 @@ type Params = { locale: Locale; pretty?: string[] };
 export const dynamic = "force-dynamic";
 export const revalidate = 120;
 
-const API = process.env.API_URL
+const API = (process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "")) || "https://api.v1.clean.kg/api/v1";
 const ITEMS_PER_PAGE = 18;
 
 type CategoriesResp = { results: CategoryType[] };

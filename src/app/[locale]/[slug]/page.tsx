@@ -8,7 +8,7 @@ import type { City, DetailCompany } from "./types";
 
 export const dynamic = "force-dynamic";
 
-const API_URL = process.env.API_URL
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "https://api.v1.clean.kg/api/v1").replace(/\/$/, "");
 const SITE_URL = "https://clean.kg";
 const SITE_NAME = "Clean.kg";
 
@@ -161,7 +161,7 @@ function absolutizeMedia(input?: string | StaticImageData | null): string {
     }
 
     try {
-      const base = process.env.API_URL
+      const base = (process.env.NEXT_PUBLIC_API_URL || "https://api.v1.clean.kg/api/v1").replace(/\/$/, "");
       const u = new URL(raw.replace(/^\/+/, "/"), base + "/");
       if (u.protocol === "http:") u.protocol = "https:";
       return u.toString();
