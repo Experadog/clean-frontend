@@ -52,25 +52,7 @@ const ServiceSelector: React.FC<ServiceSelectorProps> = ({
             <h4 className="text-[#1B1C1F] text-sm font-normal">
                 {t("whatKindOfCleaningDoYouWant")}
             </h4>
-            <div
-                // style={{
-                //     overflow: "auto",
-                //     width: "100%",
-                //     scrollbarWidth: "none",
-                //     msOverflowStyle: "none",
-                // }}
-                className="
-      flex flex-row mt-4 gap-2
-      overflow-x-auto overflow-y-hidden
-      snap-x snap-mandatory
-      w-full
-      scroll-smooth
-    "
-                style={{
-                    scrollbarWidth: "thin", // Firefox — тонкий скролл
-                    scrollbarColor: "#C9CED6 transparent", // Цвет ползунка и трека
-                }}
-            >
+            <div className="flex flex-row gap-6 mb-8 mt-3 snap-x" style={{ overflow: 'auto', width: '100%' }}>
                 {services.map((service: ServiceType) => {
                     const isDisabled = disabledServices.includes(service.id);
                     return (
