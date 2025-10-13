@@ -91,9 +91,14 @@ const AreaSelector: React.FC<AreaSelectorProps> = ({
                     type="number"
                     className={`w-[60px] h-[50px] bg-${
                         isFirstCategory ? "white" : "transparent"
-                    } border-[#E0E5ED] text-base text-[${
-                        isFirstCategory ? "#767E8C" : "#000"
-                    }] text-center outline-none rounded-[10px]`}
+                    } text-base text-${
+                        isFirstCategory ? "[#767E8C]" : "black"
+                    } text-center outline-none rounded-[10px] appearance-none
+  border-none
+  [&::-webkit-inner-spin-button]:appearance-none
+  [&::-webkit-outer-spin-button]:appearance-none
+  [&::-webkit-inner-spin-button]:m-0
+  [&::-webkit-outer-spin-button]:m-0`}
                     placeholder={isFirstCategory ? "Введите площадь" : ""}
                     value={inputValue}
                     onChange={handleInputChange}
@@ -101,6 +106,7 @@ const AreaSelector: React.FC<AreaSelectorProps> = ({
                         if (e.key === "Enter") e.preventDefault();
                     }}
                 />
+
                 {!isFirstCategory && (
                     <button type="button" onClick={increment}>
                         <Increment />

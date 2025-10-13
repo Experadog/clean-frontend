@@ -53,13 +53,23 @@ const ServiceSelector: React.FC<ServiceSelectorProps> = ({
                 {t("whatKindOfCleaningDoYouWant")}
             </h4>
             <div
+                // style={{
+                //     overflow: "auto",
+                //     width: "100%",
+                //     scrollbarWidth: "none",
+                //     msOverflowStyle: "none",
+                // }}
+                className="
+      flex flex-row mt-4 gap-2
+      overflow-x-auto overflow-y-hidden
+      snap-x snap-mandatory
+      w-full
+      scroll-smooth
+    "
                 style={{
-                    overflow: "auto",
-                    width: "100%",
-                    scrollbarWidth: "none",
-                    msOverflowStyle: "none",
+                    scrollbarWidth: "thin", // Firefox — тонкий скролл
+                    scrollbarColor: "#C9CED6 transparent", // Цвет ползунка и трека
                 }}
-                className="flex flex-row mt-4 gap-2 snap-x"
             >
                 {services.map((service: ServiceType) => {
                     const isDisabled = disabledServices.includes(service.id);
@@ -71,7 +81,7 @@ const ServiceSelector: React.FC<ServiceSelectorProps> = ({
                                     onSelectService(service.id);
                                 }
                             }}
-                            className={`cursor-pointer w-1/5 tablet:w-[20%] mobile:w-[121px] rounded-[7px] flex flex-col justify-center items-center px-8 py-3
+                            className={`flex-shrink-0 snap-start cursor-pointer w-1/5 tablet:w-[20%] mobile:w-[121px] rounded-[7px] flex flex-col justify-center items-center px-8 py-3
                                 ${
                                     selectedServiceId === service.id
                                         ? "border border-[#0162DD]"
