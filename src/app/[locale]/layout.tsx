@@ -1,7 +1,7 @@
 // src/app/[locale]/layout.tsx
 import ReservationProvide from "@/Context/ReservationContext";
 import Header from "@/components/Header/Header";
-import { getMessagesCached } from "@/i18n/i18nCache";
+// import { getMessagesCached } from "@/i18n/i18nCache";
 import { Locale, routing } from "@/i18n/routing";
 import { NextIntlClientProvider } from "next-intl";
 import { ReactNode, Suspense } from "react";
@@ -18,12 +18,12 @@ export function generateStaticParams() {
 
 export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params;
-  const messages = await getMessagesCached(locale);
+  // const messages = await getMessagesCached(locale);
   const langTag = { ru: "ru-RU", ky: "ky-KG", en: "en-US" }[locale];
 
   return (
     <Suspense>
-      <NextIntlClientProvider locale={locale} messages={messages}>
+      <NextIntlClientProvider locale={locale}>
         {/* JSON-LD можно оставить внутри, поисковики читают и из body */}
         <script
           type="application/ld+json"
