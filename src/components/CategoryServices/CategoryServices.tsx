@@ -158,6 +158,7 @@ export default function CategoryServices({ categories }: { categories: CategoryI
                         sizes="44px"
                         className="object-contain"
                         loading="lazy"
+                        unoptimized
                       />
                     </div>
                     <p className="text-center flex flex-1 pt-2 pb-3 text-xs text-[#000000]" style={{ minHeight: 32 }}>
@@ -201,6 +202,7 @@ export default function CategoryServices({ categories }: { categories: CategoryI
                           sizes="44px"
                           className="object-contain"
                           loading="lazy"
+                          unoptimized
                         />
                       </div>
                       <p className="text-center flex flex-1 pt-2 pb-3 text-xs text-[#000000]">

@@ -19,7 +19,7 @@ export interface ApiResponse {
 }
 
 const CACHE_TTL_MS = 60 * 60 * 1000;
-const FETCH_TIMEOUT_MS = 8_000;
+const FETCH_TIMEOUT_MS = 20_000;
 const MAX_PAGES = 20;
 
 let cachedTranslations: Record<string, KeyValues> | null = null;
