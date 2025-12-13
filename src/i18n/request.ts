@@ -18,44 +18,109 @@ export interface ApiResponse {
   results: TranslationItem[];
 }
 
-// =========================
-// 1) Загружаем все переводы с пагинацией
-// =========================
-export async function fetchTranslations(): Promise<Record<string, KeyValues>> {
-  const allTranslations: TranslationItem[] = [];
-  let url = `${process.env.NEXT_PUBLIC_API_URL}/directories/translate/?limit=1000`;
+const CACHE_TTL_MS = 60 * 60 * 1000;
+const FETCH_TIMEOUT_MS = 8_000;
+const MAX_PAGES = 20;
 
-  while (url) {
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`Failed to fetch translations: ${res.status} ${res.statusText}`);
-    const data: ApiResponse = await res.json();
-    allTranslations.push(...data.results);
-    url = data.next;
+let cachedTranslations: Record<string, KeyValues> | null = null;
+let cachedAt = 0;
+let loadingPromise: Promise<Record<string, KeyValues>> | null = null;
+
+export async function fetchTranslations(): Promise<Record<string, KeyValues>> {
+  const now = Date.now();
+
+  if (cachedTranslations && now - cachedAt < CACHE_TTL_MS) {
+    return cachedTranslations;
   }
 
-  return allTranslations.reduce<Record<string, KeyValues>>((acc, item) => {
-    acc[item.name] = item.key_values;
-    return acc;
-  }, {});
+  if (loadingPromise) {
+    return loadingPromise;
+  }
+
+  loadingPromise = (async () => {
+    const allTranslations: TranslationItem[] = [];
+    const visitedUrls = new Set<string>();
+
+    let url: string | null =
+      `${process.env.NEXT_PUBLIC_API_URL}/directories/translate/?limit=1000`;
+
+    let pageCount = 0;
+
+    while (url) {
+      // 🔒 лимит страниц
+      if (pageCount >= MAX_PAGES) {
+        throw new Error('Translations API: pagination limit exceeded');
+      }
+
+      if (visitedUrls.has(url)) {
+        throw new Error('Translations API: pagination loop detected');
+      }
+
+      visitedUrls.add(url);
+      pageCount++;
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(
+        () => controller.abort(),
+        FETCH_TIMEOUT_MS
+      );
+
+      let res: Response;
+
+      try {
+        res = await fetch(url, { signal: controller.signal });
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') {
+          throw new Error('Translations API request timeout');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+
+      if (!res.ok) {
+        throw new Error(
+          `Failed to fetch translations: ${res.status} ${res.statusText}`
+        );
+      }
+
+      const data: ApiResponse = await res.json();
+      allTranslations.push(...data.results);
+      url = data.next;
+    }
+
+    const result = allTranslations.reduce<Record<string, KeyValues>>(
+      (acc, item) => {
+        acc[item.name] = item.key_values;
+        return acc;
+      },
+      {}
+    );
+
+    cachedTranslations = result;
+    cachedAt = Date.now();
+    loadingPromise = null;
+
+    return result;
+  })();
+
+  return loadingPromise;
 }
 
-// =========================
-// 2) Преобразуем структуру API → messages для next-intl
-// =========================
-export function transformMessages(flat: Record<string, KeyValues>, locale: Locale): Record<string, string> {
+export function transformMessages(
+  flat: Record<string, KeyValues>,
+  locale: Locale
+): Record<string, string> {
   const localeKey = `name_${locale}` as keyof KeyValues;
   const messages: Record<string, string> = {};
 
   for (const [key, values] of Object.entries(flat)) {
-    messages[key] = values[localeKey] ?? key; // fallback = сам ключ
+    messages[key] = values[localeKey] ?? key;
   }
 
   return messages;
 }
 
-// =========================
-// 3) Конфиг next-intl
-// =========================
 export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale;
 
@@ -63,17 +128,15 @@ export default getRequestConfig(async ({ requestLocale }) => {
     ? (requested as Locale)
     : routing.defaultLocale;
 
-  // загружаем все переводы
   const raw = await fetchTranslations();
 
-  // fallback = defaultLocale
   const baseMessages = transformMessages(raw, routing.defaultLocale);
-
-  // сообщения текущей локали
   const userMessages = transformMessages(raw, locale);
 
-  // объединяем fallback + локаль
-  const messages = { ...baseMessages, ...userMessages };
+  const messages: Record<string, string> = {
+    ...baseMessages,
+    ...userMessages,
+  };
 
   return {
     locale,
